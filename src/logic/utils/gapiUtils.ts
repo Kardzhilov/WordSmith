@@ -142,18 +142,74 @@ const ensureFolderExists = async (folderName: string) => {
 const fetchFiles = async () => {
     try {
         console.log("Fetching files...");
-        const response = await window.gapi.client.drive.files.list({
-            q: "mimeType != 'application/vnd.google-apps.folder' and trashed=false",
-            fields: "*",
-            orderBy: "modifiedTime desc", // Sort by last edited time in descending order
+        
+        // First get the main app folder ID
+        const mainFolderResponse = await window.gapi.client.drive.files.list({
+            q: `name='WordSmith' and mimeType='application/vnd.google-apps.folder' and trashed=false`,
+            fields: "files(id)"
         });
-        console.log("Files fetched response:", response);
-        const files = response.result.files.map((file : any) => ({
-            ...file,
-            name: file.name.replace(/\.txt$/, '') // Remove .txt extension
-        }));
-        console.log("Files fetched:", files);
-        return files; // Return the fetched files
+        
+        const mainFolderId = mainFolderResponse.result.files?.[0]?.id;
+        if (!mainFolderId) {
+            console.warn("Main folder not found");
+            return [];
+        }
+        
+        // Then get the misc folder ID (to exclude it)
+        const miscFolderResponse = await window.gapi.client.drive.files.list({
+            q: `name='misc' and mimeType='application/vnd.google-apps.folder' and '${mainFolderId}' in parents and trashed=false`,
+            fields: "files(id)"
+        });
+        
+        const miscFolderId = miscFolderResponse.result.files?.[0]?.id;
+        
+        // Build the query to exclude files from misc folder
+        let query = `mimeType != 'application/vnd.google-apps.folder' and trashed=false and '${mainFolderId}' in parents`;
+        
+        // If misc folder exists, exclude its contents using the correct syntax
+        if (miscFolderId) {
+            // We can't directly use 'not in parents', we need to use a different approach
+            // Instead of fetching files from misc folder separately and filtering in code
+            const miscFiles = await fetchFilesFromFolder(miscFolderId);
+            
+            // Fetch all files from main folder
+            const response = await window.gapi.client.drive.files.list({
+                q: query,
+                fields: "*",
+                orderBy: "modifiedTime desc", // Sort by last edited time in descending order
+            });
+            
+            console.log("Files fetched response:", response);
+            
+            // Filter out files that are in misc folder using their IDs
+            const miscFileIds = new Set(miscFiles.map((file: any) => file.id));
+            const files = response.result.files
+                .filter((file: any) => !miscFileIds.has(file.id))
+                .map((file: any) => ({
+                    ...file,
+                    name: file.name.replace(/\.txt$/, '') // Remove .txt extension
+                }));
+            
+            console.log("Character files fetched:", files);
+            return files;
+        } else {
+            // Just fetch files from main folder if no misc folder exists
+            const response = await window.gapi.client.drive.files.list({
+                q: query,
+                fields: "*",
+                orderBy: "modifiedTime desc", // Sort by last edited time in descending order
+            });
+            
+            console.log("Files fetched response:", response);
+            
+            const files = response.result.files.map((file: any) => ({
+                ...file,
+                name: file.name.replace(/\.txt$/, '') // Remove .txt extension
+            }));
+            
+            console.log("Character files fetched:", files);
+            return files;
+        }
     } catch (error) {
         console.error("Error fetching files:", error);
         throw error;
@@ -256,12 +312,10 @@ const handleFileSelect = async (fileId: string, setCharacter: (character: Charac
 
 const handleSignoutClick = (setIsSignedIn: (isSignedIn: boolean) => void) => {
     const token = window.gapi.client.getToken();
-    if (token) {
-        window.google.accounts.oauth2.revoke(token.access_token, () => {
-            console.log("User signed out.");
-            setIsSignedIn(false);
-            window.location.reload();
-        });
+    if (token && token.access_token) {
+        window.gapi.client.setToken(null);
+        console.log("User signed out.");
+        setIsSignedIn(false);
     }
 };
 
@@ -279,40 +333,106 @@ const deleteFile = async (fileId: string) => {
 
 declare const gapi: any;
 
-export const loadApis = (
+export const loadApis = async (
     apiKey: string, 
     discoveryDoc: string, 
-    CLIENT_ID: string, 
-    SCOPES: string, 
-    setIsSignedIn: (isSignedIn: boolean) => void
+    clientId: string, 
+    scopes: string, 
+    setIsSignedIn: (isSignedIn: boolean) => void, 
+    onCancelled?: () => void
 ) => {
-    gapi.load('client:auth2', () => {
-        gapi.client.init({
-            apiKey: apiKey,
-            discoveryDocs: [discoveryDoc],
-        }).then(() => {
-            setupTokenClient(CLIENT_ID, SCOPES, setIsSignedIn);
-        });
-    });
-};
+    try {
+        console.log("Loading Google APIs...");
 
-const setupTokenClient = async (CLIENT_ID: string, SCOPES: string, setIsSignedIn: (isSignedIn: boolean) => void) => {
-    const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID,
-        scope: SCOPES,
-        callback: (tokenResponse: any) => {
-            if (tokenResponse.error) {
-                console.error("Error during token request:", tokenResponse.error);
+        // Load the Google API client library
+        const gapiLoadPromise = new Promise<void>((resolve, reject) => {
+            window.gapi.load('client', {
+                callback: () => {
+                    console.log('Gapi client loaded');
+                    resolve();
+                },
+                onerror: () => {
+                    console.error('Error loading gapi client');
+                    if (onCancelled) onCancelled();
+                    reject(new Error('Error loading gapi client'));
+                },
+                timeout: 10000, // 10 seconds
+                ontimeout: () => {
+                    console.error('Timeout loading gapi client');
+                    if (onCancelled) onCancelled();
+                    reject(new Error('Timeout loading gapi client'));
+                }
+            });
+        });
+
+        await gapiLoadPromise;
+
+        // Initialize the gapi.client with API key and discovery docs
+        await window.gapi.client.init({
+            apiKey: apiKey,
+            discoveryDocs: [discoveryDoc]
+        });
+
+        console.log("GAPI client initialized");
+
+        // Load the Google Identity Services script
+        if (!document.querySelector('script#google-identity-services')) {
+            await new Promise<void>((resolve, reject) => {
+                const script = document.createElement('script');
+                script.id = 'google-identity-services';
+                script.src = 'https://accounts.google.com/gsi/client';
+                script.onload = () => resolve();
+                script.onerror = () => {
+                    console.error('Failed to load Google Identity Services');
+                    if (onCancelled) onCancelled();
+                    reject(new Error('Failed to load Google Identity Services'));
+                };
+                document.head.appendChild(script);
+            });
+        }
+
+        console.log("Google Identity Services loaded");
+
+        // Initialize Google Identity Services OAuth client
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: scopes,
+            callback: (tokenResponse: any) => {
+                console.log("Token response received:", tokenResponse);
+                if (tokenResponse.error) {
+                    console.error("Error during token request:", tokenResponse.error);
+                    setIsSignedIn(false);
+                    if (onCancelled) onCancelled();
+                } else {
+                    // Set access token
+                    window.gapi.client.setToken(tokenResponse);
+                    console.log("Access token acquired.");
+                    setIsSignedIn(true);
+                }
+            },
+            error_callback: (error: any) => {
+                console.error("Error during OAuth flow:", error);
                 setIsSignedIn(false);
-            } else {
-                console.log("Access token acquired.");
-                setIsSignedIn(true);
+                if (onCancelled) onCancelled();
             }
-        },
-    });
-    client.requestAccessToken();
-    //tokenClient.requestAccessToken({ prompt: isSignedIn ? "" : "consent" });
-    return client;
+        });
+
+        // Check if we already have a valid token
+        const token = window.gapi.client.getToken();
+        if (token && token.access_token) {
+            console.log("Using existing token");
+            setIsSignedIn(true);
+        } else {
+            console.log("Requesting new token");
+            // Show the OAuth consent screen
+            tokenClient.requestAccessToken({
+                prompt: 'consent'
+            });
+        }
+    } catch (error) {
+        console.error("Error initializing GAPI client:", error);
+        if (onCancelled) onCancelled();
+    }
 };
 
 // Fetch files from a specific folder

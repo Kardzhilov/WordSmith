@@ -18,7 +18,19 @@ import { AuthContext } from "./contexts/AuthContextProvider";
 import speciesData from '../data/speciesStartStats.json';
 import './CharacterPage.css'; // Import the CSS file
 import { ActiveCharacterContext } from "./contexts/ActiveCharacter";
-import { Modal, Button, IconButton, Paper, TextField, MenuItem, Box } from '@mui/material';
+import { 
+    Modal, 
+    Button, 
+    IconButton, 
+    Paper, 
+    TextField, 
+    MenuItem, 
+    Box, 
+    Snackbar, 
+    Alert, 
+    CircularProgress,
+    Backdrop
+} from '@mui/material';
 
 // Character property keys that should be numeric
 const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'maxHealth', 
@@ -31,7 +43,9 @@ const stringProps = ['name', 'species'] as const;
 type StringPropKey = typeof stringProps[number];
 
 const CharacterPage = () => {
-    const { character, setCharacter, selectedFileId, setSelectedFileId } = useContext(ActiveCharacterContext);
+    const { character, setCharacter, selectedFileId, setSelectedFileId, isLoading } = useContext(ActiveCharacterContext);
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
     
     const [activePage, setActivePage] = useState<
         "character" | "inventory" | "notes" | "combat" | "time"
@@ -136,18 +150,23 @@ const CharacterPage = () => {
         // Don't save if character is not properly initialized
         if (!character.species || character.species === '' || !character.words) {
             console.warn("Cannot save: character is not fully initialized", character);
+            setSaveMessage({
+                type: 'error',
+                text: 'Cannot save: character is not fully initialized'
+            });
             return;
         }
 
-        const characterData = JSON.stringify(character);
-        
-        // Wait for pending file ID operations
-        if (selectedFileId === '-1') {
-            await new Promise(resolve => setTimeout(resolve, 10));
-        }
+        setIsSaving(true);
+        try {
+            const characterData = JSON.stringify(character);
             
-        if (selectedFileId && selectedFileId !== '-1') {
-            try {
+            // Wait for pending file ID operations
+            if (selectedFileId === '-1') {
+                await new Promise(resolve => setTimeout(resolve, 10));
+            }
+                
+            if (selectedFileId && selectedFileId !== '-1') {
                 console.log("Updating existing character file:", selectedFileId);
                 // Update the existing file
                 await updateFileInFolder(characterData, character.name || "unnamed_character", selectedFileId);
@@ -155,26 +174,34 @@ const CharacterPage = () => {
                     ...character,
                     id: selectedFileId // Ensure the id is set when updating
                 });
-            } catch (error) {
-                console.error("Error updating file:", error);
-                // Handle the case where the file ID is not found
-                setSelectedFileId('');
+                setSaveMessage({
+                    type: 'success',
+                    text: 'Character saved successfully!'
+                });
+            } else {
+                console.log("Creating new character file");
+                setSelectedFileId('-1'); // Set a temporary ID to indicate file creation in progress
+                // Create a new file
+                const fileId = await createFileInFolder(characterData, character.name || "unnamed_character");
+                console.log("New character file created with ID:", fileId);
+                setSelectedFileId(fileId); // Set the new file ID as the selected file
                 setCharacter({
                     ...character,
-                    id: ''
+                    id: fileId // Set the id property
+                });
+                setSaveMessage({
+                    type: 'success',
+                    text: 'New character created!'
                 });
             }
-        } else {
-            console.log("Creating new character file");
-            setSelectedFileId('-1'); // Set a temporary ID to indicate file creation in progress
-            // Create a new file
-            const fileId = await createFileInFolder(characterData, character.name || "unnamed_character");
-            console.log("New character file created with ID:", fileId);
-            setSelectedFileId(fileId); // Set the new file ID as the selected file
-            setCharacter({
-                ...character,
-                id: fileId // Set the id property
+        } catch (error) {
+            console.error("Error saving character:", error);
+            setSaveMessage({
+                type: 'error',
+                text: 'Error saving character!'
             });
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -236,9 +263,13 @@ const CharacterPage = () => {
 
     // Calculate the final stats with proper null/undefined handling
     const finalStats = calculateFinalStats(character);
+    
+    const handleCloseSnackbar = () => {
+        setSaveMessage(null);
+    };
 
     return (
-        <Paper elevation={0} sx={{mt: 'auto', height: 'calc(100vh - 64px)', overflow: 'auto'}}>
+        <Paper elevation={0} sx={{mt: 'auto', height: 'calc(100vh - 64px)', overflow: 'auto', position: 'relative'}}>
             <SideBar character={character} setCharacter={setCharacter} setActivePage={setActivePage} activePage={activePage} />
             <CharacterNameBar 
                 character={character} 
@@ -277,6 +308,44 @@ const CharacterPage = () => {
                     setCharacter={setCharacter}
                 />
             )}
+            
+            {/* Small saving indicator (only visible when saving) */}
+            {isSaving && (
+                <Box 
+                    sx={{
+                        position: 'fixed',
+                        bottom: '20px',
+                        right: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                        color: 'white',
+                        padding: '8px 16px',
+                        borderRadius: '20px',
+                        boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
+                        zIndex: 1000
+                    }}
+                >
+                    <CircularProgress size={20} sx={{ color: 'white', marginRight: '10px' }} />
+                    <span>Saving...</span>
+                </Box>
+            )}
+            
+            {/* Snackbar for save notifications */}
+            <Snackbar 
+                open={saveMessage !== null} 
+                autoHideDuration={4000} 
+                onClose={handleCloseSnackbar}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            >
+                <Alert 
+                    onClose={handleCloseSnackbar} 
+                    severity={saveMessage?.type || 'info'} 
+                    sx={{ width: '100%' }}
+                >
+                    {saveMessage?.text || ''}
+                </Alert>
+            </Snackbar>
         </Paper>
     );
 };

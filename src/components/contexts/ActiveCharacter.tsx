@@ -57,12 +57,14 @@ export const ActiveCharacterContext = createContext<{
     selectedFileId: string;
     setSelectedFileId: React.Dispatch<React.SetStateAction<string>>;
     setCharacterToDefault: () => void;
+    isLoading: boolean;
 }>({
     character: defaultCharacter,
     setCharacter: () => {},
     selectedFileId: '',
     setSelectedFileId: () => {},
-    setCharacterToDefault: () => {}
+    setCharacterToDefault: () => {},
+    isLoading: false
 });
 
 export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -160,7 +162,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             setCharacter: safeSetCharacter, 
             selectedFileId, 
             setSelectedFileId, 
-            setCharacterToDefault 
+            setCharacterToDefault,
+            isLoading 
         }}>
             {children}
         </ActiveCharacterContext.Provider>

@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import AuthType from '../types/authType';
 import { loadApis } from '../logic/utils/gapiUtils';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
 import { Box, Typography, Tooltip } from '@mui/material';
+import LoadingScreen from './common/LoadingScreen';
 
 // Import the styles for the buttons
 import './styles/GoogleButton.css';
@@ -15,17 +16,38 @@ const DISCOVERY_DOC = import.meta.env.VITE_GOOGLE_DISCOVERY_DOCS;
 
 const LoginPage = () => {
   const { isSignedIn, setIsSignedIn } = useContext(AuthContext);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const navigate = useNavigate();
   
   useEffect(() => {
     if(isSignedIn) {
-      navigate("/characters");
+      setIsRedirecting(true);
+      // Short delay to show the loading screen before redirect
+      const redirectTimer = setTimeout(() => {
+        navigate("/characters");
+      }, 800);
+      
+      return () => clearTimeout(redirectTimer);
     }
   }, [isSignedIn, navigate]);
+
+  // Check for authentication cancellation
+  useEffect(() => {
+    if (isRedirecting && !isSignedIn) {
+      // If we're in loading state but not authenticated after a timeout,
+      // assume the login was cancelled
+      const cancelTimeout = setTimeout(() => {
+        setIsRedirecting(false);
+      }, 20000); // 20 second timeout
+      
+      return () => clearTimeout(cancelTimeout);
+    }
+  }, [isRedirecting, isSignedIn]);
 
   const handleLogin = async (authType: AuthType) => {
     if(authType === 'google') {
       try {
+        setIsRedirecting(true);
         // Wait for both APIs to load
         await Promise.all([
           new Promise<void>((resolve) => {
@@ -56,6 +78,7 @@ const LoginPage = () => {
         loginGoogle();
       } catch (error) {
         console.error('Error initializing Google APIs:', error);
+        setIsRedirecting(false);
       }
     } else {
       console.log("not yet implemented");
@@ -63,9 +86,18 @@ const LoginPage = () => {
   };
 
   const loginGoogle = () => {
-    loadApis(API_KEY, DISCOVERY_DOC, CLIENT_ID, SCOPES, setIsSignedIn);
+    loadApis(API_KEY, DISCOVERY_DOC, CLIENT_ID, SCOPES, setIsSignedIn, () => {
+      // This callback is called if auth is cancelled or fails
+      setIsRedirecting(false);
+    });
   }
 
+  // Show loading screen if redirecting
+  if (isRedirecting) {
+    return <LoadingScreen message="Logging in..." />;
+  }
+
+  // Otherwise show login UI
   return (
     <Box 
       sx={{ 

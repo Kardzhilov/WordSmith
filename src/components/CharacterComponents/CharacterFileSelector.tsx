@@ -1,23 +1,59 @@
-import { Box, Button, MenuItem, Modal, Select, SelectChangeEvent } from '@mui/material';
+import { Box, Button, MenuItem, Modal, Select, SelectChangeEvent, Typography } from '@mui/material';
 import { useContext, useEffect, useState } from 'react';
 import { fetchFiles, handleFileSelect } from '../../logic/utils/gapiUtils';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { useNavigate } from 'react-router-dom';
 import './CharacterFileSelector.css'; // Import the CSS file
 
+// Helper function to identify character files
+const isCharacterFile = (file: any) => {
+    // Check for known non-character files
+    if (file.name === 'userPreferences') {
+        return false;
+    }
+    
+    // Additional filtering criteria
+    // Exclude any files that might start with underscores or periods (often system files)
+    if (file.name.startsWith('_') || file.name.startsWith('.')) {
+        return false;
+    }
+    
+    // Exclude any files that don't appear to be character data
+    // This is a simplistic check - expand with more criteria if needed
+    if (file.name.toLowerCase().includes('config') || 
+        file.name.toLowerCase().includes('settings') ||
+        file.name.toLowerCase().includes('readme') ||
+        file.name.toLowerCase().includes('backup')) {
+        return false;
+    }
+    
+    return true;
+};
+
 const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: boolean) => void }) => {
     const { setCharacter, setSelectedFileId, selectedFileId } = useContext(ActiveCharacterContext);
     const [files, setFiles] = useState<any>([]);
     const [selectedFile, setSelectedFile] = useState<string>("");
+    const [isLoading, setIsLoading] = useState(false);
     const nav = useNavigate();
 
     useEffect(() => {
         if (!open) return;
+        
+        setIsLoading(true);
         fetchFiles().then((fetchedFiles) => {
-            setFiles(fetchedFiles); // Set the fetched files in the state
-            if (fetchedFiles.length > 0) {
-                setSelectedFileId(fetchedFiles[0].id); // Set the first file as the default selected file
+            // Filter to only include character files
+            const characterFiles = fetchedFiles.filter(isCharacterFile);
+            console.log("Filtered character files:", characterFiles);
+            
+            setFiles(characterFiles); // Set the filtered files in the state
+            if (characterFiles.length > 0) {
+                setSelectedFileId(characterFiles[0].id); // Set the first file as the default selected file
             }
+            setIsLoading(false);
+        }).catch(error => {
+            console.error("Error fetching character files:", error);
+            setIsLoading(false);
         });
     }, [open]);
 
@@ -45,42 +81,48 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
             <Box className="modal">
                 <h2 id="load-character-modal">Load Character</h2>
 
-                <Select
-                    className="select"
-                    value={selectedFileId || ''}
-                    onChange={handleChange}
-                    sx={{
-                        color: 'white', // Font color before opening
-                        '.MuiOutlinedInput-notchedOutline': {
-                            borderColor: 'white',
-                        },
-                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                            borderColor: 'white',
-                        },
-                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                            borderColor: 'white',
-                        },
-                        '.MuiSvgIcon-root ': {
-                            fill: "white !important",
-                        }
-                    }}
-                    MenuProps={{
-                        PaperProps: {
-                            sx: {
-                                bgcolor: 'white',
-                                '& .MuiMenuItem-root': {
-                                    color: 'black', // Font color for dropdown items
+                {isLoading ? (
+                    <Typography sx={{ color: 'white', my: 2 }}>Loading characters...</Typography>
+                ) : files.length === 0 ? (
+                    <Typography sx={{ color: 'white', my: 2 }}>No characters found</Typography>
+                ) : (
+                    <Select
+                        className="select"
+                        value={selectedFileId || ''}
+                        onChange={handleChange}
+                        sx={{
+                            color: 'white', // Font color before opening
+                            '.MuiOutlinedInput-notchedOutline': {
+                                borderColor: 'white',
+                            },
+                            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                borderColor: 'white',
+                            },
+                            '&:hover .MuiOutlinedInput-notchedOutline': {
+                                borderColor: 'white',
+                            },
+                            '.MuiSvgIcon-root ': {
+                                fill: "white !important",
+                            }
+                        }}
+                        MenuProps={{
+                            PaperProps: {
+                                sx: {
+                                    bgcolor: 'white',
+                                    '& .MuiMenuItem-root': {
+                                        color: 'black', // Font color for dropdown items
+                                    },
                                 },
                             },
-                        },
-                    }}
-                >
-                    {files && files.map((file: any) => (
-                        <MenuItem key={file.id} value={file.id}>
-                            {file.name}
-                        </MenuItem>
-                    ))}
-                </Select>
+                        }}
+                    >
+                        {files.map((file: any) => (
+                            <MenuItem key={file.id} value={file.id}>
+                                {file.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                )}
                 <Button className="button" onClick={() => setOpen(false)}>Cancel</Button>
             </Box>
         </Modal>
