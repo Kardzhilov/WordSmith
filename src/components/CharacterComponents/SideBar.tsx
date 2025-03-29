@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button } from "@mui/material";
-import { FaCog, FaArrowCircleDown, FaTree, FaHourglassHalf } from 'react-icons/fa';
+import { FaCog, FaArrowCircleDown, FaTree, FaHourglassHalf, FaSave, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import { 
     GiUnstableOrb, 
     GiPositionMarker,
@@ -66,8 +66,9 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
     const navigate = useNavigate();
-    const { setCharacterToDefault } = useContext(ActiveCharacterContext);
+    const { setCharacterToDefault, saveCharacter } = useContext(ActiveCharacterContext);
 
     const handleButtonClick = (buttonName: "character" | "inventory" | "notes" | "combat" | "time" | 'mods') => {
         if (buttonName !== null && buttonName !== 'mods' && buttonName !== activePage) {
@@ -81,6 +82,19 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
 
     const handleClose = () => {
         setAnchorEl(null);
+    };
+
+    const handleSaveClick = async () => {
+        try {
+            await saveCharacter();
+            setSaveSuccess(true);
+            setTimeout(() => setSaveSuccess(null), 3000); // Reset status after 3 seconds
+        } catch (error) {
+            console.error("Error saving character:", error);
+            setSaveSuccess(false);
+            setTimeout(() => setSaveSuccess(null), 3000); // Reset status after 3 seconds
+        }
+        handleClose(); // Close the menu
     };
 
     const handleModifyValuesClick = () => {
@@ -122,6 +136,22 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
 
     return (
         <Box sx={style}>
+            {/* Display save feedback */}
+            {saveSuccess !== null && (
+                <Box sx={{
+                    position: 'absolute',
+                    bottom: '10px',
+                    [side]: '80px',
+                    backgroundColor: saveSuccess ? 'success.main' : 'error.main',
+                    color: 'white',
+                    padding: '5px 10px',
+                    borderRadius: '4px',
+                    zIndex: 1000,
+                }}>
+                    {saveSuccess ? 'Saved successfully!' : 'Save failed!'}
+                </Box>
+            )}
+            
             <Tooltip title="Character">
                 <IconButton 
                     sx={buttonStyle(activePage === 'character')} 
@@ -175,12 +205,26 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
                 open={Boolean(anchorEl)}
                 onClose={handleClose}
             >
-                <MenuItem onClick={handleModifyValuesClick}>Modify Values</MenuItem>
+                <MenuItem onClick={handleSaveClick}>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <FaSave style={{ marginRight: '8px' }} />
+                        Save Character
+                    </Box>
+                </MenuItem>
+                <MenuItem onClick={handleModifyValuesClick}>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <FaEdit style={{ marginRight: '8px' }} />
+                        Modify Values
+                    </Box>
+                </MenuItem>
                 <MenuItem 
                     onClick={handleDeleteCharacterClick}
                     sx={{ color: 'error.dark' }}
                 >
-                    Delete Character
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <FaTrashAlt style={{ marginRight: '8px' }} />
+                        Delete Character
+                    </Box>
                 </MenuItem>
             </Menu>
             <Modal
