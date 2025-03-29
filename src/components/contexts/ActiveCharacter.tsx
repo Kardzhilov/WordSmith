@@ -1,4 +1,4 @@
-import React, { createContext, useState, ReactNode, useContext, useEffect } from 'react';
+import React, { createContext, useState, ReactNode, useContext, useEffect, useRef } from 'react';
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
@@ -80,6 +80,11 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const {isSignedIn} = useContext(AuthContext);
     const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
     const [isSaving, setIsSaving] = useState<boolean>(false);
+    const healthStaminaDebounceRef = useRef<NodeJS.Timeout | null>(null);
+    const prevHealthRef = useRef<number | null>(null);
+    const prevStaminaRef = useRef<number | null>(null);
+    const prevMaxHealthRef = useRef<number | null>(null);
+    const prevMaxStaminaRef = useRef<number | null>(null);
 
     // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
@@ -211,6 +216,53 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             });
         }
     }, [isSignedIn, selectedFileId, isLoading, isCreatingNewCharacter]);
+
+    // Track health and stamina changes to trigger debounced saves
+    useEffect(() => {
+        // Skip the first render
+        if (prevHealthRef.current === null || prevStaminaRef.current === null || 
+            prevMaxHealthRef.current === null || prevMaxStaminaRef.current === null) {
+            prevHealthRef.current = character.currentHealth;
+            prevStaminaRef.current = character.currentStamina;
+            prevMaxHealthRef.current = character.maxHealth;
+            prevMaxStaminaRef.current = character.maxStamina;
+            return;
+        }
+
+        // Check if health or stamina changed
+        if (
+            character.currentHealth !== prevHealthRef.current || 
+            character.currentStamina !== prevStaminaRef.current ||
+            character.maxHealth !== prevMaxHealthRef.current || 
+            character.maxStamina !== prevMaxStaminaRef.current
+        ) {
+            console.log("Health or stamina values changed, triggering debounced save");
+            
+            // Clear existing timeout
+            if (healthStaminaDebounceRef.current) {
+                clearTimeout(healthStaminaDebounceRef.current);
+            }
+            
+            // Set a new timeout for saving
+            healthStaminaDebounceRef.current = setTimeout(() => {
+                console.log("Debounce timeout completed, saving character");
+                saveCharacter();
+            }, 1500); // 1.5 second debounce for health/stamina changes
+            
+            // Update refs for next comparison
+            prevHealthRef.current = character.currentHealth;
+            prevStaminaRef.current = character.currentStamina;
+            prevMaxHealthRef.current = character.maxHealth;
+            prevMaxStaminaRef.current = character.maxStamina;
+        }
+        
+        // Cleanup function
+        return () => {
+            if (healthStaminaDebounceRef.current) {
+                clearTimeout(healthStaminaDebounceRef.current);
+            }
+        };
+    }, [character.currentHealth, character.currentStamina, character.maxHealth, character.maxStamina]);
 
     // Save character function
     const saveCharacter = async () => {
