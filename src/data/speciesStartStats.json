@@ -1,0 +1,138 @@
+{
+  "Human": {
+    "baseStats": {
+      "health": 13,
+      "stamina": 5,
+      "regeneration": 1,
+      "speed": 10,
+      "defense": 40
+    },
+    "levelStats": {
+      "growthGain": { "amount": 7 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 2 }
+    }
+  },
+  "Arcan": {
+    "baseStats": {
+      "health": 15,
+      "stamina": 3,
+      "regeneration": 1,
+      "speed": 8,
+      "defense": 50
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 2, "amount": 1 },
+      "regeneration": { "cost": 2, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    }
+  },
+  "Beastkin": {
+    "baseStats": {
+      "health": 14,
+      "stamina": 3,
+      "regeneration": 2,
+      "speed": 8,
+      "defense": 40
+    },
+    "levelStats": {
+      "growthGain": { "amount": 7 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    }
+  },
+  "Changeling": {
+    "baseStats": {
+      "health": 10,
+      "stamina": 4,
+      "regeneration": 1,
+      "speed": 8,
+      "defense": 50
+    },
+    "levelStats": {
+      "growthGain": { "amount": 7 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 2 }
+    }
+  },
+  "Dwarf": {
+    "baseStats": {
+      "health": 14,
+      "stamina": 4,
+      "regeneration": 1,
+      "speed": 8,
+      "defense": 50
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 2 }
+    }
+  },
+  "Elf": {
+    "baseStats": {
+      "health": 12,
+      "stamina": 6,
+      "regeneration": 1,
+      "speed": 10,
+      "defense": 45
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    }
+  },
+  "Ivoran": {
+    "baseStats": {
+      "health": 16,
+      "stamina": 6,
+      "regeneration": 2,
+      "speed": 9,
+      "defense": 45
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 2, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    }
+  },
+  "Moleman": {
+    "baseStats": {
+      "health": 10,
+      "stamina": 6,
+      "regeneration": 2,
+      "speed": 9,
+      "defense": 45
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 2, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    }
+  }
+}

@@ -1,0 +1,248 @@
+import React, { useState, useContext } from 'react';
+import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button } from "@mui/material";
+import { FaCog, FaArrowCircleDown, FaTree, FaHourglassHalf } from 'react-icons/fa';
+import { 
+    GiUnstableOrb, 
+    GiPositionMarker,
+    GiCampfire, 
+    Gi3dMeeple, 
+    GiKnapsack, 
+    GiScrollQuill, 
+    GiWaxTablet, 
+    GiTiedScroll, 
+    GiBarbute, 
+    GiCaesar, 
+    GiCharacter,
+    GiSkills,
+    GiCrossedSwords,
+} from 'react-icons/gi';
+import CharacterModifiersBase from './CharacterModifiersBase.tsx';
+import CharacterModifiersWords from './CharacterModifiersWords.tsx';
+import CharacterModifiersGrowth from './CharacterModifiersGrowth.tsx';
+import { Character } from '../../types/Character.ts';
+import { deleteFile } from '../../logic/utils/gapiUtils';
+import { useNavigate } from 'react-router-dom';
+import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
+
+const side = "right"; // TODO: Make this a prop imported from user settings
+
+const style = {
+    position: 'absolute',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    [side]: '0', // Dynamically set the side
+    display: 'flex',
+    flexDirection: 'column', // Set flex direction to column
+    gap: '30px', // Initial gap between the buttons
+    overflowY: 'auto', // Enable vertical scrolling if needed
+    maxHeight: 'calc(100vh - 20px)', // Ensure the sidebar does not exceed the viewport height
+    padding: '40px 0', // Minimal buffer on the top and bottom
+};
+
+const buttonStyle = (isActive: boolean) => ({
+    width: '60px',
+    height: '60px',
+    border: '2px solid', // TODO play with border color?
+    borderRadius: side === 'right' ? '10px 0 0 10px' : '0 10px 10px 0', // Rounded corners towards the middle
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: isActive ? 'primary.main' : '', // Change background color if active
+    zIndex: 10000, // Ensure the buttons are above the content
+    '& svg': {
+        fontSize: '3rem', // Set the scale of the icon
+    },
+});
+
+type SideBarProps = {
+    character: Character;
+    setCharacter: React.Dispatch<React.SetStateAction<Character>>;
+    setActivePage: React.Dispatch<React.SetStateAction<"character" | "inventory" | "notes" | "combat" | "time">>;
+    activePage: "character" | "inventory" | "notes" | "combat" | "time";
+};
+
+const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBarProps) => {
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const navigate = useNavigate();
+    const { setCharacterToDefault } = useContext(ActiveCharacterContext);
+
+    const handleButtonClick = (buttonName: "character" | "inventory" | "notes" | "combat" | "time" | 'mods') => {
+        if (buttonName !== null && buttonName !== 'mods' && buttonName !== activePage) {
+            setActivePage(buttonName);
+        }
+    };
+
+    const handleModsClick = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleModifyValuesClick = () => {
+        setIsModalOpen(true);
+        handleClose();
+    };
+
+    const handleDeleteCharacterClick = () => {
+        setIsDeleteModalOpen(true);
+        handleClose();
+    };
+
+    const handleModalClose = () => {
+        setIsModalOpen(false);
+    };
+
+    const handleDeleteModalClose = () => {
+        setIsDeleteModalOpen(false);
+    };
+
+    const handleConfirmDelete = async () => {
+        try {
+            console.log("Character ID:", character.id); // Log the character ID
+            if (character.id) {
+                await deleteFile(character.id); // Assuming character has an id property
+                console.log("Character deleted successfully");
+            } else {
+                console.error("Character ID is undefined");
+            }
+            setCharacterToDefault();
+            setIsDeleteModalOpen(false);
+            navigate('/characters'); // Navigate to the new character page
+        } catch (error) {
+            console.error("Error deleting character:", error);
+        }
+    };
+
+    const AccordionSx = { mt: 2, '&:last-child': { mb: 2 } };
+
+    return (
+        <Box sx={style}>
+            <Tooltip title="Character">
+                <IconButton 
+                    sx={buttonStyle(activePage === 'character')} 
+                    onClick={() => handleButtonClick('character')}
+                > 
+                    <GiBarbute />
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Inventory">
+                <IconButton 
+                    sx={buttonStyle(activePage === 'inventory')} 
+                    onClick={() => handleButtonClick('inventory')}
+                > 
+                    <GiKnapsack />
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Notes/Backstory">
+                <IconButton 
+                    sx={buttonStyle(activePage === 'notes')} 
+                    onClick={() => handleButtonClick('notes')}
+                > 
+                    <GiScrollQuill />
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Combat">
+                <IconButton 
+                    sx={buttonStyle(activePage === 'combat')} 
+                    onClick={() => handleButtonClick('combat')}
+                > 
+                    <GiCrossedSwords />
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Time">
+                <IconButton 
+                    sx={buttonStyle(activePage === 'time')} 
+                    onClick={() => handleButtonClick('time')}
+                > 
+                    <GiCampfire />
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Mods">
+                <IconButton 
+                    sx={buttonStyle(false)} // Always false to not show active state
+                    onClick={handleModsClick}
+                > 
+                    <FaCog />
+                </IconButton>
+            </Tooltip>
+            <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleClose}
+            >
+                <MenuItem onClick={handleModifyValuesClick}>Modify Values</MenuItem>
+                <MenuItem 
+                    onClick={handleDeleteCharacterClick}
+                    sx={{ color: 'error.dark' }}
+                >
+                    Delete Character
+                </MenuItem>
+            </Menu>
+            <Modal
+                open={isModalOpen}
+                onClose={handleModalClose}
+            >
+                <Box sx={{ width: 600, margin: 'auto', mt: '10%', p: 2, backgroundColor: 'white', borderRadius: 1 }}>
+                    <Accordion sx={AccordionSx}>
+                        <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                            Modify Base Stats
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <CharacterModifiersBase
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                    <Accordion sx={AccordionSx}>
+                        <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                            Modify Growth Stats
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <CharacterModifiersGrowth
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                    <Accordion sx={AccordionSx}>
+                        <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                            Modify Words
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <CharacterModifiersWords
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                </Box>
+            </Modal>
+            <Modal
+                open={isDeleteModalOpen}
+                onClose={handleDeleteModalClose}
+            >
+                <Box sx={{ width: 400, margin: 'auto', mt: '20%', p: 2, backgroundColor: 'white', borderRadius: 1, textAlign: 'center' }}>
+                    <Typography variant="h6">Confirm Delete</Typography>
+                    <Typography variant="body1" sx={{ mt: 2 }}>
+                        Are you sure you want to delete this character?
+                    </Typography>
+                    <Box display="flex" justifyContent="center" sx={{ gap: '16px', mt: 2 }}>
+                        <Button variant="contained" color="error" onClick={handleConfirmDelete}>
+                            Delete
+                        </Button>
+                        <Button variant="contained" onClick={handleDeleteModalClose}>
+                            Cancel
+                        </Button>
+                    </Box>
+                </Box>
+            </Modal>
+        </Box>
+    );
+};
+
+export default SideBar;

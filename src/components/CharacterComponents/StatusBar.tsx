@@ -1,0 +1,72 @@
+import { Box, LinearProgress, Typography } from "@mui/material";
+
+type StatusBarProps = {
+    type: "health" | "stamina";
+    toggleInput?: () => void; // Make toggleInput optional
+    current: number;
+    max: number;
+};
+
+const Statusbar = ({ type, toggleInput, current, max }: StatusBarProps) => {
+
+    const getBarColor = (current: number, max: number) => {
+        const percentage = current / max;
+        let startColor, endColor;
+
+        if (type === 'health') {
+            startColor = { r: 0, g: 255, b: 0 }; // Green
+            endColor = { r: 255, g: 0, b: 0 }; // Red
+        } else {
+            startColor = { r: 255, g: 255, b: 0 }; // Yellow
+            endColor = { r: 255, g: 0, b: 0 }; // Red
+        }
+
+        const r = Math.round(startColor.r + (endColor.r - startColor.r) * (1 - percentage));
+        const g = Math.round(startColor.g + (endColor.g - startColor.g) * (1 - percentage));
+        const b = Math.round(startColor.b + (endColor.b - startColor.b) * (1 - percentage));
+
+        return `rgb(${r},${g},${b})`;
+    };
+
+    return(
+        <Box 
+            sx={{ 
+                position: "relative", 
+                cursor: toggleInput ? "pointer" : "default", // Change cursor style if toggleInput is provided
+                maxWidth: '300px',   
+                m: 'auto', 
+                }} 
+            onClick={toggleInput || (() => {})} // Provide a default no-op function if toggleInput is not provided
+        >
+            <LinearProgress 
+                sx={{ 
+                    height: '30px', 
+                    borderRadius: '15px', 
+                    backgroundColor: 'lightgrey',
+                    '& .MuiLinearProgress-bar': {
+                        backgroundColor: getBarColor(current, max), // Fill color
+                        borderRadius: '15px', // Rounded corners
+                    },
+                }}
+                variant="determinate"
+                value={current / max * 100}
+            />
+            <Typography
+            sx={{
+                position: "absolute",
+                color: "black",
+                top: "-0%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                height: "30px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+            }}>
+                {current} / {max}
+            </Typography>
+        </Box>
+    );
+}
+
+export default Statusbar;

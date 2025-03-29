@@ -1,0 +1,66 @@
+Todo list
+
+
+Selected to focus on
+- [ ] Button toggle state visual indicator
+
+
+Bugs
+
+Task list
+- [ ] Add list of abilities to the character page, make it inherit species abilities plus any other abilities
+- [ ] Add Guild card?
+- [ ] Implement profile and settings pages?
+
+Big tasks
+- [ ] Implement user settings
+    - [ ] Set sidebar side in user settings 
+- [ ] Import charcter portrait
+- [ ] ~~~Add Combat ability creation
+- [ ] Add ability to colaborate on files
+- [ ] DM screen where you can see all the characters
+- [ ] Add party system? Where you can track party inventory?
+- [ ] Add webtoon/anime visual aestetic as an option
+
+Polish
+- [ ] Add a loading screen
+- [ ] Intuitive ui
+- [ ] Balance the radar chart limits
+
+Rules
+- [ ] Convert latex rules to a format that makes sense for the site
+    - [ ] Markdown?
+
+Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
+
+<## Tasks that make development more annoying potentially ##>
+    Smaller Tasks
+    - [?] Not having a wait page while google is loading? Potentially want to keep? at least for testing
+        - This exists now in effect because you dont get sent to the character page until the gapi is authenticated
+    - [?] Handle level up rewards based on leveling.json automatically for 21+
+        - Seems very edge case might be better to just maintain manually 
+    - [?] Use cookies or something to keep user logged in
+        - Wait until it is almost finished so that i dont overlook bugs because i am signed in all the time
+    - [?] Handle level down? - Maybe just look detract growth and if they already spent it then they have negative growth until they level up again.
+
+:confetti_ball: DONE :confetti_ball:
+- [X] Add ability to write number and heal/damage that much health
+- [X] Add ability to edit the levelStats modifiers
+    - [X] Add growth and growth rate modifiers to the modifier list
+    - [X] Modify the cost and gain of abilities using their modifiers
+- [X] Fix that the extra modifiers doesn't impact cost
+- [X] SignOut should send back to ho
+- [X] Fix most of the rednessmepage
+- [X] Making 2 files per new character one of which gets ignored
+- [X] The Homepage -> Character -> Google -> Character -> Character page loop
+- [X] Favicon not loading
+- [X] Name not being set as filename
+- [X] Make new character after you started making a new character. ATM you can only make one new character until you reload the page
+    - [X] Have last created character load by default
+- [X] Add Time progression
+- [X] Add healing over time
+- [X] Add inventory
+- [X] Add vitality checks
+- [X] Add basic combat actions
+- [X] Implement Main/Inventory/Abilities/Notes?/settings or modifiers/ tabs
+- [X] Add a way to delete characters

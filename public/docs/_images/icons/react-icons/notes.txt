@@ -1,0 +1,27 @@
+heart.svg downloaded from 
+https://github.com/FortAwesome/Font-Awesome/blob/6.x/svgs/solid/heart.svg
+24.12.2024
+
+lightning-fill.svg downloaded from 
+https://github.com/twbs/icons/blob/main/icons/lightning-fill.svg
+24.12.2024
+
+checked-shield.svg downloaded from
+https://github.com/delacannon/game-icons-inverted/blob/master/all-icons/checked-shield.svg
+24.12.2024
+
+healing.svg downloaded from
+https://github.com/delacannon/game-icons-inverted/blob/master/all-icons/healing.svg
+24.12.2024
+
+person-running.svg downloaded from
+https://github.com/FortAwesome/Font-Awesome/blob/6.x/svgs/solid/person-running.svg
+24.12.2024
+
+tree.svg downloaded from
+https://github.com/FortAwesome/Font-Awesome/blob/master/svgs/solid/tree.svg
+24.12.2024
+
+back-pain.svg downloaded from
+https://github.com/delacannon/game-icons-inverted/blob/master/lorc/back-pain.svg
+24.12.2024
