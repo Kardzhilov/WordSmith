@@ -146,6 +146,28 @@ const CharacterPage = () => {
         });
     };
 
+    // Add this function to handle word changes
+    const handleWordChange = (index: number, value: string) => {
+        setCharacter(prevCharacter => {
+            // Create a deep copy to avoid modifying the previous state directly
+            const updatedCharacter = JSON.parse(JSON.stringify(prevCharacter));
+            
+            // Ensure words array exists
+            if (!updatedCharacter.words) {
+                updatedCharacter.words = new Array(updatedCharacter.wordsNum || 3).fill("");
+            }
+            
+            // Update the specific word
+            updatedCharacter.words[index] = value;
+            
+            // Log the update for debugging
+            console.log(`Updating word at index ${index} to "${value}"`);
+            console.log("Updated character words:", updatedCharacter.words);
+            
+            return updatedCharacter;
+        });
+    };
+
     const saveCharacter = async () => {
         // Don't save if character is not properly initialized
         if (!character.species || character.species === '' || !character.words) {
@@ -281,6 +303,7 @@ const CharacterPage = () => {
                     finalStats={finalStats}
                     handleChange={handleChange}
                     setCharacter={setCharacter}
+                    handleWordChange={handleWordChange} 
                 />
             )}
             {activePage === 'inventory' && (

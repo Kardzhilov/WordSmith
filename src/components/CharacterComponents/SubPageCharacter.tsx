@@ -13,27 +13,18 @@ interface SubPageCharacterProps {
     finalStats: any;
     handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
+    handleWordChange: (index: number, value: string) => void;
 }
 
 const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     character,
     finalStats,
     handleChange,
-    setCharacter
+    setCharacter,
+    handleWordChange
 }) => {
     const [showIncreaseStats, setShowIncreaseStats] = useState<boolean>(false);
     const [showRadarChart, setShowRadarChart] = useState<boolean>(false);
-
-    const handleWordChange = (index: number, value: string) => {
-        setCharacter(prevCharacter => {
-            const updatedWords = [...prevCharacter.words];
-            updatedWords[index] = value;
-            return {
-                ...prevCharacter,
-                words: updatedWords
-            };
-        });
-    };
 
     return (
         <>

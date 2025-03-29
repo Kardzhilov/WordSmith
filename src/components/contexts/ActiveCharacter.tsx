@@ -80,6 +80,16 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
 
     // Function to safely set character data
     const safeSetCharacter = (newCharacterData: any) => {
+        // Check if we're making a targeted update (like updating a single word)
+        const isTargetedUpdate = typeof newCharacterData === 'function';
+        
+        if (isTargetedUpdate) {
+            // If it's a function update (like in handleWordChange), just pass it through
+            setCharacter(newCharacterData);
+            return;
+        }
+        
+        // For full object updates, ensure safety
         // Make a deep copy to avoid reference issues
         const safeCharacter = JSON.parse(JSON.stringify({
             ...defaultCharacter,
