@@ -55,6 +55,18 @@ const CharacterPage = () => {
 
     const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
     const prevCharacterRef = useRef<Character | null>(null);
+    // Add a state reference to track in-flight changes
+    const pendingChangesRef = useRef<{changes: boolean, words?: string[]}>({changes: false});
+
+    // Add an extra state to track UI words separately from Character words
+    const [uiWords, setUiWords] = useState<string[]>(["", "", ""]);
+
+    // Effect to sync character words to UI words when character changes
+    useEffect(() => {
+        if (character.words && Array.isArray(character.words)) {
+            setUiWords([...character.words]);
+        }
+    }, [character.words]);
 
     // Ensure the character has all required properties initialized
     useEffect(() => {
@@ -87,8 +99,42 @@ const CharacterPage = () => {
         }
     }, [character, setCharacter]);
 
+    // Separate function to handle species selection
+    const handleSpeciesSelection = (species: string, prevCharacter: Character) => {
+        // Get species stats from the data
+        const speciesStats = (speciesData as SpeciesStatsData)[species];
+        if (!speciesStats) return prevCharacter;
+        
+        // Keep the existing UI words
+        const existingWords = [...uiWords];
+        
+        // Create updated character with species stats and preserved words
+        const updatedCharacter = {
+            ...prevCharacter,
+            species,
+            growthGain: speciesStats.levelStats.growthGain.amount,
+            currentHealth: speciesStats.baseStats.health,
+            maxHealth: speciesStats.baseStats.health,
+            defense: speciesStats.baseStats.defense,
+            regenerationRate: speciesStats.baseStats.regeneration,
+            currentStamina: speciesStats.baseStats.stamina,
+            maxStamina: speciesStats.baseStats.stamina,
+            speed: speciesStats.baseStats.speed,
+            wordsNum: 3, // Default word count
+            words: existingWords // Preserve existing words!
+        };
+        
+        return updatedCharacter;
+    };
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
+        
+        if (name === "species" && value) {
+            // Handle species selection with dedicated function to preserve words
+            setCharacter(prevCharacter => handleSpeciesSelection(value, prevCharacter));
+            return;
+        }
         
         setCharacter(prevCharacter => {
             // Create a deep copy of the previous character
@@ -115,27 +161,6 @@ const CharacterPage = () => {
                 // Handle string values (use empty string if undefined)
                 (updatedCharacter as any)[name] = value || '';
             }
-
-            // Special handling for species selection
-            if (name === "species" && value) {
-                const speciesStats = (speciesData as SpeciesStatsData)[value];
-                if (speciesStats) {
-                    // Set character stats based on species data
-                    updatedCharacter.growthGain = speciesStats.levelStats.growthGain.amount;
-                    updatedCharacter.currentHealth = speciesStats.baseStats.health;
-                    updatedCharacter.maxHealth = speciesStats.baseStats.health;
-                    updatedCharacter.defense = speciesStats.baseStats.defense;
-                    updatedCharacter.regenerationRate = speciesStats.baseStats.regeneration;
-                    updatedCharacter.currentStamina = speciesStats.baseStats.stamina;
-                    updatedCharacter.maxStamina = speciesStats.baseStats.stamina;
-                    updatedCharacter.speed = speciesStats.baseStats.speed;
-                    
-                    // Initialize words array with default values
-                    const wordsNum = 3; // Default word count
-                    updatedCharacter.wordsNum = wordsNum;
-                    updatedCharacter.words = new Array(wordsNum).fill("");
-                }
-            }
             
             // Handle XP changes (calculate level ups)
             if (name === "xp") {
@@ -146,87 +171,113 @@ const CharacterPage = () => {
         });
     };
 
-    // Add this function to handle word changes
+    // Function to handle word changes - completely rewritten for robustness
     const handleWordChange = (index: number, value: string) => {
-        setCharacter(prevCharacter => {
-            // Create a deep copy to avoid modifying the previous state directly
-            const updatedCharacter = JSON.parse(JSON.stringify(prevCharacter));
-            
-            // Ensure words array exists
-            if (!updatedCharacter.words) {
-                updatedCharacter.words = new Array(updatedCharacter.wordsNum || 3).fill("");
-            }
-            
-            // Update the specific word
-            updatedCharacter.words[index] = value;
-            
-            // Log the update for debugging
-            console.log(`Updating word at index ${index} to "${value}"`);
-            console.log("Updated character words:", updatedCharacter.words);
-            
-            return updatedCharacter;
-        });
+        // Update the UI words state directly
+        const newUiWords = [...uiWords];
+        newUiWords[index] = value;
+        
+        // Log for debugging
+        console.log(`Setting word ${index} to "${value}". UI Words array:`, newUiWords);
+        
+        // Update UI words state
+        setUiWords(newUiWords);
+        
+        // Also update character words to keep them in sync
+        const currentCharacterWords = [...(character.words || ["", "", ""])];
+        currentCharacterWords[index] = value;
+        
+        // Create a new character object with the updated words
+        const updatedCharacter = {
+            ...character,
+            words: currentCharacterWords
+        };
+        
+        // Update the character
+        setCharacter(updatedCharacter);
     };
 
+    // Simple, reliable saveCharacter function
     const saveCharacter = async () => {
         // Don't save if character is not properly initialized
-        if (!character.species || character.species === '' || !character.words) {
-            console.warn("Cannot save: character is not fully initialized", character);
+        if (!character.species || character.species === '') {
+            console.warn("Cannot save: character species is not set");
             setSaveMessage({
                 type: 'error',
-                text: 'Cannot save: character is not fully initialized'
+                text: 'Cannot save: character needs a species'
             });
-            return;
+            return Promise.reject(new Error("Character species not set"));
+        }
+
+        // Don't continue if we're already saving
+        if (isSaving) {
+            console.log("Already saving, skipping duplicate save request");
+            return Promise.resolve();
         }
 
         setIsSaving(true);
         try {
-            const characterData = JSON.stringify(character);
+            // Create a deep copy of the character for saving
+            const characterToSave = JSON.parse(JSON.stringify(character));
             
-            // Wait for pending file ID operations
-            if (selectedFileId === '-1') {
-                await new Promise(resolve => setTimeout(resolve, 10));
-            }
-                
+            // Always use the latest UI words for saving
+            characterToSave.words = [...uiWords];
+            
+            console.log("Saving character with words:", characterToSave.words);
+            
+            const characterData = JSON.stringify(characterToSave);
+            
             if (selectedFileId && selectedFileId !== '-1') {
-                console.log("Updating existing character file:", selectedFileId);
-                // Update the existing file
-                await updateFileInFolder(characterData, character.name || "unnamed_character", selectedFileId);
-                setCharacter({
-                    ...character,
-                    id: selectedFileId // Ensure the id is set when updating
-                });
+                console.log("Updating existing file:", selectedFileId);
+                await updateFileInFolder(characterData, characterToSave.name || "unnamed_character", selectedFileId);
+                
+                // Don't update character state at all after saving
                 setSaveMessage({
                     type: 'success',
                     text: 'Character saved successfully!'
                 });
             } else {
-                console.log("Creating new character file");
-                setSelectedFileId('-1'); // Set a temporary ID to indicate file creation in progress
-                // Create a new file
-                const fileId = await createFileInFolder(characterData, character.name || "unnamed_character");
-                console.log("New character file created with ID:", fileId);
-                setSelectedFileId(fileId); // Set the new file ID as the selected file
-                setCharacter({
-                    ...character,
-                    id: fileId // Set the id property
-                });
-                setSaveMessage({
-                    type: 'success',
-                    text: 'New character created!'
-                });
+                console.log("Creating new file");
+                setSelectedFileId('-1'); // Temporary ID
+                
+                try {
+                    const fileId = await createFileInFolder(characterData, characterToSave.name || "unnamed_character");
+                    console.log("New file created with ID:", fileId);
+                    
+                    // Only update the ID, not any actual character data
+                    setSelectedFileId(fileId);
+                    
+                    // If we're creating a new character, only update the ID
+                    if (character.id !== fileId) {
+                        setCharacter(prev => ({
+                            ...prev,
+                            id: fileId
+                        }));
+                    }
+                    
+                    setSaveMessage({
+                        type: 'success',
+                        text: 'New character created!'
+                    });
+                    
+                    if (isCreatingNewCharacter) {
+                        setIsCreatingNewCharacter(false);
+                    }
+                } catch (error) {
+                    console.error("Error creating file:", error);
+                    setSelectedFileId('');
+                    throw error;
+                }
             }
             
-            // After successful save, we're no longer creating a new character
-            if (isCreatingNewCharacter) {
-                setIsCreatingNewCharacter(false);
-            }
+            return Promise.resolve();
         } catch (error) {
             console.error("Error saving character:", error);
             setSaveMessage({
                 type: 'error',
                 text: 'Error saving character!'
             });
+            return Promise.reject(error);
         } finally {
             setIsSaving(false);
         }
@@ -238,14 +289,12 @@ const CharacterPage = () => {
         }
         
         debounceTimeout.current = setTimeout(() => {
-            // Only save if the character has changed and has required fields
-            if (character.species && character.species.length > 0 && 
-                JSON.stringify(character) !== JSON.stringify(prevCharacterRef.current)) {
+            // Only save if character has a species
+            if (character.species && character.species.length > 0) {
                 console.log("Auto-saving character...");
                 saveCharacter();
-                prevCharacterRef.current = character;
             }
-        }, 2000); // 2 second debounce
+        }, 3000); // 3 second debounce
     };
 
     useEffect(() => {
@@ -260,7 +309,7 @@ const CharacterPage = () => {
                 clearTimeout(debounceTimeout.current);
             }
         };
-    }, [character, isSignedIn]);
+    }, [character.name, character.species, JSON.stringify(uiWords), isSignedIn]);
 
     const getFinalStat = (baseStat: number, modifier?: number) => {
         return (baseStat || 0) + (modifier || 0);

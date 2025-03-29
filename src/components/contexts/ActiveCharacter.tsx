@@ -104,35 +104,53 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         
         if (isTargetedUpdate) {
             // If it's a function update (like in handleWordChange), just pass it through
+            console.log("Using function update for character");
             setCharacter(newCharacterData);
             return;
         }
         
-        // For full object updates, ensure safety
-        // Make a deep copy to avoid reference issues
-        const safeCharacter = JSON.parse(JSON.stringify({
-            ...defaultCharacter,
-            ...newCharacterData
-        }));
-        
-        // Ensure essential properties exist
-        if (!safeCharacter.words) {
-            safeCharacter.words = ["", "", ""];
-            safeCharacter.wordsNum = 3;
+        // If newCharacterData is null or undefined, log warning and don't update
+        if (!newCharacterData) {
+            console.warn("Attempted to set character with null or undefined data");
+            return;
         }
         
-        // Ensure species is defined
-        if (safeCharacter.species === undefined) {
-            safeCharacter.species = "";
+        try {
+            // For full object updates, ensure safety by making a deep copy
+            const safeCharacter = JSON.parse(JSON.stringify({
+                ...defaultCharacter,
+                ...newCharacterData
+            }));
+            
+            // Preserve the words array if it exists
+            if (newCharacterData.words && Array.isArray(newCharacterData.words)) {
+                safeCharacter.words = [...newCharacterData.words];
+            } else if (!safeCharacter.words || !Array.isArray(safeCharacter.words)) {
+                safeCharacter.words = ["", "", ""];
+                safeCharacter.wordsNum = 3;
+            }
+            
+            // Ensure words array has correct length
+            const wordsNum = safeCharacter.wordsNum || 3;
+            while (safeCharacter.words.length < wordsNum) {
+                safeCharacter.words.push("");
+            }
+            
+            // Ensure species is defined
+            if (safeCharacter.species === undefined) {
+                safeCharacter.species = "";
+            }
+            
+            // Ensure name is defined
+            if (safeCharacter.name === undefined) {
+                safeCharacter.name = "";
+            }
+            
+            // console.log("Setting character safely:", safeCharacter);
+            setCharacter(safeCharacter);
+        } catch (error) {
+            console.error("Error setting character safely:", error);
         }
-        
-        // Ensure name is defined
-        if (safeCharacter.name === undefined) {
-            safeCharacter.name = "";
-        }
-        
-        console.log("Setting character safely:", safeCharacter);
-        setCharacter(safeCharacter);
     };
 
     // Load character when signed in

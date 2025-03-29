@@ -86,7 +86,7 @@ const updateFileInFolder = async (input: string, fileName: string, fileId: strin
             fields: "id",
         });
 
-        console.log("File metadata updated:", updateMetadataResponse);
+        // console.log("File metadata updated:", updateMetadataResponse);
 
         // Update the existing file content
         const updateContentResponse = await window.gapi.client.request({
@@ -278,6 +278,23 @@ const handleFileSelect = async (fileId: string, setCharacter: (character: Charac
             if (!characterData.id) {
                 characterData.id = fileId;
             }
+            
+            // Ensure the words array is properly structured
+            if (!characterData.words || !Array.isArray(characterData.words)) {
+                console.log("Character had no words array, creating default");
+                characterData.words = ["", "", ""];
+                characterData.wordsNum = 3;
+            } else {
+                // Make a fresh copy of the words array to avoid reference issues
+                characterData.words = [...characterData.words];
+                
+                // Ensure the array has at least 3 elements
+                while (characterData.words.length < (characterData.wordsNum || 3)) {
+                    characterData.words.push("");
+                }
+            }
+            
+            console.log("Character words after processing:", characterData.words);
             
             // Send the character data to the caller
             setCharacter(characterData);
