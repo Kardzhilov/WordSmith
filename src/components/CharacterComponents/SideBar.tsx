@@ -187,7 +187,15 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
                 open={isModalOpen}
                 onClose={handleModalClose}
             >
-                <Box sx={{ width: 600, margin: 'auto', mt: '10%', p: 2, backgroundColor: 'white', borderRadius: 1 }}>
+                <Box sx={{ 
+                    width: 600, 
+                    margin: 'auto', 
+                    mt: '10%', 
+                    p: 2, 
+                    backgroundColor: theme => theme.palette.mode === 'dark' ? '#333' : 'white', 
+                    color: theme => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.87)' : 'inherit',
+                    borderRadius: 1 
+                }}>
                     <Accordion sx={AccordionSx}>
                         <AccordionSummary expandIcon={<FaArrowCircleDown />}>
                             Modify Base Stats
@@ -238,7 +246,16 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
                 open={isDeleteModalOpen}
                 onClose={handleDeleteModalClose}
             >
-                <Box sx={{ width: 400, margin: 'auto', mt: '20%', p: 2, backgroundColor: 'white', borderRadius: 1, textAlign: 'center' }}>
+                <Box sx={{ 
+                    width: 400, 
+                    margin: 'auto', 
+                    mt: '20%', 
+                    p: 2, 
+                    backgroundColor: theme => theme.palette.mode === 'dark' ? '#333' : 'white', 
+                    color: theme => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.87)' : 'inherit',
+                    borderRadius: 1, 
+                    textAlign: 'center' 
+                }}>
                     <Typography variant="h6">Confirm Delete</Typography>
                     <Typography variant="body1" sx={{ mt: 2 }}>
                         Are you sure you want to delete this character?

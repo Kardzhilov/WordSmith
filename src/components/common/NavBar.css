@@ -85,6 +85,22 @@
   overflow: hidden;
 }
 
+/* Dark mode support for dropdown */
+body[data-theme="dark"] .navbar-dropdown {
+  background-color: #333;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5) !important;
+}
+
+body[data-theme="dark"] .navbar-dropdown a, 
+body[data-theme="dark"] .navbar-dropdown a:visited,
+body[data-theme="dark"] .navbar-dropdown li {
+  color: rgba(255, 255, 255, 0.87);
+}
+
+body[data-theme="dark"] .navbar-dropdown li:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
 .navbar-dropdown a, .navbar-dropdown a:visited {
   color: rgba(0, 0, 0, 0.87);
   text-decoration: none;

@@ -12,6 +12,18 @@
     outline: none;
 }
 
+/* Dark mode support for preferences modal */
+body[data-theme="dark"] .user-preferences-modal {
+    background-color: #333;
+    color: rgba(255, 255, 255, 0.87);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+body[data-theme="dark"] .user-preferences-modal .MuiFormLabel-root,
+body[data-theme="dark"] .user-preferences-modal .MuiFormControlLabel-label {
+    color: rgba(255, 255, 255, 0.87);
+}
+
 .preferences-section {
     margin: 20px 0;
 }
