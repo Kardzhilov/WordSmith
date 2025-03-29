@@ -9,87 +9,39 @@ import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
 import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
-import { Box, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
+import { Box } from '@mui/material';
 
-const myMainColor = '#4a148c';
 const navHeight = '64px';
 
-const theme = createTheme({
-  palette: {
-    primary: {
-      main: '#42a5f5',
-    },
-    secondary: {
-      main: '#ffffff',
-    },
+// Define styles to be used in UserPreferencesContext
+export const appStyles = {
+  frame: {
+    height: '100%', 
+    width: '100vw', 
+    marginTop: navHeight,
+    overflow: 'hidden',
   },
-  components: {
-    MuiIconButton: {
-      styleOverrides: {
-        root: {
-          color: 'black',
-          borderColor: 'black',
-          '&:hover': {
-            backgroundColor: 'grey',
-            borderColor: 'black',
-          },
-          '&.Mui-selected': {
-            backgroundColor: 'gray',
-            color: 'white',
-            borderColor: 'white',
-            '&:hover': {
-              backgroundColor: 'darkgray',
-            },
-          },
-        },
-      },
-    },
-    MuiAppBar: {
-      styleOverrides: {
-        root: {
-          minHeight: navHeight,
-        },
-      },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          overflow: 'auto !important',
-        },
-      },
-    },
-    MuiCssBaseline: {
-      styleOverrides: {
-        '.frame': {
-          height: '100%', 
-          width: '100vw', 
-          marginTop: navHeight,
-          overflow: 'hidden',
-        },
-      },
-    },
-  },
-});
+  appBar: {
+    minHeight: navHeight,
+  }
+};
 
 const App = () => {
   return (
     <AuthContextProvider>
       <UserPreferencesProvider>
         <ActiveCharacterProvider>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-              <Router>
-                <NavBar />
-                <Box className='frame' id='frame'>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/rules/*" element={<RulesPage />} />
-                  <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
-                </Routes>
-                </Box>  
-              </Router>
-          </ThemeProvider>
+          <Router>
+            <NavBar />
+            <Box className='frame' id='frame' sx={appStyles.frame}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/rules/*" element={<RulesPage />} />
+                <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
+              </Routes>
+            </Box>  
+          </Router>
         </ActiveCharacterProvider>
       </UserPreferencesProvider>
     </AuthContextProvider>

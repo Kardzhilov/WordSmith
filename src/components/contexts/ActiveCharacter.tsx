@@ -68,6 +68,7 @@ export const ActiveCharacterContext = createContext<{
 export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [character, setCharacter] = useState<Character>(defaultCharacter);
     const [selectedFileId, setSelectedFileId] = useState<string>('');
+    const [isLoading, setIsLoading] = useState<boolean>(false);
     const {isSignedIn} = useContext(AuthContext);
 
     const setCharacterToDefault = () => {
@@ -75,18 +76,92 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         setSelectedFileId('');
     };
 
+    // Function to safely set character data
+    const safeSetCharacter = (newCharacterData: any) => {
+        // Make a deep copy to avoid reference issues
+        const safeCharacter = JSON.parse(JSON.stringify({
+            ...defaultCharacter,
+            ...newCharacterData
+        }));
+        
+        // Ensure essential properties exist
+        if (!safeCharacter.words) {
+            safeCharacter.words = ["", "", ""];
+            safeCharacter.wordsNum = 3;
+        }
+        
+        // Ensure species is defined
+        if (safeCharacter.species === undefined) {
+            safeCharacter.species = "";
+        }
+        
+        // Ensure name is defined
+        if (safeCharacter.name === undefined) {
+            safeCharacter.name = "";
+        }
+        
+        console.log("Setting character safely:", safeCharacter);
+        setCharacter(safeCharacter);
+    };
+
+    // Load character when signed in
     useEffect(() => {
-        if (!isSignedIn || character != defaultCharacter) return;
-        fetchFiles().then(files => {
-            if (files.length === 0) return;
-            const file = files[0];
-            setSelectedFileId(file.id);
-            handleFileSelect(file.id, setCharacter);
-        });
-    }, [isSignedIn]);
+        if (!isSignedIn) {
+            console.log("User not signed in, resetting to default character");
+            setCharacterToDefault();
+            return;
+        }
+
+        if (isLoading) {
+            console.log("Already loading character, skipping");
+            return;
+        }
+
+        if (selectedFileId === '') {
+            console.log("Attempting to load character from Google Drive...");
+            setIsLoading(true);
+            
+            fetchFiles().then(files => {
+                console.log("Fetched files:", files);
+                if (!files || files.length === 0) {
+                    console.log("No character files found");
+                    setIsLoading(false);
+                    return;
+                }
+                
+                // Filter out any userPreferences files that might be in the main directory
+                const characterFiles = files.filter((file: { name: string; id: string }) => file.name !== 'userPreferences');
+                
+                if (characterFiles.length === 0) {
+                    console.log("No character files found after filtering");
+                    setIsLoading(false);
+                    return;
+                }
+                
+                const file = characterFiles[0];
+                console.log("Loading character from file:", file.name, file.id);
+                setSelectedFileId(file.id);
+                
+                handleFileSelect(file.id, (loadedCharacter) => {
+                    console.log("Character loaded from Google Drive:", loadedCharacter);
+                    safeSetCharacter(loadedCharacter);
+                    setIsLoading(false);
+                });
+            }).catch(error => {
+                console.error("Error loading character:", error);
+                setIsLoading(false);
+            });
+        }
+    }, [isSignedIn, selectedFileId, isLoading]);
 
     return (
-        <ActiveCharacterContext.Provider value={{ character, setCharacter, selectedFileId, setSelectedFileId, setCharacterToDefault }}>
+        <ActiveCharacterContext.Provider value={{ 
+            character, 
+            setCharacter: safeSetCharacter, 
+            selectedFileId, 
+            setSelectedFileId, 
+            setCharacterToDefault 
+        }}>
             {children}
         </ActiveCharacterContext.Provider>
     );

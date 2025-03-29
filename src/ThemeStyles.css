@@ -1,0 +1,79 @@
+/* Theme-specific styles that will be applied globally */
+
+/* Dark theme specific styles */
+body[data-theme="dark"] {
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #121212;
+}
+
+body[data-theme="dark"] a {
+  color: #90caf9;
+}
+
+body[data-theme="dark"] .navbar {
+  background-color: #1e1e1e;
+}
+
+body[data-theme="dark"] .menu-button:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Light theme specific styles */
+body[data-theme="light"] {
+  color: rgba(0, 0, 0, 0.87);
+  background-color: #ffffff;
+}
+
+body[data-theme="light"] a {
+  color: #1976d2;
+}
+
+body[data-theme="light"] .navbar {
+  background-color: #42a5f5;
+}
+
+body[data-theme="light"] .menu-button:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Font size specific styles */
+body[data-font-size="small"] {
+  font-size: 0.875rem;
+}
+
+body[data-font-size="small"] h1 {
+  font-size: 1.75rem;
+}
+
+body[data-font-size="small"] h2 {
+  font-size: 1.5rem;
+}
+
+body[data-font-size="medium"] {
+  font-size: 1rem;
+}
+
+body[data-font-size="medium"] h1 {
+  font-size: 2rem;
+}
+
+body[data-font-size="medium"] h2 {
+  font-size: 1.75rem;
+}
+
+body[data-font-size="large"] {
+  font-size: 1.125rem;
+}
+
+body[data-font-size="large"] h1 {
+  font-size: 2.25rem;
+}
+
+body[data-font-size="large"] h2 {
+  font-size: 2rem;
+}
+
+/* Transition effects for theme changes */
+body, .navbar, a, button, .menu-button {
+  transition: background-color 0.3s ease, color 0.3s ease;
+} 

@@ -1,9 +1,9 @@
 import { Character } from "../../types/Character";
 
-const createFileInFolder = async (input: string, fileName: string) => {
+const createFileInFolder = async (input: string, fileName: string, parentFolderId?: string) => {
     try {
-        // Step 1: Ensure the folder exists
-        const folderId = await ensureFolderExists("WordSmith");
+        // Step 1: Ensure the parent folder exists (use provided folder ID or create default)
+        const folderId = parentFolderId || await ensureFolderExists("WordSmith");
                 
         // Step 2: Create the file metadata
         const createResponse = await window.gapi.client.drive.files.create({
@@ -47,8 +47,35 @@ const createFileInFolder = async (input: string, fileName: string) => {
     }
 }
 
-const updateFileInFolder = async (input: string, fileName: string, fileId: string) => {
+const updateFileInFolder = async (input: string, fileName: string, fileId: string, parentFolderId?: string) => {
     try {
+        // If parentFolderId is provided, move the file to that folder
+        if (parentFolderId) {
+            try {
+                // Get current parents
+                const fileMetadata = await window.gapi.client.drive.files.get({
+                    fileId: fileId,
+                    fields: 'parents'
+                });
+                
+                const parents = fileMetadata.result.parents;
+                
+                // Remove old parents and add new parent (only if it's different)
+                if (!parents.includes(parentFolderId)) {
+                    await window.gapi.client.drive.files.update({
+                        fileId: fileId,
+                        addParents: parentFolderId,
+                        removeParents: parents.join(','),
+                        fields: 'id, parents'
+                    });
+                    console.log("File moved to new folder:", parentFolderId);
+                }
+            } catch (moveError) {
+                console.warn("Could not move file to new folder:", moveError);
+                // Continue with update even if move fails
+            }
+        }
+        
         // Update the existing file metadata (e.g., title)
         const updateMetadataResponse = await window.gapi.client.drive.files.update({
             fileId: fileId,
@@ -176,15 +203,54 @@ const fetchDriveSpace = async () => {
 
 const handleFileSelect = async (fileId: string, setCharacter: (character: Character) => void) => {
     try {
+        console.log(`Fetching file content for ID: ${fileId}`);
         const fileContentResponse = await window.gapi.client.request({
             path: `/drive/v3/files/${fileId}`,
             params: {
                 alt: "media",
             },
         });
-        setCharacter(JSON.parse(fileContentResponse.body));
+        
+        console.log("File content received");
+        
+        try {
+            // Parse the JSON safely
+            const characterData = JSON.parse(fileContentResponse.body);
+            console.log("Character data parsed:", characterData);
+            
+            // Ensure the character has an ID set
+            if (!characterData.id) {
+                characterData.id = fileId;
+            }
+            
+            // Send the character data to the caller
+            setCharacter(characterData);
+        } catch (parseError) {
+            console.error("Error parsing character JSON:", parseError);
+            console.log("Invalid JSON content:", fileContentResponse.body);
+            // Return a default character if we can't parse the JSON
+            setCharacter({
+                id: fileId,
+                name: 'Error Loading Character',
+                species: '',
+                level: 1,
+                xp: 0,
+                words: ["", "", ""],
+                wordsNum: 3
+            } as Character);
+        }
     } catch (error) {
         console.error("Error fetching file content:", error);
+        // Notify the caller of the error
+        setCharacter({
+            id: fileId,
+            name: 'Error Loading Character',
+            species: '',
+            level: 1,
+            xp: 0,
+            words: ["", "", ""],
+            wordsNum: 3
+        } as Character);
     }
 };
 
@@ -249,4 +315,72 @@ const setupTokenClient = async (CLIENT_ID: string, SCOPES: string, setIsSignedIn
     return client;
 };
 
-export { createFileInFolder, updateFileInFolder, fetchFiles, fetchDriveSpace, handleFileSelect, handleSignoutClick, deleteFile };
+// Fetch files from a specific folder
+const fetchFilesFromFolder = async (folderId: string) => {
+    try {
+        console.log(`Fetching files from folder ${folderId}...`);
+        const response = await window.gapi.client.drive.files.list({
+            q: `'${folderId}' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed=false`,
+            fields: "*",
+            orderBy: "modifiedTime desc", // Sort by last edited time in descending order
+        });
+        console.log("Files fetched from folder response:", response);
+        const files = response.result.files.map((file : any) => ({
+            ...file,
+            name: file.name.replace(/\.txt$/, '') // Remove .txt extension
+        }));
+        console.log("Files fetched from folder:", files);
+        return files; // Return the fetched files
+    } catch (error) {
+        console.error(`Error fetching files from folder ${folderId}:`, error);
+        throw error;
+    }
+};
+
+// Create a misc folder inside the main app folder
+const ensureMiscFolderExists = async () => {
+    try {
+        // First ensure the main app folder exists
+        const mainFolderId = await ensureFolderExists("WordSmith");
+        
+        // Now check if the misc folder exists within the main folder
+        const response = await window.gapi.client.drive.files.list({
+            q: `name='misc' and mimeType='application/vnd.google-apps.folder' and '${mainFolderId}' in parents and trashed=false`,
+            fields: "files(id, name)",
+        });
+
+        const existingFolder = response.result.files?.[0];
+        if (existingFolder) {
+            console.log("Misc folder already exists:", existingFolder);
+            return existingFolder.id;
+        }
+
+        // Create the misc folder if it doesn't exist
+        const createResponse = await window.gapi.client.drive.files.create({
+            resource: {
+                name: "misc",
+                mimeType: "application/vnd.google-apps.folder",
+                parents: [mainFolderId]
+            },
+            fields: "id",
+        });
+
+        console.log("Misc folder created:", createResponse);
+        return createResponse.result.id;
+    } catch (error) {
+        console.error("Error checking or creating misc folder:", error);
+        throw error;
+    }
+};
+
+export { 
+    createFileInFolder, 
+    updateFileInFolder, 
+    fetchFiles, 
+    fetchFilesFromFolder,
+    fetchDriveSpace, 
+    handleFileSelect, 
+    handleSignoutClick, 
+    deleteFile,
+    ensureMiscFolderExists 
+};

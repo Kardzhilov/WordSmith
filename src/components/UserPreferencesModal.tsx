@@ -20,36 +20,66 @@ interface UserPreferencesModalProps {
 }
 
 const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOpen }) => {
-  const { preferences, setPreferences, savePreferences } = useContext(UserPreferencesContext);
+  const { 
+    preferences, 
+    setPreferences, 
+    savePreferences,
+    applyTheme,
+    applyFontSize 
+  } = useContext(UserPreferencesContext);
+  
   const [localPreferences, setLocalPreferences] = useState({ ...preferences });
+  const [hasInitialized, setHasInitialized] = useState(false);
 
+  // Initialize local preferences when the modal opens
   useEffect(() => {
-    if (open) {
+    if (open && !hasInitialized) {
       setLocalPreferences({ ...preferences });
+      setHasInitialized(true);
+    } else if (!open) {
+      setHasInitialized(false);
     }
-  }, [open, preferences]);
+  }, [open, preferences, hasInitialized]);
 
   const handleClose = () => {
+    // Revert to original preferences when closing without saving
+    applyTheme(preferences.theme);
+    applyFontSize(preferences.fontSize);
     setOpen(false);
   };
 
   const handleSave = async () => {
+    // First update the theme and font size
+    applyTheme(localPreferences.theme);
+    applyFontSize(localPreferences.fontSize);
+    
+    // Then set the preferences and save
     setPreferences(localPreferences);
     await savePreferences();
     setOpen(false);
   };
 
   const handleThemeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newTheme = event.target.value as 'light' | 'dark';
+    
+    // Apply theme in real-time for preview
+    applyTheme(newTheme);
+    
     setLocalPreferences({
       ...localPreferences,
-      theme: event.target.value as 'light' | 'dark'
+      theme: newTheme
     });
   };
 
   const handleFontSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newFontSize = event.target.value as 'small' | 'medium' | 'large';
+    
+    // Apply font size in real-time for preview
+    applyFontSize(newFontSize);
+    
     setLocalPreferences({
       ...localPreferences,
-      fontSize: event.target.value as 'small' | 'medium' | 'large'
+      fontSize: newFontSize
     });
   };
 
@@ -57,6 +87,21 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     setLocalPreferences({
       ...localPreferences,
       [event.target.name]: event.target.checked
+    });
+  };
+
+  const handleResetToDefaults = () => {
+    const defaultTheme = 'light';
+    const defaultFontSize = 'medium';
+    
+    // Apply defaults for preview
+    applyTheme(defaultTheme);
+    applyFontSize(defaultFontSize);
+    
+    setLocalPreferences({
+      ...localPreferences,
+      theme: defaultTheme,
+      fontSize: defaultFontSize
     });
   };
 
@@ -100,9 +145,37 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           </FormControl>
         </Box>
 
+        <Box className="preferences-section">
+          <FormControlLabel
+            control={
+              <Switch
+                checked={localPreferences.notificationsEnabled}
+                onChange={handleToggleChange}
+                name="notificationsEnabled"
+              />
+            }
+            label="Enable Notifications"
+          />
+
+          <FormControlLabel
+            control={
+              <Switch
+                checked={localPreferences.autoSave}
+                onChange={handleToggleChange}
+                name="autoSave"
+              />
+            }
+            label="Auto Save"
+          />
+        </Box>
+
         <Box className="button-container">
+          <Button onClick={handleResetToDefaults} color="secondary" variant="outlined">
+            Reset to Defaults
+          </Button>
+          <Box sx={{ flexGrow: 1 }} />
           <Button onClick={handleClose} color="secondary">Cancel</Button>
-          <Button onClick={handleSave} color="primary">Save</Button>
+          <Button onClick={handleSave} color="primary" variant="contained">Save</Button>
         </Box>
       </Box>
     </Modal>

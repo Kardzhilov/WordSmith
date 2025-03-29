@@ -25,7 +25,19 @@ const textFieldSx = {
 };
 
 const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordChange }) => {
-    const columns = Math.min(3, Math.ceil(character.words.length / 10)); // Adjust the number of columns based on the number of words
+    // Guard against undefined words array
+    if (!character.words) {
+        return (
+            <Box>
+                <Typography variant="h5">Words</Typography>
+                <Typography color="text.secondary">No words available</Typography>
+            </Box>
+        );
+    }
+
+    // Ensure words array exists and has elements
+    const words = Array.isArray(character.words) ? character.words : ["", "", ""];
+    const columns = Math.min(3, Math.ceil(words.length / 10)); // Adjust the number of columns based on the number of words
 
     return (
         <Box>
@@ -45,12 +57,12 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                     },
                 }}
             >
-                {character.words.map((word, index) => (
+                {words.map((word, index) => (
                     <Box key={index} mb={0.65}> {/* Adjust margin-bottom as needed */}
                         <TextField
                             sx={textFieldSx}
                             label={word ? "" : `Word ${index + 1}`} // Show label conditionally
-                            value={word}
+                            value={word || ""}
                             onChange={(e) => handleWordChange(index, e.target.value)}
                             variant="outlined"
                             fullWidth
