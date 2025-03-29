@@ -1,6 +1,6 @@
 import React from 'react';
-import { Character, LevelStatKeys } from '../../types/Character';
-import { Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Character, CharacterModifiers } from '../../types/Character';
+import { Table, TableBody, TableCell, TableRow, TextField } from '@mui/material';
 
 type CharacterModifiersProps = {
     character: Character;
@@ -10,7 +10,7 @@ type CharacterModifiersProps = {
 const CharacterModifiersBase: React.FC<CharacterModifiersProps> = ({ character, setCharacter }) => {
     const handleModifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        const fieldName = name.split('.')[1] as keyof Character['modifiers'];
+        const fieldName = name.split('.')[1] as keyof CharacterModifiers;
         setCharacter(prevCharacter => {
             const updatedCharacter = {
                 ...prevCharacter,
@@ -33,14 +33,14 @@ const CharacterModifiersBase: React.FC<CharacterModifiersProps> = ({ character, 
         });
     };
 
-    const renderFieldWithModifier = (label: string, fieldName: keyof Character['modifiers']) => (
+    const renderFieldWithModifier = (label: string, fieldName: string) => (
         <TableRow key={fieldName}>
             <TableCell>{label}</TableCell>
             <TableCell>
                 <TextField
                     type="number"
                     name={`modifiers.${fieldName}`}
-                    value={character.modifiers?.[fieldName] || 0}
+                    value={character.modifiers?.[fieldName as keyof CharacterModifiers] || 0}
                     onChange={handleModifierChange}
                     placeholder={`${label} Modifier`}
                     variant="outlined"

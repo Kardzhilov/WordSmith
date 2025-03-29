@@ -1,5 +1,27 @@
 import { Item } from './Item';
 import { Weapon } from './Weapon';
+import { SpecialCombatAbility } from './SpecialCombatAbility';
+
+// Define the modifier type separately for clarity
+export interface CharacterModifiers {
+    maxHealth?: number;
+    defense?: number;
+    regenerationRate?: number;
+    maxStamina?: number;
+    speed?: number;
+    wordsNum?: number;
+    numSpecialAbilities?: number;
+    levelStats?: {
+        growth?: { amount?: number; cost?: number };
+        growthGainedAsBonus?: { amount?: number; cost?: number };
+        growthGain?: { amount?: number; cost?: number };
+        health?: { cost?: number; amount?: number };
+        stamina?: { cost?: number; amount?: number };
+        regeneration?: { cost?: number; amount?: number };
+        speed?: { cost?: number; amount?: number };
+        defense?: { cost?: number; amount?: number };
+    };
+}
 
 export interface Character {
     id?: string; // Add the id property
@@ -21,29 +43,13 @@ export interface Character {
     favAbility: boolean;
     interjections: number;
     inventory?: Item[];
+    specialCombatAbilities?: SpecialCombatAbility[]; // Add special combat abilities
     notes?: {
         appearance?: string;
         backstory?: string;
         other?: string;
     };
-    modifiers?: {
-        maxHealth?: number;
-        defense?: number;
-        regenerationRate?: number;
-        maxStamina?: number;
-        speed?: number;
-        wordsNum?: number;
-        levelStats?: {
-            growth?: { amount?: number };
-            growthGainedAsBonus?: { amount?: number };
-            growthGain?: { amount?: number };
-            health?: { cost?: number; amount?: number };
-            stamina?: { cost?: number; amount?: number };
-            regeneration?: { cost?: number; amount?: number };
-            speed?: { cost?: number; amount?: number };
-            defense?: { cost?: number; amount?: number };
-        };
-    };
+    modifiers?: CharacterModifiers;
     proficientWeapons?: Weapon[];
     vitalityChecks: { passed: boolean }[];
 }

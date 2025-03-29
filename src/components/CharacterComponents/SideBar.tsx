@@ -19,6 +19,7 @@ import {
 import CharacterModifiersBase from './CharacterModifiersBase.tsx';
 import CharacterModifiersWords from './CharacterModifiersWords.tsx';
 import CharacterModifiersGrowth from './CharacterModifiersGrowth.tsx';
+import CharacterModifiersOther from './CharacterModifiersOther.tsx';
 import { Character } from '../../types/Character.ts';
 import { deleteFile } from '../../logic/utils/gapiUtils';
 import { useNavigate } from 'react-router-dom';
@@ -215,6 +216,17 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
                         </AccordionSummary>
                         <AccordionDetails>
                             <CharacterModifiersWords
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                    <Accordion sx={AccordionSx}>
+                        <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                            Modify Other
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <CharacterModifiersOther
                                 character={character}
                                 setCharacter={setCharacter}
                             />

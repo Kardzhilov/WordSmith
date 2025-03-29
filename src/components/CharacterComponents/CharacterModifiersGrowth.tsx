@@ -1,5 +1,5 @@
 import React from 'react';
-import { Character, LevelStatKeys } from '../../types/Character';
+import { Character, LevelStatKeys, CharacterModifiers } from '../../types/Character';
 import { Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import speciesData from '../../data/speciesStartStats.json';
 
@@ -12,7 +12,8 @@ const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character
 
     const handleLevelModifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        const [modifiersKey, levelStatsKey, fieldName, subField] = name.split('.') as [string, string, keyof Character['modifiers']['levelStats'], string];
+        const [modifiersKey, levelStatsKey, fieldName, subField] = name.split('.') as [string, string, LevelStatKeys, string];
+        
         setCharacter(prevCharacter => {
             if (modifiersKey === 'modifiers' && levelStatsKey === 'levelStats') {
                 const updatedCharacter = {
@@ -82,7 +83,7 @@ const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character
         );
     };
 
-    const renderLevelStatFieldWithModifier = (label: string, fieldName: keyof Character['modifiers']['levelStats']) => (
+    const renderLevelStatFieldWithModifier = (label: string, fieldName: LevelStatKeys) => (
         <TableRow key={fieldName}>
             <TableCell sx={{ width: '30%' }}>{label}</TableCell>
             <TableCell sx={{ width: '70%' }}>

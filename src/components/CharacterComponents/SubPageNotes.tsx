@@ -10,7 +10,7 @@ interface SubPageNotesProps {
 }
 
 const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) => {
-    const debounceTimeout = useRef<number | null>(null);
+    const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
     const [editMode, setEditMode] = useState<{ [key: string]: boolean }>({
         appearance: false,
         backstory: false,

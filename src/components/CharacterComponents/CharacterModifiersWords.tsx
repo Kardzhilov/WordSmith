@@ -33,14 +33,14 @@ const CharacterModifiersWords: React.FC<CharacterModifiersWordsProps> = ({ chara
         });
     };
 
-    const renderFieldWithModifier = (label: string, fieldName: keyof Character['modifiers']) => (
+    const renderFieldWithModifier = (label: string, fieldName: string) => (
         <TableRow key={fieldName}>
             <TableCell>{label}</TableCell>
             <TableCell>
                 <TextField
                     type="number"
                     name={`modifiers.${fieldName}`}
-                    value={character.modifiers?.[fieldName] || 0}
+                    value={character.modifiers?.[fieldName as keyof typeof character.modifiers] || 0}
                     onChange={handleModifierChange}
                     placeholder={`${label} Modifier`}
                     variant="outlined"

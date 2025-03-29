@@ -1,0 +1,196 @@
+{
+  "id": "movement",
+  "name": "Movement Abilities",
+  "description": "Options for movement-based special combat abilities",
+  "options": [
+    {
+      "id": "movement_type_run",
+      "name": "Run",
+      "description": "Basic movement by running",
+      "type": "movement",
+      "subType": "movement_type",
+      "value": "Run",
+      "cost": 0
+    },
+    {
+      "id": "movement_type_fly",
+      "name": "Fly",
+      "description": "Move through the air by flying",
+      "type": "movement",
+      "subType": "movement_type",
+      "value": "Fly",
+      "cost": 4
+    },
+    {
+      "id": "movement_type_teleport",
+      "name": "Teleport",
+      "description": "Instantly teleport to the target location",
+      "type": "movement",
+      "subType": "movement_type",
+      "value": "Teleport",
+      "cost": 8
+    },
+    {
+      "id": "movement_type_interdimensional",
+      "name": "Interdimensional",
+      "description": "Travel between dimensions or to any known location",
+      "type": "movement",
+      "subType": "movement_type",
+      "value": "Interdimensional",
+      "cost": 30
+    },
+    {
+      "id": "movement_range_10m",
+      "name": "10m Range",
+      "description": "Can move up to 10m",
+      "type": "movement",
+      "subType": "range",
+      "value": "10m",
+      "cost": 0
+    },
+    {
+      "id": "movement_range_25m",
+      "name": "25m Range",
+      "description": "Can move up to 25m",
+      "type": "movement",
+      "subType": "range",
+      "value": "25m",
+      "cost": 2
+    },
+    {
+      "id": "movement_range_50m",
+      "name": "50m Range",
+      "description": "Can move up to 50m",
+      "type": "movement",
+      "subType": "range",
+      "value": "50m",
+      "cost": 4
+    },
+    {
+      "id": "movement_range_60m",
+      "name": "60m Range",
+      "description": "Can move up to 60m",
+      "type": "movement",
+      "subType": "range",
+      "value": "60m",
+      "cost": 6
+    },
+    {
+      "id": "movement_range_200m",
+      "name": "200m Range",
+      "description": "Can move up to 200m",
+      "type": "movement",
+      "subType": "range",
+      "value": "200m",
+      "cost": 8
+    },
+    {
+      "id": "movement_range_500m",
+      "name": "500m Range",
+      "description": "Can move up to 500m",
+      "type": "movement",
+      "subType": "range",
+      "value": "500m",
+      "cost": 10
+    },
+    {
+      "id": "movement_range_any",
+      "name": "Any Known Location",
+      "description": "Can move to any known location",
+      "type": "movement",
+      "subType": "range",
+      "value": "Any known",
+      "cost": 30
+    },
+    {
+      "id": "movement_target_self",
+      "name": "Self",
+      "description": "Only affects the user",
+      "type": "movement",
+      "subType": "target",
+      "value": "Self",
+      "cost": 0
+    },
+    {
+      "id": "movement_target_single",
+      "name": "Single Target",
+      "description": "Affects one target",
+      "type": "movement",
+      "subType": "target",
+      "value": "Single Target",
+      "cost": 0
+    },
+    {
+      "id": "movement_target_plus1",
+      "name": "Self +1 Close-by",
+      "description": "Affects self and one nearby target",
+      "type": "movement",
+      "subType": "target",
+      "value": "Self +1",
+      "cost": 1
+    },
+    {
+      "id": "movement_target_plus3",
+      "name": "Self +3",
+      "description": "Affects self and three additional targets",
+      "type": "movement",
+      "subType": "target",
+      "value": "Self +3",
+      "cost": 3
+    },
+    {
+      "id": "movement_target_3friendly",
+      "name": "3 Friendly Targets",
+      "description": "Affects three friendly targets",
+      "type": "movement",
+      "subType": "target",
+      "value": "3 Friendly",
+      "cost": 5
+    },
+    {
+      "id": "movement_target_6friendly",
+      "name": "6 Friendly Targets",
+      "description": "Affects six friendly targets",
+      "type": "movement",
+      "subType": "target",
+      "value": "6 Friendly",
+      "cost": 8
+    },
+    {
+      "id": "movement_target_10friendly",
+      "name": "10 Friendly Targets",
+      "description": "Affects ten friendly targets",
+      "type": "movement",
+      "subType": "target",
+      "value": "10 Friendly",
+      "cost": 10
+    },
+    {
+      "id": "movement_target_500",
+      "name": "Up to 500 Targets",
+      "description": "Can affect up to 500 targets",
+      "type": "movement",
+      "subType": "target",
+      "value": "Up to 500",
+      "cost": 30
+    },
+    {
+      "id": "movement_extra_repeat2",
+      "name": "Repeat 2 Times",
+      "description": "Can repeat the movement up to 2 times",
+      "type": "movement",
+      "subType": "extra",
+      "value": "Repeats up to 2 times",
+      "cost": 4
+    },
+    {
+      "id": "movement_extra_repeat4",
+      "name": "Repeat 4 Times",
+      "description": "Can repeat the movement up to 4 times",
+      "type": "movement",
+      "subType": "extra",
+      "value": "Repeats up to 4 times",
+      "cost": 8
+    }
+  ]
+} 
