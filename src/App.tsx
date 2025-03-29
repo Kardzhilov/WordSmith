@@ -8,6 +8,7 @@ import NavBar from './components/common/NavBar';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
+import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
 import { Box, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
 
 const myMainColor = '#4a148c';
@@ -73,22 +74,24 @@ const theme = createTheme({
 const App = () => {
   return (
     <AuthContextProvider>
-      <ActiveCharacterProvider>
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
-            <Router>
-              <NavBar />
-              <Box className='frame' id='frame'>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/rules/*" element={<RulesPage />} />
-                <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
-              </Routes>
-              </Box>  
-            </Router>
-        </ThemeProvider>
-      </ActiveCharacterProvider>
+      <UserPreferencesProvider>
+        <ActiveCharacterProvider>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+              <Router>
+                <NavBar />
+                <Box className='frame' id='frame'>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/rules/*" element={<RulesPage />} />
+                  <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
+                </Routes>
+                </Box>  
+              </Router>
+          </ThemeProvider>
+        </ActiveCharacterProvider>
+      </UserPreferencesProvider>
     </AuthContextProvider>
   );
 }

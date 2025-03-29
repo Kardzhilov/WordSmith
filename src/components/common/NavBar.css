@@ -9,7 +9,7 @@
   /* padding: 1rem; */
   background-color: #333;
   color: white;
-  z-index: 1000; /* Ensure the navbar is above other content */
+  z-index: 1200 !important; /* Ensure the navbar is above other content */
   overflow: visible; /* Allow dropdown to extend past the navbar */
   box-sizing: border-box; /* Ensure padding is included in the width */
 }
@@ -18,26 +18,22 @@
   color: white;
   text-decoration: none;
   font-size: 1.5rem;
-  overflow: visible; /* Allow dropdown to extend past the navbar */
 }
 
 .navbar-links {
   display: flex;
   align-items: center;
-  overflow: visible; /* Allow dropdown to extend past the navbar */
 }
 
 .navbar-links a {
   margin: 0 1rem;
   color: white;
   text-decoration: none;
-  overflow: visible; /* Allow dropdown to extend past the navbar */
 }
 
 .navbar-links a.active {
   font-weight: bold;
   text-decoration: underline;
-  overflow: visible; /* Allow dropdown to extend past the navbar */
 }
 
 .navbar-menu {
@@ -45,44 +41,66 @@
   font-size: 1.5rem;
   margin-left: auto; /* Pushes the menu button to the right */
   margin-right: 1em; /* Pushes the menu button to the right */
-  overflow: visible; /* Allow dropdown to extend past the navbar */
+}
+
+/* Menu button styles */
+.menu-button {
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+
+.menu-button:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 50% !important;
+}
+
+/* Ensure the ripple effect is also circular */
+.menu-button .MuiTouchRipple-root {
+  border-radius: 50% !important;
+  overflow: hidden !important;
+}
+
+/* The old styles below may be redundant now */
+.navbar button[edge="end"] {
+  border-radius: 50%;
+}
+
+.navbar button[edge="end"]:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
 }
 
 .navbar-dropdown {
-  position: fixed;
+  position: fixed !important;
   right: 1rem;
-  top: 3.5rem;
-  background-color: #333;
-  padding: 1rem;
-  border: 1px solid #444;
+  top: 64px !important;
+  background-color: white;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+  border-radius: 4px;
   display: flex;
-  flex-direction: column; /* Make buttons appear under each other */
-  z-index: 90045; /* Ensure the dropdown is above other content */
-  overflow: visible; /* Ensure dropdown content is visible */
+  flex-direction: column;
+  z-index: 10000 !important; /* Extremely high z-index to ensure it's above everything */
+  min-width: 180px;
+  overflow: hidden;
 }
 
-.navbar-dropdown button {
-  display: block;
-  color: white; /* Font color */
-  background-color: #444; /* Background color */
-  border: none;
-  padding: 0.5rem 1rem;
-  margin-bottom: 0.5rem; /* Space between buttons */
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.3s;
-  overflow: visible; /* Allow dropdown to extend past the navbar */
-}
-
-.navbar-dropdown button:hover {
-  background-color: #555; /* Background color on hover */
-  overflow: visible; /* Allow dropdown to extend past the navbar */
-}
-
-.navbar-dropdown a {
-  display: block;
-  color: white;
+.navbar-dropdown a, .navbar-dropdown a:visited {
+  color: rgba(0, 0, 0, 0.87);
   text-decoration: none;
-  margin-bottom: 0.5rem;
-  overflow: visible; /* Allow dropdown to extend past the navbar */
+}
+
+/* Style MenuItem components */
+.navbar-dropdown li {
+  padding: 8px 16px;
+  color: rgba(0, 0, 0, 0.87);
+  font-size: 0.875rem;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.2s;
+}
+
+.navbar-dropdown li:hover {
+  background-color: rgba(0, 0, 0, 0.04);
 }
