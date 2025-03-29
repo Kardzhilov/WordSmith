@@ -78,6 +78,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const {isSignedIn} = useContext(AuthContext);
     const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
 
+    // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
         // Create a fresh copy of defaultCharacter to avoid reference issues
         const freshDefaultCharacter = JSON.parse(JSON.stringify(defaultCharacter));
@@ -85,6 +86,15 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         setSelectedFileId('');
         // Set flag to prevent auto-loading
         setIsCreatingNewCharacter(true);
+    };
+    
+    // Used for login reset, doesn't prevent auto-loading
+    const resetCharacter = () => {
+        // Create a fresh copy of defaultCharacter to avoid reference issues
+        const freshDefaultCharacter = JSON.parse(JSON.stringify(defaultCharacter));
+        setCharacter(freshDefaultCharacter);
+        setSelectedFileId('');
+        // Don't set isCreatingNewCharacter to true here
     };
 
     // Function to safely set character data
@@ -129,7 +139,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     useEffect(() => {
         if (!isSignedIn) {
             console.log("User not signed in, resetting to default character");
-            setCharacterToDefault();
+            resetCharacter(); // Use resetCharacter instead of setCharacterToDefault
             return;
         }
 
