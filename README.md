@@ -1,6 +1,6 @@
-# React + TypeScript + Vite
+# WordSmith
 
-Run with 'npm run dev'
+Run with 'npm run dev -- --host 0.0.0.0'
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
@@ -22,14 +22,6 @@ To set up your environment:
 3. The application will automatically load both files when running
 
 The Vite configuration is set up to merge these files, so environment variables from both sources will be available in your app.
-
-## Running Docsify
-
-To serve the Docsify documentation, run the following command:
-
-```sh
-docsify serve docs
-```
 
 ## Expanding the ESLint configuration
 

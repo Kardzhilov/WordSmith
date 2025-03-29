@@ -104,24 +104,26 @@ const LoginPage = () => {
         </button>
 
         <Tooltip title="Not implemented yet">
-          <button 
-            type="button" 
-            className="gsi-material-button microsoft-button"
-            disabled
-          >
-            <div className="gsi-material-button-state"></div>
-            <div className="gsi-material-button-content-wrapper">
-              <div className="gsi-material-button-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 21 21">
-                  <rect x="1" y="1" width="9" height="9" fill="#f25022" />
-                  <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
-                  <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
-                  <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
-                </svg>
+          <span>
+            <button 
+              type="button" 
+              className="gsi-material-button microsoft-button"
+              disabled
+            >
+              <div className="gsi-material-button-state"></div>
+              <div className="gsi-material-button-content-wrapper">
+                <div className="gsi-material-button-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 21 21">
+                    <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                    <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                    <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+                  </svg>
+                </div>
+                <span className="gsi-material-button-contents">Sign in with Microsoft</span>
               </div>
-              <span className="gsi-material-button-contents">Sign in with Microsoft</span>
-            </div>
-          </button>
+            </button>
+          </span>
         </Tooltip>
       </Box>
     </Box>
