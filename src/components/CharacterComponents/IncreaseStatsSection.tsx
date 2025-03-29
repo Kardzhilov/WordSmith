@@ -143,7 +143,7 @@ const IncreaseStatsSection = ({
                         onClick={() => handleSpend(stat)}
                         disabled={!canAfford}
                         variant="contained"
-                        color={canAfford ? "primary" : "default"}
+                        color={canAfford ? "primary" : "inherit"}
                     >
                         {totalCost} Growth
                     </Button>
