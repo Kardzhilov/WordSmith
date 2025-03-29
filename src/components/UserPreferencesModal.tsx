@@ -145,30 +145,6 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           </FormControl>
         </Box>
 
-        <Box className="preferences-section">
-          <FormControlLabel
-            control={
-              <Switch
-                checked={localPreferences.notificationsEnabled}
-                onChange={handleToggleChange}
-                name="notificationsEnabled"
-              />
-            }
-            label="Enable Notifications"
-          />
-
-          <FormControlLabel
-            control={
-              <Switch
-                checked={localPreferences.autoSave}
-                onChange={handleToggleChange}
-                name="autoSave"
-              />
-            }
-            label="Auto Save"
-          />
-        </Box>
-
         <Box className="button-container">
           <Button onClick={handleResetToDefaults} color="secondary" variant="outlined">
             Reset to Defaults

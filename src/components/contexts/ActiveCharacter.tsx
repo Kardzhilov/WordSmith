@@ -58,13 +58,17 @@ export const ActiveCharacterContext = createContext<{
     setSelectedFileId: React.Dispatch<React.SetStateAction<string>>;
     setCharacterToDefault: () => void;
     isLoading: boolean;
+    isCreatingNewCharacter: boolean;
+    setIsCreatingNewCharacter: React.Dispatch<React.SetStateAction<boolean>>;
 }>({
     character: defaultCharacter,
     setCharacter: () => {},
     selectedFileId: '',
     setSelectedFileId: () => {},
     setCharacterToDefault: () => {},
-    isLoading: false
+    isLoading: false,
+    isCreatingNewCharacter: false,
+    setIsCreatingNewCharacter: () => {}
 });
 
 export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -72,10 +76,15 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const [selectedFileId, setSelectedFileId] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const {isSignedIn} = useContext(AuthContext);
+    const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
 
     const setCharacterToDefault = () => {
-        setCharacter(defaultCharacter);
+        // Create a fresh copy of defaultCharacter to avoid reference issues
+        const freshDefaultCharacter = JSON.parse(JSON.stringify(defaultCharacter));
+        setCharacter(freshDefaultCharacter);
         setSelectedFileId('');
+        // Set flag to prevent auto-loading
+        setIsCreatingNewCharacter(true);
     };
 
     // Function to safely set character data
@@ -129,6 +138,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             return;
         }
 
+        // Don't try to load a character if we're creating a new one
+        if (isCreatingNewCharacter) {
+            console.log("Creating new character, skipping auto-load");
+            return;
+        }
+
         if (selectedFileId === '') {
             console.log("Attempting to load character from Google Drive...");
             setIsLoading(true);
@@ -164,7 +179,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 setIsLoading(false);
             });
         }
-    }, [isSignedIn, selectedFileId, isLoading]);
+    }, [isSignedIn, selectedFileId, isLoading, isCreatingNewCharacter]);
 
     return (
         <ActiveCharacterContext.Provider value={{ 
@@ -173,7 +188,9 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             selectedFileId, 
             setSelectedFileId, 
             setCharacterToDefault,
-            isLoading 
+            isLoading,
+            isCreatingNewCharacter,
+            setIsCreatingNewCharacter
         }}>
             {children}
         </ActiveCharacterContext.Provider>

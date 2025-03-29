@@ -20,6 +20,7 @@ const NavBar = () => {
   const navbarRef = useRef<HTMLDivElement>(null);
 
   const handleNewCharacter = () => {
+    console.log("Creating new character - resetting to default");
     setCharacterToDefault();
     nav('/characters');
   }

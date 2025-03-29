@@ -43,7 +43,7 @@ const stringProps = ['name', 'species'] as const;
 type StringPropKey = typeof stringProps[number];
 
 const CharacterPage = () => {
-    const { character, setCharacter, selectedFileId, setSelectedFileId, isLoading } = useContext(ActiveCharacterContext);
+    const { character, setCharacter, selectedFileId, setSelectedFileId, isLoading, isCreatingNewCharacter, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
     const [isSaving, setIsSaving] = useState(false);
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
     
@@ -215,6 +215,11 @@ const CharacterPage = () => {
                     type: 'success',
                     text: 'New character created!'
                 });
+            }
+            
+            // After successful save, we're no longer creating a new character
+            if (isCreatingNewCharacter) {
+                setIsCreatingNewCharacter(false);
             }
         } catch (error) {
             console.error("Error saving character:", error);
