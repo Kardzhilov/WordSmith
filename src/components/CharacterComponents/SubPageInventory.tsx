@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { Character } from '../../types/Character';
 import { Item } from '../../types/Item';
 import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal } from '@mui/material';
 import { FaTrash, FaExpandAlt } from 'react-icons/fa';
+import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 
 interface SubPageInventoryProps {
     character: Character;
@@ -16,25 +17,31 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [itemsToDelete, setItemsToDelete] = useState<number[]>([]);
     const [multiDeleteMode, setMultiDeleteMode] = useState(false);
-    const debounceTimeout = useRef<number | null>(null);
+    const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+    const { saveCharacter } = useContext(ActiveCharacterContext);
 
     const handleChange = (index: number, field: keyof Item, value: string | number | boolean) => {
         const updatedInventory = [...inventory];
         updatedInventory[index] = { ...updatedInventory[index], [field]: value };
         setInventory(updatedInventory);
-        debounceSaveInventory(updatedInventory);
+        
+        // Prioritize name and description changes for immediate saves
+        const isPriorityField = field === 'name' || field === 'description';
+        debounceSaveInventory(updatedInventory, isPriorityField);
     };
 
     const addItem = () => {
         const newIndex = inventory.length;
-        setInventory([...inventory, { name: '', count: 1, carrying: false }]);
+        const updatedInventory = [...inventory, { name: '', count: 1, carrying: false }];
+        setInventory(updatedInventory);
         setExpanded(newIndex);
+        debounceSaveInventory(updatedInventory, true);
     };
 
     const removeItem = (indexes: number | number[]) => {
         const updatedInventory = inventory.filter((_, i) => !Array.isArray(indexes) ? i !== indexes : !indexes.includes(i));
         setInventory(updatedInventory);
-        debounceSaveInventory(updatedInventory);
+        debounceSaveInventory(updatedInventory, true);
     };
 
     const confirmRemoveItems = () => {
@@ -54,16 +61,28 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     const saveInventory = (updatedInventory: Item[]) => {
-        setCharacter({ ...character, inventory: updatedInventory });
+        // Update the character with the new inventory
+        const updatedCharacter = { ...character, inventory: updatedInventory };
+        setCharacter(updatedCharacter);
+        
+        // Trigger a save to persist changes
+        if (saveCharacter) {
+            console.log("Saving inventory changes...");
+            saveCharacter();
+        }
     };
 
-    const debounceSaveInventory = (updatedInventory: Item[]) => {
+    const debounceSaveInventory = (updatedInventory: Item[], isPriority: boolean = false) => {
         if (debounceTimeout.current) {
             clearTimeout(debounceTimeout.current);
         }
+        
+        // Use a shorter debounce time for name and description changes
+        const debounceTime = isPriority ? 1000 : 2000;
+        
         debounceTimeout.current = setTimeout(() => {
             saveInventory(updatedInventory);
-        }, 2000); // Adjust the delay as needed
+        }, debounceTime) as unknown as NodeJS.Timeout;
     };
 
     useEffect(() => {

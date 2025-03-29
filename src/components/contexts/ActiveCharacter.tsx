@@ -2,7 +2,7 @@ import React, { createContext, useState, ReactNode, useContext, useEffect } from
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
-import { fetchFiles, handleFileSelect } from '../../logic/utils/gapiUtils';
+import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder } from '../../logic/utils/gapiUtils';
 
 const defaultCharacter: Character = {
     id: '',
@@ -60,6 +60,7 @@ export const ActiveCharacterContext = createContext<{
     isLoading: boolean;
     isCreatingNewCharacter: boolean;
     setIsCreatingNewCharacter: React.Dispatch<React.SetStateAction<boolean>>;
+    saveCharacter: () => Promise<void>;
 }>({
     character: defaultCharacter,
     setCharacter: () => {},
@@ -68,7 +69,8 @@ export const ActiveCharacterContext = createContext<{
     setCharacterToDefault: () => {},
     isLoading: false,
     isCreatingNewCharacter: false,
-    setIsCreatingNewCharacter: () => {}
+    setIsCreatingNewCharacter: () => {},
+    saveCharacter: async () => {}
 });
 
 export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -77,6 +79,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const {isSignedIn} = useContext(AuthContext);
     const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
+    const [isSaving, setIsSaving] = useState<boolean>(false);
 
     // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
@@ -209,6 +212,69 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         }
     }, [isSignedIn, selectedFileId, isLoading, isCreatingNewCharacter]);
 
+    // Save character function
+    const saveCharacter = async () => {
+        // Don't save if character is not properly initialized
+        if (!character.species || character.species === '') {
+            console.warn("Cannot save: character species is not set");
+            return Promise.reject(new Error("Character species not set"));
+        }
+
+        // Don't continue if we're already saving
+        if (isSaving) {
+            console.log("Already saving, skipping duplicate save request");
+            return Promise.resolve();
+        }
+
+        setIsSaving(true);
+        try {
+            // Create a deep copy of the character for saving
+            const characterToSave = JSON.parse(JSON.stringify(character));
+            
+            const characterData = JSON.stringify(characterToSave);
+            
+            if (selectedFileId && selectedFileId !== '-1') {
+                console.log("Updating existing file:", selectedFileId);
+                await updateFileInFolder(characterData, characterToSave.name || "unnamed_character", selectedFileId);
+                console.log("Character saved successfully!");
+            } else {
+                console.log("Creating new file");
+                setSelectedFileId('-1'); // Temporary ID
+                
+                try {
+                    const fileId = await createFileInFolder(characterData, characterToSave.name || "unnamed_character");
+                    console.log("New file created with ID:", fileId);
+                    
+                    // Only update the ID, not any actual character data
+                    setSelectedFileId(fileId);
+                    
+                    // If we're creating a new character, only update the ID
+                    if (character.id !== fileId) {
+                        setCharacter(prev => ({
+                            ...prev,
+                            id: fileId
+                        }));
+                    }
+                    
+                    if (isCreatingNewCharacter) {
+                        setIsCreatingNewCharacter(false);
+                    }
+                } catch (error) {
+                    console.error("Error creating file:", error);
+                    setSelectedFileId('');
+                    throw error;
+                }
+            }
+            
+            return Promise.resolve();
+        } catch (error) {
+            console.error("Error saving character:", error);
+            return Promise.reject(error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     return (
         <ActiveCharacterContext.Provider value={{ 
             character, 
@@ -218,7 +284,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             setCharacterToDefault,
             isLoading,
             isCreatingNewCharacter,
-            setIsCreatingNewCharacter
+            setIsCreatingNewCharacter,
+            saveCharacter
         }}>
             {children}
         </ActiveCharacterContext.Provider>
