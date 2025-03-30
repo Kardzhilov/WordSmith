@@ -43,6 +43,7 @@ export interface Character {
     favAbility: boolean;
     interjections: number;
     inventory?: Item[];
+    channelingStone?: string; // The color of the character's channeling stone
     specialCombatAbilities?: SpecialCombatAbility[]; // Add special combat abilities
     notes?: {
         appearance?: string;

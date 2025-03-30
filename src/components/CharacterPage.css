@@ -142,3 +142,16 @@ margin: 0 auto;
     gap: 0.5rem;
     margin-top: 0.5rem;
 }
+
+/* New style to ensure content doesn't extend under sidebar */
+.subpage-content {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 10px;
+}
+
+@media (max-width: 600px) {
+    .table-centered {
+        flex-direction: column;
+    }
+}

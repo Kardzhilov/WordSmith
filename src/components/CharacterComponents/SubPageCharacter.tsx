@@ -27,7 +27,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     const [showRadarChart, setShowRadarChart] = useState<boolean>(false);
 
     return (
-        <>
+        <div className="subpage-content">
             <div>
                 <TextField
                     type="number"
@@ -73,7 +73,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
             </div>
 
             {showIncreaseStats && <IncreaseStatsSection character={character} setCharacter={setCharacter} />}
-        </>
+        </div>
     );
 };
 

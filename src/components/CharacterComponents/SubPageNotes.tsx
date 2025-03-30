@@ -80,7 +80,11 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
     };
 
     return (
-        <Box sx={{ width: '70%' }}>
+        <Box sx={{ 
+            width: '100%', 
+            maxWidth: 'calc(100% - 20px)', 
+            mx: 'auto' 
+        }} className="subpage-content">
             <Accordion>
                 <AccordionSummary expandIcon={<FaExpandAlt />}>
                     Appearance

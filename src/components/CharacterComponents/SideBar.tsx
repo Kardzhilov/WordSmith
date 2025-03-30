@@ -27,19 +27,6 @@ import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 
 const side = "right"; // TODO: Make this a prop imported from user settings
 
-const style = {
-    position: 'absolute',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    [side]: '0', // Dynamically set the side
-    display: 'flex',
-    flexDirection: 'column', // Set flex direction to column
-    gap: '30px', // Initial gap between the buttons
-    overflowY: 'auto', // Enable vertical scrolling if needed
-    maxHeight: 'calc(100vh - 20px)', // Ensure the sidebar does not exceed the viewport height
-    padding: '40px 0', // Minimal buffer on the top and bottom
-};
-
 const buttonStyle = (isActive: boolean) => ({
     width: '60px',
     height: '60px',
@@ -52,6 +39,13 @@ const buttonStyle = (isActive: boolean) => ({
     zIndex: 10000, // Ensure the buttons are above the content
     '& svg': {
         fontSize: '3rem', // Set the scale of the icon
+    },
+    '@media (max-width: 600px)': {
+        width: '50px',
+        height: '50px',
+        '& svg': {
+            fontSize: '2.5rem',
+        },
     },
 });
 
@@ -135,18 +129,51 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
     const AccordionSx = { mt: 2, '&:last-child': { mb: 2 } };
 
     return (
-        <Box sx={style}>
+        <Box sx={{
+            position: 'fixed',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            [side]: '0',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '30px',
+            overflowY: 'auto',
+            maxHeight: 'calc(100vh - 40px)',
+            padding: '20px 0',
+            zIndex: 10000,
+            '&::-webkit-scrollbar': {
+                width: '6px',
+            },
+            '&::-webkit-scrollbar-thumb': {
+                backgroundColor: 'rgba(0,0,0,0.2)',
+                borderRadius: '3px',
+            },
+            '&::-webkit-scrollbar-track': {
+                backgroundColor: 'rgba(0,0,0,0.05)',
+            },
+            '@media (max-height: 600px)': {
+                gap: '15px',
+                maxHeight: 'calc(100vh - 20px)',
+                padding: '10px 0',
+            },
+            '@media (max-width: 768px)': {
+                [side]: '0',
+                '&::-webkit-scrollbar': {
+                    width: '4px',
+                },
+            },
+        }}>
             {/* Display save feedback */}
             {saveSuccess !== null && (
                 <Box sx={{
-                    position: 'absolute',
+                    position: 'fixed',
                     bottom: '10px',
                     [side]: '80px',
                     backgroundColor: saveSuccess ? 'success.main' : 'error.main',
                     color: 'white',
                     padding: '5px 10px',
                     borderRadius: '4px',
-                    zIndex: 1000,
+                    zIndex: 1001,
                 }}>
                     {saveSuccess ? 'Saved successfully!' : 'Save failed!'}
                 </Box>

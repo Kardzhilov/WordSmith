@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import { Character } from '../../types/Character';
 import { Item } from '../../types/Item';
-import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal } from '@mui/material';
-import { FaTrash, FaExpandAlt } from 'react-icons/fa';
+import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
+import { FaTrash, FaExpandAlt, FaGem } from 'react-icons/fa';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
+import channelingStones from '../../data/channelingStones.json';
+import { getStoneColorEmoji } from '../../utils/colorUtils';
 
 interface SubPageInventoryProps {
     character: Character;
@@ -19,6 +21,29 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     const [multiDeleteMode, setMultiDeleteMode] = useState(false);
     const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
     const { saveCharacter } = useContext(ActiveCharacterContext);
+
+    // Handle channeling stone selection
+    const handleChannelingStoneChange = (stoneColor: string) => {
+        const updatedCharacter = { ...character, channelingStone: stoneColor };
+        setCharacter(updatedCharacter);
+        
+        // Trigger a save to persist changes
+        if (saveCharacter) {
+            console.log("Saving channeling stone change...");
+            saveCharacter();
+        }
+    };
+
+    // Check if a stone is available based on character level
+    const isStoneAvailable = (stoneMinLevel: number) => {
+        return character.level >= stoneMinLevel;
+    };
+
+    // Get the channeling stone's modifier based on color
+    const getStoneModifier = (stoneColor: string) => {
+        const stone = channelingStones.stones.find(stone => stone.color === stoneColor);
+        return stone ? stone.modifier : 0;
+    };
 
     const handleChange = (index: number, field: keyof Item, value: string | number | boolean) => {
         const updatedInventory = [...inventory];
@@ -128,7 +153,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     const boxSx = {
-        width: '50%',
+        width: '100%',
+        maxWidth: '100%',
     };
 
     const modalStyle = {
@@ -144,7 +170,54 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     return (
-        <Box sx={boxSx}>
+        <Box sx={boxSx} className="subpage-content">
+            {/* Channeling Stone Section */}
+            <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
+                <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                    {character.channelingStone && character.channelingStone !== 'None' ? (
+                        <span style={{ marginRight: '8px', fontSize: '1.2rem' }}>
+                            {getStoneColorEmoji(character.channelingStone)}
+                        </span>
+                    ) : (
+                        <FaGem style={{ marginRight: '8px' }} />
+                    )}
+                    Channeling Stone
+                </Typography>
+                <Typography variant="body2" sx={{ mb: 2 }}>
+                    Channeling stones allow you to use special combat abilities and empower your words. Higher tier stones reduce stamina cost of abilities.
+                </Typography>
+                <FormControl fullWidth>
+                    <InputLabel id="channeling-stone-label">Stone Color</InputLabel>
+                    <Select
+                        labelId="channeling-stone-label"
+                        value={character.channelingStone || 'None'}
+                        onChange={(e) => handleChannelingStoneChange(e.target.value)}
+                        label="Stone Color"
+                    >
+                        {channelingStones.stones.map((stone) => (
+                            <MenuItem 
+                                key={stone.color} 
+                                value={stone.color}
+                                disabled={stone.color !== 'None' && !isStoneAvailable(stone.minLevel)}
+                                sx={{
+                                    fontWeight: stone.color === character.channelingStone ? 'bold' : 'normal'
+                                }}
+                            >
+                                {getStoneColorEmoji(stone.color)} {stone.color} 
+                                {stone.color !== 'None' && ` (Level ${stone.minLevel}+, Modifier: ${stone.modifier})`}
+                                {stone.color !== 'None' && !isStoneAvailable(stone.minLevel) && ' - Unavailable'}
+                                {stone.color !== 'None' && getStoneColorEmoji(stone.color)}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+                {character.channelingStone && character.channelingStone !== 'None' && (
+                    <Typography variant="body2" sx={{ mt: 1, fontStyle: 'italic' }}>
+                        Your {character.channelingStone} stone provides a modifier of {getStoneModifier(character.channelingStone)} to stamina costs.
+                    </Typography>
+                )}
+            </Paper>
+
             <Typography variant="h6">Total Weight: {calculateTotalWeight()} Kg</Typography>
             <Button onClick={addItem}>Add Item</Button>
             <Button onClick={toggleMultiDeleteMode}>

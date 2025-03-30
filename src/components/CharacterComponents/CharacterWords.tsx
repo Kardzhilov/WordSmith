@@ -1,6 +1,8 @@
 import React from 'react';
 import { Character } from '../../types/Character';
-import { TextField, Typography, Box } from '@mui/material';
+import { TextField, Typography, Box, Tooltip } from '@mui/material';
+import { FaInfoCircle } from 'react-icons/fa';
+import { getStoneColorEmoji } from '../../utils/colorUtils';
 
 type CharacterWordsProps = {
     character: Character;
@@ -25,6 +27,9 @@ const textFieldSx = {
 };
 
 const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordChange }) => {
+    // Check if the character has a channeling stone
+    const hasChannelingStone = character.channelingStone && character.channelingStone !== 'None';
+    
     // Guard against undefined words array
     if (!character.words) {
         return (
@@ -40,8 +45,25 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
     const columns = Math.min(3, Math.ceil(words.length / 10)); // Adjust the number of columns based on the number of words
 
     return (
-        <Box>
-            <Typography variant="h5">Words</Typography>
+        <Box sx={{ 
+            opacity: hasChannelingStone ? 1 : 0.5,
+            position: 'relative'
+        }}>
+            <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center' }}>
+                {hasChannelingStone && (
+                    <span style={{ marginRight: '8px', fontSize: '1.2rem' }}>
+                        {getStoneColorEmoji(character.channelingStone || 'None')}
+                    </span>
+                )}
+                Words
+                {!hasChannelingStone && (
+                    <Tooltip title="A channeling stone is required to use words. Select one in the Inventory tab.">
+                        <Box component="span" sx={{ display: 'inline-flex', ml: 1 }}>
+                            <FaInfoCircle />
+                        </Box>
+                    </Tooltip>
+                )}
+            </Typography>
             <Box
                 sx={{
                     display: 'grid',
@@ -66,10 +88,31 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                             onChange={(e) => handleWordChange(index, e.target.value)}
                             variant="outlined"
                             fullWidth
+                            disabled={!hasChannelingStone}
                         />
                     </Box>
                 ))}
             </Box>
+            {!hasChannelingStone && (
+                <Box sx={{ 
+                    position: 'absolute', 
+                    top: '50%', 
+                    left: '50%', 
+                    transform: 'translate(-50%, -50%)',
+                    backgroundColor: 'rgba(0,0,0,0.1)',
+                    p: 2,
+                    borderRadius: 2,
+                    textAlign: 'center',
+                    pointerEvents: 'none'
+                }}>
+                    <Typography variant="h6">
+                        Channeling Stone Required
+                    </Typography>
+                    <Typography variant="body2">
+                        Select a stone in the Inventory tab to activate words
+                    </Typography>
+                </Box>
+            )}
         </Box>
     );
 };

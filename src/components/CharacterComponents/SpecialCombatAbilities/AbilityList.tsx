@@ -12,6 +12,8 @@ interface AbilityListProps {
   onDeleteAbility: (abilityId: string) => void;
   onUseAbility: (abilityId: string) => void;
   onReorderAbilities: (sourceIndex: number, destinationIndex: number) => void;
+  stoneModifier?: number;
+  hasChannelingStone?: boolean;
 }
 
 const AbilityList: React.FC<AbilityListProps> = ({
@@ -22,7 +24,9 @@ const AbilityList: React.FC<AbilityListProps> = ({
   onEditAbility,
   onDeleteAbility,
   onUseAbility,
-  onReorderAbilities
+  onReorderAbilities,
+  stoneModifier = 0,
+  hasChannelingStone = false
 }) => {
   // State for expanded abilities
   const [expandedAbilities, setExpandedAbilities] = useState<Record<string, boolean>>({});
@@ -129,6 +133,8 @@ const AbilityList: React.FC<AbilityListProps> = ({
             onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => handleKeyDown(e, index)}
             onMoveUp={index > 0 ? () => onReorderAbilities(index, index - 1) : undefined}
             onMoveDown={index < abilities.length - 1 ? () => onReorderAbilities(index, index + 1) : undefined}
+            stoneModifier={stoneModifier}
+            hasChannelingStone={hasChannelingStone}
           />
         </Paper>
       ))}

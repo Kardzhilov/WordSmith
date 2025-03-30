@@ -87,7 +87,7 @@ const SubPageCombat = ({ character, finalStats, setCharacter }: SubPageCombatPro
     };
 
     return (
-        <Box sx={boxSx}>
+        <Box sx={boxSx} className="subpage-content">
             <Paper elevation={2} sx={{ p: 1, mb: 1 }}>
             <Typography variant="h6">Actions</Typography>
             <Box display="flex" justifyContent="center" alignItems="center" mb={2} position="relative">

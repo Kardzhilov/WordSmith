@@ -46,6 +46,8 @@ interface AbilityCardProps {
   onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
+  stoneModifier?: number;
+  hasChannelingStone?: boolean;
 }
 
 const AbilityCard: React.FC<AbilityCardProps> = ({
@@ -68,7 +70,9 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   onDrop,
   onKeyDown,
   onMoveUp,
-  onMoveDown
+  onMoveDown,
+  stoneModifier = 0,
+  hasChannelingStone = true
 }) => {
   // Generate summary for the ability
   const summaryText = generateAbilitySummary(ability);
@@ -78,7 +82,22 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   
   // Calculate hit modifier using the character level
   const hitModifier = getHitModifier(ability.componentIds || [], characterLevel);
-  
+
+  // Calculate modified stamina cost with channeling stone
+  const getModifiedCost = () => {
+    if (!hasChannelingStone) return ability.totalCost;
+    
+    // Black stone reduces cost by half
+    if (stoneModifier === 30) {
+      return Math.ceil(ability.totalCost / 2);
+    }
+    
+    // Other stones reduce cost by their modifier
+    return Math.max(1, ability.totalCost - stoneModifier);
+  };
+
+  const modifiedCost = getModifiedCost();
+
   return (
     <Box 
       draggable
@@ -148,7 +167,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             size="small"
             variant="contained" 
             color="primary" 
-            disabled={characterStamina < ability.totalCost || availableActions <= 0}
+            disabled={characterStamina < modifiedCost || availableActions <= 0}
             onClick={(e) => {
               e.stopPropagation();
               onUse();
@@ -313,7 +332,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           {/* Stats display */}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
             <Chip 
-              label={`Stamina Cost: ${ability.totalCost}`} 
+              label={`Stamina Cost: ${modifiedCost}`} 
               color="primary" 
               size="small" 
               variant="outlined"
@@ -325,7 +344,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               variant="outlined"
             />
             
-            {availableActions <= 0 || characterStamina < ability.totalCost ? (
+            {availableActions <= 0 || characterStamina < modifiedCost ? (
               <Typography variant="caption" color="error" sx={{ ml: 'auto', alignSelf: 'center' }}>
                 {availableActions <= 0 ? 'No actions left' : 'Not enough stamina'}
               </Typography>
@@ -341,7 +360,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           
           <Box sx={{ display: 'flex', mt: 1, gap: 0.5 }}>
             <Chip 
-              label={`Cost: ${ability.totalCost}`} 
+              label={`Cost: ${modifiedCost}`} 
               color="primary" 
               size="small" 
               variant="outlined"

@@ -177,9 +177,6 @@ const CharacterPage = () => {
         const newUiWords = [...uiWords];
         newUiWords[index] = value;
         
-        // Log for debugging
-        console.log(`Setting word ${index} to "${value}". UI Words array:`, newUiWords);
-        
         // Update UI words state
         setUiWords(newUiWords);
         
@@ -347,44 +344,51 @@ const CharacterPage = () => {
     return (
         <Paper elevation={0} sx={{mt: 'auto', height: 'calc(100vh - 64px)', overflow: 'auto', position: 'relative'}}>
             <SideBar character={character} setCharacter={setCharacter} setActivePage={setActivePage} activePage={activePage} />
-            <CharacterNameBar 
-                character={character} 
-                handleChange={handleChange} 
-            />
-            {activePage === 'character' && (
-                <SubPageCharacter
-                    character={character}
-                    finalStats={finalStats}
-                    handleChange={handleChange}
-                    setCharacter={setCharacter}
-                    handleWordChange={handleWordChange} 
+            <Box sx={{ 
+                marginRight: '100px', // Increased margin to account for sidebar width (60px) plus spacing
+                '@media (max-width: 600px)': {
+                    marginRight: '70px', // Adjust for smaller sidebar on small screens
+                }
+            }}>
+                <CharacterNameBar 
+                    character={character} 
+                    handleChange={handleChange} 
                 />
-            )}
-            {activePage === 'inventory' && (
-                <SubPageInventory
-                    character={character}
-                    setCharacter={setCharacter}
-                />
-            )}
-            {activePage === 'notes' && (
-                <SubPageNotes
-                    character={character}
-                    setCharacter={setCharacter}
-                />
-            )}
-            {activePage === 'combat' && (
-                <SubPageCombat
-                    character={character}
-                    finalStats={finalStats}
-                    setCharacter={setCharacter}
-                />
-            )}
-            {activePage === 'time' && (
-                <SubPageTime
-                    character={character}
-                    setCharacter={setCharacter}
-                />
-            )}
+                {activePage === 'character' && (
+                    <SubPageCharacter
+                        character={character}
+                        finalStats={finalStats}
+                        handleChange={handleChange}
+                        setCharacter={setCharacter}
+                        handleWordChange={handleWordChange} 
+                    />
+                )}
+                {activePage === 'inventory' && (
+                    <SubPageInventory
+                        character={character}
+                        setCharacter={setCharacter}
+                    />
+                )}
+                {activePage === 'notes' && (
+                    <SubPageNotes
+                        character={character}
+                        setCharacter={setCharacter}
+                    />
+                )}
+                {activePage === 'combat' && (
+                    <SubPageCombat
+                        character={character}
+                        finalStats={finalStats}
+                        setCharacter={setCharacter}
+                    />
+                )}
+                {activePage === 'time' && (
+                    <SubPageTime
+                        character={character}
+                        setCharacter={setCharacter}
+                    />
+                )}
+            </Box>
             
             {/* Small saving indicator (only visible when saving) */}
             {isSaving && (

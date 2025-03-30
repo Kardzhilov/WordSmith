@@ -30,7 +30,7 @@ const SubPageTime = ({ character, setCharacter }: SubPageTimeProps) => {
     };
 
     return (
-        <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" mt={2}>
+        <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" mt={2} className="subpage-content">
             <Typography variant="h6">Pass Time</Typography>
             <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} justifyContent="center" alignItems="center" gap={2} mt={2}>
                 <TextField
