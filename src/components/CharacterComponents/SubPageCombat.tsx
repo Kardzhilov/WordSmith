@@ -7,7 +7,7 @@ import actionCount from '../../data/combat/actionCount.json';
 import CharacterBasicActions from './CharacterBasicActions';
 import CharacterFreeActions from './CharacterFreeActions';
 import CharacterVitalityCheck from './CharacterVitalityCheck';
-import CharacterSpecialCombatAbilities from './CharacterSpecialCombatAbilities';
+import CharacterSpecialCombatAbilities from './SpecialCombatAbilities';
 
 interface SubPageCombatProps {
     character: Character;
@@ -16,50 +16,74 @@ interface SubPageCombatProps {
 }
 
 const SubPageCombat = ({ character, finalStats, setCharacter }: SubPageCombatProps) => {
+    const [temporaryModifiers, setTemporaryModifiers] = useState<{ defense?: number }>({});
     const [actions, setActions] = useState<number>(0);
     const [spentActions, setSpentActions] = useState<number>(0);
     const [usedFreeActions, setUsedFreeActions] = useState<Set<string>>(new Set());
-    const [startTurnStamina, setStartTurnStamina] = useState<number>(character.currentStamina);
-    const [temporaryModifiers, setTemporaryModifiers] = useState<{ defense?: number }>({});
     const [vitalityChecks, setVitalityChecks] = useState<{ passed: boolean }[]>(character.vitalityChecks || []);
-    const [vitalityPasses, setVitalityPasses] = useState<number>(0);
 
-    useEffect(() => {
-        const stamina = startTurnStamina;
-        let actionCountKey = Object.keys(actionCount.Actions.Stamina).find(key => {
-            const range = actionCount.Actions.Stamina[key as keyof typeof actionCount.Actions.Stamina].split('-');
-            const min = parseInt(range[0]);
-            const max = range[1] === '+' ? Infinity : parseInt(range[1]);
-            return stamina >= min && stamina <= max;
-        });
-        setActions(parseInt(actionCountKey || '0'));
-    }, [startTurnStamina]);
-
-    useEffect(() => {
-        if (vitalityPasses >= 3) {
-            setCharacter(prev => ({
-                ...prev,
-                currentHealth: 1
-            }));
-            setVitalityPasses(0);
-        }
-    }, [vitalityPasses, setCharacter]);
-
-    const handleEndTurn = () => {
-        setSpentActions(0);
-        setUsedFreeActions(new Set());
-        setStartTurnStamina(character.currentStamina);
-        setTemporaryModifiers({});
-        // Implement any additional logic needed at the end of a turn
-    };
-
-    const boxSx = {
-        width: '90%'
-    };
-
+    // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
         ...finalStats,
-        defense: finalStats.defense + (temporaryModifiers.defense || 0)
+        defense: temporaryModifiers.defense !== undefined ? 
+            temporaryModifiers.defense : finalStats.defense
+    };
+
+    useEffect(() => {
+        // Calculate actions based on current stamina using actionCount.json
+        const staminaRanges = actionCount.Actions.Stamina;
+        let calculatedActions = 0;
+        
+        // Convert the stamina ranges to numbers and find the appropriate action count
+        for (const [actionValue, staminaRange] of Object.entries(staminaRanges)) {
+            // Parse the stamina range (e.g., "1-10", "11-20", etc.)
+            // For the "51+" case, we'll just check if stamina is >= 51
+            if (staminaRange.includes('-')) {
+                const [min, max] = staminaRange.split('-').map(Number);
+                if (character.currentStamina >= min && character.currentStamina <= max) {
+                    calculatedActions = Number(actionValue);
+                    break;
+                }
+            } else if (staminaRange.includes('+')) {
+                const min = Number(staminaRange.replace('+', ''));
+                if (character.currentStamina >= min) {
+                    calculatedActions = Number(actionValue);
+                    break;
+                }
+            } else if (staminaRange === "0" && character.currentStamina === 0) {
+                calculatedActions = Number(actionValue);
+                break;
+            }
+        }
+        
+        setActions(calculatedActions);
+    }, [character.currentStamina]);
+
+    const handleEndTurn = () => {
+        // Reset all temporary state
+        setTemporaryModifiers({});
+        setSpentActions(0);
+        setUsedFreeActions(new Set());
+
+        // Update character based on end of turn effects
+        // e.g., regeneration
+        const regenAmount = finalStats.regenerationRate;
+        if (regenAmount > 0 && character.currentHealth < finalStats.maxHealth) {
+            const newHealth = Math.min(character.currentHealth + regenAmount, finalStats.maxHealth);
+            setCharacter(prevCharacter => ({
+                ...prevCharacter,
+                currentHealth: newHealth
+            }));
+        }
+    };
+
+    const boxSx = { 
+        display: 'flex', 
+        flexDirection: 'column', 
+        width: '100%',
+        gap: 1,
+        // Apply conditional styling for when health is 0
+        opacity: character.currentHealth <= 0 ? 0.5 : 1
     };
 
     return (
@@ -95,6 +119,9 @@ const SubPageCombat = ({ character, finalStats, setCharacter }: SubPageCombatPro
                     <CharacterSpecialCombatAbilities
                         character={character}
                         setCharacter={setCharacter}
+                        actions={actions}
+                        spentActions={spentActions}
+                        setSpentActions={setSpentActions}
                     />
                 </>
             ) : (

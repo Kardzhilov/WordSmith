@@ -1,29 +1,32 @@
 // Types for Special Combat Abilities
 
 // Base interface for ability options
-interface AbilityOption {
+export interface AbilityOptionType {
   id: string;
   name: string;
   description: string;
   cost: number;
+  damageModifier: number;
+  toHitModifier: number;
+  category: string;
 }
 
 // Damage ability options
-export interface DamageOption extends AbilityOption {
+export interface DamageOption extends AbilityOptionType {
   type: 'damage';
   subType: 'dice' | 'multiplier' | 'aoe' | 'range';
   value: string; // The actual value (e.g., "d6", "2x", "3m")
 }
 
 // Movement ability options
-export interface MovementOption extends AbilityOption {
+export interface MovementOption extends AbilityOptionType {
   type: 'movement';
   subType: string; // Type of movement (e.g., "teleport", "dash", "fly")
   value: string; // The actual value (e.g., "5m", "10m")
 }
 
 // Effect ability options
-export interface EffectOption extends AbilityOption {
+export interface EffectOption extends AbilityOptionType {
   type: 'effect';
   subType: string; // Type of effect (e.g., "stun", "blind", "knockback")
   duration?: string; // Optional duration for the effect
@@ -32,7 +35,7 @@ export interface EffectOption extends AbilityOption {
 }
 
 // Union type for all ability options
-export type AbilityOptionType = DamageOption | MovementOption | EffectOption;
+export type AbilityOptionTypeType = DamageOption | MovementOption | EffectOption;
 
 // A special combat ability is composed of multiple ability options
 export interface SpecialCombatAbility {
@@ -40,9 +43,17 @@ export interface SpecialCombatAbility {
   name: string;
   description: string;
   characterId: string;
-  optionIds: string[]; // Changed from options: AbilityOptionType[] to just store IDs
-  totalCost: number;
-  successChance: number;
+  optionIds: string[]; // IDs of selected options
+  componentIds?: string[]; // IDs of selected components from ability tables
+  selectedWords?: string[]; // Words selected from character's words list
+  baseCost: number;    // Base cost of the ability
+  totalCost: number;   // Total cost including options
+  successChance: number; // Chance to succeed (d20 roll needed)
+  damageBase?: string;   // Base damage formula (e.g. "2d6")
+  range?: string;        // Range of the ability
+  areaOfEffect?: string; // Area of effect
+  duration?: string;     // Duration of the ability
+  conditions?: string[]; // Conditions this ability can inflict
 }
 
 // Interface for ability categories in the data files
@@ -50,5 +61,5 @@ export interface AbilityCategory {
   id: string;
   name: string;
   description: string;
-  options: Record<string, Omit<AbilityOptionType, 'id'>>; // Changed from array to Record
+  options: Record<string, Omit<AbilityOptionTypeType, 'id'>>; // Changed from array to Record
 } 
