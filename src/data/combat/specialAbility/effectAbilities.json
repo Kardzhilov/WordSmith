@@ -410,54 +410,6 @@
       "subType": "range",
       "value": "5km",
       "cost": 30
-    },
-    "effect_knockback_1m": {
-      "name": "Knockback 1m",
-      "description": "Target is pushed back 1 meter",
-      "type": "effect",
-      "subType": "knockback",
-      "value": "1m",
-      "cost": 0
-    },
-    "effect_knockback_3m": {
-      "name": "Knockback 3m",
-      "description": "Target is pushed back 3 meters",
-      "type": "effect",
-      "subType": "knockback",
-      "value": "3m",
-      "cost": 1
-    },
-    "effect_knockback_5m": {
-      "name": "Knockback 5m",
-      "description": "Target is pushed back 5 meters",
-      "type": "effect",
-      "subType": "knockback",
-      "value": "5m",
-      "cost": 2
-    },
-    "effect_knockback_10m": {
-      "name": "Knockback 10m",
-      "description": "Target is pushed back 10 meters",
-      "type": "effect",
-      "subType": "knockback",
-      "value": "10m",
-      "cost": 3
-    },
-    "effect_knockback_15m": {
-      "name": "Knockback 15m",
-      "description": "Target is pushed back 15 meters",
-      "type": "effect",
-      "subType": "knockback",
-      "value": "15m",
-      "cost": 4
-    },
-    "effect_knockback_30m": {
-      "name": "Knockback 30m",
-      "description": "Target is pushed back 30 meters",
-      "type": "effect",
-      "subType": "knockback",
-      "value": "30m",
-      "cost": 5
     }
   }
 } 
