@@ -3,6 +3,7 @@ import { Character } from '../../types/Character';
 import { TextField, Typography, Box, Tooltip } from '@mui/material';
 import { FaInfoCircle } from 'react-icons/fa';
 import { getStoneColorEmoji } from '../../utils/colorUtils';
+import { StoneColorCircle } from '../common/StoneColorCircle';
 
 type CharacterWordsProps = {
     character: Character;
@@ -51,9 +52,11 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
         }}>
             <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center' }}>
                 {hasChannelingStone && (
-                    <span style={{ marginRight: '8px', fontSize: '1.2rem' }}>
-                        {getStoneColorEmoji(character.channelingStone || 'None')}
-                    </span>
+                    <StoneColorCircle 
+                        color={character.channelingStone || 'None'} 
+                        size={20} 
+                        style={{ marginRight: '8px' }}
+                    />
                 )}
                 Words
                 {!hasChannelingStone && (

@@ -5,7 +5,8 @@ import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary,
 import { FaTrash, FaExpandAlt, FaGem } from 'react-icons/fa';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import channelingStones from '../../data/channelingStones.json';
-import { getStoneColorEmoji } from '../../utils/colorUtils';
+import { getStoneColorEmoji, getStoneColorValue } from '../../utils/colorUtils';
+import { StoneColorCircle } from '../common/StoneColorCircle';
 
 interface SubPageInventoryProps {
     character: Character;
@@ -175,8 +176,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
             <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
                 <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                     {character.channelingStone && character.channelingStone !== 'None' ? (
-                        <span style={{ marginRight: '8px', fontSize: '1.2rem' }}>
-                            {getStoneColorEmoji(character.channelingStone)}
+                        <span style={{ marginRight: '8px' }}>
+                            <StoneColorCircle color={character.channelingStone} size={20} />
                         </span>
                     ) : (
                         <FaGem style={{ marginRight: '8px' }} />
@@ -203,10 +204,17 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                                     fontWeight: stone.color === character.channelingStone ? 'bold' : 'normal'
                                 }}
                             >
-                                {getStoneColorEmoji(stone.color)} {stone.color} 
-                                {stone.color !== 'None' && ` (Level ${stone.minLevel}+, Modifier: ${stone.modifier})`}
-                                {stone.color !== 'None' && !isStoneAvailable(stone.minLevel) && ' - Unavailable'}
-                                {stone.color !== 'None' && getStoneColorEmoji(stone.color)}
+                                {stone.color === 'None' ? (
+                                    <>❌ {stone.color}</>
+                                ) : (
+                                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                        <StoneColorCircle color={stone.color} size={15} />
+                                        {stone.color}
+                                        {stone.color !== 'None' && ` (Level ${stone.minLevel}+, Modifier: ${stone.modifier})`}
+                                        {stone.color !== 'None' && !isStoneAvailable(stone.minLevel) && ' - Unavailable'}
+                                        {stone.color !== 'None' && <StoneColorCircle color={stone.color} size={15} style={{ marginLeft: 4 }} />}
+                                    </Box>
+                                )}
                             </MenuItem>
                         ))}
                     </Select>

@@ -154,7 +154,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 safeCharacter.name = "";
             }
             
-            // console.log("Setting character safely:", safeCharacter);
             setCharacter(safeCharacter);
         } catch (error) {
             console.error("Error setting character safely:", error);

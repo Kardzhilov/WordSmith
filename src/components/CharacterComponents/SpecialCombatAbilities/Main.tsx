@@ -8,6 +8,7 @@ import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { calculateMaxSpecialAbilities, createEmptyAbility } from './utils/abilityUtils';
 import channelingStones from '../../../data/channelingStones.json';
 import { getStoneColorEmoji } from '../../../utils/colorUtils';
+import { StoneColorCircle } from '../../common/StoneColorCircle';
 
 interface CharacterSpecialCombatAbilitiesProps {
   character: Character;
@@ -159,9 +160,7 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
       <AccordionSummary expandIcon={<FaExpandAlt />}>
         <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {character.channelingStone && character.channelingStone !== 'None' ? (
-            <span style={{ fontSize: '1.2rem' }}>
-              {getStoneColorEmoji(character.channelingStone)}
-            </span>
+            <StoneColorCircle color={character.channelingStone} size={20} />
           ) : (
             <FaGem />
           )}
