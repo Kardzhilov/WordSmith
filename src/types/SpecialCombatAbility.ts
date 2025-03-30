@@ -40,7 +40,7 @@ export interface SpecialCombatAbility {
   name: string;
   description: string;
   characterId: string;
-  options: AbilityOptionType[];
+  optionIds: string[]; // Changed from options: AbilityOptionType[] to just store IDs
   totalCost: number;
   successChance: number;
 }
@@ -50,5 +50,5 @@ export interface AbilityCategory {
   id: string;
   name: string;
   description: string;
-  options: AbilityOptionType[];
+  options: Record<string, Omit<AbilityOptionType, 'id'>>; // Changed from array to Record
 } 

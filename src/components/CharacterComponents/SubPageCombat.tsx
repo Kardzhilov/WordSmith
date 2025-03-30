@@ -7,6 +7,7 @@ import actionCount from '../../data/combat/actionCount.json';
 import CharacterBasicActions from './CharacterBasicActions';
 import CharacterFreeActions from './CharacterFreeActions';
 import CharacterVitalityCheck from './CharacterVitalityCheck';
+import CharacterSpecialCombatAbilities from './CharacterSpecialCombatAbilities';
 
 interface SubPageCombatProps {
     character: Character;
@@ -90,6 +91,10 @@ const SubPageCombat = ({ character, finalStats, setCharacter }: SubPageCombatPro
                         setTemporaryModifiers={setTemporaryModifiers}
                         setCharacter={setCharacter}
                         finalStats={finalStats} // Pass finalStats here
+                    />
+                    <CharacterSpecialCombatAbilities
+                        character={character}
+                        setCharacter={setCharacter}
                     />
                 </>
             ) : (

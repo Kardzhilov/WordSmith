@@ -2,9 +2,8 @@
   "id": "effect",
   "name": "Effect Abilities",
   "description": "Options for status effects and conditions in special combat abilities",
-  "options": [
-    {
-      "id": "effect_type_stun",
+  "options": {
+    "effect_type_stun": {
       "name": "Stun",
       "description": "Target is stunned and cannot take actions",
       "type": "effect",
@@ -12,8 +11,7 @@
       "value": "Stun",
       "cost": 3
     },
-    {
-      "id": "effect_type_blind",
+    "effect_type_blind": {
       "name": "Blind",
       "description": "Target is blinded and cannot see",
       "type": "effect",
@@ -21,8 +19,7 @@
       "value": "Blind",
       "cost": 2
     },
-    {
-      "id": "effect_type_knockback",
+    "effect_type_knockback": {
       "name": "Knockback",
       "description": "Target is pushed back",
       "type": "effect",
@@ -30,8 +27,7 @@
       "value": "Knockback",
       "cost": 1
     },
-    {
-      "id": "effect_type_slow",
+    "effect_type_slow": {
       "name": "Slow",
       "description": "Target's movement is halved",
       "type": "effect",
@@ -39,8 +35,7 @@
       "value": "Slow",
       "cost": 1
     },
-    {
-      "id": "effect_type_prone",
+    "effect_type_prone": {
       "name": "Knocked Prone",
       "description": "Target is knocked prone",
       "type": "effect",
@@ -48,8 +43,7 @@
       "value": "Prone",
       "cost": 1
     },
-    {
-      "id": "effect_type_disarm",
+    "effect_type_disarm": {
       "name": "Disarm",
       "description": "Target drops their weapon",
       "type": "effect",
@@ -57,8 +51,7 @@
       "value": "Disarm",
       "cost": 2
     },
-    {
-      "id": "effect_type_weakness",
+    "effect_type_weakness": {
       "name": "Weakness",
       "description": "Target deals half damage",
       "type": "effect",
@@ -66,8 +59,7 @@
       "value": "Weakness",
       "cost": 2
     },
-    {
-      "id": "effect_type_frightened",
+    "effect_type_frightened": {
       "name": "Frightened",
       "description": "Target becomes frightened and may flee",
       "type": "effect",
@@ -75,8 +67,7 @@
       "value": "Frightened",
       "cost": 0
     },
-    {
-      "id": "effect_type_damage_over_time",
+    "effect_type_damage_over_time": {
       "name": "Damage Over Time",
       "description": "Target takes damage over time. Add Damage Dice cost from Damage Abilities Table on page 20",
       "type": "effect",
@@ -84,8 +75,7 @@
       "value": "Damage Over Time",
       "cost": 1
     },
-    {
-      "id": "effect_type_confused",
+    "effect_type_confused": {
       "name": "Confused",
       "description": "Target is confused and acts unpredictably",
       "type": "effect",
@@ -93,8 +83,7 @@
       "value": "Confused",
       "cost": 2
     },
-    {
-      "id": "effect_type_detection",
+    "effect_type_detection": {
       "name": "Detection",
       "description": "Detect hidden targets or objects",
       "type": "effect",
@@ -102,8 +91,7 @@
       "value": "Detection",
       "cost": 3
     },
-    {
-      "id": "effect_type_prevent_movement",
+    "effect_type_prevent_movement": {
       "name": "Prevent Movement",
       "description": "Target cannot move",
       "type": "effect",
@@ -111,8 +99,7 @@
       "value": "Prevent Movement",
       "cost": 4
     },
-    {
-      "id": "effect_type_remove_sense",
+    "effect_type_remove_sense": {
       "name": "Remove 1 Sense",
       "description": "Target loses one sense (sight, hearing, etc.)",
       "type": "effect",
@@ -120,8 +107,7 @@
       "value": "Remove 1 Sense",
       "cost": 4
     },
-    {
-      "id": "effect_type_lower_defence",
+    "effect_type_lower_defence": {
       "name": "Lower Defence",
       "description": "Target's defence is lowered. Add Damage Dice cost from Damage Abilities Table on page 20",
       "type": "effect",
@@ -129,8 +115,7 @@
       "value": "Lower Defence",
       "cost": 5
     },
-    {
-      "id": "effect_type_stat_drain",
+    "effect_type_stat_drain": {
       "name": "Stat Drain",
       "description": "Temporarily reduces one of target's stats",
       "type": "effect",
@@ -138,8 +123,7 @@
       "value": "Stat Drain",
       "cost": 5
     },
-    {
-      "id": "effect_type_conditional_modifiers",
+    "effect_type_conditional_modifiers": {
       "name": "Conditional Modifiers",
       "description": "Conditional Modifiers are modifiers you agree on with your GM. It can for example be something like doing double damage to wet targets with your electric attacks. The conditions can effect damage, hit chance, range, or stamina cost depending on what makes sense for the ability.",
       "type": "effect",
@@ -147,8 +131,7 @@
       "value": "Conditional Modifiers",
       "cost": 6
     },
-    {
-      "id": "effect_type_charmed",
+    "effect_type_charmed": {
       "name": "Charmed",
       "description": "Target is charmed and friendly to user",
       "type": "effect",
@@ -156,8 +139,7 @@
       "value": "Charmed",
       "cost": 7
     },
-    {
-      "id": "effect_type_sleep",
+    "effect_type_sleep": {
       "name": "Sleep",
       "description": "Target falls asleep",
       "type": "effect",
@@ -165,8 +147,7 @@
       "value": "Sleep",
       "cost": 7
     },
-    {
-      "id": "effect_type_repeat_damage",
+    "effect_type_repeat_damage": {
       "name": "Repeat Damage Ability",
       "description": "You can repeat the damage ability for half the cost of the original ability once per turn. You can only have one repeated ability active at a time. If you skip using the ability for a turn the repeated ability goes back to full cost.",
       "type": "effect",
@@ -174,8 +155,7 @@
       "value": "Repeat Damage Ability",
       "cost": 8
     },
-    {
-      "id": "effect_type_paralysis",
+    "effect_type_paralysis": {
       "name": "Paralysis",
       "description": "Target is paralyzed and cannot move or act",
       "type": "effect",
@@ -183,8 +163,7 @@
       "value": "Paralysis",
       "cost": 10
     },
-    {
-      "id": "effect_type_invisibility",
+    "effect_type_invisibility": {
       "name": "Invisibility",
       "description": "User becomes invisible",
       "type": "effect",
@@ -192,8 +171,7 @@
       "value": "Invisibility",
       "cost": 10
     },
-    {
-      "id": "effect_type_environment_modification",
+    "effect_type_environment_modification": {
       "name": "Environment Modification",
       "description": "Modify the surrounding environment",
       "type": "effect",
@@ -201,8 +179,7 @@
       "value": "Environment Modification",
       "cost": 12
     },
-    {
-      "id": "effect_type_summoning",
+    "effect_type_summoning": {
       "name": "Summoning",
       "description": "Summon a creature or entity to assist",
       "type": "effect",
@@ -210,8 +187,7 @@
       "value": "Summoning",
       "cost": 25
     },
-    {
-      "id": "effect_type_time_manipulation",
+    "effect_type_time_manipulation": {
       "name": "Time Acceleration/Deceleration",
       "description": "Non Damage/Mobility abilities can work as buffs or de-buffs. Time acceleration or deceleration can be used to speed up or slow down time for a target. If you want to use them as buffs imagine they clear the effects in the effect tab or provide the opposite effect.",
       "type": "effect",
@@ -219,8 +195,7 @@
       "value": "Time Acceleration/Deceleration",
       "cost": 30
     },
-    {
-      "id": "effect_target_self",
+    "effect_target_self": {
       "name": "Self",
       "description": "Affects only the user",
       "type": "effect",
@@ -228,8 +203,7 @@
       "value": "Self",
       "cost": 0
     },
-    {
-      "id": "effect_target_single",
+    "effect_target_single": {
       "name": "Single Target",
       "description": "Affects only a single target",
       "type": "effect",
@@ -237,8 +211,7 @@
       "value": "Single Target",
       "cost": 0
     },
-    {
-      "id": "effect_target_3targets",
+    "effect_target_3targets": {
       "name": "Up to 3 Targets",
       "description": "Can affect up to 3 targets",
       "type": "effect",
@@ -246,80 +219,135 @@
       "value": "Up to 3 targets",
       "cost": 2
     },
-    {
-      "id": "effect_target_chain_5m",
-      "name": "Chain Effect 5m",
-      "description": "Effect chains to nearby targets within 5m",
+    "effect_target_chain_5m": {
+      "name": "Chain +5m range",
+      "description": "The effect chains to another target within 5m",
       "type": "effect",
       "subType": "target",
-      "value": "Chain-5m",
-      "cost": 4
+      "value": "Chain +5m",
+      "cost": 3
     },
-    {
-      "id": "effect_target_chain_10m",
-      "name": "Chain Effect 10m",
-      "description": "Effect chains to nearby targets within 10m",
+    "effect_target_chain_15m": {
+      "name": "Chain +15m range",
+      "description": "The effect chains to another target within 15m",
       "type": "effect",
       "subType": "target",
-      "value": "Chain-10m",
-      "cost": 7
+      "value": "Chain +15m",
+      "cost": 5
     },
-    {
-      "id": "effect_target_chain_15m",
-      "name": "Chain Effect 15m",
-      "description": "Effect chains to nearby targets within 15m",
-      "type": "effect",
-      "subType": "target",
-      "value": "Chain-15m",
-      "cost": 12
-    },
-    {
-      "id": "effect_aoe_3m",
+    "effect_target_3m": {
       "name": "3m Radius",
       "description": "Affects all targets within a 3m radius",
       "type": "effect",
-      "subType": "aoe",
+      "subType": "target",
       "value": "3m",
-      "cost": 1
+      "cost": 2
     },
-    {
-      "id": "effect_aoe_15m",
+    "effect_target_15m": {
       "name": "15m Diameter",
       "description": "Affects all targets within a 15m diameter area",
       "type": "effect",
-      "subType": "aoe",
-      "value": "15m",
+      "subType": "target",
+      "value": "15m diameter",
       "cost": 5
     },
-    {
-      "id": "effect_aoe_30m",
+    "effect_target_30m": {
       "name": "30m Diameter",
       "description": "Affects all targets within a 30m diameter area",
       "type": "effect",
-      "subType": "aoe",
+      "subType": "target",
       "value": "30m diameter",
       "cost": 6
     },
-    {
-      "id": "effect_aoe_100m",
+    "effect_target_100m": {
       "name": "100m Diameter",
       "description": "Affects all targets within a 100m diameter area",
       "type": "effect",
-      "subType": "aoe",
+      "subType": "target",
       "value": "100m diameter",
       "cost": 10
     },
-    {
-      "id": "effect_aoe_large_city",
+    "effect_target_large_city": {
       "name": "Large City",
       "description": "Affects an entire large city area",
       "type": "effect",
-      "subType": "aoe",
+      "subType": "target",
       "value": "Large City",
       "cost": 30
     },
-    {
-      "id": "effect_range_melee",
+    "effect_duration_1round": {
+      "name": "1 Round",
+      "description": "Effect lasts for 1 round",
+      "type": "effect",
+      "subType": "duration",
+      "value": "1 Round",
+      "cost": 0
+    },
+    "effect_duration_4rounds": {
+      "name": "4 Rounds",
+      "description": "Effect lasts for 4 rounds",
+      "type": "effect",
+      "subType": "duration",
+      "value": "4 Rounds",
+      "cost": 4
+    },
+    "effect_duration_6rounds": {
+      "name": "6 Rounds",
+      "description": "Effect lasts for 6 rounds",
+      "type": "effect",
+      "subType": "duration",
+      "value": "6 Rounds",
+      "cost": 6
+    },
+    "effect_duration_8rounds": {
+      "name": "8 Rounds",
+      "description": "Effect lasts for 8 rounds",
+      "type": "effect",
+      "subType": "duration",
+      "value": "8 Rounds",
+      "cost": 8
+    },
+    "effect_duration_10rounds": {
+      "name": "10 Rounds",
+      "description": "Effect lasts for 10 rounds",
+      "type": "effect",
+      "subType": "duration",
+      "value": "10 Rounds",
+      "cost": 10
+    },
+    "effect_duration_15rounds": {
+      "name": "15 Rounds",
+      "description": "Effect lasts for 15 rounds",
+      "type": "effect",
+      "subType": "duration",
+      "value": "15 Rounds",
+      "cost": 14
+    },
+    "effect_duration_30rounds": {
+      "name": "30 Rounds",
+      "description": "Effect lasts for 30 rounds",
+      "type": "effect",
+      "subType": "duration",
+      "value": "30 Rounds",
+      "cost": 20
+    },
+    "effect_duration_2scenes": {
+      "name": "2 Scenes",
+      "description": "Effect lasts for 2 scenes",
+      "type": "effect",
+      "subType": "duration",
+      "value": "2 Scenes",
+      "cost": 25
+    },
+    "effect_duration_4hours": {
+      "name": "4 Hours",
+      "description": "Effect lasts for 4 hours",
+      "type": "effect",
+      "subType": "duration",
+      "value": "4 Hours",
+      "cost": 30
+    },
+    "effect_range_melee": {
       "name": "Melee Range",
       "description": "Must be in melee range to use",
       "type": "effect",
@@ -327,140 +355,109 @@
       "value": "Melee",
       "cost": 0
     },
-    {
-      "id": "effect_range_5m",
+    "effect_range_5m": {
       "name": "5m Range",
       "description": "Can be used at up to 5m distance",
       "type": "effect",
       "subType": "range",
       "value": "5m",
-      "cost": 2
+      "cost": 3
     },
-    {
-      "id": "effect_range_10m",
+    "effect_range_10m": {
       "name": "10m Range",
       "description": "Can be used at up to 10m distance",
       "type": "effect",
       "subType": "range",
       "value": "10m",
-      "cost": 3
+      "cost": 4
     },
-    {
-      "id": "effect_range_30m",
-      "name": "30m Range",
-      "description": "Can be used at up to 30m distance",
+    "effect_range_15m": {
+      "name": "15m Range",
+      "description": "Can be used at up to 15m distance",
       "type": "effect",
       "subType": "range",
-      "value": "30m",
+      "value": "15m",
       "cost": 6
     },
-    {
-      "id": "effect_range_35m",
+    "effect_range_35m": {
       "name": "35m Range",
       "description": "Can be used at up to 35m distance",
       "type": "effect",
       "subType": "range",
       "value": "35m",
-      "cost": 8
+      "cost": 10
     },
-    {
-      "id": "effect_range_70m",
+    "effect_range_70m": {
       "name": "70m Range",
       "description": "Can be used at up to 70m distance",
       "type": "effect",
       "subType": "range",
       "value": "70m",
-      "cost": 12
+      "cost": 15
     },
-    {
-      "id": "effect_range_100m",
-      "name": "100m Range",
-      "description": "Can be used at up to 100m distance",
-      "type": "effect",
-      "subType": "range",
-      "value": "100m",
-      "cost": 10
-    },
-    {
-      "id": "effect_range_150m",
+    "effect_range_150m": {
       "name": "150m Range",
       "description": "Can be used at up to 150m distance",
       "type": "effect",
       "subType": "range",
       "value": "150m",
-      "cost": 15
+      "cost": 19
     },
-    {
-      "id": "effect_range_5km",
+    "effect_range_5km": {
       "name": "5km Range",
       "description": "Can be used at up to 5km distance",
       "type": "effect",
       "subType": "range",
       "value": "5km",
-      "cost": 25
+      "cost": 30
     },
-    {
-      "id": "effect_duration_instant",
-      "name": "Instant Duration",
-      "description": "Effect occurs instantly with no lingering duration",
+    "effect_knockback_1m": {
+      "name": "Knockback 1m",
+      "description": "Target is pushed back 1 meter",
       "type": "effect",
-      "subType": "duration",
-      "value": "Instant",
+      "subType": "knockback",
+      "value": "1m",
       "cost": 0
     },
-    {
-      "id": "effect_duration_3rounds",
-      "name": "3 Rounds Duration",
-      "description": "Effect lasts for 3 rounds",
+    "effect_knockback_3m": {
+      "name": "Knockback 3m",
+      "description": "Target is pushed back 3 meters",
       "type": "effect",
-      "subType": "duration",
-      "value": "3 rounds",
+      "subType": "knockback",
+      "value": "3m",
+      "cost": 1
+    },
+    "effect_knockback_5m": {
+      "name": "Knockback 5m",
+      "description": "Target is pushed back 5 meters",
+      "type": "effect",
+      "subType": "knockback",
+      "value": "5m",
       "cost": 2
     },
-    {
-      "id": "effect_duration_6rounds",
-      "name": "6 Rounds Duration",
-      "description": "Effect lasts for 6 rounds",
+    "effect_knockback_10m": {
+      "name": "Knockback 10m",
+      "description": "Target is pushed back 10 meters",
       "type": "effect",
-      "subType": "duration",
-      "value": "6 rounds",
-      "cost": 6
+      "subType": "knockback",
+      "value": "10m",
+      "cost": 3
     },
-    {
-      "id": "effect_duration_12rounds",
-      "name": "12 Rounds Duration",
-      "description": "Effect lasts for 12 rounds",
+    "effect_knockback_15m": {
+      "name": "Knockback 15m",
+      "description": "Target is pushed back 15 meters",
       "type": "effect",
-      "subType": "duration",
-      "value": "12 rounds",
-      "cost": 10
+      "subType": "knockback",
+      "value": "15m",
+      "cost": 4
     },
-    {
-      "id": "effect_duration_1day",
-      "name": "1 Day Duration",
-      "description": "Effect lasts for 1 day",
+    "effect_knockback_30m": {
+      "name": "Knockback 30m",
+      "description": "Target is pushed back 30 meters",
       "type": "effect",
-      "subType": "duration",
-      "value": "1 Day",
-      "cost": 12
-    },
-    {
-      "id": "effect_duration_2days",
-      "name": "2 Days Duration",
-      "description": "Effect lasts for 2 days",
-      "type": "effect",
-      "subType": "duration",
-      "value": "2 Days",
-      "cost": 15
-    },
-    {
-      "id": "effect_duration_1week",
-      "name": "1 Week Duration",
-      "description": "Effect lasts for 1 week",
-      "type": "effect",
-      "subType": "duration",
-      "value": "1 Week",
-      "cost": 30
+      "subType": "knockback",
+      "value": "30m",
+      "cost": 5
     }
-  ]
+  }
 } 

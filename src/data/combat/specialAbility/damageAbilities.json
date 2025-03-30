@@ -2,9 +2,8 @@
   "id": "damage",
   "name": "Damage Abilities",
   "description": "Options for dealing damage with special combat abilities",
-  "options": [
-    {
-      "id": "damage_dice_d4",
+  "options": {
+    "damage_dice_d4": {
       "name": "d4 Damage Dice",
       "description": "Roll a d4 for damage",
       "type": "damage",
@@ -12,8 +11,7 @@
       "value": "d4",
       "cost": 0
     },
-    {
-      "id": "damage_dice_d6",
+    "damage_dice_d6": {
       "name": "d6 Damage Dice",
       "description": "Roll a d6 for damage",
       "type": "damage",
@@ -21,8 +19,7 @@
       "value": "d6",
       "cost": 1
     },
-    {
-      "id": "damage_dice_d8",
+    "damage_dice_d8": {
       "name": "d8 Damage Dice",
       "description": "Roll a d8 for damage",
       "type": "damage",
@@ -30,8 +27,7 @@
       "value": "d8",
       "cost": 3
     },
-    {
-      "id": "damage_dice_d10",
+    "damage_dice_d10": {
       "name": "d10 Damage Dice",
       "description": "Roll a d10 for damage",
       "type": "damage",
@@ -39,8 +35,7 @@
       "value": "d10",
       "cost": 5
     },
-    {
-      "id": "damage_dice_d12",
+    "damage_dice_d12": {
       "name": "d12 Damage Dice",
       "description": "Roll a d12 for damage",
       "type": "damage",
@@ -48,8 +43,7 @@
       "value": "d12",
       "cost": 7
     },
-    {
-      "id": "damage_dice_d20",
+    "damage_dice_d20": {
       "name": "d20 Damage Dice",
       "description": "Roll a d20 for damage",
       "type": "damage",
@@ -57,8 +51,7 @@
       "value": "d20",
       "cost": 15
     },
-    {
-      "id": "damage_multiplier_1x",
+    "damage_multiplier_1x": {
       "name": "1x Damage Multiplier",
       "description": "Standard damage multiplier",
       "type": "damage",
@@ -66,8 +59,7 @@
       "value": "1x",
       "cost": 0
     },
-    {
-      "id": "damage_multiplier_2x",
+    "damage_multiplier_2x": {
       "name": "2x Damage Multiplier",
       "description": "Double damage multiplier",
       "type": "damage",
@@ -75,8 +67,7 @@
       "value": "2x",
       "cost": 2
     },
-    {
-      "id": "damage_multiplier_3x",
+    "damage_multiplier_3x": {
       "name": "3x Damage Multiplier",
       "description": "Triple damage multiplier",
       "type": "damage",
@@ -84,8 +75,7 @@
       "value": "3x",
       "cost": 5
     },
-    {
-      "id": "damage_multiplier_4x",
+    "damage_multiplier_4x": {
       "name": "4x Damage Multiplier",
       "description": "Quadruple damage multiplier",
       "type": "damage",
@@ -93,8 +83,7 @@
       "value": "4x",
       "cost": 8
     },
-    {
-      "id": "damage_multiplier_5x",
+    "damage_multiplier_5x": {
       "name": "5x Damage Multiplier",
       "description": "Five times damage multiplier",
       "type": "damage",
@@ -102,8 +91,7 @@
       "value": "5x",
       "cost": 12
     },
-    {
-      "id": "damage_multiplier_6x",
+    "damage_multiplier_6x": {
       "name": "6x Damage Multiplier",
       "description": "Six times damage multiplier",
       "type": "damage",
@@ -111,8 +99,7 @@
       "value": "6x",
       "cost": 19
     },
-    {
-      "id": "damage_multiplier_7x",
+    "damage_multiplier_7x": {
       "name": "7x Damage Multiplier",
       "description": "Seven times damage multiplier",
       "type": "damage",
@@ -120,8 +107,7 @@
       "value": "7x",
       "cost": 25
     },
-    {
-      "id": "damage_multiplier_8x",
+    "damage_multiplier_8x": {
       "name": "8x Damage Multiplier",
       "description": "Eight times damage multiplier",
       "type": "damage",
@@ -129,8 +115,7 @@
       "value": "8x",
       "cost": 30
     },
-    {
-      "id": "damage_aoe_single",
+    "damage_aoe_single": {
       "name": "Single Target",
       "description": "Affects only a single target",
       "type": "damage",
@@ -138,8 +123,7 @@
       "value": "Single Target",
       "cost": 0
     },
-    {
-      "id": "damage_aoe_self",
+    "damage_aoe_self": {
       "name": "Self",
       "description": "Affects only the user",
       "type": "damage",
@@ -147,8 +131,7 @@
       "value": "Self",
       "cost": 0
     },
-    {
-      "id": "damage_aoe_3targets",
+    "damage_aoe_3targets": {
       "name": "Up to 3 Targets",
       "description": "Can affect up to 3 targets",
       "type": "damage",
@@ -156,8 +139,7 @@
       "value": "Up to 3 targets",
       "cost": 3
     },
-    {
-      "id": "damage_aoe_3m",
+    "damage_aoe_3m": {
       "name": "3m Radius",
       "description": "Affects all targets within a 3m radius",
       "type": "damage",
@@ -165,8 +147,7 @@
       "value": "3m",
       "cost": 2
     },
-    {
-      "id": "damage_aoe_15m",
+    "damage_aoe_15m": {
       "name": "15m Diameter",
       "description": "Affects all targets within a 15m diameter area",
       "type": "damage",
@@ -174,8 +155,7 @@
       "value": "15m diameter",
       "cost": 5
     },
-    {
-      "id": "damage_aoe_30m",
+    "damage_aoe_30m": {
       "name": "30m Diameter",
       "description": "Affects all targets within a 30m diameter area",
       "type": "damage",
@@ -183,8 +163,7 @@
       "value": "30m diameter",
       "cost": 6
     },
-    {
-      "id": "damage_aoe_100m",
+    "damage_aoe_100m": {
       "name": "100m Diameter",
       "description": "Affects all targets within a 100m diameter area",
       "type": "damage",
@@ -192,8 +171,7 @@
       "value": "100m diameter",
       "cost": 10
     },
-    {
-      "id": "damage_aoe_large_city",
+    "damage_aoe_large_city": {
       "name": "Large City",
       "description": "Affects an entire large city area",
       "type": "damage",
@@ -201,8 +179,7 @@
       "value": "Large City",
       "cost": 30
     },
-    {
-      "id": "damage_range_melee",
+    "damage_range_melee": {
       "name": "Melee Range",
       "description": "Must be in melee range to use",
       "type": "damage",
@@ -210,8 +187,7 @@
       "value": "Melee",
       "cost": 0
     },
-    {
-      "id": "damage_range_5m",
+    "damage_range_5m": {
       "name": "5m Range",
       "description": "Can be used at up to 5m distance",
       "type": "damage",
@@ -219,8 +195,7 @@
       "value": "5m",
       "cost": 3
     },
-    {
-      "id": "damage_range_10m",
+    "damage_range_10m": {
       "name": "10m Range",
       "description": "Can be used at up to 10m distance",
       "type": "damage",
@@ -228,8 +203,7 @@
       "value": "10m",
       "cost": 4
     },
-    {
-      "id": "damage_range_15m",
+    "damage_range_15m": {
       "name": "15m Range",
       "description": "Can be used at up to 15m distance",
       "type": "damage",
@@ -237,8 +211,7 @@
       "value": "15m",
       "cost": 6
     },
-    {
-      "id": "damage_range_35m",
+    "damage_range_35m": {
       "name": "35m Range",
       "description": "Can be used at up to 35m distance",
       "type": "damage",
@@ -246,8 +219,7 @@
       "value": "35m",
       "cost": 10
     },
-    {
-      "id": "damage_range_70m",
+    "damage_range_70m": {
       "name": "70m Range",
       "description": "Can be used at up to 70m distance",
       "type": "damage",
@@ -255,8 +227,7 @@
       "value": "70m",
       "cost": 15
     },
-    {
-      "id": "damage_range_150m",
+    "damage_range_150m": {
       "name": "150m Range",
       "description": "Can be used at up to 150m distance",
       "type": "damage",
@@ -264,8 +235,7 @@
       "value": "150m",
       "cost": 19
     },
-    {
-      "id": "damage_range_5km",
+    "damage_range_5km": {
       "name": "5km Range",
       "description": "Can be used at up to 5km distance",
       "type": "damage",
@@ -273,5 +243,5 @@
       "value": "5km",
       "cost": 30
     }
-  ]
+  }
 } 
