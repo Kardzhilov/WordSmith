@@ -181,15 +181,17 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               Select Words (Choose which of your words relate to this ability)
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {characterWords.map((word) => (
-                <Chip
-                  key={word}
-                  label={word}
-                  onClick={() => handleWordToggle(word)}
-                  color={selectedWords.includes(word) ? 'primary' : 'default'}
-                  variant={selectedWords.includes(word) ? 'filled' : 'outlined'}
-                  sx={{ mb: 1 }}
-                />
+              {characterWords
+                .filter(word => word && word.trim() !== '') // Filter out empty words
+                .map((word, index) => (
+                  <Chip
+                    key={`word-${index}-${word}`} // Add index to ensure unique keys
+                    label={word}
+                    onClick={() => handleWordToggle(word)}
+                    color={selectedWords.includes(word) ? 'primary' : 'default'}
+                    variant={selectedWords.includes(word) ? 'filled' : 'outlined'}
+                    sx={{ mb: 1 }}
+                  />
               ))}
             </Box>
           </Box>
