@@ -315,7 +315,7 @@ export const fetchFiles = async (query?: string) => {
             const miscFolderId = miscFolderResponse.result.files?.[0]?.id;
             
             // Build the query to exclude files from misc folder
-            let queryToUse = query || "mimeType != 'application/vnd.google-apps.folder' and trashed=false and '${mainFolderId}' in parents";
+            let queryToUse = query || `mimeType != 'application/vnd.google-apps.folder' and trashed=false and '${mainFolderId}' in parents`;
             
             // If misc folder exists, exclude its contents using the correct syntax
             if (miscFolderId) {
@@ -438,6 +438,11 @@ export const loadCharacterFromFile = async (fileId: string, setCharacter: (chara
             } as Character);
         }
     });
+};
+
+// Add the missing handleFileSelect function that was being imported
+export const handleFileSelect = async (fileId: string, setCharacter: (character: Character) => void) => {
+    return loadCharacterFromFile(fileId, setCharacter);
 };
 
 export const handleSignoutClick = (setIsSignedIn: (isSignedIn: boolean) => void) => {
