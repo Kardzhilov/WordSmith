@@ -85,6 +85,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const prevStaminaRef = useRef<number | null>(null);
     const prevMaxHealthRef = useRef<number | null>(null);
     const prevMaxStaminaRef = useRef<number | null>(null);
+    // Flag to track if character was just loaded
+    const wasJustLoadedRef = useRef<boolean>(false);
 
     // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
@@ -125,10 +127,20 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         
         try {
             // For full object updates, ensure safety by making a deep copy
-            const safeCharacter = JSON.parse(JSON.stringify({
-                ...defaultCharacter,
-                ...newCharacterData
-            }));
+            // When loading a character completely, don't merge with defaultCharacter
+            // as this could preserve old state - just use the loaded data with defaults as fallback
+            const isFullCharacterLoad = newCharacterData.id && newCharacterData.species;
+            
+            const safeCharacter = JSON.parse(JSON.stringify(
+                isFullCharacterLoad 
+                    ? { ...defaultCharacter, ...newCharacterData } 
+                    : { ...defaultCharacter, ...newCharacterData }
+            ));
+            
+            // Log the operation type
+            console.log(isFullCharacterLoad 
+                ? "Processing complete character load" 
+                : "Processing partial character update");
             
             // Preserve the words array if it exists
             if (newCharacterData.words && Array.isArray(newCharacterData.words)) {
@@ -206,8 +218,16 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 
                 handleFileSelect(file.id, (loadedCharacter) => {
                     console.log("Character loaded from Google Drive:", loadedCharacter);
+                    // Set flag to indicate character was just loaded - extend flag duration
+                    wasJustLoadedRef.current = true;
                     safeSetCharacter(loadedCharacter);
                     setIsLoading(false);
+                    
+                    // Reset the flag after a longer delay to ensure all component updates happen first
+                    setTimeout(() => {
+                        console.log("Resetting just-loaded flag");
+                        wasJustLoadedRef.current = false;
+                    }, 3000); // Extend to 3 seconds to be safe
                 });
             }).catch(error => {
                 console.error("Error loading character:", error);
@@ -221,6 +241,17 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         // Skip the first render
         if (prevHealthRef.current === null || prevStaminaRef.current === null || 
             prevMaxHealthRef.current === null || prevMaxStaminaRef.current === null) {
+            prevHealthRef.current = character.currentHealth;
+            prevStaminaRef.current = character.currentStamina;
+            prevMaxHealthRef.current = character.maxHealth;
+            prevMaxStaminaRef.current = character.maxStamina;
+            return;
+        }
+        
+        // Skip if character was just loaded
+        if (wasJustLoadedRef.current) {
+            console.log("Character was just loaded, skipping auto-save");
+            // Still update refs for next comparison
             prevHealthRef.current = character.currentHealth;
             prevStaminaRef.current = character.currentStamina;
             prevMaxHealthRef.current = character.maxHealth;

@@ -58,9 +58,16 @@ const CharacterPage = () => {
     const prevCharacterRef = useRef<Character | null>(null);
     // Add a state reference to track in-flight changes
     const pendingChangesRef = useRef<{changes: boolean, words?: string[]}>({changes: false});
+    // Add a ref to track initial loading to prevent auto-saving on load
+    const isInitialLoadRef = useRef<boolean>(true);
+    // Track if component has mounted - helps prevent auto-save on first render
+    const hasLoadedRef = useRef<boolean>(false);
 
     // Add an extra state to track UI words separately from Character words
     const [uiWords, setUiWords] = useState<string[]>(["", "", ""]);
+
+    // Add dependency tracking for the previous character state
+    const prevCharacterState = useRef<string>('');
 
     // Effect to sync character words to UI words when character changes
     useEffect(() => {
@@ -287,6 +294,13 @@ const CharacterPage = () => {
         }
         
         debounceTimeout.current = setTimeout(() => {
+            // Check if character has been loaded but not modified yet, using our ref
+            if (isInitialLoadRef.current) {
+                console.log("Skipping auto-save immediately after load");
+                isInitialLoadRef.current = false;
+                return;
+            }
+            
             // Only save if character has a species
             if (character.species && character.species.length > 0) {
                 console.log("Auto-saving character...");
@@ -295,9 +309,40 @@ const CharacterPage = () => {
         }, 3000); // 3 second debounce
     };
 
+    // Add a dedicated effect to set hasLoaded after the first render completes
+    useEffect(() => {
+        // If this is the first time component is mounting
+        if (!hasLoadedRef.current) {
+            console.log("CharacterPage initial mount");
+            hasLoadedRef.current = true;
+            // Ensure initial load ref is true
+            isInitialLoadRef.current = true;
+        }
+    }, []);
+
     useEffect(() => {
         // Only auto-save if character has necessary properties and we're signed in
         if (isSignedIn && character.species && character.species.length > 0) {
+            // Skip auto-save on initial load or if component just mounted
+            if (isInitialLoadRef.current || !hasLoadedRef.current) {
+                isInitialLoadRef.current = false;
+                console.log("Initial load detected, skipping auto-save");
+                // Store current character state to detect actual changes later
+                prevCharacterState.current = JSON.stringify(character);
+                return;
+            }
+
+            // Skip if there are no actual changes by comparing with previous state
+            const currentCharacterState = JSON.stringify(character);
+            if (prevCharacterState.current === currentCharacterState) {
+                console.log("No actual changes detected, skipping auto-save");
+                return;
+            }
+
+            // Update the previous state reference
+            prevCharacterState.current = currentCharacterState;
+            
+            console.log("Character changed, triggering auto-save");
             debounceSaveCharacter();
         }
         
