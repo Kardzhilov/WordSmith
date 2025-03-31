@@ -1,9 +1,26 @@
 import { useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
 import NavBar from './common/NavBar';
 import styles from './HomePage.module.css';
 
 const HomePage = () => {
   const navigate = useNavigate();
+  const licenseSectionRef = useRef<HTMLDivElement>(null);
+  
+  const scrollToLicense = () => {
+    licenseSectionRef.current?.scrollIntoView({ 
+      behavior: 'smooth',
+      block: 'start'
+    });
+  };
+
+  // Function to scroll back to top
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
 
   return (
     <div>
@@ -33,8 +50,49 @@ const HomePage = () => {
                 Create Character
               </button>
             </div>
+            
+            <div className={styles.scrollIndicator} onClick={scrollToLicense}>
+              <div className={styles.scrollText}>Scroll for license information</div>
+              <div className={styles.scrollArrow}></div>
+            </div>
           </section>
         </main>
+        
+        <section className={styles.licenseSection} ref={licenseSectionRef}>
+          <h2 className={styles.licenseTitle}>License</h2>
+          <div className={styles.licenseContent}>
+            <p>This project is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).</p>
+            
+            <h3>You are free to:</h3>
+            <ul>
+              <li><strong>Share</strong> — copy and redistribute the material in any medium or format</li>
+              <li><strong>Adapt</strong> — remix, transform, and build upon the material</li>
+            </ul>
+            
+            <h3>Under the following terms:</h3>
+            <ul>
+              <li><strong>Attribution</strong> — You must give appropriate credit, provide a link to the license, and indicate if changes were made.</li>
+              <li><strong>NonCommercial</strong> — You may not use the material for commercial purposes.</li>
+              <li><strong>ShareAlike</strong> — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.</li>
+            </ul>
+            
+            <p>
+              <a 
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className={styles.licenseLink}
+              >
+                View complete license
+              </a>
+            </p>
+            
+            <div className={styles.scrollIndicator} onClick={scrollToTop}>
+              <div className={styles.scrollText}>Back to top</div>
+              <div className={`${styles.scrollArrow} ${styles.scrollArrowUp}`}></div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
