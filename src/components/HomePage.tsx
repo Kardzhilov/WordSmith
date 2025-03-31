@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useRef } from 'react';
 import NavBar from './common/NavBar';
 import styles from './HomePage.module.css';
+import { Link } from 'react-router-dom';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -75,6 +76,19 @@ const HomePage = () => {
               <li><strong>NonCommercial</strong> — You may not use the material for commercial purposes.</li>
               <li><strong>ShareAlike</strong> — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.</li>
             </ul>
+            
+            <div className={styles.attributionNote}>
+              <p>
+                This project uses third-party libraries, icons, and other resources.
+                <br />
+                <Link 
+                  to="/attributions" 
+                  className={styles.licenseLink}
+                >
+                  View third-party attributions
+                </Link>
+              </p>
+            </div>
             
             <p>
               <a 

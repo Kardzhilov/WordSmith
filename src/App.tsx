@@ -4,6 +4,7 @@ import LoginPage from './components/LoginPage';
 import HomePage from './components/HomePage';
 import RulesPage from './components/RulesPage';
 import CharactersPage from './components/CharactersPage';
+import AttributionsPage from './components/AttributionsPage';
 import NavBar from './components/common/NavBar';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -39,6 +40,7 @@ const App = () => {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/rules/*" element={<RulesPage />} />
                 <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
+                <Route path="/attributions" element={<AttributionsPage />} />
               </Routes>
             </Box>  
           </Router>
