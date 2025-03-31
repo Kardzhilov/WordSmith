@@ -54,6 +54,7 @@ export interface SpecialCombatAbility {
   areaOfEffect?: string; // Area of effect
   duration?: string;     // Duration of the ability
   conditions?: string[]; // Conditions this ability can inflict
+  primaryCategory?: 'damage' | 'effect' | 'movement'; // Primary category for the ability
 }
 
 // Interface for ability categories in the data files

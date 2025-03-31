@@ -29,7 +29,13 @@ import {
   Paper
 } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
-import { getAllAbilityComponents, calculateAbilityTotalCost, formatComponent } from './utils/abilityUtils';
+import { 
+  getAllAbilityComponents, 
+  calculateAbilityTotalCost, 
+  formatComponent, 
+  getCategoriesWithSelectedComponents,
+  getComponentsInCategory
+} from './utils/abilityUtils';
 
 interface AbilityModalProps {
   open: boolean;
@@ -54,6 +60,9 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
   
+  // New state for primary category selection
+  const [primaryCategory, setPrimaryCategory] = useState<'damage' | 'effect' | 'movement' | null>(null);
+  
   // Tab state
   const [currentTab, setCurrentTab] = useState<number>(0);
   
@@ -64,8 +73,18 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       setDescription(ability.description || '');
       setSelectedWords((ability as any).selectedWords || []);
       setSelectedComponentIds((ability as any).componentIds || []);
+      
+      // Determine primary category from existing selections if editing
+      if (isEditing && ability.componentIds && ability.componentIds.length > 0) {
+        const selectedCategories = getCategoriesWithSelectedComponents(ability.componentIds);
+        if (selectedCategories.length > 0) {
+          setPrimaryCategory(selectedCategories[0]);
+        }
+      } else {
+        setPrimaryCategory(null);
+      }
     }
-  }, [ability]);
+  }, [ability, isEditing]);
   
   // Handle tab change
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -84,22 +103,73 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   };
 
   // Handle component selection for a specific category
-  const handleComponentSelection = (componentId: string) => {
+  const handleComponentSelection = (componentId: string, category: 'damage' | 'effect' | 'movement') => {
+    // Get currently selected categories
+    const selectedCategories = getCategoriesWithSelectedComponents(selectedComponentIds);
+    
+    // If this is the first component selected in any category and no primary category is set,
+    // automatically set this category as primary
+    if (primaryCategory === null && selectedCategories.length === 0) {
+      setPrimaryCategory(category);
+    }
+    
     setSelectedComponentIds(prev => {
       // Check if this component is already selected
       if (prev.includes(componentId)) {
-        return prev.filter(id => id !== componentId);
+        const updated = prev.filter(id => id !== componentId);
+        
+        // Check if we've removed all components from a category
+        const updatedCategories = getCategoriesWithSelectedComponents(updated);
+        
+        // If removing the last component of the primary category, set the next one as primary
+        if (!updatedCategories.includes(category) && category === primaryCategory) {
+          if (updatedCategories.length > 0) {
+            setPrimaryCategory(updatedCategories[0]);
+          } else {
+            setPrimaryCategory(null);
+          }
+        }
+        
+        return updated;
       } else {
         return [...prev, componentId];
       }
     });
   };
   
+  // Handle deselection of an entire category
+  const handleDeselectCategory = (category: 'damage' | 'effect' | 'movement') => {
+    // Get components in this category
+    const componentsInCategory = getComponentsInCategory(selectedComponentIds, category);
+    
+    // Remove all components from this category
+    const updatedComponentIds = selectedComponentIds.filter(id => !componentsInCategory.includes(id));
+    setSelectedComponentIds(updatedComponentIds);
+    
+    // Update primary category if needed
+    if (category === primaryCategory) {
+      const remainingCategories = getCategoriesWithSelectedComponents(updatedComponentIds);
+      if (remainingCategories.length > 0) {
+        setPrimaryCategory(remainingCategories[0]);
+      } else {
+        setPrimaryCategory(null);
+      }
+    }
+  };
+  
+  // Handle primary category selection
+  const handlePrimaryCategoryChange = (category: 'damage' | 'effect' | 'movement') => {
+    setPrimaryCategory(category);
+  };
+  
   // Get all components
   const allComponents = getAllAbilityComponents();
   
+  // Get selected categories
+  const selectedCategories = getCategoriesWithSelectedComponents(selectedComponentIds);
+  
   // Calculate total cost
-  const totalCost = calculateAbilityTotalCost(selectedComponentIds);
+  const totalCost = calculateAbilityTotalCost(selectedComponentIds, primaryCategory, selectedCategories);
   
   // Handle form submission
   const handleSave = () => {
@@ -115,7 +185,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       successChance: 50, // Default success chance
       optionIds: [],
       componentIds: selectedComponentIds,
-      selectedWords
+      selectedWords,
+      ...(primaryCategory && { primaryCategory }) // Only add if not null
     };
     
     onSave(updatedAbility);
@@ -125,6 +196,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     setDescription('');
     setSelectedWords([]);
     setSelectedComponentIds([]);
+    setPrimaryCategory(null);
   };
 
   // Group components by subType for better organization
@@ -146,6 +218,74 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   const damageComponentsBySubType = groupComponentsBySubType(allComponents.damage);
   const effectComponentsBySubType = groupComponentsBySubType(allComponents.effect);
   const movementComponentsBySubType = groupComponentsBySubType(allComponents.movement);
+  
+  // Calculate component cost with multipliers
+  const getComponentCost = (componentId: string, componentCategory: 'damage' | 'effect' | 'movement') => {
+    const component = allComponents[componentCategory][componentId];
+    if (!component) return 0;
+    
+    const baseCost = component.cost;
+    const classification = getCategoryClassification(componentCategory);
+    
+    switch (classification) {
+      case 'primary':
+        return baseCost;
+      case 'secondary':
+        return baseCost === 0 ? 1 : baseCost * 2;
+      case 'tertiary':
+        return baseCost === 0 ? 2 : baseCost * 3;
+      default:
+        return baseCost;
+    }
+  };
+  
+  // Helper function to determine category classification
+  const getCategoryClassification = (category: 'damage' | 'effect' | 'movement'): 'primary' | 'secondary' | 'tertiary' | null => {
+    if (!selectedCategories.includes(category)) {
+      return null;
+    }
+
+    if (primaryCategory === category) {
+      return 'primary';
+    }
+
+    if (selectedCategories.length <= 1) {
+      return null;
+    }
+    
+    if (selectedCategories.length === 2) {
+      return 'secondary';
+    }
+    
+    // For 3 categories, determine secondary vs tertiary
+    if (selectedCategories.length === 3 && primaryCategory) {
+      const categories: ('damage' | 'effect' | 'movement')[] = ['damage', 'effect', 'movement'];
+      const primaryIndex = categories.indexOf(primaryCategory);
+      const secondaryIndex = (primaryIndex + 1) % 3;
+      
+      if (categories[secondaryIndex] === category) {
+        return 'secondary';
+      } else {
+        return 'tertiary';
+      }
+    }
+    
+    return null;
+  };
+
+  // Helper function to get pricing text based on classification
+  const getPricingText = (classification: 'primary' | 'secondary' | 'tertiary' | null): string => {
+    switch (classification) {
+      case 'primary':
+        return 'Primary category: Base cost';
+      case 'secondary':
+        return 'Secondary category: 2x cost (minimum 1)';
+      case 'tertiary':
+        return 'Tertiary category: 3x cost (minimum 2)';
+      default:
+        return '';
+    }
+  };
   
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
@@ -198,6 +338,52 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           
           <Divider sx={{ my: 2 }} />
           
+          {/* Primary category selection */}
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="subtitle1" gutterBottom>
+              Select Primary Ability Category
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Choose the main focus of your ability. Components from other categories will cost more.
+            </Typography>
+            
+            <Grid container spacing={2}>
+              <Grid item xs={4}>
+                <Button
+                  fullWidth
+                  variant={primaryCategory === 'damage' ? 'contained' : 'outlined'}
+                  color={primaryCategory === 'damage' ? 'primary' : 'inherit'}
+                  onClick={() => handlePrimaryCategoryChange('damage')}
+                  disabled={!selectedCategories.includes('damage')}
+                >
+                  Damage
+                </Button>
+              </Grid>
+              <Grid item xs={4}>
+                <Button
+                  fullWidth
+                  variant={primaryCategory === 'effect' ? 'contained' : 'outlined'}
+                  color={primaryCategory === 'effect' ? 'primary' : 'inherit'}
+                  onClick={() => handlePrimaryCategoryChange('effect')}
+                  disabled={!selectedCategories.includes('effect')}
+                >
+                  Effect
+                </Button>
+              </Grid>
+              <Grid item xs={4}>
+                <Button
+                  fullWidth
+                  variant={primaryCategory === 'movement' ? 'contained' : 'outlined'}
+                  color={primaryCategory === 'movement' ? 'primary' : 'inherit'}
+                  onClick={() => handlePrimaryCategoryChange('movement')}
+                  disabled={!selectedCategories.includes('movement')}
+                >
+                  Movement
+                </Button>
+              </Grid>
+            </Grid>
+          </Box>
+          
           {/* Component selection tabs */}
           <Typography variant="subtitle1" gutterBottom>
             Select Ability Components (Total Cost: {totalCost})
@@ -214,6 +400,33 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           {/* Damage Components */}
           {currentTab === 0 && (
             <Box sx={{ mt: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="subtitle2">
+                  Damage Components {getCategoryClassification('damage') === 'primary' ? '(Primary)' : 
+                                    getCategoryClassification('damage') === 'secondary' ? '(Secondary)' : 
+                                    getCategoryClassification('damage') === 'tertiary' ? '(Tertiary)' : ''}
+                </Typography>
+                
+                <Button 
+                  variant="outlined" 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeselectCategory('damage')}
+                  disabled={!selectedCategories.includes('damage')}
+                >
+                  Deselect Category
+                </Button>
+              </Box>
+              
+              {/* Show pricing information */}
+              {getCategoryClassification('damage') && (
+                <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {getPricingText(getCategoryClassification('damage'))}
+                  </Typography>
+                </Box>
+              )}
+              
               {Object.entries(damageComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
@@ -227,13 +440,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                             control={
                               <Checkbox
                                 checked={selectedComponentIds.includes(component.id)}
-                                onChange={() => handleComponentSelection(component.id)}
+                                onChange={() => handleComponentSelection(component.id, 'damage')}
                               />
                             }
                             label={
                               <Box>
                                 <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                  {component.name} (Cost: {component.cost})
+                                  {component.name} (Cost: {getComponentCost(component.id, 'damage')})
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                   {component.description}
@@ -254,6 +467,33 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           {/* Effect Components */}
           {currentTab === 1 && (
             <Box sx={{ mt: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="subtitle2">
+                  Effect Components {getCategoryClassification('effect') === 'primary' ? '(Primary)' : 
+                                    getCategoryClassification('effect') === 'secondary' ? '(Secondary)' : 
+                                    getCategoryClassification('effect') === 'tertiary' ? '(Tertiary)' : ''}
+                </Typography>
+                
+                <Button 
+                  variant="outlined" 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeselectCategory('effect')}
+                  disabled={!selectedCategories.includes('effect')}
+                >
+                  Deselect Category
+                </Button>
+              </Box>
+              
+              {/* Show pricing information */}
+              {getCategoryClassification('effect') && (
+                <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {getPricingText(getCategoryClassification('effect'))}
+                  </Typography>
+                </Box>
+              )}
+              
               {Object.entries(effectComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
@@ -267,13 +507,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                             control={
                               <Checkbox
                                 checked={selectedComponentIds.includes(component.id)}
-                                onChange={() => handleComponentSelection(component.id)}
+                                onChange={() => handleComponentSelection(component.id, 'effect')}
                               />
                             }
                             label={
                               <Box>
                                 <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                  {component.name} (Cost: {component.cost})
+                                  {component.name} (Cost: {getComponentCost(component.id, 'effect')})
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                   {component.description}
@@ -294,6 +534,33 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           {/* Movement Components */}
           {currentTab === 2 && (
             <Box sx={{ mt: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="subtitle2">
+                  Movement Components {getCategoryClassification('movement') === 'primary' ? '(Primary)' : 
+                                      getCategoryClassification('movement') === 'secondary' ? '(Secondary)' : 
+                                      getCategoryClassification('movement') === 'tertiary' ? '(Tertiary)' : ''}
+                </Typography>
+                
+                <Button 
+                  variant="outlined" 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeselectCategory('movement')}
+                  disabled={!selectedCategories.includes('movement')}
+                >
+                  Deselect Category
+                </Button>
+              </Box>
+              
+              {/* Show pricing information */}
+              {getCategoryClassification('movement') && (
+                <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {getPricingText(getCategoryClassification('movement'))}
+                  </Typography>
+                </Box>
+              )}
+              
               {Object.entries(movementComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
@@ -307,13 +574,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                             control={
                               <Checkbox
                                 checked={selectedComponentIds.includes(component.id)}
-                                onChange={() => handleComponentSelection(component.id)}
+                                onChange={() => handleComponentSelection(component.id, 'movement')}
                               />
                             }
                             label={
                               <Box>
                                 <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                  {component.name} (Cost: {component.cost})
+                                  {component.name} (Cost: {getComponentCost(component.id, 'movement')})
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                   {component.description}
@@ -340,11 +607,31 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           borderRadius: 1 
         }}>
           <Typography variant="subtitle1" gutterBottom>Ability Summary</Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            <Chip label={`Words: ${selectedWords.length}`} />
-            <Chip label={`Components: ${selectedComponentIds.length}`} />
-            <Chip label={`Total Cost: ${totalCost}`} color="primary" />
-          </Box>
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                <Chip label={`Words: ${selectedWords.length}`} />
+                <Chip label={`Components: ${selectedComponentIds.length}`} />
+                <Chip label={`Total Cost: ${totalCost}`} color="primary" />
+              </Box>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {primaryCategory && (
+                  <Chip 
+                    label={`Primary: ${primaryCategory.charAt(0).toUpperCase() + primaryCategory.slice(1)}`} 
+                    color="secondary" 
+                  />
+                )}
+                {selectedCategories.length > 1 && (
+                  <Chip 
+                    label={`Using ${selectedCategories.length} categories`} 
+                    color="info" 
+                  />
+                )}
+              </Box>
+            </Grid>
+          </Grid>
         </Box>
       </DialogContent>
       

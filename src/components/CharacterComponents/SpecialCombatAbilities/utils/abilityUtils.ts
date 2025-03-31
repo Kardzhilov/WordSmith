@@ -171,26 +171,173 @@ export const getAllAbilityOptions = (): AbilityOptionType[] => {
 };
 
 /**
- * Calculate the total cost of an ability based on selected components
+ * Helper function to determine category classification
+ * @param category Category to check
+ * @param primaryCategory The primary category selected by the user
+ * @param selectedCategories All categories that have components selected
+ * @returns Classification of the category as 'primary', 'secondary', 'tertiary', or null
+ */
+const getCategoryClassification = (
+  category: 'damage' | 'effect' | 'movement',
+  primaryCategory: 'damage' | 'effect' | 'movement' | null,
+  selectedCategories: ('damage' | 'effect' | 'movement')[]
+): 'primary' | 'secondary' | 'tertiary' | null => {
+  if (!selectedCategories.includes(category)) {
+    return null;
+  }
+
+  if (primaryCategory === category) {
+    return 'primary';
+  }
+
+  if (selectedCategories.length <= 1) {
+    return null;
+  }
+  
+  if (selectedCategories.length === 2) {
+    return 'secondary';
+  }
+  
+  // For 3 categories, determine secondary vs tertiary
+  if (selectedCategories.length === 3 && primaryCategory) {
+    const categories: ('damage' | 'effect' | 'movement')[] = ['damage', 'effect', 'movement'];
+    const primaryIndex = categories.indexOf(primaryCategory);
+    const secondaryIndex = (primaryIndex + 1) % 3;
+    
+    if (categories[secondaryIndex] === category) {
+      return 'secondary';
+    } else {
+      return 'tertiary';
+    }
+  }
+  
+  return null;
+};
+
+/**
+ * Calculate the total cost of an ability based on selected components and category priority
  * @param selectedComponentIds The IDs of the components to calculate cost for
+ * @param primaryCategory The primary category selected by the user
+ * @param selectedCategories All categories that have components selected
  * @returns The total cost of the ability
  */
-export const calculateAbilityTotalCost = (selectedComponentIds: string[]): number => {
+export const calculateAbilityTotalCost = (
+  selectedComponentIds: string[], 
+  primaryCategory: 'damage' | 'effect' | 'movement' | null,
+  selectedCategories: ('damage' | 'effect' | 'movement')[]
+): number => {
   const allComponents = {
     ...damageAbilities.options,
     ...effectAbilities.options,
     ...movementAbilities.options
   } as AbilityOptions;
   
+  // Map component IDs to their categories
+  const componentCategories: Record<string, 'damage' | 'effect' | 'movement'> = {};
+  
+  // Categorize all components
+  Object.entries(damageAbilities.options).forEach(([id]) => {
+    componentCategories[id] = 'damage';
+  });
+  
+  Object.entries(effectAbilities.options).forEach(([id]) => {
+    componentCategories[id] = 'effect';
+  });
+  
+  Object.entries(movementAbilities.options).forEach(([id]) => {
+    componentCategories[id] = 'movement';
+  });
+  
+  // If no primary category is set but components are selected,
+  // determine primary category based on selected components
+  const usedPrimaryCategory = primaryCategory || 
+    (selectedCategories.length > 0 ? selectedCategories[0] : null);
+  
   let totalCost = 0;
   
   selectedComponentIds.forEach(id => {
     if (allComponents[id]) {
-      totalCost += allComponents[id].cost;
+      const componentCategory = componentCategories[id];
+      const baseCost = allComponents[id].cost;
+      
+      // Determine the category classification
+      const classification = getCategoryClassification(
+        componentCategory, 
+        usedPrimaryCategory, 
+        selectedCategories
+      );
+      
+      // Apply cost based on category classification
+      switch (classification) {
+        case 'primary':
+          totalCost += baseCost;
+          break;
+        case 'secondary':
+          totalCost += baseCost === 0 ? 1 : baseCost * 2;
+          break;
+        case 'tertiary':
+          totalCost += baseCost === 0 ? 2 : baseCost * 3;
+          break;
+        default:
+          totalCost += baseCost;
+      }
     }
   });
   
   return Math.max(1, totalCost); // Minimum cost of 1
+};
+
+/**
+ * Determine which categories contain selected components
+ * @param selectedComponentIds The IDs of the selected components
+ * @returns Array of category names that have components selected
+ */
+export const getCategoriesWithSelectedComponents = (
+  selectedComponentIds: string[]
+): ('damage' | 'effect' | 'movement')[] => {
+  const categories: ('damage' | 'effect' | 'movement')[] = [];
+  
+  // Check if any damage components are selected
+  const hasDamageComponents = selectedComponentIds.some(id => 
+    Object.keys(damageAbilities.options).includes(id)
+  );
+  
+  // Check if any effect components are selected
+  const hasEffectComponents = selectedComponentIds.some(id => 
+    Object.keys(effectAbilities.options).includes(id)
+  );
+  
+  // Check if any movement components are selected
+  const hasMovementComponents = selectedComponentIds.some(id => 
+    Object.keys(movementAbilities.options).includes(id)
+  );
+  
+  if (hasDamageComponents) categories.push('damage');
+  if (hasEffectComponents) categories.push('effect');
+  if (hasMovementComponents) categories.push('movement');
+  
+  return categories;
+};
+
+/**
+ * Filter components by category
+ * @param selectedComponentIds The IDs of the selected components
+ * @param category The category to filter by
+ * @returns Array of component IDs that belong to the specified category
+ */
+export const getComponentsInCategory = (
+  selectedComponentIds: string[],
+  category: 'damage' | 'effect' | 'movement'
+): string[] => {
+  const categoryComponents = Object.keys(
+    category === 'damage' 
+      ? damageAbilities.options 
+      : category === 'effect' 
+        ? effectAbilities.options 
+        : movementAbilities.options
+  );
+  
+  return selectedComponentIds.filter(id => categoryComponents.includes(id));
 };
 
 /**
@@ -277,19 +424,20 @@ export const formatComponent = (componentId: string) => {
 };
 
 /**
- * Get hit modifier from selected components
- * @param componentIds Array of component IDs
- * @param characterLevel Character's level (needed for calculation)
- * @returns The total hit modifier
+ * Calculate hit modifier based on component IDs and character level
+ * @param componentIds The component IDs to calculate hit modifier for
+ * @param characterLevel The character's level
+ * @returns The hit modifier
  */
 export const getHitModifier = (componentIds: string[] = [], characterLevel: number = 1): number => {
   // Calculate total cost
-  const totalCost = calculateAbilityTotalCost(componentIds);
+  const selectedCategories = getCategoriesWithSelectedComponents(componentIds);
+  
+  // Use null for the primary category since we're just getting a base cost
+  const totalCost = calculateAbilityTotalCost(componentIds, null, selectedCategories);
   
   // Apply the formula: (Level - Cost) * 3
-  const hitModifier = (characterLevel - totalCost) * 3;
-  
-  return hitModifier;
+  return (characterLevel - totalCost) * 3;
 };
 
 /**

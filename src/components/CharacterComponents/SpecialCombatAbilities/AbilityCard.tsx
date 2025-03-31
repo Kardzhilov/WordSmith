@@ -83,6 +83,54 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   // Calculate hit modifier using the character level
   const hitModifier = getHitModifier(ability.componentIds || [], characterLevel);
 
+  // Helper function to determine category classification
+  const getCategoryClassification = (category: 'damage' | 'effect' | 'movement'): 'primary' | 'secondary' | 'tertiary' | null => {
+    const hasComponents = {
+      damage: componentDetails.damage.length > 0,
+      effect: componentDetails.effect.length > 0,
+      movement: componentDetails.movement.length > 0
+    };
+    
+    if (!hasComponents[category]) {
+      return null;
+    }
+
+    if (ability.primaryCategory === category) {
+      return 'primary';
+    }
+
+    // If no primary category or only one category with components, return null
+    if (!ability.primaryCategory) {
+      return null;
+    }
+    
+    // Count categories with components
+    const categoriesWithComponents = Object.values(hasComponents).filter(Boolean).length;
+    
+    if (categoriesWithComponents <= 1) {
+      return null;
+    }
+    
+    if (categoriesWithComponents === 2) {
+      return 'secondary';
+    }
+    
+    // For 3 categories, determine secondary vs tertiary
+    if (categoriesWithComponents === 3) {
+      const categories: ('damage' | 'effect' | 'movement')[] = ['damage', 'effect', 'movement'];
+      const primaryIndex = categories.indexOf(ability.primaryCategory);
+      const secondaryIndex = (primaryIndex + 1) % 3;
+      
+      if (categories[secondaryIndex] === category) {
+        return 'secondary';
+      } else {
+        return 'tertiary';
+      }
+    }
+    
+    return null;
+  };
+
   // Calculate modified stamina cost with channeling stone
   const getModifiedCost = () => {
     if (!hasChannelingStone) return ability.totalCost;
@@ -236,10 +284,27 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             </Box>
           )}
           
+          {/* Primary Category indicator */}
+          {ability.primaryCategory && (
+            <Box sx={{ mt: 1, mb: 1 }}>
+              <Chip
+                label={`Primary: ${ability.primaryCategory.charAt(0).toUpperCase() + ability.primaryCategory.slice(1)}`}
+                color="secondary"
+                size="small"
+                sx={{ fontSize: '0.75rem' }}
+              />
+            </Box>
+          )}
+          
           {/* Component sections */}
           {componentDetails.damage.length > 0 && (
             <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>Damage Components:</Typography>
+              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>
+                Damage Components
+                {getCategoryClassification('damage') === 'primary' ? ' (Primary)' : 
+                 getCategoryClassification('damage') === 'secondary' ? ' (Secondary)' : 
+                 getCategoryClassification('damage') === 'tertiary' ? ' (Tertiary)' : ''}:
+              </Typography>
               <List dense disablePadding>
                 {componentDetails.damage.map(component => (
                   <ListItem key={component.id} disableGutters dense sx={{ py: 0.25 }}>
@@ -269,7 +334,12 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           
           {componentDetails.effect.length > 0 && (
             <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>Effect Components:</Typography>
+              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>
+                Effect Components
+                {getCategoryClassification('effect') === 'primary' ? ' (Primary)' : 
+                 getCategoryClassification('effect') === 'secondary' ? ' (Secondary)' : 
+                 getCategoryClassification('effect') === 'tertiary' ? ' (Tertiary)' : ''}:
+              </Typography>
               <List dense disablePadding>
                 {componentDetails.effect.map(component => (
                   <ListItem key={component.id} disableGutters dense sx={{ py: 0.25 }}>
@@ -278,18 +348,19 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                           <Typography variant="body2" fontSize="0.8rem">{component.name}</Typography>
                           <Chip 
-                            label={`Cost: ${component.cost}`} 
-                            size="small" 
+                            label={`Cost: ${component.cost}`}
+                            size="small"
+                            color="default"
                             variant="outlined"
-                            sx={{ height: 18, '& .MuiChip-label': { px: 1, fontSize: '0.65rem' } }}
+                            sx={{ fontSize: '0.7rem', height: 20 }}
                           />
                         </Box>
                       }
                       secondary={
-                        <Typography variant="caption" color="text.secondary" fontSize="0.75rem">
+                        <Typography variant="caption" color="text.secondary">
                           {component.description}
                         </Typography>
-                      } 
+                      }
                     />
                   </ListItem>
                 ))}
@@ -299,7 +370,12 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           
           {componentDetails.movement.length > 0 && (
             <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>Movement Components:</Typography>
+              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>
+                Movement Components
+                {getCategoryClassification('movement') === 'primary' ? ' (Primary)' : 
+                 getCategoryClassification('movement') === 'secondary' ? ' (Secondary)' : 
+                 getCategoryClassification('movement') === 'tertiary' ? ' (Tertiary)' : ''}:
+              </Typography>
               <List dense disablePadding>
                 {componentDetails.movement.map(component => (
                   <ListItem key={component.id} disableGutters dense sx={{ py: 0.25 }}>
@@ -308,18 +384,19 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                           <Typography variant="body2" fontSize="0.8rem">{component.name}</Typography>
                           <Chip 
-                            label={`Cost: ${component.cost}`} 
-                            size="small" 
+                            label={`Cost: ${component.cost}`}
+                            size="small"
+                            color="default"
                             variant="outlined"
-                            sx={{ height: 18, '& .MuiChip-label': { px: 1, fontSize: '0.65rem' } }}
+                            sx={{ fontSize: '0.7rem', height: 20 }}
                           />
                         </Box>
                       }
                       secondary={
-                        <Typography variant="caption" color="text.secondary" fontSize="0.75rem">
+                        <Typography variant="caption" color="text.secondary">
                           {component.description}
                         </Typography>
-                      } 
+                      }
                     />
                   </ListItem>
                 ))}
