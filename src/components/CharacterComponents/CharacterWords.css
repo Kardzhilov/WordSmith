@@ -1,0 +1,47 @@
+.character-words-container {
+  width: 100%;
+  max-width: 500px;
+}
+
+.words-grid {
+  width: 100%;
+}
+
+/* Mobile styles */
+@media (max-width: 600px) {
+  .character-words-container {
+    max-width: 100%;
+    padding-bottom: 12px;
+  }
+  
+  .mobile-words-grid {
+    width: 100%;
+  }
+  
+  .mobile-words-grid .MuiTextField-root {
+    margin-bottom: 12px !important;
+  }
+  
+  .mobile-words-grid .MuiInputLabel-root {
+    font-size: 12px;
+  }
+  
+  .mobile-words-grid .MuiOutlinedInput-input {
+    padding: 8px 12px !important;
+  }
+} 
+
+/* Dark mode scrollbar styles */
+@media (prefers-color-scheme: dark) {
+  .words-grid::-webkit-scrollbar-track {
+    background: #333;
+  }
+  
+  .words-grid::-webkit-scrollbar-thumb {
+    background: #666;
+  }
+  
+  .words-grid::-webkit-scrollbar-thumb:hover {
+    background: #888;
+  }
+} 

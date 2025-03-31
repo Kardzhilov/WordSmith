@@ -1,41 +1,62 @@
 import React from 'react';
 import { Character } from '../../types/Character';
-import { TextField, Typography, Box, Tooltip } from '@mui/material';
+import { TextField, Typography, Box, Tooltip, useTheme, useMediaQuery } from '@mui/material';
 import { FaInfoCircle } from 'react-icons/fa';
 import { getStoneColorEmoji } from '../../utils/colorUtils';
 import { StoneColorCircle } from '../common/StoneColorCircle';
+import './CharacterWords.css';
 
 type CharacterWordsProps = {
     character: Character;
     handleWordChange: (index: number, value: string) => void;
 };
 
-const textFieldSx = {
-    width: '100%',
-    '& .MuiInputBase-root': {
-        height: '40px', // Adjusts the height of the input field
-    },
-    '& .MuiOutlinedInput-input': {
-        padding: '8px', // Reduces inner padding
-    },
-    '& .MuiInputLabel-root': {
-        top: '-4px', // Adjusts the label position when not focused
-        fontSize: '14px', // Optional: Match label font size to input text
-    },
-    '& .MuiInputLabel-shrink': {
-        top: '4px', // Adjust label when focused or filled
-    },
-};
-
 const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordChange }) => {
     // Check if the character has a channeling stone
     const hasChannelingStone = character.channelingStone && character.channelingStone !== 'None';
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    
+    // Text field styling based on device size
+    const textFieldSx = {
+        width: '100%',
+        '& .MuiInputBase-root': {
+            height: isMobile ? '40px' : '44px',
+            backgroundColor: theme.palette.mode === 'dark' 
+                ? 'rgba(30, 30, 30, 0.6)' 
+                : 'rgba(255, 255, 255, 0.9)',
+        },
+        '& .MuiOutlinedInput-input': {
+            padding: isMobile ? '6px 10px' : '10px 14px',
+            fontSize: isMobile ? '0.9rem' : 'inherit',
+        },
+        '& .MuiInputLabel-root': {
+            top: isMobile ? '-6px' : '-4px',
+            fontSize: isMobile ? '12px' : '14px',
+            transform: 'translate(10px, 16px) scale(1)',
+        },
+        '& .MuiInputLabel-shrink': {
+            top: isMobile ? '2px' : '4px',
+            transform: 'translate(14px, -6px) scale(0.75)',
+        },
+        marginBottom: isMobile ? '8px' : '10px',
+        '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: theme.palette.mode === 'dark' 
+                ? 'rgba(255, 255, 255, 0.2)' 
+                : 'rgba(0, 0, 0, 0.2)',
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: theme.palette.mode === 'dark' 
+                ? 'rgba(255, 255, 255, 0.3)' 
+                : 'rgba(0, 0, 0, 0.3)',
+        },
+    };
     
     // Guard against undefined words array
     if (!character.words) {
         return (
             <Box>
-                <Typography variant="h5">Words</Typography>
+                <Typography variant={isMobile ? "subtitle1" : "h5"}>Words</Typography>
                 <Typography color="text.secondary">No words available</Typography>
             </Box>
         );
@@ -43,18 +64,35 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
 
     // Ensure words array exists and has elements
     const words = Array.isArray(character.words) ? character.words : ["", "", ""];
-    const columns = Math.min(3, Math.ceil(words.length / 10)); // Adjust the number of columns based on the number of words
+    
+    // Determine the number of columns based on screen size and word count
+    let columns = 3;
+    if (isMobile) {
+        columns = 1;
+    } else if (theme.breakpoints.values.md > window.innerWidth) {
+        columns = 2;
+    }
 
     return (
         <Box sx={{ 
             opacity: hasChannelingStone ? 1 : 0.5,
-            position: 'relative'
-        }}>
-            <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center' }}>
+            position: 'relative',
+            maxWidth: '100%',
+            overflow: 'visible',
+            padding: isMobile ? '8px 2px 0 2px' : '12px 0'
+        }}
+        className="character-words-container">
+            <Typography variant={isMobile ? "subtitle1" : "h5"} sx={{ 
+                display: 'flex', 
+                alignItems: 'center',
+                marginBottom: isMobile ? '10px' : '16px',
+                fontSize: isMobile ? '1rem' : 'inherit',
+                fontWeight: isMobile ? 500 : 'inherit'
+            }}>
                 {hasChannelingStone && (
                     <StoneColorCircle 
                         color={character.channelingStone || 'None'} 
-                        size={20} 
+                        size={isMobile ? 16 : 20} 
                         style={{ marginRight: '8px' }}
                     />
                 )}
@@ -62,40 +100,51 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                 {!hasChannelingStone && (
                     <Tooltip title="A channeling stone is required to use words. Select one in the Inventory tab.">
                         <Box component="span" sx={{ display: 'inline-flex', ml: 1 }}>
-                            <FaInfoCircle />
+                            <FaInfoCircle size={isMobile ? 14 : 16} />
                         </Box>
                     </Tooltip>
                 )}
             </Typography>
+            
             <Box
+                className={`words-grid ${isMobile ? 'mobile-words-grid' : ''}`}
                 sx={{
-                    display: 'grid',
-                    gridTemplateColumns: `repeat(${columns}, 1fr)`,
-                    columnGap: '5px', // Adjust the gap between columns
-                    maxHeight: '600px', // Adjust the max height as needed
-                    overflowY: 'auto', // Enable vertical scrolling if needed
-                    '@media (max-width: 900px)': {
-                        gridTemplateColumns: 'repeat(2, 1fr)', // 2 columns for medium screens
-                    },
-                    '@media (max-width: 700px)': {
-                        gridTemplateColumns: 'repeat(1, 1fr)', // 1 column for small screens
-                    },
+                    display: isMobile ? 'flex' : 'grid',
+                    flexDirection: isMobile ? 'column' : 'row',
+                    gridTemplateColumns: !isMobile ? `repeat(${columns}, 1fr)` : undefined,
+                    columnGap: isMobile ? '0' : '10px',
+                    rowGap: isMobile ? '4px' : '8px',
+                    maxHeight: 'none',
+                    paddingRight: isMobile ? '0' : '8px',
+                    paddingBottom: isMobile ? '10px' : '16px'
                 }}
             >
                 {words.map((word, index) => (
-                    <Box key={index} mb={0.65}> {/* Adjust margin-bottom as needed */}
+                    <Box key={index} mb={isMobile ? 1 : 1}>
                         <TextField
                             sx={textFieldSx}
-                            label={word ? "" : `Word ${index + 1}`} // Show label conditionally
+                            label={word ? "" : `Word ${index + 1}`}
                             value={word || ""}
                             onChange={(e) => handleWordChange(index, e.target.value)}
                             variant="outlined"
                             fullWidth
                             disabled={!hasChannelingStone}
+                            size={isMobile ? "small" : "medium"}
+                            InputProps={{
+                                sx: {
+                                    borderRadius: '4px',
+                                    '&.Mui-focused': {
+                                        boxShadow: theme.palette.mode === 'dark' 
+                                            ? '0 0 0 2px rgba(144, 202, 249, 0.5)' 
+                                            : '0 0 0 2px rgba(33, 150, 243, 0.3)',
+                                    }
+                                }
+                            }}
                         />
                     </Box>
                 ))}
             </Box>
+            
             {!hasChannelingStone && (
                 <Box sx={{ 
                     position: 'absolute', 
@@ -103,16 +152,16 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                     left: '50%', 
                     transform: 'translate(-50%, -50%)',
                     backgroundColor: 'rgba(0,0,0,0.1)',
-                    p: 2,
+                    p: isMobile ? 1 : 2,
                     borderRadius: 2,
                     textAlign: 'center',
                     pointerEvents: 'none'
                 }}>
-                    <Typography variant="h6">
+                    <Typography variant={isMobile ? "body1" : "h6"}>
                         Channeling Stone Required
                     </Typography>
-                    <Typography variant="body2">
-                        Select a stone in the Inventory tab to activate words
+                    <Typography variant="body2" sx={{ fontSize: isMobile ? '0.7rem' : 'inherit' }}>
+                        Select a stone in Inventory
                     </Typography>
                 </Box>
             )}

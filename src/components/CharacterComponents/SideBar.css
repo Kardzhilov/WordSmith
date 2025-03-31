@@ -1,0 +1,180 @@
+.character-sidebar {
+  transition: all 0.3s ease;
+  z-index: 9000;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.character-sidebar button {
+  transition: all 0.2s ease;
+}
+
+.character-sidebar button:hover {
+  transform: translateX(-5px);
+}
+
+.mobile-sidebar button {
+  margin: 5px 0;
+}
+
+.mobile-sidebar button:hover {
+  transform: translateX(-3px);
+}
+
+/* Sidebar trigger area styles */
+.sidebar-trigger {
+  position: fixed;
+  height: 100%;
+  transition: background-color 0.3s ease;
+  z-index: 8999; /* Just below the sidebar */
+}
+
+.sidebar-trigger:active {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Create a more subtle indicator for collapsed sidebar */
+.sidebar-trigger::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 3px;
+  height: 70px;
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(-50%);
+}
+
+/* Small arrow indicators pointing to the sidebar */
+.sidebar-trigger::before {
+  content: '›';
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.5);
+  transform: translateY(-50%);
+  animation: pulse-sideways 1.5s infinite;
+}
+
+/* Add a second arrow indicator */
+.sidebar-trigger .second-arrow {
+  position: absolute;
+  top: calc(50% + 20px);
+  left: 6px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.5);
+  transform: translateY(-50%);
+  animation: pulse-sideways 1.5s infinite;
+  animation-delay: 0.5s;
+}
+
+/* Dark mode support for indicators */
+@media (prefers-color-scheme: dark) {
+  .sidebar-trigger::after {
+    background-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.1);
+  }
+  
+  .sidebar-trigger::before,
+  .sidebar-trigger .second-arrow {
+    color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Support for themed dark mode */
+:global([data-theme="dark"]) .sidebar-trigger::after {
+  background-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+:global([data-theme="dark"]) .sidebar-trigger::before,
+:global([data-theme="dark"]) .sidebar-trigger .second-arrow {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Horizontal pulsing animation */
+@keyframes pulse-sideways {
+  0% { transform: translateY(-50%) translateX(0); opacity: 0.5; }
+  50% { transform: translateY(-50%) translateX(-2px); opacity: 0.8; }
+  100% { transform: translateY(-50%) translateX(0); opacity: 0.5; }
+}
+
+/* Small mobile specific styles */
+.small-mobile-sidebar {
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+.sidebar-collapse-toggle {
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-collapse-toggle:hover {
+  opacity: 1;
+}
+
+/* Adjust main content when sidebar is collapsed */
+@media (max-width: 480px) {
+  .collapsed + .main-content {
+    margin-right: 0 !important;
+    width: 100% !important;
+  }
+  
+  /* Style for the collapsed sidebar with peek effect */
+  .collapsed.character-sidebar {
+    opacity: 0.95;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  
+  /* Remove shadow from the peeking edge */
+  .collapsed.character-sidebar::after {
+    display: none; /* Hide the gradient shadow entirely */
+  }
+  
+  /* Dark mode support for the peeking shadow */
+  @media (prefers-color-scheme: dark) {
+    .collapsed.character-sidebar::after {
+      display: none;
+    }
+  }
+  
+  :global([data-theme="dark"]) .collapsed.character-sidebar::after {
+    display: none;
+  }
+}
+
+/* Improve tooltip visibility on mobile */
+@media (max-width: 600px) {
+  .MuiTooltip-tooltip {
+    font-size: 0.7rem !important;
+  }
+  
+  .mobile-sidebar button svg {
+    font-size: 1.5rem !important;
+  }
+  
+  .character-sidebar {
+    width: 42px;
+  }
+  
+  .small-mobile-sidebar {
+    width: 38px;
+  }
+}
+
+/* Styles for the menu items */
+.MuiMenuItem-root {
+  min-height: 36px;
+}
+
+@media (max-width: 600px) {
+  .MuiMenuItem-root {
+    min-height: 32px;
+    font-size: 0.85rem;
+  }
+} 

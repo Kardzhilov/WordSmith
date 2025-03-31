@@ -7,17 +7,18 @@
   margin: 0;
   overflow-x: hidden;
   position: relative;
+  overflow-y: auto; /* Allow vertical scrolling */
 }
 
 .content {
   display: flex;
-  flex-direction: column;
+  flex-direction: row; /* Changed from column to row for side-by-side layout */
   width: 100%;
   min-height: calc(100vh - 64px); /* Account for navbar height */
   margin: 0 auto;
   box-sizing: border-box;
   position: relative;
-  overflow: auto;
+  overflow: visible; /* Allow content to overflow for scrolling */
 }
 
 /* Ensure content doesn't extend under the navbar */
@@ -55,9 +56,30 @@
 @media (max-width: 600px) {
   .charactersPageWrapper {
     padding-top: 56px; /* Mobile navbar is typically 56px */
+    padding-bottom: 60px; /* Add bottom padding for scrolling */
+    overflow-y: auto;
   }
   
   .content {
     min-height: calc(100vh - 56px);
+    padding: 0 4px; /* Add a small padding on mobile */
+    overflow: visible;
+  }
+  
+  .content > * {
+    padding-top: 0.5rem; /* Reduce top padding on mobile */
+    max-width: 100%;
+  }
+
+  /* Ensure subpage content is scrollable */
+  .content :global(.subpage-content) {
+    overflow: visible;
+    padding-bottom: 40px;
+  }
+
+  /* Ensure main-content can extend and be scrollable */
+  .content :global(.main-content) {
+    overflow: visible;
+    padding-bottom: 40px;
   }
 } 

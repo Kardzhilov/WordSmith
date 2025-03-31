@@ -30,7 +30,9 @@ import {
     Snackbar, 
     Alert, 
     CircularProgress,
-    Backdrop
+    Backdrop,
+    useTheme,
+    useMediaQuery
 } from '@mui/material';
 
 // Character property keys that should be numeric
@@ -53,6 +55,11 @@ const CharacterPage = () => {
     >( "character" );
 
     const { isSignedIn } = useContext(AuthContext); 
+
+    // Add state to track sidebar collapse state
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const theme = useTheme();
+    const isSmallMobile = useMediaQuery('(max-width:480px)');
 
     const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
     const prevCharacterRef = useRef<Character | null>(null);
@@ -387,16 +394,37 @@ const CharacterPage = () => {
         setSaveMessage(null);
     };
 
+    const handleSidebarCollapseChange = (collapsed: boolean) => {
+        setIsSidebarCollapsed(collapsed);
+    };
+
     return (
         <div className={styles.charactersPageWrapper}>
             <div className={styles.content}>
-                <SideBar character={character} setCharacter={setCharacter} setActivePage={setActivePage} activePage={activePage} />
-                <Box sx={{ 
-                    marginRight: '100px', // Increased margin to account for sidebar width (60px) plus spacing
-                    '@media (max-width: 600px)': {
-                        marginRight: '70px', // Adjust for smaller sidebar on small screens
-                    }
-                }}>
+                <SideBar 
+                    character={character} 
+                    setCharacter={setCharacter} 
+                    setActivePage={setActivePage} 
+                    activePage={activePage}
+                    onCollapseChange={handleSidebarCollapseChange} 
+                />
+                <Box 
+                    className="main-content"
+                    sx={{ 
+                        width: '100%',
+                        maxWidth: '1200px',
+                        padding: '0 16px',
+                        marginRight: { 
+                            xs: isSmallMobile && isSidebarCollapsed ? '0' : '60px', 
+                            sm: '80px', 
+                            md: '100px' 
+                        }, // Responsive margin based on screen size and sidebar state
+                        transition: 'margin-right 0.3s ease', // Smooth transition when sidebar collapses
+                        '@media (max-width: 600px)': {
+                            padding: '0 8px',
+                            marginRight: isSmallMobile && isSidebarCollapsed ? '0' : '60px',
+                        }
+                    }}>
                     <CharacterNameBar 
                         character={character} 
                         handleChange={handleChange} 

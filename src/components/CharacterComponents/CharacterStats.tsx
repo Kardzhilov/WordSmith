@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Character } from '../../types/Character';
-import { Accordion, AccordionSummary, AccordionDetails, Button, TextField, Paper, Box, Table, TableBody, TableRow, TableCell, Typography, Tooltip, colors } from '@mui/material';
+import { Accordion, AccordionSummary, AccordionDetails, Button, TextField, Paper, Box, Table, TableBody, TableRow, TableCell, Typography, Tooltip, colors, useTheme, useMediaQuery } from '@mui/material';
 import { FaRunning, FaHeart, FaArrowCircleDown, } from 'react-icons/fa';
 import { GiHealing, GiCheckedShield, } from 'react-icons/gi';
 import { BsFillLightningFill, } from 'react-icons/bs';
 import Statusbar from './StatusBar';
+import './CharacterStats.css';
 
 type CharacterStatsProps = {
     character: Character;
@@ -29,6 +30,8 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
         regenerationRate: 'inherit',
         speed: 'inherit'
     });
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     useEffect(() => {
         const animateStatChange = (statName: keyof typeof finalStats, newValue: number) => {
@@ -131,21 +134,35 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
         }
     };
 
-    const cellSx = { borderBottom: 'none', padding: '4px 8px' };
-    const typographySx = { textAlign: 'center', paddingBottom: '5px', marginTop: '-10px' };
-    const paperSx = { textAlign: 'center', padding: 2 };
-    const accordionDetailsSx = { display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '0', marginTop: '-10px' };
-    const expandIconSx = {};
+    const cellSx = { borderBottom: 'none', padding: isMobile ? '2px 4px' : '4px 8px' };
+    const typographySx = { 
+        textAlign: 'center', 
+        paddingBottom: '5px', 
+        marginTop: '-10px',
+        fontSize: isMobile ? '1rem' : 'inherit' 
+    };
+    const paperSx = { 
+        textAlign: 'center', 
+        padding: isMobile ? 1 : 2,
+        margin: isMobile ? '4px 0' : '8px 0'
+    };
+    const accordionDetailsSx = { 
+        display: 'flex', 
+        flexDirection: 'column', 
+        alignItems: 'center', 
+        paddingTop: '0', 
+        marginTop: '-10px',
+        width: '100%' 
+    };
 
     return (
-        <div className="stats-item character-stats">
-            <Table sx={{ borderCollapse: 'collapse' }}>
+        <div className={`stats-item character-stats ${isMobile ? 'mobile-stats' : ''}`}>
+            <Table sx={{ borderCollapse: 'collapse', width: '100%' }}>
                 <TableBody>
                     <TableRow>
                         <TableCell sx={cellSx}>
                             <Accordion>
                                 <AccordionSummary
-                                    sx={expandIconSx}
                                     expandIcon={
                                         <Tooltip title="Adjust Health">
                                             <div>
@@ -154,14 +171,20 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                                         </Tooltip>
                                     }>
                                     <div style={{ width: '100%' }}>
-                                        <Typography variant="h6" sx={typographySx}><FaHeart />  Health</Typography>
+                                        <Typography variant={isMobile ? "subtitle1" : "h6"} sx={typographySx}><FaHeart />  Health</Typography>
                                         <Statusbar type="health" current={character.currentHealth} max={finalStats.maxHealth} />
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails sx={accordionDetailsSx}>
                                     <Box className="health-input-container">
-                                        <Box className="button-input-button-container">
-                                            <Button variant="contained" onClick={handleHeal}>Heal</Button>
+                                        <Box className={`button-input-button-container ${isMobile ? 'mobile-control-buttons' : ''}`}>
+                                            <Button 
+                                                variant="contained" 
+                                                onClick={handleHeal}
+                                                size={isMobile ? "small" : "medium"}
+                                            >
+                                                Heal
+                                            </Button>
                                             <TextField
                                                 type="number"
                                                 value={healthChangeAmount}
@@ -169,9 +192,18 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                                                 placeholder="Amount"
                                                 variant="standard"
                                                 size="small"
-                                                sx={{ margin: '0 10px' }}
+                                                sx={{ 
+                                                    margin: isMobile ? '0 4px' : '0 10px',
+                                                    width: isMobile ? '60px' : 'auto' 
+                                                }}
                                             />
-                                            <Button variant="contained" onClick={handleDamage}>Damage</Button>
+                                            <Button 
+                                                variant="contained" 
+                                                onClick={handleDamage}
+                                                size={isMobile ? "small" : "medium"}
+                                            >
+                                                Damage
+                                            </Button>
                                         </Box>
                                     </Box>
                                 </AccordionDetails>
@@ -190,16 +222,39 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                                         </Tooltip>
                                     }>
                                     <div style={{ width: '100%' }}>
-                                        <Typography variant="h6" sx={typographySx}><BsFillLightningFill />  Stamina</Typography>
+                                        <Typography variant={isMobile ? "subtitle1" : "h6"} sx={typographySx}><BsFillLightningFill />  Stamina</Typography>
                                         <Statusbar type="stamina" current={character.currentStamina} max={finalStats.maxStamina} />
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails sx={accordionDetailsSx}>
                                     <Box className="stamina-input-container">
-                                        <Button variant="contained" onClick={handleCatchBreath}>Catch your breath</Button>
-                                        <Button variant="contained" onClick={handleContinuedCatchBreath} disabled={!catchBreathUsed}>Continued catch your breath</Button>
-                                        <Box className="button-input-button-container">
-                                            <Button variant="contained" onClick={handleSpend}>Spend</Button>
+                                        <Box className={`breath-buttons ${isMobile ? 'mobile-breath-buttons' : ''}`}>
+                                            <Button 
+                                                variant="contained" 
+                                                onClick={handleCatchBreath}
+                                                size={isMobile ? "small" : "medium"}
+                                                sx={{ mb: isMobile ? 1 : 2 }}
+                                            >
+                                                Catch breath
+                                            </Button>
+                                            <Button 
+                                                variant="contained" 
+                                                onClick={handleContinuedCatchBreath} 
+                                                disabled={!catchBreathUsed}
+                                                size={isMobile ? "small" : "medium"}
+                                                sx={{ mb: isMobile ? 1 : 2 }}
+                                            >
+                                                Continue breath
+                                            </Button>
+                                        </Box>
+                                        <Box className={`button-input-button-container ${isMobile ? 'mobile-control-buttons' : ''}`}>
+                                            <Button 
+                                                variant="contained" 
+                                                onClick={handleSpend}
+                                                size={isMobile ? "small" : "medium"}
+                                            >
+                                                Spend
+                                            </Button>
                                             <TextField
                                                 type="number"
                                                 value={staminaChangeAmount}
@@ -207,9 +262,18 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                                                 placeholder="Amount"
                                                 variant="standard"
                                                 size="small"
-                                                sx={{ margin: '0 10px' }}
+                                                sx={{ 
+                                                    margin: isMobile ? '0 4px' : '0 10px',
+                                                    width: isMobile ? '60px' : 'auto' 
+                                                }}
                                             />
-                                            <Button variant="contained" onClick={handleGain}>Gain</Button>
+                                            <Button 
+                                                variant="contained" 
+                                                onClick={handleGain}
+                                                size={isMobile ? "small" : "medium"}
+                                            >
+                                                Gain
+                                            </Button>
                                         </Box>
                                     </Box>
                                 </AccordionDetails>
@@ -219,7 +283,7 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                     <TableRow>
                         <TableCell sx={cellSx}>
                             <Paper elevation={2} sx={paperSx}>
-                                <Typography variant="h6">
+                                <Typography variant={isMobile ? "subtitle1" : "h6"}>
                                     <GiCheckedShield /> Defense: <span style={{ color: statColors.defense }}>{Math.round(displayStats.defense)}</span>
                                 </Typography>
                             </Paper>
@@ -228,8 +292,8 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                     <TableRow>
                         <TableCell sx={cellSx}>
                             <Paper elevation={2} sx={paperSx}>
-                                <Typography variant="h6">
-                                    <GiHealing /> Regeneration Rate: <span style={{ color: statColors.regenerationRate }}>{Math.round(displayStats.regenerationRate)}</span>
+                                <Typography variant={isMobile ? "subtitle1" : "h6"}>
+                                    <GiHealing /> Regen: <span style={{ color: statColors.regenerationRate }}>{Math.round(displayStats.regenerationRate)}</span>
                                 </Typography>
                             </Paper>
                         </TableCell>
@@ -237,7 +301,7 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                     <TableRow>
                         <TableCell sx={cellSx}>
                             <Paper elevation={2} sx={paperSx}>
-                                <Typography variant="h6">
+                                <Typography variant={isMobile ? "subtitle1" : "h6"}>
                                     <FaRunning /> Speed: <span style={{ color: statColors.speed }}>{Math.round(displayStats.speed)}</span>
                                 </Typography>
                             </Paper>
