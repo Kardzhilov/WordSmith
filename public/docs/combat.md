@@ -142,84 +142,9 @@ Special combat abilities are ones that utilize your words of power. They might n
   Words: _Agile Grapple Neutralize Medium_
 
 ### Making Special Combat Abilities 
-Combat abilities differ from standard word spells due to their requirement for prior preparation and training to execute flawlessly amidst battle. To create a combat ability, you will require a stamina cost for your ability, a hit modifier (if it targets an enemy), and a final stamina cost. Begin by looking over your word list and conceptualizing a broad, initial idea. Then refer to the tables below to determine the original stamina cost.
+Combat abilities differ from standard word spells due to their requirement for prior preparation and training to execute flawlessly amidst battle. To create a combat ability, you will require a stamina cost for your ability, a hit modifier (if it targets an enemy), and a final stamina cost. Begin by looking over your word list and conceptualizing a broad, initial idea. Then refer to the options avaliable in the 3 categories. The cagegories are Damage, Movement and Effect. Damage options are used to make abilities that damage one someone or a group. The Effect options mainly consist of status effects, and the movement options can be used to move yourself or a group. Each of the categories have different options that cost different ammounts of stamina with the base option usually costing 0. 
 
-You can use more than one table at the added cost of one extra point of stamina in the "cost column" of the additional table(s). When combining content from tables, prioritize the costs from the Damage Table for overlapping columns. 
-
----
-
-> **Note:** The tables mentioned in this section are not included here but can be referenced as per the instructions above.
-
-### Damage Abilities {#sec:damageAbilities}
-
-| Cost | Damage Dice | Damage Multiplier | AOE               | Range   |
-|------|-------------|-------------------|-------------------|---------|
-| 0    | d4          | 1x                | Self / Single Target | Melee  |
-| 1    | d6          |                   |                    |         |
-| 2    |             | 2x                |                    | 3m      |
-| 3    | d8          |                   | Up to 3 targets    | 5m      |
-| 4    |             |                   |                    | 10m     |
-| 5    | d10         | 3x                | 15m diameter       |         |
-| 6    |             |                   | 30m diameter       | 15m     |
-| 7    | d12         |                   |                    |         |
-| 8    |             | 4x                |                    |         |
-| 10   |             |                   | 100m diameter      | 35m     |
-| 12   |             | 5x                |                    |         |
-| 15   | d20         |                   |                    | 70m     |
-| 19   |             | 6x                |                    | 150m    |
-| 25   |             | 7x                |                    |         |
-| 30   |             | 8x                | Large City         | 5km     |
-
-
-### Movement Abilities
-
-| Cost | Range  | Type   | Targets            | Extras                     |
-|------|--------|--------|--------------------|----------------------------|
-| 0    | 10m    | Run    | Self / Single Target|                            |
-| 1    |        |        | Self +1 close-by    |                            |
-| 2    | 25m    |        |                    |                            |
-| 3    |        |        | Self +3            |                            |
-| 4    | 50m    | Fly    |                    | Repeats up to 2 times      |
-| 5    |        |        | 3 Friendly         |                            |
-| 6    | 60m    |        |                    |                            |
-| 8    | 200m   | Teleport| 6 Friendly         | Repeats up to 4 times      |
-| 10   | 500m   |        | 10 Friendly        |                            |
-| 30   | Any known | Interdimensional | Up to 500 |                            |
-
----
-
-### Effects
-
-| Cost | AOE               | Range  | Effects                                      | Duration     |
-|------|-------------------|--------|----------------------------------------------|--------------|
-| 0    | Self / Single Target | Melee  | Frightened                                   | Instant      |
-| 1    |                   | 3m     | Damage Over Time*                            |              |
-| 2    | Up to 3 targets   | 5m     | Confused                                     | 3 rounds     |
-| 3    |                   | 10m    | Detection                                    |              |
-| 4    | Chain-5m          |        | Prevent movement, Remove 1 sense             |              |
-| 5    |                   | 15m    | Lower Defence*, Stat Drain                   |              |
-| 6    | 30m diameter      | 30m    | Conditional Modifiers***                     | 6 rounds     |
-| 7    | Chain-10m         |        | Charmed, Sleep                               |              |
-| 8    |                   | 35m    | Repeat Damage Ability (Half Cost)**          |              |
-| 10   | 100m diameter     | 100m   | Paralysis, Invisibility                      | 12 rounds    |
-| 12   | Chain-15m         | 70m    | Environment Modification                     | 1 Day        |
-| 15   |                   | 150m   |                                              | 2 Days       |
-| 19   |                   |        |                                              |              |
-| 25   |                   | 5km    | Summoning                                    |              |
-| 30   | Large City        |        | Time Acceleration/Deceleration               | 1 Week       |
-
-**Notes:**
-- Non-Damage/Mobility abilities can work as buffs or de-buffs.
-- Time acceleration or deceleration can be used to speed up or slow down time for a target.
-- If you want to use them as buffs, imagine they clear the effects in the effect tab or provide the opposite effect.
-
-## Damage Abilities
-
-* Add Damage Dice cost from the Damage Abilities Table.
-
-** You can repeat the damage ability for half the cost of the original ability once per turn. You can only have one repeated ability active at a time. If you skip using the ability for a turn, the repeated ability goes back to full cost.
-
-*** Conditional Modifiers are modifiers you agree on with your GM. For example, it could be something like doing double damage to wet targets with your electric attacks. The conditions can affect damage, hit chance, range, or stamina cost depending on what makes sense for the ability.
+You can pick options from more than one of the categories but for each aditional category the prices doubles, so first 2x and then 3x. Additionally the minimum price for options jumps from 0 to 1 and 2 stamina depending on how many categories you have picked.
 
 ---
 
