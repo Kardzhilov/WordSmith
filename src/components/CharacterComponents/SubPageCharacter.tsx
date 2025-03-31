@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TextField, Paper, Modal, Box, Button, useTheme, useMediaQuery } from '@mui/material';
 import { FaTree } from 'react-icons/fa';
 import { TbChartRadar } from 'react-icons/tb';
@@ -26,8 +26,29 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
 }) => {
     const [showIncreaseStats, setShowIncreaseStats] = useState<boolean>(false);
     const [showRadarChart, setShowRadarChart] = useState<boolean>(false);
+    const [pulseGrowth, setPulseGrowth] = useState<boolean>(false);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    // Add effect to pulse the Growth button when there are growth points to spend
+    useEffect(() => {
+        if (character.growth > 0) {
+            const interval = setInterval(() => {
+                setPulseGrowth(prev => !prev);
+            }, 2000);
+            return () => clearInterval(interval);
+        } else {
+            setPulseGrowth(false);
+        }
+    }, [character.growth]);
+
+    const handleCloseIncreaseStats = () => {
+        setShowIncreaseStats(false);
+    };
+
+    const handleCloseRadarChart = () => {
+        setShowRadarChart(false);
+    };
 
     return (
         <div className="subpage-content">
@@ -48,38 +69,31 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                 <CharacterStats character={character} finalStats={finalStats} setCharacter={setCharacter} />
                 <CharacterWords character={character} handleWordChange={handleWordChange} />
             </div>
-            <Modal
-                open={showRadarChart}
-                onClose={() => setShowRadarChart(false)}
-            >
-                <Box sx={{ 
-                    width: isMobile ? '90%' : 700, 
-                    margin: 'auto', 
-                    mt: isMobile ? '20%' : '10%', 
-                    p: 2, 
-                    backgroundColor: 'white', 
-                    borderRadius: 8 
-                }}>
-                    <RadarChart character={{ ...character, ...finalStats }} />
-                </Box>
-            </Modal>
-
+            
             <div className="flex-container">
                 <Button 
                     variant="contained" 
-                    onClick={() => setShowIncreaseStats(!showIncreaseStats)} 
+                    onClick={() => setShowIncreaseStats(true)} 
                     startIcon={<FaTree />}
                     size={isMobile ? 'small' : 'medium'}
+                    className={character.growth > 0 ? 'growth-button-highlight' : ''}
                     sx={{
-                        backgroundColor: character.growth !== 0 ? 'success.main' : 'default',
+                        backgroundColor: character.growth !== 0 
+                            ? (pulseGrowth ? 'success.dark' : 'success.main') 
+                            : 'default',
                         '&:hover': {
-                            backgroundColor: character.growth !== 0 ? 'info.dark' : 'default',
+                            backgroundColor: character.growth !== 0 ? 'success.dark' : 'default',
                         },
                         fontSize: isMobile ? '0.75rem' : 'inherit',
-                        padding: isMobile ? '6px 10px' : 'auto'
+                        padding: isMobile ? '6px 10px' : 'auto',
+                        transition: 'background-color 0.5s ease',
+                        position: 'relative'
                     }}
                 >
                     {character.growth !== 0 ? `Growth (${character.growth})` : 'Stats'}
+                    {character.growth > 0 && (
+                        <span className="growth-button-glow" />
+                    )}
                 </Button>
                 <Button 
                     variant="contained" 
@@ -95,8 +109,55 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     Chart
                 </Button>
             </div>
-
-            {showIncreaseStats && <IncreaseStatsSection character={character} setCharacter={setCharacter} />}
+            
+            {/* Modal for IncreaseStatsSection */}
+            <Modal
+                open={showIncreaseStats}
+                onClose={handleCloseIncreaseStats}
+                aria-labelledby="increase-stats-modal"
+                aria-describedby="use-growth-to-increase-stats"
+            >
+                <Box sx={{ 
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper',
+                    boxShadow: 24,
+                    p: isMobile ? 2 : 3,
+                    borderRadius: 2,
+                    width: isMobile ? 'calc(100% - 16px)' : 'auto',
+                    maxWidth: '100vw',
+                    maxHeight: '95vh',
+                    overflow: 'auto'
+                }}>
+                    <IncreaseStatsSection 
+                        character={character} 
+                        setCharacter={setCharacter} 
+                        onClose={handleCloseIncreaseStats}
+                    />
+                </Box>
+            </Modal>
+            
+            {/* Modal for Radar Chart */}
+            <Modal
+                open={showRadarChart}
+                onClose={handleCloseRadarChart}
+            >
+                <Box sx={{ 
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: isMobile ? '90%' : 700, 
+                    bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper',
+                    p: 2, 
+                    borderRadius: 2,
+                    boxShadow: 24
+                }}>
+                    <RadarChart character={{ ...character, ...finalStats }} />
+                </Box>
+            </Modal>
         </div>
     );
 };
