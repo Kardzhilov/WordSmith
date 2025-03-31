@@ -24,7 +24,7 @@ const HomePage = () => {
   };
 
   return (
-    <div>
+    <div className={styles.fullPage}>
       <NavBar />
       <div className={styles.pageWrapper}>
         <div className={styles.dots}></div>
