@@ -10,83 +10,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
     <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
     <link rel="stylesheet" href="dark-theme.css">
-    <script>
-        // Get the current URL
-        const currentUrl = window.location.href;
-
-        // Check if the URL contains "/rules/"
-        if (window.self === window.top) {
-            // Redirect to the correct URL by replacing "/docs/index.html" with "/rules/"
-            const newUrl = currentUrl.replace('/docs/index.html', '/rules');
-            window.location.href = newUrl;
-        }
-
-        window.$docsify = {
-            name: 'WordSmith Rules',
-            basePath: '/docs/',
-            loadSidebar: true,
-            maxLevel: 4,
-            search: {
-                // insertAfter: '.app-name',
-                // insertBefore: '.sidebar-nav',
-                noData: {
-                    '/': 'No results!',
-                },
-                paths: 'auto',
-                placeholder: {
-                    '/': 'Search',
-                }
-            },
-            routerMode: 'hash', // history
-            mustache: { // Extension options
-              data: ['/src/data/speciesStartStats.json', '/src/data/imgLinks.json']
-            },
-            tabs: { // Extension options https://jhildenbiddle.github.io/docsify-tabs/#/
-              persist: true, // default
-              sync: true, // default
-              theme: 'classic', // default
-              tabComments: true, // default
-              tabHeadings: true // default
-            },
-            docsifyFootnote: { // Extension options
-              hideSubAnchor: true,
-            },
-            'flexible-alerts': { // Extension options https://github.com/fzankl/docsify-plugin-flexible-alerts
-              style: 'callout', // default callout, 
-            }
-        };
-
-        function sendUrlToParent() {
-            window.parent.postMessage({
-                type: 'urlChange',
-                url: window.location.href
-            }, '*');
-        }
-
-        window.addEventListener('hashchange', sendUrlToParent);
-        window.addEventListener('load', sendUrlToParent);
-
-        // Listen for theme change messages from parent window
-        window.addEventListener('message', function(event) {
-            if (event.data.type === 'themeChange') {
-                // Apply or remove dark theme class based on the received theme
-                if (event.data.theme === 'dark') {
-                    document.body.classList.add('dark-theme');
-                } else {
-                    document.body.classList.remove('dark-theme');
-                }
-            }
-        });
-    </script>
-    <script src="https://unpkg.com/docsify/lib/docsify.min.js" defer></script>
-    <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/search.min.js"></script>
-    <script src="//cdn.jsdelivr.net/npm/docsify-mustache"></script>
-    <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/front-matter.min.js"></script>
-    <script src="//cdn.jsdelivr.net/npm/docsify-footnote/dist/docsify-footnote.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/docsify-tabs@1"></script>
-    <script src="https://unpkg.com/docsify-plugin-flexible-alerts"></script>
-    <script src="/docs/icons.js" defer></script>
-    <script src="icons.js"></script>
     <style>
         body,
         html,
@@ -97,7 +20,6 @@
         }
 
         .content {
-            /* Adjust this value based on the height of the header */
             position: absolute !important;
             padding-top: 0;
         }
@@ -106,6 +28,88 @@
 
 <body>
     <div id="app"></div>
+
+    <!-- Initialize docsify configuration -->
+    <script>
+        window.$docsify = {
+            name: 'WordSmith Rules',
+            basePath: '/docs/',
+            loadSidebar: true,
+            maxLevel: 4,
+            search: {
+                noData: {
+                    '/': 'No results!',
+                },
+                paths: 'auto',
+                placeholder: {
+                    '/': 'Search',
+                }
+            },
+            routerMode: 'hash',
+            mustache: {
+                data: ['/src/data/speciesStartStats.json', '/src/data/imgLinks.json']
+            },
+            tabs: {
+                persist: true,
+                sync: true,
+                theme: 'classic',
+                tabComments: true,
+                tabHeadings: true
+            },
+            docsifyFootnote: {
+                hideSubAnchor: true,
+            },
+            'flexible-alerts': {
+                style: 'callout',
+            }
+        };
+    </script>
+
+    <!-- Load docsify and plugins -->
+    <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
+    <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/search.min.js"></script>
+    <script src="//cdn.jsdelivr.net/npm/docsify-mustache"></script>
+    <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/front-matter.min.js"></script>
+    <script src="//cdn.jsdelivr.net/npm/docsify-footnote/dist/docsify-footnote.min.js"></script>
+    <script src="//cdn.jsdelivr.net/npm/docsify-tabs@1"></script>
+    <script src="//cdn.jsdelivr.net/npm/docsify-plugin-flexible-alerts@1.1.1"></script>
+    <script src="icons.js"></script>
+
+    <!-- Initialize docsify after DOM is loaded -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the current URL
+            const currentUrl = window.location.href;
+
+            // Check if the URL contains "/rules/"
+            if (window.self === window.top) {
+                // Redirect to the correct URL by replacing "/docs/index.html" with "/rules/"
+                const newUrl = currentUrl.replace('/docs/index.html', '/rules');
+                window.location.href = newUrl;
+            }
+
+            function sendUrlToParent() {
+                window.parent.postMessage({
+                    type: 'urlChange',
+                    url: window.location.href
+                }, '*');
+            }
+
+            window.addEventListener('hashchange', sendUrlToParent);
+            window.addEventListener('load', sendUrlToParent);
+
+            // Listen for theme change messages from parent window
+            window.addEventListener('message', function(event) {
+                if (event.data.type === 'themeChange') {
+                    if (event.data.theme === 'dark') {
+                        document.body.classList.add('dark-theme');
+                    } else {
+                        document.body.classList.remove('dark-theme');
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>
