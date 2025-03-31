@@ -1,0 +1,164 @@
+.pageWrapper {
+  position: relative;
+  min-height: calc(100vh - 64px);
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+@keyframes twinkle1 { 0%, 100% { opacity: 0; } 50% { opacity: 0.4; } }
+@keyframes twinkle2 { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.5; } }
+@keyframes twinkle3 { 0%, 100% { opacity: 0.2; } 50% { opacity: 0; } }
+@keyframes twinkle4 { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.1; } }
+@keyframes twinkle5 { 0%, 100% { opacity: 0; } 50% { opacity: 0.3; } }
+
+.pageWrapper::before,
+.pageWrapper::after,
+.pageWrapper .dots,
+.pageWrapper .dots2,
+.pageWrapper .dots3 {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+  z-index: 0;
+  transform: rotate(var(--rotation, 0deg));
+}
+
+.pageWrapper::before {
+  --rotation: 15deg;
+  background-image: 
+    radial-gradient(circle at 23% 12%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1.5px, transparent 2px),
+    radial-gradient(circle at 95% 88%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px),
+    radial-gradient(circle at 48% 67%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px);
+  background-size: 267px 237px;
+  animation: twinkle1 4s ease-in-out infinite;
+}
+
+.pageWrapper::after {
+  --rotation: -12deg;
+  background-image: 
+    radial-gradient(circle at 84% 21%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px),
+    radial-gradient(circle at 15% 91%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px),
+    radial-gradient(circle at 56% 34%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1.5px, transparent 2px);
+  background-size: 223px 283px;
+  animation: twinkle2 3.5s ease-in-out infinite 0.5s;
+}
+
+.pageWrapper .dots {
+  --rotation: 8deg;
+  background-image: 
+    radial-gradient(circle at 67% 85%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px),
+    radial-gradient(circle at 32% 14%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px);
+  background-size: 313px 247px;
+  animation: twinkle3 5s ease-in-out infinite 1s;
+}
+
+.pageWrapper .dots2 {
+  --rotation: -20deg;
+  background-image: 
+    radial-gradient(circle at 41% 74%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1.5px, transparent 2px),
+    radial-gradient(circle at 92% 23%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px);
+  background-size: 337px 373px;
+  animation: twinkle4 4.5s ease-in-out infinite 1.5s;
+}
+
+.pageWrapper .dots3 {
+  --rotation: 25deg;
+  background-image: 
+    radial-gradient(circle at 76% 51%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px),
+    radial-gradient(circle at 19% 82%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px);
+  background-size: 271px 293px;
+  animation: twinkle5 3.8s ease-in-out infinite 2s;
+}
+
+/* Dark theme support */
+:global([data-theme="dark"]) .pageWrapper {
+  background-color: #1a1a1a;
+}
+
+:global([data-theme="dark"]) .pageWrapper::before,
+:global([data-theme="dark"]) .pageWrapper::after,
+:global([data-theme="dark"]) .pageWrapper .dots,
+:global([data-theme="dark"]) .pageWrapper .dots2,
+:global([data-theme="dark"]) .pageWrapper .dots3 {
+  background-image: 
+    radial-gradient(circle at var(--x, 23%) var(--y, 12%), rgba(144, 202, 249, 0.15) 0%, rgba(144, 202, 249, 0.15) var(--size, 1.5px), transparent calc(var(--size, 1.5px) + 0.5px));
+}
+
+.container {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+  z-index: 1;
+}
+
+.hero {
+  margin: 4rem 0;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: #666;
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  line-height: 1.6;
+}
+
+.actionButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.button {
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: transparent;
+  border: 2px solid #42a5f5;
+  color: #42a5f5;
+}
+
+.button:hover {
+  background-color: #42a5f5;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(66, 165, 245, 0.2);
+}
+
+/* Dark theme support */
+:global([data-theme="dark"]) .title {
+  color: #e0e0e0;
+}
+
+:global([data-theme="dark"]) .subtitle {
+  color: #b0b0b0;
+}
+
+:global([data-theme="dark"]) .button {
+  border-color: #90caf9;
+  color: #90caf9;
+}
+
+:global([data-theme="dark"]) .button:hover {
+  background-color: #90caf9;
+  color: #1a1a1a;
+} 
