@@ -7,7 +7,7 @@ const HomePage = () => {
   return (
     <div>
       <NavBar />
-      <h1>Welcome to WordSmith Web</h1>
+      <h1>Welcome to WordSmith</h1>
       <button onClick={() => navigate('/rules')}>Rules</button>
       <button onClick={() => navigate('/characters')}>Characters</button>
     </div>
