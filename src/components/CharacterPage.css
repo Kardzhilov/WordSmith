@@ -147,7 +147,8 @@ margin: 0 auto;
 .subpage-content {
     width: 100%;
     box-sizing: border-box;
-    padding: 0 10px;
+    padding: 10px;
+    margin-top: 10px; /* Add margin to separate from navbar */
 }
 
 @media (max-width: 600px) {

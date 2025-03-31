@@ -36,7 +36,7 @@ const buttonStyle = (isActive: boolean) => ({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: isActive ? 'primary.main' : '', // Change background color if active
-    zIndex: 10000, // Ensure the buttons are above the content
+    zIndex: 999, // Lower than navbar (9000) but higher than content
     '& svg': {
         fontSize: '3rem', // Set the scale of the icon
     },
@@ -131,16 +131,16 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
     return (
         <Box sx={{
             position: 'fixed',
-            top: '50%',
+            top: 'calc(50% + 32px)', // Add half the navbar height to center in the remaining space
             transform: 'translateY(-50%)',
             [side]: '0',
             display: 'flex',
             flexDirection: 'column',
             gap: '30px',
             overflowY: 'auto',
-            maxHeight: 'calc(100vh - 40px)',
+            maxHeight: 'calc(100vh - 104px)', // 40px + 64px for navbar
             padding: '20px 0',
-            zIndex: 10000,
+            zIndex: 1000, // Lower than navbar
             '&::-webkit-scrollbar': {
                 width: '6px',
             },
@@ -153,7 +153,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
             },
             '@media (max-height: 600px)': {
                 gap: '15px',
-                maxHeight: 'calc(100vh - 20px)',
+                maxHeight: 'calc(100vh - 84px)', // 20px + 64px for navbar
                 padding: '10px 0',
             },
             '@media (max-width: 768px)': {
@@ -161,6 +161,10 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage } : SideBa
                 '&::-webkit-scrollbar': {
                     width: '4px',
                 },
+            },
+            '@media (max-width: 600px)': {
+                top: 'calc(50% + 28px)', // Adjust for smaller navbar on mobile
+                maxHeight: 'calc(100vh - 76px)', // 20px + 56px for navbar
             },
         }}>
             {/* Display save feedback */}

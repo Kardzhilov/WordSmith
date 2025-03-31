@@ -1,0 +1,63 @@
+.charactersPageWrapper {
+  padding-top: 64px; /* Match the navbar height */
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  margin: 0;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: calc(100vh - 64px); /* Account for navbar height */
+  margin: 0 auto;
+  box-sizing: border-box;
+  position: relative;
+  overflow: auto;
+}
+
+/* Ensure content doesn't extend under the navbar */
+.content > * {
+  padding-top: 1rem;
+}
+
+/* Fix for dark box at bottom */
+.content::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100px; /* Height of potential dark area */
+  background-color: inherit;
+  z-index: -1;
+}
+
+/* Dark theme support */
+:global([data-theme="dark"]) .charactersPageWrapper {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+:global([data-theme="dark"]) .content::after {
+  background-color: #1a1a1a;
+}
+
+:global([data-theme="light"]) .content::after {
+  background-color: #ffffff;
+}
+
+/* Fix for mobile view */
+@media (max-width: 600px) {
+  .charactersPageWrapper {
+    padding-top: 56px; /* Mobile navbar is typically 56px */
+  }
+  
+  .content {
+    min-height: calc(100vh - 56px);
+  }
+} 

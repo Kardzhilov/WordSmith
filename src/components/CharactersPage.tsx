@@ -17,6 +17,7 @@ import { AuthContext } from "./contexts/AuthContextProvider";
 
 import speciesData from '../data/speciesStartStats.json';
 import './CharacterPage.css'; // Import the CSS file
+import styles from './CharactersPage.module.css'; // Import new module CSS
 import { ActiveCharacterContext } from "./contexts/ActiveCharacter";
 import { 
     Modal, 
@@ -342,92 +343,94 @@ const CharacterPage = () => {
     };
 
     return (
-        <Paper elevation={0} sx={{mt: 'auto', height: 'calc(100vh - 64px)', overflow: 'auto', position: 'relative'}}>
-            <SideBar character={character} setCharacter={setCharacter} setActivePage={setActivePage} activePage={activePage} />
-            <Box sx={{ 
-                marginRight: '100px', // Increased margin to account for sidebar width (60px) plus spacing
-                '@media (max-width: 600px)': {
-                    marginRight: '70px', // Adjust for smaller sidebar on small screens
-                }
-            }}>
-                <CharacterNameBar 
-                    character={character} 
-                    handleChange={handleChange} 
-                />
-                {activePage === 'character' && (
-                    <SubPageCharacter
-                        character={character}
-                        finalStats={finalStats}
-                        handleChange={handleChange}
-                        setCharacter={setCharacter}
-                        handleWordChange={handleWordChange} 
+        <div className={styles.charactersPageWrapper}>
+            <div className={styles.content}>
+                <SideBar character={character} setCharacter={setCharacter} setActivePage={setActivePage} activePage={activePage} />
+                <Box sx={{ 
+                    marginRight: '100px', // Increased margin to account for sidebar width (60px) plus spacing
+                    '@media (max-width: 600px)': {
+                        marginRight: '70px', // Adjust for smaller sidebar on small screens
+                    }
+                }}>
+                    <CharacterNameBar 
+                        character={character} 
+                        handleChange={handleChange} 
                     />
-                )}
-                {activePage === 'inventory' && (
-                    <SubPageInventory
-                        character={character}
-                        setCharacter={setCharacter}
-                    />
-                )}
-                {activePage === 'notes' && (
-                    <SubPageNotes
-                        character={character}
-                        setCharacter={setCharacter}
-                    />
-                )}
-                {activePage === 'combat' && (
-                    <SubPageCombat
-                        character={character}
-                        finalStats={finalStats}
-                        setCharacter={setCharacter}
-                    />
-                )}
-                {activePage === 'time' && (
-                    <SubPageTime
-                        character={character}
-                        setCharacter={setCharacter}
-                    />
-                )}
-            </Box>
-            
-            {/* Small saving indicator (only visible when saving) */}
-            {isSaving && (
-                <Box 
-                    sx={{
-                        position: 'fixed',
-                        bottom: '20px',
-                        right: '20px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                        color: 'white',
-                        padding: '8px 16px',
-                        borderRadius: '20px',
-                        boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
-                        zIndex: 1000
-                    }}
-                >
-                    <CircularProgress size={20} sx={{ color: 'white', marginRight: '10px' }} />
-                    <span>Saving...</span>
+                    {activePage === "character" && (
+                        <SubPageCharacter
+                            character={character}
+                            finalStats={finalStats}
+                            handleChange={handleChange}
+                            setCharacter={setCharacter}
+                            handleWordChange={handleWordChange} 
+                        />
+                    )}
+                    {activePage === "inventory" && (
+                        <SubPageInventory
+                            character={character}
+                            setCharacter={setCharacter}
+                        />
+                    )}
+                    {activePage === "notes" && (
+                        <SubPageNotes
+                            character={character}
+                            setCharacter={setCharacter}
+                        />
+                    )}
+                    {activePage === "combat" && (
+                        <SubPageCombat
+                            character={character}
+                            finalStats={finalStats}
+                            setCharacter={setCharacter}
+                        />
+                    )}
+                    {activePage === "time" && (
+                        <SubPageTime
+                            character={character}
+                            setCharacter={setCharacter}
+                        />
+                    )}
                 </Box>
-            )}
-            
-            {/* Snackbar for save notifications */}
-            <Snackbar 
-                open={saveMessage !== null} 
-                autoHideDuration={4000} 
-                onClose={handleCloseSnackbar}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-                <Alert 
-                    onClose={handleCloseSnackbar} 
-                    severity={saveMessage?.type || 'info'} 
-                    sx={{ width: '100%' }}
+                
+                {/* Small saving indicator (only visible when saving) */}
+                {isSaving && (
+                    <Box 
+                        sx={{
+                            position: 'fixed',
+                            bottom: '20px',
+                            right: '20px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                            color: 'white',
+                            padding: '8px 16px',
+                            borderRadius: '20px',
+                            boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
+                            zIndex: 1000
+                        }}
+                    >
+                        <CircularProgress size={20} sx={{ color: 'white', marginRight: '10px' }} />
+                        <span>Saving...</span>
+                    </Box>
+                )}
+                
+                {/* Snackbar for save notifications */}
+                <Snackbar 
+                    open={saveMessage !== null} 
+                    autoHideDuration={4000} 
+                    onClose={handleCloseSnackbar}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                 >
-                    {saveMessage?.text || ''}
-                </Alert>
-            </Snackbar>
-        </Paper>
+                    <Alert 
+                        onClose={handleCloseSnackbar} 
+                        severity={saveMessage?.type || 'info'} 
+                        sx={{ width: '100%' }}
+                    >
+                        {saveMessage?.text || ''}
+                    </Alert>
+                </Snackbar>
+            </div>
+        </div>
     );
 };
 
