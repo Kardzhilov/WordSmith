@@ -11,6 +11,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
 import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
 import { Box } from '@mui/material';
+import AuthErrorNotification from './components/common/AuthErrorNotification';
 
 const navHeight = '64px';
 
@@ -43,6 +44,7 @@ const App = () => {
                 <Route path="/attributions" element={<AttributionsPage />} />
               </Routes>
             </Box>  
+            <AuthErrorNotification />
           </Router>
         </ActiveCharacterProvider>
       </UserPreferencesProvider>

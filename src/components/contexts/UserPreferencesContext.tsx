@@ -1,7 +1,15 @@
 import React, { createContext, useState, ReactNode, useContext, useEffect } from 'react';
 import { UserPreferences, defaultUserPreferences } from '../../types/UserPreferences';
 import { AuthContext } from './AuthContextProvider';
-import { createFileInFolder, fetchFiles, updateFileInFolder, fetchFilesFromFolder, ensureMiscFolderExists } from '../../logic/utils/gapiUtils';
+import { 
+    createFileInFolder, 
+    fetchFiles, 
+    updateFileInFolder, 
+    fetchFilesFromFolder, 
+    ensureMiscFolderExists, 
+    loadUserPreferences,
+    ensureMainFolderExists 
+} from '../../logic/utils/gapiUtils';
 import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 import { appStyles } from '../../App';
 import '../../ThemeStyles.css';
@@ -143,22 +151,19 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         
         const loadPreferences = async () => {
             try {
-                // First, check if the misc folder exists
-                const miscFolderId = await ensureMiscFolderExists();
+                // First, ensure the main WordSmith folder exists
+                const mainFolderId = await ensureMainFolderExists();
+                
+                // Then ensure the misc folder exists within it
+                const miscFolderId = await ensureMiscFolderExists(mainFolderId);
                 
                 // Then fetch files from the misc folder
                 const files = await fetchFilesFromFolder(miscFolderId);
                 const preferencesFile = files.find((file: any) => file.name === 'userPreferences');
                 
                 if (preferencesFile) {
-                    const fileContentResponse = await window.gapi.client.request({
-                        path: `/drive/v3/files/${preferencesFile.id}`,
-                        params: {
-                            alt: "media",
-                        },
-                    });
-                    
-                    const loadedPreferences = JSON.parse(fileContentResponse.body);
+                    // Use the updated function with token refresh handling
+                    const loadedPreferences = await loadUserPreferences(preferencesFile.id);
                     setPreferences(loadedPreferences);
                     setPreferencesFileId(preferencesFile.id);
                 }
@@ -180,13 +185,21 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             fontSize
         });
         
-        // Ensure the misc folder exists
-        const miscFolderId = await ensureMiscFolderExists();
+        // First ensure the main WordSmith folder exists
+        const mainFolderId = await ensureMainFolderExists();
+        
+        // Then ensure the misc folder exists within it
+        const miscFolderId = await ensureMiscFolderExists(mainFolderId);
         
         if (preferencesFileId) {
             try {
                 // Update existing preferences file
-                await updateFileInFolder(preferencesData, 'userPreferences', preferencesFileId, miscFolderId);
+                await updateFileInFolder(
+                    preferencesFileId,
+                    'userPreferences',
+                    preferencesData,
+                    miscFolderId
+                );
                 
                 // Update preferences state with current theme and fontSize
                 setPreferences(prev => ({
@@ -200,7 +213,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             }
         } else {
             // Create new preferences file in the misc folder
-            const newFileId = await createFileInFolder(preferencesData, 'userPreferences', miscFolderId);
+            const newFileId = await createFileInFolder(
+                miscFolderId,
+                'userPreferences',
+                preferencesData
+            );
             setPreferencesFileId(newFileId);
             setPreferences(prev => ({
                 ...prev,
