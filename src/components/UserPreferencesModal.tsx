@@ -24,7 +24,8 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     setPreferences, 
     savePreferences,
     applyTheme,
-    applyFontSize 
+    applyFontSize,
+    applySidebarPosition
   } = useContext(UserPreferencesContext);
   
   const [localPreferences, setLocalPreferences] = useState({ ...preferences });
@@ -44,13 +45,15 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     // Revert to original preferences when closing without saving
     applyTheme(preferences.theme);
     applyFontSize(preferences.fontSize);
+    applySidebarPosition(preferences.sidebarPosition);
     setOpen(false);
   };
 
   const handleSave = async () => {
-    // First update the theme and font size
+    // Apply all settings
     applyTheme(localPreferences.theme);
     applyFontSize(localPreferences.fontSize);
+    applySidebarPosition(localPreferences.sidebarPosition);
     
     // Then set the preferences and save
     setPreferences(localPreferences);
@@ -82,20 +85,40 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     });
   };
 
+  const handleSidebarPositionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newPosition = event.target.value as 'left' | 'right';
+    
+    // Apply sidebar position in real-time for preview
+    applySidebarPosition(newPosition);
+    
+    setLocalPreferences({
+      ...localPreferences,
+      sidebarPosition: newPosition
+    });
+  };
+
   const handleResetToDefaults = () => {
     const defaultTheme = 'light';
     const defaultFontSize = 'medium';
+    const defaultSidebarPosition = 'right';
     
     // Apply defaults for preview
     applyTheme(defaultTheme);
     applyFontSize(defaultFontSize);
+    applySidebarPosition(defaultSidebarPosition);
     
     setLocalPreferences({
       ...localPreferences,
       theme: defaultTheme,
-      fontSize: defaultFontSize
+      fontSize: defaultFontSize,
+      sidebarPosition: defaultSidebarPosition
     });
   };
+
+  // Don't render RadioGroups if local preferences are not initialized
+  if (!hasInitialized && open) {
+    return null;
+  }
 
   return (
     <Modal
@@ -133,6 +156,20 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
               <FormControlLabel value="small" control={<Radio />} label="Small" />
               <FormControlLabel value="medium" control={<Radio />} label="Medium" />
               <FormControlLabel value="large" control={<Radio />} label="Large" />
+            </RadioGroup>
+          </FormControl>
+        </Box>
+
+        <Box className="preferences-section">
+          <FormControl component="fieldset">
+            <FormLabel component="legend">Sidebar Position</FormLabel>
+            <RadioGroup
+              name="sidebarPosition"
+              value={localPreferences.sidebarPosition}
+              onChange={handleSidebarPositionChange}
+            >
+              <FormControlLabel value="right" control={<Radio />} label="Right Side" />
+              <FormControlLabel value="left" control={<Radio />} label="Left Side" />
             </RadioGroup>
           </FormControl>
         </Box>

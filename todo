@@ -12,17 +12,13 @@ Task list
 - [ ] Implement profile and settings pages?
 
 Big tasks
-- [ ] Implement user settings
-    - [ ] Set sidebar side in user settings 
 - [ ] Import charcter portrait
-- [ ] ~~~Add Combat ability creation
 - [ ] Add ability to colaborate on files
 - [ ] DM screen where you can see all the characters
 - [ ] Add party system? Where you can track party inventory?
 - [ ] Add webtoon/anime visual aestetic as an option
 
 Polish
-- [ ] Intuitive ui
 - [ ] Balance the radar chart limits
 
 
@@ -60,8 +56,12 @@ Update Radar Chart to use the new mui x radar chart, should be out in March 2025
 - [X] Implement Main/Inventory/Abilities/Notes?/settings or modifiers/ tabs
 - [X] Add a way to delete characters
 - [X] Button toggle state visual indicator
+- [X] Implement user settings
+    - [X] Set sidebar side in user settings 
+- [X] ~~~Add Combat ability creation
 Rules
 - [X] Convert latex rules to a format that makes sense for the site
     - [X] Markdown?
 Polish
 - [X] Add a loading screen
+- [X] Intuitive ui

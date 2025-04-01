@@ -7,7 +7,8 @@ import {
     fetchFilesFromFolder, 
     ensureMiscFolderExists, 
     loadUserPreferences,
-    ensureMainFolderExists 
+    ensureMainFolderExists,
+    deleteFile
 } from '../../logic/utils/gapiUtils';
 import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 import { appStyles } from '../../App';
@@ -22,6 +23,7 @@ export const UserPreferencesContext = createContext<{
     savePreferences: () => Promise<void>;
     applyTheme: (theme: 'light' | 'dark') => void;
     applyFontSize: (fontSize: 'small' | 'medium' | 'large') => void;
+    applySidebarPosition: (position: 'left' | 'right') => void;
 }>({
     preferences: defaultUserPreferences,
     setPreferences: () => {},
@@ -30,7 +32,8 @@ export const UserPreferencesContext = createContext<{
     resetPreferences: () => {},
     savePreferences: async () => {},
     applyTheme: () => {},
-    applyFontSize: () => {}
+    applyFontSize: () => {},
+    applySidebarPosition: () => {}
 });
 
 interface UserPreferencesProviderProps {
@@ -42,13 +45,15 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const [preferencesFileId, setPreferencesFileId] = useState<string>('');
     const [theme, setTheme] = useState<'light' | 'dark'>(defaultUserPreferences.theme);
     const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>(defaultUserPreferences.fontSize);
+    const [sidebarPosition, setSidebarPosition] = useState<'left' | 'right'>(defaultUserPreferences.sidebarPosition);
     const { isSignedIn } = useContext(AuthContext);
     
     // Add data attributes to the body element for CSS styling
     useEffect(() => {
         document.body.setAttribute('data-theme', theme);
         document.body.setAttribute('data-font-size', fontSize);
-    }, [theme, fontSize]);
+        document.body.setAttribute('data-sidebar-position', sidebarPosition);
+    }, [theme, fontSize, sidebarPosition]);
     
     // Create a material-ui theme based on the current preferences
     const muiTheme = createTheme({
@@ -125,6 +130,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setPreferencesFileId('');
         setTheme(defaultUserPreferences.theme);
         setFontSize(defaultUserPreferences.fontSize);
+        setSidebarPosition(defaultUserPreferences.sidebarPosition);
     };
     
     const applyTheme = (newTheme: 'light' | 'dark') => {
@@ -135,10 +141,15 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setFontSize(newFontSize);
     };
     
+    const applySidebarPosition = (position: 'left' | 'right') => {
+        setSidebarPosition(position);
+    };
+    
     // Update internal state when preferences change
     useEffect(() => {
         setTheme(preferences.theme);
         setFontSize(preferences.fontSize);
+        setSidebarPosition(preferences.sidebarPosition);
     }, [preferences]);
     
     // Load user preferences when signed in
@@ -158,13 +169,39 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                 
                 // Then fetch files from the misc folder
                 const files = await fetchFilesFromFolder(miscFolderId);
-                const preferencesFile = files.find((file: any) => file.name === 'userPreferences');
                 
-                if (preferencesFile) {
+                // Find all userPreferences files (might be multiple due to duplication)
+                const preferencesFiles = files.filter((file: any) => file.name === 'userPreferences');
+                
+                if (preferencesFiles.length > 0) {
+                    // Sort by modifiedTime in descending order to get the most recent file
+                    preferencesFiles.sort((a: any, b: any) => {
+                        return new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime();
+                    });
+                    
+                    // Use the most recent file
+                    const mostRecentFile = preferencesFiles[0];
+                    console.log("Loading preferences from most recent file:", mostRecentFile.id);
+                    
+                    // If there are multiple files, clean up the duplicates
+                    if (preferencesFiles.length > 1) {
+                        console.log(`Found ${preferencesFiles.length} preference files. Using most recent and cleaning up duplicates.`);
+                        
+                        // Delete the older preference files (skip the most recent one)
+                        for (let i = 1; i < preferencesFiles.length; i++) {
+                            try {
+                                await deleteFile(preferencesFiles[i].id);
+                                console.log(`Deleted duplicate preferences file: ${preferencesFiles[i].id}`);
+                            } catch (deleteError) {
+                                console.error("Error deleting duplicate preferences file:", deleteError);
+                            }
+                        }
+                    }
+                    
                     // Use the updated function with token refresh handling
-                    const loadedPreferences = await loadUserPreferences(preferencesFile.id);
+                    const loadedPreferences = await loadUserPreferences(mostRecentFile.id);
                     setPreferences(loadedPreferences);
-                    setPreferencesFileId(preferencesFile.id);
+                    setPreferencesFileId(mostRecentFile.id);
                 }
             } catch (error) {
                 console.error("Error loading user preferences:", error);
@@ -181,7 +218,8 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         const preferencesData = JSON.stringify({
             ...preferences,
             theme,
-            fontSize
+            fontSize,
+            sidebarPosition
         });
         
         // First ensure the main WordSmith folder exists
@@ -204,26 +242,54 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                 setPreferences(prev => ({
                     ...prev,
                     theme,
-                    fontSize
+                    fontSize,
+                    sidebarPosition
                 }));
             } catch (error) {
                 console.error("Error updating preferences file:", error);
                 setPreferencesFileId('');
             }
         } else {
-            // Create new preferences file in the misc folder
-            const newFileId = await createFileInFolder(
-                miscFolderId,
-                'userPreferences',
-                preferencesData
-            );
-            setPreferencesFileId(newFileId);
-            setPreferences(prev => ({
-                ...prev,
-                id: newFileId,
-                theme,
-                fontSize
-            }));
+            // Check if a userPreferences file already exists in the misc folder
+            try {
+                const files = await fetchFilesFromFolder(miscFolderId);
+                const existingPrefFile = files.find((file: any) => file.name === 'userPreferences');
+                
+                if (existingPrefFile) {
+                    // Use the existing file instead of creating a new one
+                    await updateFileInFolder(
+                        existingPrefFile.id,
+                        'userPreferences',
+                        preferencesData,
+                        miscFolderId
+                    );
+                    setPreferencesFileId(existingPrefFile.id);
+                    setPreferences(prev => ({
+                        ...prev,
+                        id: existingPrefFile.id,
+                        theme,
+                        fontSize,
+                        sidebarPosition
+                    }));
+                } else {
+                    // Create new preferences file only if none exists
+                    const newFileId = await createFileInFolder(
+                        miscFolderId,
+                        'userPreferences',
+                        preferencesData
+                    );
+                    setPreferencesFileId(newFileId);
+                    setPreferences(prev => ({
+                        ...prev,
+                        id: newFileId,
+                        theme,
+                        fontSize,
+                        sidebarPosition
+                    }));
+                }
+            } catch (error) {
+                console.error("Error checking or creating preferences file:", error);
+            }
         }
     };
     
@@ -236,7 +302,8 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             resetPreferences,
             savePreferences,
             applyTheme,
-            applyFontSize
+            applyFontSize,
+            applySidebarPosition
         }}>
             <ThemeProvider theme={muiTheme}>
                 <CssBaseline />

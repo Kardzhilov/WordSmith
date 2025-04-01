@@ -16,9 +16,8 @@ import { Character } from '../../types/Character.ts';
 import { deleteFile } from '../../logic/utils/gapiUtils';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
+import { UserPreferencesContext } from '../contexts/UserPreferencesContext';
 import './SideBar.css';
-
-const side = "right"; // TODO: Make this a prop imported from user settings
 
 type SideBarProps = {
     character: Character;
@@ -35,6 +34,8 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
     const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
     const navigate = useNavigate();
     const { setCharacterToDefault, saveCharacter } = useContext(ActiveCharacterContext);
+    const { preferences } = useContext(UserPreferencesContext);
+    const side = preferences.sidebarPosition; // Use sidebarPosition from user preferences
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isSmallMobile = useMediaQuery('(max-width:480px)');
