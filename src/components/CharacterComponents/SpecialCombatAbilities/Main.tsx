@@ -424,29 +424,6 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
                 </Typography>
               )}
               
-              {/* Favored Ability Notice */}
-              {hasFavoredAbilityFeature && (
-                <Paper 
-                  elevation={0} 
-                  sx={{ 
-                    p: 1.5, 
-                    mb: 2, 
-                    bgcolor: 'rgba(255, 215, 0, 0.1)', 
-                    border: '1px solid',
-                    borderColor: 'warning.light',
-                    borderRadius: 1
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <FaStar color="#f9a825" />
-                    <Typography variant="body2">
-                      You can select one special ability as your <strong>Favored Ability</strong>. 
-                      A favored ability allows you to choose from different ranges for its primary category.
-                    </Typography>
-                  </Box>
-                </Paper>
-              )}
-              
               <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
                 <Button
                   variant="contained"
@@ -479,6 +456,30 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
                 onSetFavoredAbility={setFavoredAbility}
                 onUpdateFavoredRange={updateFavoredRange}
               />
+              
+              {/* Favored Ability Notice - moved below abilities list */}
+              {hasFavoredAbilityFeature && (
+                <Paper 
+                  elevation={0} 
+                  sx={{ 
+                    p: 1.5, 
+                    mt: 2,
+                    mb: 0,
+                    bgcolor: 'rgba(255, 215, 0, 0.1)', 
+                    border: '1px solid',
+                    borderColor: 'warning.light',
+                    borderRadius: 1
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <FaStar color="#f9a825" />
+                    <Typography variant="body2">
+                      You can select one special ability as your <strong>Favored Ability</strong>. 
+                      A favored ability allows you to choose from different ranges for its primary category.
+                    </Typography>
+                  </Box>
+                </Paper>
+              )}
             </Box>
           </>
         )}

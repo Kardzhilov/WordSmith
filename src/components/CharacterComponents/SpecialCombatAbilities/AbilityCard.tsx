@@ -177,9 +177,10 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
         borderLeft: isDragOver ? '4px solid' : isFavoredAbility ? '4px solid gold' : 'none',
         borderLeftColor: isDragOver ? 'primary.main' : isFavoredAbility ? 'warning.main' : undefined,
         opacity: isDragging ? 0.6 : 1,
+        mb: 1.5
       }}
     >
-      {/* Header with ability name, collapse/expand control, and action buttons */}
+      {/* Header with ability name, collapse/expand control, and action buttons - FIRST ROW */}
       <Box 
         sx={{ 
           display: 'flex', 
@@ -232,16 +233,6 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               )}
             </Typography>
           </Box>
-          
-          {/* Hit modifier and stamina cost display */}
-          <Box sx={{ ml: 2, display: 'flex', alignItems: 'center' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mr: 2 }}>
-              <strong>Hit:</strong> {hitModifier > 0 ? `+${hitModifier}` : hitModifier}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              <strong>Cost:</strong> {modifiedCost}
-            </Typography>
-          </Box>
         </Box>
         
         {/* Action buttons */}
@@ -262,43 +253,116 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           </Button>
           
           {/* Edit button */}
-          <Tooltip title="Edit ability">
-            <IconButton
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit();
-              }}
-              sx={{ mr: 0.5 }}
-            >
-              <FaEdit size={16} />
-            </IconButton>
-          </Tooltip>
+          <IconButton 
+            size="small" 
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit();
+            }}
+            sx={{ mr: 0.5 }}
+          >
+            <FaEdit size={14} />
+          </IconButton>
           
           {/* Delete button */}
-          <Tooltip title="Delete ability">
-            <IconButton
-              size="small"
-              color="error"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-            >
-              <FaTrash size={16} />
-            </IconButton>
-          </Tooltip>
+          <IconButton 
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+          >
+            <FaTrash size={14} />
+          </IconButton>
         </Box>
       </Box>
       
+      {/* SECOND ROW - Description, hit modifier and cost */}
+      <Box 
+        sx={{ 
+          display: 'flex', 
+          flexDirection: 'column',
+          p: 1,
+          pl: 2,
+          pr: 2,
+          pb: 1.5,
+          backgroundColor: theme => theme.palette.mode === 'dark' 
+            ? 'rgba(0,0,0,0.3)' 
+            : 'rgba(0,0,0,0.02)',
+          borderBottom: '1px solid',
+          borderBottomColor: 'divider',
+          cursor: 'pointer'
+        }}
+        onClick={onToggleExpand}
+      >
+        {/* Description preview */}
+        <Typography 
+          variant="body2" 
+          color="text.secondary"
+          sx={{
+            mb: 0.5,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {ability.description || "No description provided"}
+        </Typography>
+        
+        {/* Hit modifier and cost */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Typography variant="caption" sx={{ fontWeight: 'bold', mr: 0.5 }}>Hit:</Typography>
+            <Typography 
+              variant="caption" 
+              sx={{ 
+                color: hitModifier > 0 ? 'success.main' : hitModifier < 0 ? 'error.main' : 'text.secondary'
+              }}
+            >
+              {hitModifier > 0 ? `+${hitModifier}` : hitModifier}
+            </Typography>
+            
+            <Typography variant="caption" sx={{ fontWeight: 'bold', ml: 2, mr: 0.5 }}>Cost:</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {modifiedCost}
+            </Typography>
+          </Box>
+          
+          {/* Categories */}
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            {componentDetails.damage.length > 0 && (
+              <Chip 
+                label="Damage" 
+                size="small"
+                variant="outlined"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+            {componentDetails.effect.length > 0 && (
+              <Chip 
+                label="Effect" 
+                size="small"
+                variant="outlined"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+            {componentDetails.movement.length > 0 && (
+              <Chip 
+                label="Movement" 
+                size="small"
+                variant="outlined"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+          </Box>
+        </Box>
+      </Box>
+
       {/* Expanded content */}
       {isExpanded && (
-        <Box sx={{ p: 2 }}>
-          {/* Ability description */}
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            {ability.description}
-          </Typography>
-          
+        <Box sx={{ p: 2, backgroundColor: theme => theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.01)' }}>
           {/* Favorited Ability UI */}
           {hasFavoredAbilityFeature && ability.primaryCategory && (
             <Box 
@@ -441,65 +505,66 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                   variant="outlined"
                 />
               ))}
-              
-              {/* Show selected words */}
-              {ability.selectedWords && ability.selectedWords.length > 0 && (
-                <Box sx={{ mt: 1, width: '100%' }}>
-                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                    Words:
-                  </Typography>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                    {ability.selectedWords.map((word, index) => (
-                      <Chip 
-                        key={index}
-                        label={word}
-                        size="small"
-                        color="secondary"
-                        variant="outlined"
-                      />
-                    ))}
-                  </Box>
-                </Box>
-              )}
             </Box>
           </Box>
+          
+          {/* Selected words */}
+          {ability.selectedWords && ability.selectedWords.length > 0 && (
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                Words:
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {ability.selectedWords.map((word, index) => (
+                  <Chip 
+                    key={index}
+                    label={word}
+                    size="small"
+                    color="secondary"
+                    variant="outlined"
+                  />
+                ))}
+              </Box>
+            </Box>
+          )}
           
           {/* Stats */}
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
               Stats:
             </Typography>
-            <List dense sx={{ bgcolor: 'background.paper' }}>
-              <ListItem>
-                <ListItemText 
-                  primary="Stamina Cost" 
-                  secondary={`${modifiedCost} (Base: ${ability.totalCost})`} 
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText 
-                  primary="Success Chance" 
-                  secondary={`${Math.min(95, Math.max(5, ability.successChance + hitModifier))}%`} 
-                />
-              </ListItem>
+            <Box sx={{ 
+              display: 'grid', 
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, 
+              gap: 1,
+              bgcolor: 'background.paper',
+              p: 1,
+              borderRadius: 1
+            }}>
+              <Box>
+                <Typography variant="caption" fontWeight="bold">Stamina Cost:</Typography>
+                <Typography variant="body2">{modifiedCost} (Base: {ability.totalCost})</Typography>
+              </Box>
+              
+              <Box>
+                <Typography variant="caption" fontWeight="bold">Success Chance:</Typography>
+                <Typography variant="body2">{Math.min(95, Math.max(5, ability.successChance + hitModifier))}%</Typography>
+              </Box>
+              
               {ability.primaryCategory && (
-                <ListItem>
-                  <ListItemText 
-                    primary="Primary Category" 
-                    secondary={ability.primaryCategory.charAt(0).toUpperCase() + ability.primaryCategory.slice(1)} 
-                  />
-                </ListItem>
+                <Box>
+                  <Typography variant="caption" fontWeight="bold">Primary Category:</Typography>
+                  <Typography variant="body2">{ability.primaryCategory.charAt(0).toUpperCase() + ability.primaryCategory.slice(1)}</Typography>
+                </Box>
               )}
+              
               {isFavoredAbility && selectedFavoredRange && (
-                <ListItem>
-                  <ListItemText 
-                    primary="Range" 
-                    secondary={selectedFavoredRange} 
-                    primaryTypographyProps={{ fontWeight: 'bold', color: 'warning.main' }}
-                  />
-                </ListItem>
+                <Box>
+                  <Typography variant="caption" fontWeight="bold" color="warning.main">Range:</Typography>
+                  <Typography variant="body2" color="warning.main">{selectedFavoredRange}</Typography>
+                </Box>
               )}
-            </List>
+            </Box>
           </Box>
         </Box>
       )}
