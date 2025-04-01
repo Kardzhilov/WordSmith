@@ -9,7 +9,8 @@
       "type": "movement",
       "subType": "movement_type",
       "value": "Run",
-      "cost": 0
+      "cost": 0,
+      "exclusive": false
     },
     "movement_type_fly": {
       "name": "Fly",
@@ -17,7 +18,8 @@
       "type": "movement",
       "subType": "movement_type",
       "value": "Fly",
-      "cost": 4
+      "cost": 4,
+      "exclusive": false
     },
     "movement_type_teleport": {
       "name": "Teleport",
@@ -25,7 +27,8 @@
       "type": "movement",
       "subType": "movement_type",
       "value": "Teleport",
-      "cost": 8
+      "cost": 8,
+      "exclusive": false
     },
     "movement_type_interdimensional": {
       "name": "Interdimensional",
@@ -33,7 +36,8 @@
       "type": "movement",
       "subType": "movement_type",
       "value": "Interdimensional",
-      "cost": 30
+      "cost": 30,
+      "exclusive": false
     },
     "movement_range_10m": {
       "name": "10m Range",
@@ -41,7 +45,8 @@
       "type": "movement",
       "subType": "range",
       "value": "10m",
-      "cost": 0
+      "cost": 0,
+      "exclusive": true
     },
     "movement_range_25m": {
       "name": "25m Range",
@@ -49,7 +54,8 @@
       "type": "movement",
       "subType": "range",
       "value": "25m",
-      "cost": 2
+      "cost": 2,
+      "exclusive": true
     },
     "movement_range_50m": {
       "name": "50m Range",
@@ -57,7 +63,8 @@
       "type": "movement",
       "subType": "range",
       "value": "50m",
-      "cost": 4
+      "cost": 4,
+      "exclusive": true
     },
     "movement_range_60m": {
       "name": "60m Range",
@@ -65,7 +72,8 @@
       "type": "movement",
       "subType": "range",
       "value": "60m",
-      "cost": 6
+      "cost": 6,
+      "exclusive": true
     },
     "movement_range_200m": {
       "name": "200m Range",
@@ -73,7 +81,8 @@
       "type": "movement",
       "subType": "range",
       "value": "200m",
-      "cost": 8
+      "cost": 8,
+      "exclusive": true
     },
     "movement_range_500m": {
       "name": "500m Range",
@@ -81,7 +90,8 @@
       "type": "movement",
       "subType": "range",
       "value": "500m",
-      "cost": 10
+      "cost": 10,
+      "exclusive": true
     },
     "movement_range_any": {
       "name": "Any Known Location",
@@ -89,7 +99,8 @@
       "type": "movement",
       "subType": "range",
       "value": "Any known",
-      "cost": 30
+      "cost": 30,
+      "exclusive": true
     },
     "movement_target_single": {
       "name": "Single Target/Self",
@@ -97,7 +108,8 @@
       "type": "movement",
       "subType": "target",
       "value": "Single Target/Self",
-      "cost": 0
+      "cost": 0,
+      "exclusive": true
     },
     "movement_target_plus1": {
       "name": "Self +1 Close-by",
@@ -105,7 +117,8 @@
       "type": "movement",
       "subType": "target",
       "value": "Self +1",
-      "cost": 1
+      "cost": 1,
+      "exclusive": true
     },
     "movement_target_plus3": {
       "name": "Self +3",
@@ -113,7 +126,8 @@
       "type": "movement",
       "subType": "target",
       "value": "Self +3",
-      "cost": 3
+      "cost": 3,
+      "exclusive": true
     },
     "movement_target_3friendly": {
       "name": "3 Friendly Targets",
@@ -121,7 +135,8 @@
       "type": "movement",
       "subType": "target",
       "value": "3 Friendly",
-      "cost": 5
+      "cost": 5,
+      "exclusive": true
     },
     "movement_target_6friendly": {
       "name": "6 Friendly Targets",
@@ -129,7 +144,8 @@
       "type": "movement",
       "subType": "target",
       "value": "6 Friendly",
-      "cost": 8
+      "cost": 8,
+      "exclusive": true
     },
     "movement_target_10friendly": {
       "name": "10 Friendly Targets",
@@ -137,7 +153,8 @@
       "type": "movement",
       "subType": "target",
       "value": "10 Friendly",
-      "cost": 10
+      "cost": 10,
+      "exclusive": true
     },
     "movement_target_500": {
       "name": "Up to 500 Targets",
@@ -145,7 +162,8 @@
       "type": "movement",
       "subType": "target",
       "value": "Up to 500",
-      "cost": 30
+      "cost": 30,
+      "exclusive": true
     },
     "movement_extra_repeat2": {
       "name": "Repeat 2 Times",
@@ -153,7 +171,8 @@
       "type": "movement",
       "subType": "extra",
       "value": "Repeats up to 2 times",
-      "cost": 4
+      "cost": 4,
+      "exclusive": true
     },
     "movement_extra_repeat4": {
       "name": "Repeat 4 Times",
@@ -161,7 +180,8 @@
       "type": "movement",
       "subType": "extra",
       "value": "Repeats up to 4 times",
-      "cost": 8
+      "cost": 8,
+      "exclusive": true
     }
   }
 } 
