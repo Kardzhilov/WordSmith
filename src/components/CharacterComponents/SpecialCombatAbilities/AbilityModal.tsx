@@ -34,7 +34,11 @@ import {
   calculateAbilityTotalCost, 
   formatComponent, 
   getCategoriesWithSelectedComponents,
-  getComponentsInCategory
+  getComponentsInCategory,
+  isComponentExclusive,
+  getComponentSubType,
+  getZeroCostComponentsForCategory,
+  getComponentCategory
 } from './utils/abilityUtils';
 
 interface AbilityModalProps {
@@ -114,26 +118,83 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     }
     
     setSelectedComponentIds(prev => {
-      // Check if this component is already selected
-      if (prev.includes(componentId)) {
-        const updated = prev.filter(id => id !== componentId);
-        
-        // Check if we've removed all components from a category
-        const updatedCategories = getCategoriesWithSelectedComponents(updated);
-        
-        // If removing the last component of the primary category, set the next one as primary
-        if (!updatedCategories.includes(category) && category === primaryCategory) {
-          if (updatedCategories.length > 0) {
-            setPrimaryCategory(updatedCategories[0]);
-          } else {
-            setPrimaryCategory(null);
+      let updated = [...prev];
+      const isSelected = updated.includes(componentId);
+      const isExclusive = isComponentExclusive(componentId);
+      const componentSubType = getComponentSubType(componentId);
+      
+      if (isSelected) {
+        // If the component is already selected, deselect it
+        updated = updated.filter(id => id !== componentId);
+      } else {
+        // If the component is exclusive, remove any other component from the same subType
+        if (isExclusive && componentSubType) {
+          // Get all components from the same subType that are currently selected
+          const componentsOfSameSubType = updated.filter(id => {
+            const subType = getComponentSubType(id);
+            return subType === componentSubType && getComponentCategory(id) === category;
+          });
+          
+          // Remove other components of the same subType
+          if (componentsOfSameSubType.length > 0) {
+            updated = updated.filter(id => !componentsOfSameSubType.includes(id));
           }
         }
         
-        return updated;
-      } else {
-        return [...prev, componentId];
+        // Add the new component
+        updated.push(componentId);
+        
+        // Check if this is the first component selected for this category
+        const categoryComponents = getComponentsInCategory(updated, category);
+        const isCategoryNew = categoryComponents.length === 1 && categoryComponents[0] === componentId;
+        
+        // If this is a new category, auto-select all cost-0 components from this category
+        // except for ones that have exclusive = true and are from the same subType as an already selected component
+        if (isCategoryNew) {
+          const zeroCostComponents = getZeroCostComponentsForCategory(category);
+          
+          zeroCostComponents.forEach(zeroComponent => {
+            // Skip if already selected
+            if (updated.includes(zeroComponent)) return;
+            
+            // Skip if this is the same component we're adding
+            if (zeroComponent === componentId) return;
+            
+            const zeroComponentSubType = getComponentSubType(zeroComponent);
+            const zeroComponentIsExclusive = isComponentExclusive(zeroComponent);
+            
+            // If the component is exclusive, check if we already have one from this subType
+            if (zeroComponentIsExclusive && zeroComponentSubType) {
+              const existingComponentOfSameSubType = updated.some(id => {
+                const subType = getComponentSubType(id);
+                return subType === zeroComponentSubType && getComponentCategory(id) === category;
+              });
+              
+              // Only add if we don't already have a component of this subType
+              if (!existingComponentOfSameSubType) {
+                updated.push(zeroComponent);
+              }
+            } else {
+              // Non-exclusive components can always be added
+              updated.push(zeroComponent);
+            }
+          });
+        }
       }
+      
+      // Check if we've removed all components from a category
+      const updatedCategories = getCategoriesWithSelectedComponents(updated);
+      
+      // If removing the last component of the primary category, set the next one as primary
+      if (!updatedCategories.includes(category) && category === primaryCategory) {
+        if (updatedCategories.length > 0) {
+          setPrimaryCategory(updatedCategories[0]);
+        } else {
+          setPrimaryCategory(null);
+        }
+      }
+      
+      return updated;
     });
   };
   

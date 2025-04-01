@@ -13,12 +13,19 @@ interface AbilityComponent {
   subType: string;
   value: string;
   cost: number;
+  exclusive?: boolean;
 }
 
 // Define options type for type safety
 interface AbilityOptions {
   [key: string]: AbilityComponent;
 }
+
+// All available categories
+type AbilityCategory = 'damage' | 'effect' | 'movement';
+
+// Category classification
+type CategoryClassification = 'primary' | 'secondary' | 'tertiary';
 
 /**
  * Calculate the maximum number of special abilities a character can have
@@ -57,6 +64,41 @@ export const generateAbilitySummary = (ability: SpecialCombatAbility): string =>
   }
   
   return `${ability.description} ${components}`;
+};
+
+/**
+ * Helper function to get category classification
+ * @param category Category to check
+ * @param primaryCategory The primary category selected by the user
+ * @param selectedCategories All categories that have components selected
+ * @returns Classification of the category as 'primary', 'secondary', 'tertiary', or null
+ */
+const getCategoryClassification = (
+  category: AbilityCategory | null, 
+  primaryCategory: AbilityCategory | null,
+  selectedCategories: AbilityCategory[]
+): CategoryClassification | null => {
+  if (!category || selectedCategories.length === 0) return null;
+  
+  if (category === primaryCategory) return 'primary';
+  
+  if (selectedCategories.length === 2) return 'secondary';
+  
+  if (selectedCategories.length === 3) return 'tertiary';
+  
+  return null;
+};
+
+/**
+ * Helper function to get component category
+ * @param componentId The ID of the component
+ * @returns The category of the component or null if not found
+ */
+export const getComponentCategory = (componentId: string): AbilityCategory | null => {
+  if (Object.keys(damageAbilities.options).includes(componentId)) return 'damage';
+  if (Object.keys(effectAbilities.options).includes(componentId)) return 'effect';
+  if (Object.keys(movementAbilities.options).includes(componentId)) return 'movement';
+  return null;
 };
 
 /**
@@ -168,50 +210,6 @@ export const getAllAbilityOptions = (): AbilityOptionType[] => {
     }
   ];
   return [...abilityOptions];
-};
-
-/**
- * Helper function to determine category classification
- * @param category Category to check
- * @param primaryCategory The primary category selected by the user
- * @param selectedCategories All categories that have components selected
- * @returns Classification of the category as 'primary', 'secondary', 'tertiary', or null
- */
-const getCategoryClassification = (
-  category: 'damage' | 'effect' | 'movement',
-  primaryCategory: 'damage' | 'effect' | 'movement' | null,
-  selectedCategories: ('damage' | 'effect' | 'movement')[]
-): 'primary' | 'secondary' | 'tertiary' | null => {
-  if (!selectedCategories.includes(category)) {
-    return null;
-  }
-
-  if (primaryCategory === category) {
-    return 'primary';
-  }
-
-  if (selectedCategories.length <= 1) {
-    return null;
-  }
-  
-  if (selectedCategories.length === 2) {
-    return 'secondary';
-  }
-  
-  // For 3 categories, determine secondary vs tertiary
-  if (selectedCategories.length === 3 && primaryCategory) {
-    const categories: ('damage' | 'effect' | 'movement')[] = ['damage', 'effect', 'movement'];
-    const primaryIndex = categories.indexOf(primaryCategory);
-    const secondaryIndex = (primaryIndex + 1) % 3;
-    
-    if (categories[secondaryIndex] === category) {
-      return 'secondary';
-    } else {
-      return 'tertiary';
-    }
-  }
-  
-  return null;
 };
 
 /**
@@ -341,6 +339,59 @@ export const getComponentsInCategory = (
 };
 
 /**
+ * Check if a component has exclusive selection
+ * @param componentId The ID of the component to check
+ * @returns Boolean indicating whether the component has exclusive selection
+ */
+export const isComponentExclusive = (componentId: string): boolean => {
+  const allComponents = {
+    ...damageAbilities.options,
+    ...effectAbilities.options,
+    ...movementAbilities.options
+  } as AbilityOptions;
+
+  return allComponents[componentId]?.exclusive || false;
+};
+
+/**
+ * Get the subType of a component
+ * @param componentId The ID of the component
+ * @returns The subType of the component or null if not found
+ */
+export const getComponentSubType = (componentId: string): string | null => {
+  const allComponents = {
+    ...damageAbilities.options,
+    ...effectAbilities.options,
+    ...movementAbilities.options
+  } as AbilityOptions;
+
+  return allComponents[componentId]?.subType || null;
+};
+
+/**
+ * Get all components from a specific category with cost 0
+ * @param category The category to get components from
+ * @returns Array of component IDs with cost 0
+ */
+export const getZeroCostComponentsForCategory = (category: 'damage' | 'effect' | 'movement'): string[] => {
+  const options = category === 'damage' 
+    ? damageAbilities.options 
+    : category === 'effect' 
+      ? effectAbilities.options 
+      : movementAbilities.options;
+  
+  const zeroCostComponents: string[] = [];
+  
+  Object.entries(options).forEach(([id, component]) => {
+    if (component.cost === 0) {
+      zeroCostComponents.push(id);
+    }
+  });
+  
+  return zeroCostComponents;
+};
+
+/**
  * Generate a unique ID for a new ability
  * @returns A unique ID string
  */
@@ -419,7 +470,8 @@ export const formatComponent = (componentId: string) => {
     type: component.type,
     subType: component.subType,
     value: component.value,
-    cost: component.cost
+    cost: component.cost,
+    exclusive: component.exclusive
   };
 };
 
@@ -469,7 +521,8 @@ export const getComponentsForDisplay = (componentIds: string[] = []) => {
       description: component.description,
       subType: component.subType,
       value: component.value,
-      cost: component.cost
+      cost: component.cost,
+      exclusive: component.exclusive
     };
     
     // Group by type

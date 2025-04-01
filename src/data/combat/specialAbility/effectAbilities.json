@@ -9,7 +9,7 @@
       "type": "effect",
       "subType": "effect_type",
       "value": "Frightened",
-      "cost": 0,
+      "cost": 1,
       "exclusive": false
     },
     "effect_type_knockback": {
