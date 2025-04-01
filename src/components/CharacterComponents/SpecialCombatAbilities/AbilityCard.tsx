@@ -9,9 +9,16 @@ import {
   Divider,
   List,
   ListItem,
-  ListItemText
+  ListItemText,
+  FormControlLabel,
+  Checkbox,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  SelectChangeEvent
 } from '@mui/material';
-import { FaEdit, FaTrash, FaInfoCircle } from 'react-icons/fa';
+import { FaEdit, FaTrash, FaInfoCircle, FaStar } from 'react-icons/fa';
 import { GiRollingDices } from 'react-icons/gi';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { generateAbilitySummary, getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
@@ -35,6 +42,9 @@ interface AbilityCardProps {
   onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
   stoneModifier?: number;
   hasChannelingStone?: boolean;
+  hasFavoredAbilityFeature?: boolean;
+  onSetFavoredAbility?: (abilityId: string, isFavored: boolean) => void;
+  onUpdateFavoredRange?: (abilityId: string, range: string) => void;
 }
 
 const AbilityCard: React.FC<AbilityCardProps> = ({
@@ -55,7 +65,10 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   onDrop,
   onKeyDown,
   stoneModifier = 0,
-  hasChannelingStone = true
+  hasChannelingStone = true,
+  hasFavoredAbilityFeature = false,
+  onSetFavoredAbility,
+  onUpdateFavoredRange
 }) => {
   // Generate summary for the ability
   const summaryText = generateAbilitySummary(ability);
@@ -65,6 +78,20 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   
   // Calculate hit modifier using the character level
   const hitModifier = getHitModifier(ability.componentIds || [], characterLevel);
+
+  // Handle favored ability checkbox change
+  const handleFavoredAbilityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (onSetFavoredAbility) {
+      onSetFavoredAbility(ability.id, event.target.checked);
+    }
+  };
+  
+  // Handle favored range selection change
+  const handleFavoredRangeChange = (event: SelectChangeEvent<string>) => {
+    if (onUpdateFavoredRange) {
+      onUpdateFavoredRange(ability.id, event.target.value);
+    }
+  };
 
   // Helper function to determine category classification
   const getCategoryClassification = (category: 'damage' | 'effect' | 'movement'): 'primary' | 'secondary' | 'tertiary' | null => {
@@ -129,6 +156,11 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
 
   const modifiedCost = getModifiedCost();
 
+  // For favored abilities, determine if it can be used and what range is selected
+  const isFavoredAbility = ability.isFavoredAbility === true;
+  const favoredRanges = ability.favoredRanges || [];
+  const selectedFavoredRange = ability.selectedFavoredRange;
+
   return (
     <Box 
       draggable
@@ -140,8 +172,8 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
       tabIndex={0}
       sx={{ 
         transition: 'all 0.2s ease',
-        borderLeft: isDragOver ? '4px solid' : 'none',
-        borderLeftColor: 'primary.main',
+        borderLeft: isDragOver ? '4px solid' : isFavoredAbility ? '4px solid gold' : 'none',
+        borderLeftColor: isDragOver ? 'primary.main' : isFavoredAbility ? 'warning.main' : undefined,
         opacity: isDragging ? 0.6 : 1,
       }}
     >
@@ -153,8 +185,8 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           alignItems: 'center', 
           p: 1,
           backgroundColor: theme => theme.palette.mode === 'dark' 
-            ? 'rgba(255,255,255,0.05)' 
-            : 'rgba(0,0,0,0.03)',
+            ? (isFavoredAbility ? 'rgba(255,215,0,0.1)' : 'rgba(255,255,255,0.05)')
+            : (isFavoredAbility ? 'rgba(255,215,0,0.1)' : 'rgba(0,0,0,0.03)'),
           cursor: 'pointer'
         }}
         onClick={onToggleExpand}
@@ -187,7 +219,16 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               <FaInfoCircle size={16} color="action" style={{ marginRight: 8 }} /> : 
               <GiRollingDices size={16} color="action" style={{ marginRight: 8 }} />
             }
-            <Typography variant="body1" fontWeight="medium">{ability.name}</Typography>
+            <Typography variant="body1" fontWeight="medium">
+              {ability.name}
+              {isFavoredAbility && (
+                <FaStar 
+                  size={12} 
+                  color="gold" 
+                  style={{ marginLeft: 4, verticalAlign: 'middle' }} 
+                />
+              )}
+            </Typography>
           </Box>
         </Box>
         
@@ -198,28 +239,20 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             size="small"
             variant="contained" 
             color="primary" 
-            disabled={characterStamina < modifiedCost || availableActions <= 0}
             onClick={(e) => {
               e.stopPropagation();
               onUse();
             }}
-            sx={{ 
-              mr: 1, 
-              textTransform: 'uppercase',
-              fontSize: '0.7rem',
-              py: 0.5,
-              minWidth: 0,
-              fontWeight: 'bold'
-            }}
+            disabled={availableActions <= 0 || characterStamina < modifiedCost}
+            sx={{ mr: 1, fontSize: '0.75rem' }}
           >
-            Use
+            Use ({modifiedCost})
           </Button>
           
-          <Box sx={{ display: 'flex', ml: 'auto' }}>
-            {/* Edit button */}
-            <IconButton 
-              size="small" 
-              color="primary"
+          {/* Edit button */}
+          <Tooltip title="Edit ability">
+            <IconButton
+              size="small"
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit();
@@ -228,10 +261,12 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             >
               <FaEdit size={16} />
             </IconButton>
-            
-            {/* Delete button */}
-            <IconButton 
-              size="small" 
+          </Tooltip>
+          
+          {/* Delete button */}
+          <Tooltip title="Delete ability">
+            <IconButton
+              size="small"
               color="error"
               onClick={(e) => {
                 e.stopPropagation();
@@ -240,225 +275,174 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             >
               <FaTrash size={16} />
             </IconButton>
-          </Box>
+          </Tooltip>
         </Box>
       </Box>
       
-      {/* Content section */}
+      {/* Expanded content */}
       {isExpanded && (
-        <Box sx={{ p: 1.5, pt: 1 }}>
-          {/* Description */}
-          <Typography variant="body2" sx={{ mb: 1, fontSize: '0.9rem' }}>{ability.description}</Typography>
+        <Box sx={{ p: 2 }}>
+          {/* Ability description */}
+          <Typography variant="body2" sx={{ mb: 2 }}>
+            {ability.description}
+          </Typography>
           
-          {/* Words used */}
-          {ability.selectedWords && ability.selectedWords.length > 0 && (
-            <Box sx={{ mb: 1 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>Words:</Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                {ability.selectedWords.map(word => (
-                  <Chip 
-                    key={word}
-                    label={word}
-                    size="small"
-                    sx={{ fontSize: '0.75rem' }}
+          {/* Favorited Ability UI */}
+          {hasFavoredAbilityFeature && ability.primaryCategory && (
+            <Box 
+              sx={{ 
+                display: 'flex', 
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                p: 1, 
+                mb: 2, 
+                borderRadius: 1,
+                bgcolor: theme => theme.palette.mode === 'dark' 
+                  ? 'rgba(255,215,0,0.05)' 
+                  : 'rgba(255,215,0,0.05)',
+                border: '1px dashed',
+                borderColor: 'warning.light'
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isFavoredAbility}
+                    onChange={handleFavoredAbilityChange}
+                    icon={<FaStar color="gray" />}
+                    checkedIcon={<FaStar color="gold" />}
                   />
-                ))}
-              </Box>
-            </Box>
-          )}
-          
-          {/* Primary Category indicator */}
-          {ability.primaryCategory && (
-            <Box sx={{ mt: 1, mb: 1 }}>
-              <Chip
-                label={`Primary: ${ability.primaryCategory.charAt(0).toUpperCase() + ability.primaryCategory.slice(1)}`}
-                color="secondary"
-                size="small"
-                sx={{ fontSize: '0.75rem' }}
+                }
+                label={
+                  <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
+                    Favored Ability
+                  </Typography>
+                }
               />
+              
+              {isFavoredAbility && favoredRanges.length > 0 && (
+                <FormControl 
+                  fullWidth 
+                  size="small" 
+                  sx={{ mt: 1 }}
+                >
+                  <InputLabel id="favored-range-label">Range</InputLabel>
+                  <Select
+                    labelId="favored-range-label"
+                    id="favored-range-select"
+                    value={selectedFavoredRange || favoredRanges[0]}
+                    label="Range"
+                    onChange={handleFavoredRangeChange}
+                  >
+                    {favoredRanges.map((range) => (
+                      <MenuItem key={range} value={range}>
+                        {range}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
             </Box>
           )}
           
-          {/* Component sections */}
-          {componentDetails.damage.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>
-                Damage Components
-                {getCategoryClassification('damage') === 'primary' ? ' (Primary)' : 
-                 getCategoryClassification('damage') === 'secondary' ? ' (Secondary)' : 
-                 getCategoryClassification('damage') === 'tertiary' ? ' (Tertiary)' : ''}:
-              </Typography>
-              <List dense disablePadding>
-                {componentDetails.damage.map(component => (
-                  <ListItem key={component.id} disableGutters dense sx={{ py: 0.25 }}>
-                    <ListItemText 
-                      primary={
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <Typography variant="body2" fontSize="0.8rem">{component.name}</Typography>
-                          <Chip 
-                            label={`Cost: ${component.cost}`} 
-                            size="small" 
-                            variant="outlined"
-                            sx={{ height: 18, '& .MuiChip-label': { px: 1, fontSize: '0.65rem' } }}
-                          />
-                        </Box>
-                      }
-                      secondary={
-                        <Typography variant="caption" color="text.secondary" fontSize="0.75rem">
-                          {component.description}
-                        </Typography>
-                      } 
-                    />
-                  </ListItem>
-                ))}
-              </List>
+          {/* Components */}
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Components:
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {/* Show damage components */}
+              {componentDetails.damage.map((component) => (
+                <Chip 
+                  key={component.id}
+                  label={component.name}
+                  size="small"
+                  color="error"
+                  variant="outlined"
+                />
+              ))}
+              
+              {/* Show effect components */}
+              {componentDetails.effect.map((component) => (
+                <Chip 
+                  key={component.id}
+                  label={component.name}
+                  size="small"
+                  color="info"
+                  variant="outlined"
+                />
+              ))}
+              
+              {/* Show movement components */}
+              {componentDetails.movement.map((component) => (
+                <Chip 
+                  key={component.id}
+                  label={component.name}
+                  size="small"
+                  color="success"
+                  variant="outlined"
+                />
+              ))}
+              
+              {/* Show selected words */}
+              {ability.selectedWords && ability.selectedWords.length > 0 && (
+                <Box sx={{ mt: 1, width: '100%' }}>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                    Words:
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {ability.selectedWords.map((word, index) => (
+                      <Chip 
+                        key={index}
+                        label={word}
+                        size="small"
+                        color="secondary"
+                        variant="outlined"
+                      />
+                    ))}
+                  </Box>
+                </Box>
+              )}
             </Box>
-          )}
-          
-          {componentDetails.effect.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>
-                Effect Components
-                {getCategoryClassification('effect') === 'primary' ? ' (Primary)' : 
-                 getCategoryClassification('effect') === 'secondary' ? ' (Secondary)' : 
-                 getCategoryClassification('effect') === 'tertiary' ? ' (Tertiary)' : ''}:
-              </Typography>
-              <List dense disablePadding>
-                {componentDetails.effect.map(component => (
-                  <ListItem key={component.id} disableGutters dense sx={{ py: 0.25 }}>
-                    <ListItemText 
-                      primary={
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <Typography variant="body2" fontSize="0.8rem">{component.name}</Typography>
-                          <Chip 
-                            label={`Cost: ${component.cost}`}
-                            size="small"
-                            color="default"
-                            variant="outlined"
-                            sx={{ fontSize: '0.7rem', height: 20 }}
-                          />
-                        </Box>
-                      }
-                      secondary={
-                        <Typography variant="caption" color="text.secondary">
-                          {component.description}
-                        </Typography>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </Box>
-          )}
-          
-          {componentDetails.movement.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', mb: 0.5 }}>
-                Movement Components
-                {getCategoryClassification('movement') === 'primary' ? ' (Primary)' : 
-                 getCategoryClassification('movement') === 'secondary' ? ' (Secondary)' : 
-                 getCategoryClassification('movement') === 'tertiary' ? ' (Tertiary)' : ''}:
-              </Typography>
-              <List dense disablePadding>
-                {componentDetails.movement.map(component => (
-                  <ListItem key={component.id} disableGutters dense sx={{ py: 0.25 }}>
-                    <ListItemText 
-                      primary={
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <Typography variant="body2" fontSize="0.8rem">{component.name}</Typography>
-                          <Chip 
-                            label={`Cost: ${component.cost}`}
-                            size="small"
-                            color="default"
-                            variant="outlined"
-                            sx={{ fontSize: '0.7rem', height: 20 }}
-                          />
-                        </Box>
-                      }
-                      secondary={
-                        <Typography variant="caption" color="text.secondary">
-                          {component.description}
-                        </Typography>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </Box>
-          )}
-          
-          <Divider sx={{ my: 1 }} />
-          
-          {/* Stats display */}
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-            <Chip 
-              label={`Stamina Cost: ${modifiedCost}`} 
-              color="primary" 
-              size="small" 
-              variant="outlined"
-            />
-            <Chip 
-              label={`Hit Modifier: ${hitModifier >= 0 ? '+' : ''}${hitModifier}`} 
-              color={hitModifier >= 0 ? "success" : "error"} 
-              size="small" 
-              variant="outlined"
-            />
-            
-            {availableActions <= 0 || characterStamina < modifiedCost ? (
-              <Typography variant="caption" color="error" sx={{ ml: 'auto', alignSelf: 'center' }}>
-                {availableActions <= 0 ? 'No actions left' : 'Not enough stamina'}
-              </Typography>
-            ) : null}
           </Box>
-        </Box>
-      )}
-      
-      {/* Summary view (when collapsed) */}
-      {!isExpanded && (
-        <Box sx={{ p: 1.5, pt: 1 }}>
-          <Typography variant="body2" sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>{summaryText}</Typography>
           
-          <Box sx={{ display: 'flex', mt: 1, gap: 0.5 }}>
-            <Chip 
-              label={`Cost: ${modifiedCost}`} 
-              color="primary" 
-              size="small" 
-              variant="outlined"
-              sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
-            />
-            <Chip 
-              label={`Hit: ${hitModifier >= 0 ? '+' : ''}${hitModifier}`} 
-              color={hitModifier >= 0 ? "success" : "error"} 
-              size="small" 
-              variant="outlined"
-              sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
-            />
-            
-            {/* Show component types */}
-            {componentDetails.damage.length > 0 && (
-              <Chip 
-                label="Damage" 
-                size="small" 
-                variant="outlined"
-                sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
-              />
-            )}
-            {componentDetails.effect.length > 0 && (
-              <Chip 
-                label="Effect" 
-                size="small" 
-                variant="outlined"
-                sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
-              />
-            )}
-            {componentDetails.movement.length > 0 && (
-              <Chip 
-                label="Movement" 
-                size="small" 
-                variant="outlined"
-                sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
-              />
-            )}
+          {/* Stats */}
+          <Box>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Stats:
+            </Typography>
+            <List dense sx={{ bgcolor: 'background.paper' }}>
+              <ListItem>
+                <ListItemText 
+                  primary="Stamina Cost" 
+                  secondary={`${modifiedCost} (Base: ${ability.totalCost})`} 
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText 
+                  primary="Success Chance" 
+                  secondary={`${Math.min(95, Math.max(5, ability.successChance + hitModifier))}%`} 
+                />
+              </ListItem>
+              {ability.primaryCategory && (
+                <ListItem>
+                  <ListItemText 
+                    primary="Primary Category" 
+                    secondary={ability.primaryCategory.charAt(0).toUpperCase() + ability.primaryCategory.slice(1)} 
+                  />
+                </ListItem>
+              )}
+              {isFavoredAbility && selectedFavoredRange && (
+                <ListItem>
+                  <ListItemText 
+                    primary="Range" 
+                    secondary={selectedFavoredRange} 
+                    primaryTypographyProps={{ fontWeight: 'bold', color: 'warning.main' }}
+                  />
+                </ListItem>
+              )}
+            </List>
           </Box>
         </Box>
       )}

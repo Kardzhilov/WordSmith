@@ -8,6 +8,13 @@
   margin: 0 auto;
 }
 
+/* Override scrolling behavior for interjections */
+.subpage-content > .interjections-container,
+.subpage-content div.interjections-container {
+  overflow: hidden !important;
+  scrolling: none !important;
+}
+
 .xp-field-container {
   margin-bottom: 15px;
   display: flex;
@@ -49,6 +56,22 @@
   gap: 10px;
   margin-bottom: 20px;
   justify-content: center;
+}
+
+/* Interjections Container */
+.interjections-container {
+  display: inline-block;
+  position: relative;
+  overflow: hidden !important; 
+  pointer-events: auto;
+  max-height: none;
+  height: auto;
+  width: auto;
+}
+
+/* Remove background icon styling from CSS since it's now inline */
+.interjection-background-icon {
+  display: block;
 }
 
 /* Growth button highlight effect */
@@ -126,5 +149,10 @@
   
   .flex-container {
     justify-content: center;
+  }
+  
+  .interjection-background-icon {
+    max-width: 80px !important;
+    max-height: 80px !important;
   }
 } 

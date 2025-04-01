@@ -55,6 +55,9 @@ export interface SpecialCombatAbility {
   duration?: string;     // Duration of the ability
   conditions?: string[]; // Conditions this ability can inflict
   primaryCategory?: 'damage' | 'effect' | 'movement'; // Primary category for the ability
+  isFavoredAbility?: boolean; // Whether this is the character's favored ability
+  favoredRanges?: string[]; // Available ranges for favored ability to select from
+  selectedFavoredRange?: string; // Currently selected range for favored ability
 }
 
 // Interface for ability categories in the data files

@@ -56,25 +56,121 @@ export const processXpGain = (character: Character): Character => {
         return updatedCharacter;
     }
     
+    // Store old level for reward calculation
+    const oldLevel = updatedCharacter.level || 1;
+    
     // Increase level
-    updatedCharacter.level = (updatedCharacter.level || 0) + 1;
+    updatedCharacter.level = oldLevel + 1;
     
     // Reset XP to 0
     updatedCharacter.xp = 0;
+    
+    // Find the level entry for the new level to get rewards
+    const newLevel = updatedCharacter.level;
+    const levelThresholds = levelingData.levels;
+    let rewardsForLevel: string[] = [];
+    
+    // Find the matching level range entry to get rewards
+    for (const levelEntry of levelThresholds) {
+        const range = levelEntry.levelRange;
+        
+        // Check if the range is a single level
+        if (!range.includes('-') && !range.includes('+')) {
+            if (parseInt(range) === newLevel) {
+                rewardsForLevel = levelEntry.rewards || [];
+                break;
+            }
+        } 
+        // Check if it's a range like "2-4"
+        else if (range.includes('-')) {
+            const [min, max] = range.split('-').map(n => parseInt(n));
+            if (newLevel >= min && newLevel <= max) {
+                rewardsForLevel = levelEntry.rewards || [];
+                break;
+            }
+        }
+        // Check if it's "21+" style range
+        else if (range.includes('+')) {
+            const min = parseInt(range.replace('+', ''));
+            if (newLevel >= min) {
+                rewardsForLevel = levelEntry.rewards || [];
+                break;
+            }
+        }
+    }
+    
+    // Process level-specific rewards
     
     // Add growth points based on species
     if (updatedCharacter.species) {
         // Calculate base growth gain using species data
         const baseGrowthGain = updatedCharacter.growthGain || 0;
         const modifierGrowthGain = updatedCharacter.modifiers?.levelStats?.growthGain?.amount || 0;
-        const totalGrowthGain = baseGrowthGain + modifierGrowthGain;
+        let totalGrowthGain = baseGrowthGain + modifierGrowthGain;
         
-        // Add growth points
-        updatedCharacter.growth = (updatedCharacter.growth || 0) + totalGrowthGain;
+        // Special case for levels 20+ (every even level gets half growth points)
+        if (newLevel >= 21 && newLevel % 2 === 0) {
+            totalGrowthGain = Math.floor(totalGrowthGain / 2);
+        }
+        
+        // Add growth points if the reward mentions it
+        if (rewardsForLevel.some(reward => reward.includes("Growth Points"))) {
+            updatedCharacter.growth = (updatedCharacter.growth || 0) + totalGrowthGain;
+        }
     }
     
-    // Add more rewards based on the level reached
-    // This would be a good place to add any special rewards specific to certain levels
+    // Add words based on rewards
+    for (const reward of rewardsForLevel) {
+        // Words reward (e.g., "+2 Words")
+        if (reward.includes("Words")) {
+            // Extract the number from the reward string
+            const wordMatch = reward.match(/\+(\d+)\s*Words/);
+            if (wordMatch && wordMatch[1]) {
+                const wordsToAdd = parseInt(wordMatch[1]);
+                
+                // Add empty word slots
+                const currentWords = updatedCharacter.words || [];
+                const currentWordsNum = updatedCharacter.wordsNum || currentWords.length;
+                const newWordsNum = currentWordsNum + wordsToAdd;
+                
+                // Ensure we have enough word slots
+                while (currentWords.length < newWordsNum) {
+                    currentWords.push("");
+                }
+                
+                updatedCharacter.words = currentWords;
+                updatedCharacter.wordsNum = newWordsNum;
+            }
+        }
+        
+        // Special case for levels 20+ (odd levels get +1 Word)
+        if (newLevel >= 21 && newLevel % 2 !== 0 && reward.includes("odd level)")) {
+            const currentWords = updatedCharacter.words || [];
+            const currentWordsNum = updatedCharacter.wordsNum || currentWords.length;
+            
+            // Add one empty word slot
+            currentWords.push("");
+            updatedCharacter.words = currentWords;
+            updatedCharacter.wordsNum = currentWordsNum + 1;
+        }
+        
+        // Favored Ability (level 5)
+        if (reward.includes("Favored Ability")) {
+            updatedCharacter.favAbility = true;
+        }
+        
+        // Interjection rewards (level 10 and 20)
+        if (reward.includes("Interjection")) {
+            // Extract the number if specified (e.g., "+1 Interjection")
+            const interjectionMatch = reward.match(/\+(\d+)\s*Interjection/);
+            const interjectionsToAdd = interjectionMatch && interjectionMatch[1] 
+                ? parseInt(interjectionMatch[1]) 
+                : 1;
+            
+            // Add interjections
+            updatedCharacter.interjections = (updatedCharacter.interjections || 0) + interjectionsToAdd;
+        }
+    }
     
     return updatedCharacter;
 };

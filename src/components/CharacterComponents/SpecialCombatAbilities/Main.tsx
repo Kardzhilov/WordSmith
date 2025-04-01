@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Box, Typography, Button, Accordion, AccordionSummary, AccordionDetails, Alert, Tooltip } from '@mui/material';
-import { FaExpandAlt, FaInfoCircle, FaGem } from 'react-icons/fa';
+import { Box, Typography, Button, Accordion, AccordionSummary, AccordionDetails, Alert, Tooltip, Paper, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
+import { FaExpandAlt, FaInfoCircle, FaGem, FaStar, FaPlus } from 'react-icons/fa';
 import { Character } from '../../../types/Character';
 import AbilityList from './AbilityList';
 import AbilityModal from './AbilityModal';
@@ -28,9 +28,17 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [currentAbility, setCurrentAbility] = useState<Partial<SpecialCombatAbility> | null>(null);
+  const [abilityToDelete, setAbilityToDelete] = useState<SpecialCombatAbility | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
+  const [selectedAbility, setSelectedAbility] = useState<SpecialCombatAbility | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorModalOpen, setErrorModalOpen] = useState<boolean>(false);
   
   // Check if the character has a channeling stone
   const hasChannelingStone = character.channelingStone && character.channelingStone !== 'None';
+  
+  // Check if the character has a favored ability feature
+  const hasFavoredAbilityFeature = character.favAbility === true;
 
   // Get the channeling stone's modifier
   const getStoneModifier = () => {
@@ -74,6 +82,80 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     setCurrentAbility(ability);
   };
   
+  // Set an ability as the favored ability
+  const setFavoredAbility = (abilityId: string, isFavored: boolean) => {
+    if (!hasChannelingStone || !hasFavoredAbilityFeature) return;
+    
+    const abilities = character.specialCombatAbilities || [];
+    
+    // Find the ability
+    const ability = abilities.find(a => a.id === abilityId);
+    if (!ability) return;
+    
+    // If setting to favored, unset any other favored abilities first
+    if (isFavored) {
+      // Generate range options based on primary category
+      let favoredRanges: string[] = [];
+      if (ability.primaryCategory) {
+        switch (ability.primaryCategory) {
+          case 'damage':
+            favoredRanges = ['Melee', 'Short Range', 'Medium Range', 'Long Range'];
+            break;
+          case 'effect':
+            favoredRanges = ['Self', 'Touch', 'Area Effect', 'Target'];
+            break;
+          case 'movement':
+            favoredRanges = ['Adjacent', '5 feet', '10 feet', '15 feet', '20 feet'];
+            break;
+        }
+      }
+      
+      // Update all abilities (unset any existing favored)
+      const updatedAbilities = abilities.map(a => ({
+        ...a,
+        isFavoredAbility: a.id === abilityId,
+        ...(a.id === abilityId && {
+          favoredRanges,
+          selectedFavoredRange: favoredRanges.length > 0 ? favoredRanges[0] : ''
+        })
+      }));
+      
+      setCharacter({
+        ...character,
+        specialCombatAbilities: updatedAbilities
+      });
+    } else {
+      // Just unset this one ability
+      const updatedAbilities = abilities.map(a => 
+        a.id === abilityId 
+          ? { ...a, isFavoredAbility: false, favoredRanges: [], selectedFavoredRange: '' } 
+          : a
+      );
+      
+      setCharacter({
+        ...character,
+        specialCombatAbilities: updatedAbilities
+      });
+    }
+  };
+  
+  // Update the range of a favored ability
+  const updateFavoredRange = (abilityId: string, range: string) => {
+    if (!hasChannelingStone || !hasFavoredAbilityFeature) return;
+    
+    const abilities = character.specialCombatAbilities || [];
+    const updatedAbilities = abilities.map(a => 
+      a.id === abilityId && a.isFavoredAbility
+        ? { ...a, selectedFavoredRange: range } 
+        : a
+    );
+    
+    setCharacter({
+      ...character,
+      specialCombatAbilities: updatedAbilities
+    });
+  };
+  
   // Save an ability (new or edited)
   const saveAbility = (ability: SpecialCombatAbility) => {
     if (!hasChannelingStone) return;
@@ -101,31 +183,47 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   };
   
   // Delete an ability
-  const deleteAbility = (abilityId: string) => {
-    if (!hasChannelingStone) return;
-    const abilities = character.specialCombatAbilities || [];
-    const updatedAbilities = abilities.filter(a => a.id !== abilityId);
+  const handleDeleteAbility = (ability: SpecialCombatAbility) => {
+    // Show confirmation modal
+    setAbilityToDelete(ability);
+    setDeleteModalOpen(true);
+  };
+
+  // Confirm ability deletion
+  const confirmDeleteAbility = () => {
+    if (!abilityToDelete) return;
     
+    const updatedAbilities = character.specialCombatAbilities?.filter(a => a.id !== abilityToDelete.id) || [];
     setCharacter({
       ...character,
       specialCombatAbilities: updatedAbilities
     });
+    
+    // Close modal
+    setDeleteModalOpen(false);
+    setAbilityToDelete(null);
   };
   
-  // Handle using an ability
-  const useAbility = (abilityId: string) => {
-    if (!hasChannelingStone) return;
-    if (spentActions >= actions) return; // No actions left
+  // Use an ability in combat
+  const handleUseAbility = (ability: SpecialCombatAbility) => {
+    if (spentActions >= actions) {
+      // No actions left
+      setErrorMessage("You don't have any actions left for this turn.");
+      setErrorModalOpen(true);
+      return;
+    }
     
-    const abilities = character.specialCombatAbilities || [];
-    const ability = abilities.find(a => a.id === abilityId);
-    
-    if (!ability) return;
+    if (character.currentStamina < ability.totalCost) {
+      // Not enough stamina
+      setErrorMessage("You don't have enough stamina to use this ability.");
+      setErrorModalOpen(true);
+      return;
+    }
     
     // Calculate modified cost with channeling stone
     const modifiedCost = applyStoneModifier(ability.totalCost);
     
-    // Deduct stamina cost
+    // Deduct stamina
     setCharacter({
       ...character,
       currentStamina: Math.max(0, character.currentStamina - modifiedCost)
@@ -171,6 +269,13 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
               </Box>
             </Tooltip>
           )}
+          {hasFavoredAbilityFeature && (
+            <Tooltip title="You can select one special ability as your Favored Ability">
+              <Box component="span" sx={{ display: 'inline-flex', ml: 1, color: 'warning.main' }}>
+                <FaStar />
+              </Box>
+            </Tooltip>
+          )}
         </Typography>
       </AccordionSummary>
       <AccordionDetails>
@@ -186,6 +291,30 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
                   Your {character.channelingStone} channeling stone reduces ability stamina costs by {character.channelingStone === 'Black' ? '50%' : `${getStoneModifier()} points`}.
                 </Typography>
               )}
+              
+              {/* Favored Ability Notice */}
+              {hasFavoredAbilityFeature && (
+                <Paper 
+                  elevation={0} 
+                  sx={{ 
+                    p: 1.5, 
+                    mb: 2, 
+                    bgcolor: 'rgba(255, 215, 0, 0.1)', 
+                    border: '1px solid',
+                    borderColor: 'warning.light',
+                    borderRadius: 1
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <FaStar color="#f9a825" />
+                    <Typography variant="body2">
+                      You can select one special ability as your <strong>Favored Ability</strong>. 
+                      A favored ability allows you to choose from different ranges for its primary category.
+                    </Typography>
+                  </Box>
+                </Paper>
+              )}
+              
               <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
                 <Button
                   variant="contained"
@@ -209,11 +338,14 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
                 characterStamina={character.currentStamina}
                 characterLevel={character.level}
                 onEditAbility={editAbility}
-                onDeleteAbility={deleteAbility}
-                onUseAbility={useAbility}
+                onDeleteAbility={handleDeleteAbility}
+                onUseAbility={handleUseAbility}
                 onReorderAbilities={reorderAbilities}
                 stoneModifier={getStoneModifier()}
                 hasChannelingStone={hasChannelingStone}
+                hasFavoredAbilityFeature={hasFavoredAbilityFeature}
+                onSetFavoredAbility={setFavoredAbility}
+                onUpdateFavoredRange={updateFavoredRange}
               />
             </Box>
           </>
@@ -228,7 +360,51 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
         onSave={saveAbility}
         isEditing={isEditing}
         characterWords={character.words || []}
+        hasFavoredAbilityFeature={hasFavoredAbilityFeature}
       />
+      
+      {/* Confirmation modal for deleting an ability */}
+      <Dialog
+        open={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <DialogTitle id="alert-dialog-title">{"Confirm Ability Deletion"}</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            Are you sure you want to delete this ability?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteModalOpen(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={confirmDeleteAbility} color="primary" autoFocus>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+      
+      {/* Error modal */}
+      <Dialog
+        open={errorModalOpen}
+        onClose={() => setErrorModalOpen(false)}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <DialogTitle id="alert-dialog-title">{"Ability Error"}</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            {errorMessage}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setErrorModalOpen(false)} color="primary" autoFocus>
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Accordion>
   );
 };

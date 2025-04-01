@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Paper } from '@mui/material';
+import { Box, Typography, Paper, List, ListItem } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import AbilityCard from './AbilityCard';
 
@@ -9,11 +9,14 @@ interface AbilityListProps {
   characterStamina: number;
   characterLevel: number;
   onEditAbility: (ability: SpecialCombatAbility) => void;
-  onDeleteAbility: (abilityId: string) => void;
-  onUseAbility: (abilityId: string) => void;
-  onReorderAbilities: (sourceIndex: number, destinationIndex: number) => void;
+  onDeleteAbility: (ability: SpecialCombatAbility) => void;
+  onUseAbility: (ability: SpecialCombatAbility) => void;
+  onReorderAbilities?: (fromIndex: number, toIndex: number) => void;
   stoneModifier?: number;
   hasChannelingStone?: boolean;
+  hasFavoredAbilityFeature?: boolean;
+  onSetFavoredAbility?: (abilityId: string, isFavored: boolean) => void;
+  onUpdateFavoredRange?: (abilityId: string, range: string) => void;
 }
 
 const AbilityList: React.FC<AbilityListProps> = ({
@@ -26,39 +29,40 @@ const AbilityList: React.FC<AbilityListProps> = ({
   onUseAbility,
   onReorderAbilities,
   stoneModifier = 0,
-  hasChannelingStone = false
+  hasChannelingStone = false,
+  hasFavoredAbilityFeature,
+  onSetFavoredAbility,
+  onUpdateFavoredRange
 }) => {
   // State for expanded abilities
-  const [expandedAbilities, setExpandedAbilities] = useState<Record<string, boolean>>({});
+  const [expandedItems, setExpandedItems] = useState<string[]>([]);
   // State for drag and drop
   const [draggedAbility, setDraggedAbility] = useState<number | null>(null);
   const [dragOverAbility, setDragOverAbility] = useState<number | null>(null);
-  
+
   // Initialize expanded state based on the abilities
   useEffect(() => {
-    const initialExpandedState: Record<string, boolean> = {};
-    abilities.forEach(ability => {
-      initialExpandedState[ability.id] = initialExpandedState[ability.id] || false;
-    });
-    setExpandedAbilities(initialExpandedState);
+    const initialExpandedState: string[] = [];
+    // We could initialize all as collapsed, or some as expanded
+    setExpandedItems(initialExpandedState);
   }, [abilities]);
   
   // Toggle ability expansion
   const handleToggleExpand = (abilityId: string) => {
-    setExpandedAbilities(prev => ({
-      ...prev,
-      [abilityId]: !prev[abilityId]
-    }));
+    if (expandedItems.includes(abilityId)) {
+      setExpandedItems(prev => prev.filter(id => id !== abilityId));
+    } else {
+      setExpandedItems(prev => [...prev, abilityId]);
+    }
   };
   
-  // Handlers for drag and drop functionality
+  // Drag and drop handlers
   const handleDragStart = (index: number) => {
     setDraggedAbility(index);
   };
   
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
     e.preventDefault();
-    if (draggedAbility === null || draggedAbility === index) return;
     setDragOverAbility(index);
   };
   
@@ -67,74 +71,76 @@ const AbilityList: React.FC<AbilityListProps> = ({
     setDragOverAbility(null);
   };
   
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, toIndex: number) => {
     e.preventDefault();
-    if (draggedAbility === null || draggedAbility === index) return;
-    
-    // Reorder the abilities
-    onReorderAbilities(draggedAbility, index);
-    
-    // Reset drag state
+    if (draggedAbility !== null && draggedAbility !== toIndex && onReorderAbilities) {
+      onReorderAbilities(draggedAbility, toIndex);
+    }
     setDraggedAbility(null);
     setDragOverAbility(null);
   };
   
-  // Handler for keyboard navigation for accessibility
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number) => {
-    if (e.key === 'ArrowUp' && index > 0) {
+    // Keyboard navigation for accessibility
+    if (e.key === 'ArrowUp' && index > 0 && onReorderAbilities) {
       e.preventDefault();
       onReorderAbilities(index, index - 1);
-    } else if (e.key === 'ArrowDown' && index < abilities.length - 1) {
+    } else if (e.key === 'ArrowDown' && index < abilities.length - 1 && onReorderAbilities) {
       e.preventDefault();
       onReorderAbilities(index, index + 1);
     }
   };
   
+  // If no abilities, show a message
   if (abilities.length === 0) {
     return (
-      <Box sx={{ textAlign: 'center', py: 1 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-          No special abilities added yet. Click "Add Ability" to create one.
+      <Box sx={{ textAlign: 'center', py: 2 }}>
+        <Typography variant="body2" color="text.secondary">
+          No special combat abilities yet.
         </Typography>
       </Box>
     );
   }
   
   return (
-    <Box>
+    <List sx={{ p: 0 }}>
       {abilities.map((ability, index) => (
-        <Paper
-          key={ability.id}
-          variant="outlined"
-          sx={{
-            mb: 1,
-            borderRadius: 1,
-            overflow: 'hidden'
-          }}
-        >
-          <AbilityCard
-            ability={ability}
-            isExpanded={expandedAbilities[ability.id] || false}
-            availableActions={availableActions}
-            characterStamina={characterStamina}
-            characterLevel={characterLevel}
-            isDragging={draggedAbility === index}
-            isDragOver={dragOverAbility === index}
-            onToggleExpand={() => handleToggleExpand(ability.id)}
-            onEdit={() => onEditAbility(ability)}
-            onDelete={() => onDeleteAbility(ability.id)}
-            onUse={() => onUseAbility(ability.id)}
-            onDragStart={() => handleDragStart(index)}
-            onDragOver={(e: React.DragEvent<HTMLDivElement>) => handleDragOver(e, index)}
-            onDragEnd={handleDragEnd}
-            onDrop={(e: React.DragEvent<HTMLDivElement>) => handleDrop(e, index)}
-            onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => handleKeyDown(e, index)}
-            stoneModifier={stoneModifier}
-            hasChannelingStone={hasChannelingStone}
-          />
-        </Paper>
+        <ListItem key={ability.id} disableGutters sx={{ display: 'block', mb: 2, p: 0 }}>
+          <Paper 
+            elevation={expandedItems.includes(ability.id) ? 3 : 1} 
+            sx={{ 
+              overflow: 'hidden',
+              border: ability.isFavoredAbility ? '1px solid' : 'none',
+              borderColor: 'warning.main'
+            }}
+          >
+            <AbilityCard
+              ability={ability}
+              isExpanded={expandedItems.includes(ability.id)}
+              availableActions={availableActions}
+              characterStamina={characterStamina}
+              characterLevel={characterLevel}
+              isDragging={draggedAbility === index}
+              isDragOver={dragOverAbility === index}
+              onToggleExpand={() => handleToggleExpand(ability.id)}
+              onEdit={() => onEditAbility(ability)}
+              onDelete={() => onDeleteAbility(ability)}
+              onUse={() => onUseAbility(ability)}
+              onDragStart={() => handleDragStart(index)}
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDragEnd={handleDragEnd}
+              onDrop={(e) => handleDrop(e, index)}
+              onKeyDown={(e) => handleKeyDown(e, index)}
+              stoneModifier={stoneModifier}
+              hasChannelingStone={hasChannelingStone}
+              hasFavoredAbilityFeature={hasFavoredAbilityFeature}
+              onSetFavoredAbility={onSetFavoredAbility}
+              onUpdateFavoredRange={onUpdateFavoredRange}
+            />
+          </Paper>
+        </ListItem>
       ))}
-    </Box>
+    </List>
   );
 };
 
