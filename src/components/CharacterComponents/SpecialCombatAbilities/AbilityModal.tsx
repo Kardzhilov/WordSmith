@@ -21,7 +21,12 @@ import {
   MenuItem,
   FormHelperText,
   Alert,
-  AlertTitle
+  AlertTitle,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { 
@@ -32,12 +37,14 @@ import {
   isComponentExclusive,
   getComponentSubType,
   getZeroCostComponentsForCategory,
-  getComponentCategory
+  getComponentCategory,
+  getRangeOptionsForCategory
 } from './utils/abilityUtils';
-import InventoryIcon from '@mui/icons-material/Inventory';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
+import { GiSwordWound } from 'react-icons/gi';
+import { MdOutlineAutoFixHigh } from 'react-icons/md';
 import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
 import { FaStar } from 'react-icons/fa';
+import { SelectChangeEvent } from '@mui/material';
 
 interface AbilityModalProps {
   open: boolean;
@@ -58,6 +65,11 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   characterWords,
   hasFavoredAbilityFeature = false
 }) => {
+  // Generate a unique ID for new abilities
+  const generateUniqueId = (): string => {
+    return 'ability_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  };
+
   // Local state for form fields
   const [name, setName] = useState<string>('');
   const [description, setDescription] = useState<string>('');
@@ -76,21 +88,42 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   
   // Local state
   const [activeTab, setActiveTab] = useState(0);
-  const [localAbility, setLocalAbility] = useState<SpecialCombatAbility>(ability || {
-    id: '',
-    characterId: '',
-    name: '',
-    description: '',
-    baseCost: 0,
-    totalCost: 0,
-    successChance: 65,
-    primaryCategory: undefined,
-    isFavoredAbility: false,
-    favoredRanges: [],
-    selectedFavoredRange: '',
-    optionIds: [],
-    componentIds: [],
-    selectedWords: []
+  const [localAbility, setLocalAbility] = useState<SpecialCombatAbility>(() => {
+    if (ability) {
+      return {
+        id: ability.id || generateUniqueId(),
+        characterId: ability.characterId || '',
+        name: ability.name || '',
+        description: ability.description || '',
+        baseCost: ability.baseCost || 0,
+        totalCost: ability.totalCost || 0,
+        successChance: ability.successChance || 65,
+        primaryCategory: ability.primaryCategory,
+        isFavoredAbility: ability.isFavoredAbility || false,
+        favoredRanges: ability.favoredRanges || [],
+        selectedFavoredRange: ability.selectedFavoredRange || '',
+        optionIds: ability.optionIds || [],
+        componentIds: ability.componentIds || [],
+        selectedWords: ability.selectedWords || []
+      };
+    } else {
+      return {
+        id: generateUniqueId(),
+        characterId: '',
+        name: '',
+        description: '',
+        baseCost: 0,
+        totalCost: 0,
+        successChance: 65,
+        primaryCategory: undefined,
+        isFavoredAbility: false,
+        favoredRanges: [],
+        selectedFavoredRange: '',
+        optionIds: [],
+        componentIds: [],
+        selectedWords: []
+      };
+    }
   });
   const [isValid, setIsValid] = useState(false);
   
@@ -126,20 +159,14 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     }
   }, [ability, isEditing]);
   
-  // Define range options based on primary category
+  // Add dialog state
+  const [showFavoredDialog, setShowFavoredDialog] = useState(false);
+  const [pendingFavoredState, setPendingFavoredState] = useState(false);
+  const [oldFavoredAbility, setOldFavoredAbility] = useState<string | null>(null);
+  
+  // Define range options based on primary category, using the utility function
   const favoredRangeOptions = useMemo(() => {
-    if (!primaryCategory) return [];
-    
-    switch (primaryCategory) {
-      case 'damage':
-        return ['Melee', 'Short Range', 'Medium Range', 'Long Range'];
-      case 'effect':
-        return ['Self', 'Touch', 'Area Effect', 'Target'];
-      case 'movement':
-        return ['Adjacent', '5 feet', '10 feet', '15 feet', '20 feet'];
-      default:
-        return [];
-    }
+    return getRangeOptionsForCategory(primaryCategory);
   }, [primaryCategory]);
   
   // Handle tab change
@@ -273,33 +300,98 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   // Handle primary category selection
   const handlePrimaryCategoryChange = (category: 'damage' | 'effect' | 'movement') => {
     setPrimaryCategory(category);
+    
+    // Update favored range when primary category changes
+    if (isFavoredAbility && favoredRangeOptions.length > 0) {
+      const newRangeOptions = getRangeOptionsForCategory(category);
+      // Set first option as default if current selection is invalid for this category
+      if (newRangeOptions.length > 0 && !newRangeOptions.includes(selectedFavoredRange)) {
+        setSelectedFavoredRange(newRangeOptions[0]);
+      }
+    }
   };
   
   // Calculate total cost
   const totalCost = calculateAbilityTotalCost(selectedComponentIds, primaryCategory, selectedCategories);
   
-  // Handle favored ability change
+  // Modified handle favored ability change
   const handleFavoredAbilityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const checked = event.target.checked;
-    setIsFavoredAbility(checked);
     
-    if (checked && favoredRangeOptions.length > 0 && !selectedFavoredRange) {
-      setSelectedFavoredRange(favoredRangeOptions[0]);
+    // If turning on favored ability, just do it
+    if (checked) {
+      setIsFavoredAbility(checked);
+      if (favoredRangeOptions.length > 0 && !selectedFavoredRange) {
+        setSelectedFavoredRange(favoredRangeOptions[0]);
+      }
+    } else {
+      // If turning off, show confirmation
+      setPendingFavoredState(checked);
+      setOldFavoredAbility(name || 'this ability');
+      setShowFavoredDialog(true);
     }
   };
 
   // Handle favored range change
-  const handleFavoredRangeChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-    setSelectedFavoredRange(event.target.value as string);
+  const handleFavoredRangeChange = (event: SelectChangeEvent<string>) => {
+    const newRange = event.target.value;
+    setSelectedFavoredRange(newRange);
+    
+    // If we have a primary category, update the components to include the new range
+    if (primaryCategory) {
+      // Extract the range name from the formatted string "Name (Cost: X)"
+      const nameMatch = newRange.match(/(.*?)(?:\s+\(Cost:|\s+\()/);
+      const rangeName = nameMatch ? nameMatch[1].trim() : newRange;
+      
+      // Get components from the selected category
+      const categoryComponents = 
+        primaryCategory === 'damage' 
+          ? allComponents.damage 
+          : primaryCategory === 'effect' 
+            ? allComponents.effect 
+            : allComponents.movement;
+      
+      // Find the component ID for the selected range
+      let newRangeComponentId = '';
+      Object.entries(categoryComponents).forEach(([id, component]) => {
+        if (component.subType === 'range' && component.name === rangeName) {
+          newRangeComponentId = id;
+        }
+      });
+      
+      if (newRangeComponentId) {
+        // Remove any existing range components for this category
+        let updatedComponentIds = [...selectedComponentIds].filter(id => {
+          const component = categoryComponents[id];
+          return !(component && component.subType === 'range');
+        });
+        
+        // Add the new range component
+        updatedComponentIds.push(newRangeComponentId);
+        setSelectedComponentIds(updatedComponentIds);
+      }
+    }
+  };
+  
+  // Confirm favored ability change
+  const confirmFavoredChange = () => {
+    setIsFavoredAbility(pendingFavoredState);
+    setShowFavoredDialog(false);
+  };
+
+  // Cancel favored ability change
+  const cancelFavoredChange = () => {
+    setShowFavoredDialog(false);
   };
   
   // Handle form submission
   const handleSave = () => {
-    if (!ability) return;
-    
+    // Create ability data with a guaranteed ID
+    const abilityId = ability?.id || generateUniqueId();
+
     const updatedAbility: SpecialCombatAbility = {
-      id: ability.id || '',
-      characterId: ability.characterId || '',
+      id: abilityId,
+      characterId: ability?.characterId || '',
       name,
       description,
       baseCost: 0,
@@ -327,7 +419,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     setIsFavoredAbility(false);
     setSelectedFavoredRange('');
   };
-
+  
   // Group components by subType for better organization
   const groupComponentsBySubType = (components: any) => {
     const grouped: Record<string, any[]> = {};
@@ -419,345 +511,336 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   // Render tabs and their content
   const renderTabs = () => {
     return (
-      <>
-        <Tabs
-          value={currentTab}
-          onChange={handleTabChange}
-          variant="fullWidth"
-          aria-label="ability creation tabs"
-        >
-          <Tab label="Basic Info" />
-          <Tab label="Words" disabled={!name} />
-          <Tab label="Components" disabled={!name} />
-          {hasFavoredAbilityFeature && (
-            <Tab 
-              label="Favored" 
-              disabled={!primaryCategory || !name}
-              icon={<FaStar size={16} />}
-              iconPosition="start"
-            />
-          )}
-        </Tabs>
-        
-        {/* Basic info tab */}
-        {currentTab === 0 && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 2 }}>
-            {/* Basic fields */}
-            <TextField
-              label="Ability Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              fullWidth
-              required
-              margin="dense"
-            />
-            
-            <TextField
-              label="Description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              multiline
-              rows={3}
-              fullWidth
-              margin="dense"
-            />
-            
-            {/* Primary category selection */}
-            <Box sx={{ mb: 2 }}>
-              <Typography variant="subtitle1" gutterBottom>
-                Select Primary Ability Category
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Choose the main focus of your ability. Components from other categories will cost more.
-              </Typography>
-              
-              <Grid container spacing={2}>
-                <Grid item xs={4}>
-                  <Button
-                    fullWidth
-                    variant={primaryCategory === 'damage' ? 'contained' : 'outlined'}
-                    color={primaryCategory === 'damage' ? 'primary' : 'inherit'}
-                    onClick={() => handlePrimaryCategoryChange('damage')}
-                    disabled={!selectedCategories.includes('damage')}
-                  >
-                    Damage
-                  </Button>
-                </Grid>
-                <Grid item xs={4}>
-                  <Button
-                    fullWidth
-                    variant={primaryCategory === 'effect' ? 'contained' : 'outlined'}
-                    color={primaryCategory === 'effect' ? 'primary' : 'inherit'}
-                    onClick={() => handlePrimaryCategoryChange('effect')}
-                    disabled={!selectedCategories.includes('effect')}
-                  >
-                    Effect
-                  </Button>
-                </Grid>
-                <Grid item xs={4}>
-                  <Button
-                    fullWidth
-                    variant={primaryCategory === 'movement' ? 'contained' : 'outlined'}
-                    color={primaryCategory === 'movement' ? 'primary' : 'inherit'}
-                    onClick={() => handlePrimaryCategoryChange('movement')}
-                    disabled={!selectedCategories.includes('movement')}
-                  >
-                    Movement
-                  </Button>
-                </Grid>
-              </Grid>
-            </Box>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        {/* Basic Info Section */}
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="subtitle1" gutterBottom>
+            Basic Information
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          
+          <TextField
+            label="Ability Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            fullWidth
+            required
+            margin="dense"
+          />
+          
+          <TextField
+            label="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            multiline
+            rows={3}
+            fullWidth
+            margin="dense"
+          />
+        </Box>
+
+        {/* Words Section */}
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="subtitle1" gutterBottom>
+            Select Words
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            Choose which of your words relate to this ability
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {characterWords
+              .filter(word => word && word.trim() !== '')
+              .map((word, index) => (
+                <Chip
+                  key={`word-${index}-${word}`}
+                  label={word}
+                  onClick={() => handleWordToggle(word)}
+                  color={selectedWords.includes(word) ? 'primary' : 'default'}
+                  variant={selectedWords.includes(word) ? 'filled' : 'outlined'}
+                  sx={{ mb: 1 }}
+                />
+              ))}
           </Box>
-        )}
-        
-        {/* Words tab */}
-        {currentTab === 1 && (
-          <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle1" gutterBottom>
-              Select Words (Choose which of your words relate to this ability)
-            </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {characterWords
-                .filter(word => word && word.trim() !== '') // Filter out empty words
-                .map((word, index) => (
-                  <Chip
-                    key={`word-${index}-${word}`} // Add index to ensure unique keys
-                    label={word}
-                    onClick={() => handleWordToggle(word)}
-                    color={selectedWords.includes(word) ? 'primary' : 'default'}
-                    variant={selectedWords.includes(word) ? 'filled' : 'outlined'}
-                    sx={{ mb: 1 }}
-                  />
+        </Box>
+
+        {/* Primary Category Section */}
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="subtitle1" gutterBottom>
+            Primary Ability Category
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            Choose the main focus of your ability. Components from other categories will cost more.
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          
+          <Grid container spacing={2}>
+            <Grid item xs={4}>
+              <Button
+                fullWidth
+                variant={primaryCategory === 'damage' ? 'contained' : 'outlined'}
+                color={primaryCategory === 'damage' ? 'primary' : 'inherit'}
+                onClick={() => handlePrimaryCategoryChange('damage')}
+                disabled={!selectedCategories.includes('damage')}
+              >
+                Damage
+              </Button>
+            </Grid>
+            <Grid item xs={4}>
+              <Button
+                fullWidth
+                variant={primaryCategory === 'effect' ? 'contained' : 'outlined'}
+                color={primaryCategory === 'effect' ? 'primary' : 'inherit'}
+                onClick={() => handlePrimaryCategoryChange('effect')}
+                disabled={!selectedCategories.includes('effect')}
+              >
+                Effect
+              </Button>
+            </Grid>
+            <Grid item xs={4}>
+              <Button
+                fullWidth
+                variant={primaryCategory === 'movement' ? 'contained' : 'outlined'}
+                color={primaryCategory === 'movement' ? 'primary' : 'inherit'}
+                onClick={() => handlePrimaryCategoryChange('movement')}
+                disabled={!selectedCategories.includes('movement')}
+              >
+                Movement
+              </Button>
+            </Grid>
+          </Grid>
+        </Box>
+
+        {/* Components Section */}
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="subtitle1" gutterBottom>
+            Select Ability Components (Total Cost: {totalCost})
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          
+          {/* Component selection tabs */}
+          <Tabs 
+            value={currentTab} 
+            onChange={handleTabChange} 
+            aria-label="ability component tabs"
+            sx={{ mb: 2 }}
+          >
+            <Tab label="Damage" icon={<GiSwordWound />} />
+            <Tab label="Effect" icon={<MdOutlineAutoFixHigh />} />
+            <Tab label="Movement" icon={<DirectionsRunIcon />} />
+          </Tabs>
+          
+          {/* Damage Components Tab Panel */}
+          {currentTab === 0 && (
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="subtitle2">
+                  Damage Components {getCategoryClassification('damage') === 'primary' ? '(Primary)' : 
+                                    getCategoryClassification('damage') === 'secondary' ? '(Secondary)' : 
+                                    getCategoryClassification('damage') === 'tertiary' ? '(Tertiary)' : ''}
+                </Typography>
+                
+                <Button 
+                  variant="outlined" 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeselectCategory('damage')}
+                  disabled={!selectedCategories.includes('damage')}
+                >
+                  Deselect Category
+                </Button>
+              </Box>
+              
+              {/* Show pricing information */}
+              {getCategoryClassification('damage') && (
+                <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {getPricingText(getCategoryClassification('damage'))}
+                  </Typography>
+                </Box>
+              )}
+              
+              {Object.entries(damageComponentsBySubType).map(([subType, components]) => (
+                <Box key={subType} sx={{ mb: 3 }}>
+                  <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
+                    {subType.replace('_', ' ').toUpperCase()}
+                  </Typography>
+                  <Paper variant="outlined" sx={{ p: 1 }}>
+                    <List dense>
+                      {components.map((component) => (
+                        <ListItem key={component.id} dense disableGutters>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={selectedComponentIds.includes(component.id)}
+                                onChange={() => handleComponentSelection(component.id, 'damage')}
+                              />
+                            }
+                            label={
+                              <Box>
+                                <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
+                                  {component.name} (Cost: {getComponentCost(component.id, 'damage')})
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  {component.description}
+                                </Typography>
+                              </Box>
+                            }
+                            sx={{ width: '100%' }}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Paper>
+                </Box>
               ))}
             </Box>
-          </Box>
-        )}
-        
-        {/* Components tab */}
-        {currentTab === 2 && (
-          <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle1" gutterBottom>
-              Select Ability Components (Total Cost: {totalCost})
-            </Typography>
-            
-            {/* Component selection tabs */}
-            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <Tabs value={currentTab} onChange={handleTabChange} aria-label="ability component tabs">
-                <Tab label="Damage" />
-                <Tab label="Effect" />
-                <Tab label="Movement" />
-              </Tabs>
+          )}
+          
+          {/* Effect Components Tab Panel */}
+          {currentTab === 1 && (
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="subtitle2">
+                  Effect Components {getCategoryClassification('effect') === 'primary' ? '(Primary)' : 
+                                    getCategoryClassification('effect') === 'secondary' ? '(Secondary)' : 
+                                    getCategoryClassification('effect') === 'tertiary' ? '(Tertiary)' : ''}
+                </Typography>
+                
+                <Button 
+                  variant="outlined" 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeselectCategory('effect')}
+                  disabled={!selectedCategories.includes('effect')}
+                >
+                  Deselect Category
+                </Button>
+              </Box>
+              
+              {/* Show pricing information */}
+              {getCategoryClassification('effect') && (
+                <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {getPricingText(getCategoryClassification('effect'))}
+                  </Typography>
+                </Box>
+              )}
+              
+              {Object.entries(effectComponentsBySubType).map(([subType, components]) => (
+                <Box key={subType} sx={{ mb: 3 }}>
+                  <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
+                    {subType.replace('_', ' ').toUpperCase()}
+                  </Typography>
+                  <Paper variant="outlined" sx={{ p: 1 }}>
+                    <List dense>
+                      {components.map((component) => (
+                        <ListItem key={component.id} dense disableGutters>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={selectedComponentIds.includes(component.id)}
+                                onChange={() => handleComponentSelection(component.id, 'effect')}
+                              />
+                            }
+                            label={
+                              <Box>
+                                <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
+                                  {component.name} (Cost: {getComponentCost(component.id, 'effect')})
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  {component.description}
+                                </Typography>
+                              </Box>
+                            }
+                            sx={{ width: '100%' }}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Paper>
+                </Box>
+              ))}
             </Box>
-            
-            {/* Damage Components */}
-            {currentTab === 0 && (
-              <Box sx={{ mt: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography variant="subtitle2">
-                    Damage Components {getCategoryClassification('damage') === 'primary' ? '(Primary)' : 
-                                      getCategoryClassification('damage') === 'secondary' ? '(Secondary)' : 
-                                      getCategoryClassification('damage') === 'tertiary' ? '(Tertiary)' : ''}
-                  </Typography>
-                  
-                  <Button 
-                    variant="outlined" 
-                    color="error" 
-                    size="small"
-                    onClick={() => handleDeselectCategory('damage')}
-                    disabled={!selectedCategories.includes('damage')}
-                  >
-                    Deselect Category
-                  </Button>
-                </Box>
+          )}
+          
+          {/* Movement Components Tab Panel */}
+          {currentTab === 2 && (
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="subtitle2">
+                  Movement Components {getCategoryClassification('movement') === 'primary' ? '(Primary)' : 
+                                      getCategoryClassification('movement') === 'secondary' ? '(Secondary)' : 
+                                      getCategoryClassification('movement') === 'tertiary' ? '(Tertiary)' : ''}
+                </Typography>
                 
-                {/* Show pricing information */}
-                {getCategoryClassification('damage') && (
-                  <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      {getPricingText(getCategoryClassification('damage'))}
-                    </Typography>
-                  </Box>
-                )}
-                
-                {Object.entries(damageComponentsBySubType).map(([subType, components]) => (
-                  <Box key={subType} sx={{ mb: 3 }}>
-                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
-                      {subType.replace('_', ' ').toUpperCase()}
-                    </Typography>
-                    <Paper variant="outlined" sx={{ p: 1 }}>
-                      <List dense>
-                        {components.map((component) => (
-                          <ListItem key={component.id} dense disableGutters>
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  checked={selectedComponentIds.includes(component.id)}
-                                  onChange={() => handleComponentSelection(component.id, 'damage')}
-                                />
-                              }
-                              label={
-                                <Box>
-                                  <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                    {component.name} (Cost: {getComponentCost(component.id, 'damage')})
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary">
-                                    {component.description}
-                                  </Typography>
-                                </Box>
-                              }
-                              sx={{ width: '100%' }}
-                            />
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Paper>
-                  </Box>
-                ))}
+                <Button 
+                  variant="outlined" 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeselectCategory('movement')}
+                  disabled={!selectedCategories.includes('movement')}
+                >
+                  Deselect Category
+                </Button>
               </Box>
-            )}
-            
-            {/* Effect Components */}
-            {currentTab === 1 && (
-              <Box sx={{ mt: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography variant="subtitle2">
-                    Effect Components {getCategoryClassification('effect') === 'primary' ? '(Primary)' : 
-                                      getCategoryClassification('effect') === 'secondary' ? '(Secondary)' : 
-                                      getCategoryClassification('effect') === 'tertiary' ? '(Tertiary)' : ''}
+              
+              {/* Show pricing information */}
+              {getCategoryClassification('movement') && (
+                <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {getPricingText(getCategoryClassification('movement'))}
                   </Typography>
-                  
-                  <Button 
-                    variant="outlined" 
-                    color="error" 
-                    size="small"
-                    onClick={() => handleDeselectCategory('effect')}
-                    disabled={!selectedCategories.includes('effect')}
-                  >
-                    Deselect Category
-                  </Button>
                 </Box>
-                
-                {/* Show pricing information */}
-                {getCategoryClassification('effect') && (
-                  <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      {getPricingText(getCategoryClassification('effect'))}
-                    </Typography>
-                  </Box>
-                )}
-                
-                {Object.entries(effectComponentsBySubType).map(([subType, components]) => (
-                  <Box key={subType} sx={{ mb: 3 }}>
-                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
-                      {subType.replace('_', ' ').toUpperCase()}
-                    </Typography>
-                    <Paper variant="outlined" sx={{ p: 1 }}>
-                      <List dense>
-                        {components.map((component) => (
-                          <ListItem key={component.id} dense disableGutters>
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  checked={selectedComponentIds.includes(component.id)}
-                                  onChange={() => handleComponentSelection(component.id, 'effect')}
-                                />
-                              }
-                              label={
-                                <Box>
-                                  <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                    {component.name} (Cost: {getComponentCost(component.id, 'effect')})
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary">
-                                    {component.description}
-                                  </Typography>
-                                </Box>
-                              }
-                              sx={{ width: '100%' }}
-                            />
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Paper>
-                  </Box>
-                ))}
-              </Box>
-            )}
-            
-            {/* Movement Components */}
-            {currentTab === 2 && (
-              <Box sx={{ mt: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography variant="subtitle2">
-                    Movement Components {getCategoryClassification('movement') === 'primary' ? '(Primary)' : 
-                                        getCategoryClassification('movement') === 'secondary' ? '(Secondary)' : 
-                                        getCategoryClassification('movement') === 'tertiary' ? '(Tertiary)' : ''}
+              )}
+              
+              {Object.entries(movementComponentsBySubType).map(([subType, components]) => (
+                <Box key={subType} sx={{ mb: 3 }}>
+                  <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
+                    {subType.replace('_', ' ').toUpperCase()}
                   </Typography>
-                  
-                  <Button 
-                    variant="outlined" 
-                    color="error" 
-                    size="small"
-                    onClick={() => handleDeselectCategory('movement')}
-                    disabled={!selectedCategories.includes('movement')}
-                  >
-                    Deselect Category
-                  </Button>
+                  <Paper variant="outlined" sx={{ p: 1 }}>
+                    <List dense>
+                      {components.map((component) => (
+                        <ListItem key={component.id} dense disableGutters>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={selectedComponentIds.includes(component.id)}
+                                onChange={() => handleComponentSelection(component.id, 'movement')}
+                              />
+                            }
+                            label={
+                              <Box>
+                                <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
+                                  {component.name} (Cost: {getComponentCost(component.id, 'movement')})
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  {component.description}
+                                </Typography>
+                              </Box>
+                            }
+                            sx={{ width: '100%' }}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Paper>
                 </Box>
-                
-                {/* Show pricing information */}
-                {getCategoryClassification('movement') && (
-                  <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      {getPricingText(getCategoryClassification('movement'))}
-                    </Typography>
-                  </Box>
-                )}
-                
-                {Object.entries(movementComponentsBySubType).map(([subType, components]) => (
-                  <Box key={subType} sx={{ mb: 3 }}>
-                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
-                      {subType.replace('_', ' ').toUpperCase()}
-                    </Typography>
-                    <Paper variant="outlined" sx={{ p: 1 }}>
-                      <List dense>
-                        {components.map((component) => (
-                          <ListItem key={component.id} dense disableGutters>
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  checked={selectedComponentIds.includes(component.id)}
-                                  onChange={() => handleComponentSelection(component.id, 'movement')}
-                                />
-                              }
-                              label={
-                                <Box>
-                                  <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                    {component.name} (Cost: {getComponentCost(component.id, 'movement')})
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary">
-                                    {component.description}
-                                  </Typography>
-                                </Box>
-                              }
-                              sx={{ width: '100%' }}
-                            />
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Paper>
-                  </Box>
-                ))}
-              </Box>
-            )}
-          </Box>
-        )}
+              ))}
+            </Box>
+          )}
+        </Box>
         
-        {/* Favored Ability tab */}
-        {currentTab === 3 && hasFavoredAbilityFeature && (
-          <Box sx={{ p: 2 }}>
-            <Typography variant="h6" gutterBottom>
+        {/* Favored Ability Section */}
+        {hasFavoredAbilityFeature && (
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="subtitle1" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+              <FaStar color="gold" style={{ marginRight: 8 }} />
               Favored Ability Settings
             </Typography>
+            <Divider sx={{ mb: 2 }} />
             
             <FormControlLabel
               control={
@@ -773,11 +856,11 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             
             {isFavoredAbility && (
               <Box sx={{ mt: 2 }}>
-                <Typography variant="subtitle1" gutterBottom>
+                <Typography variant="subtitle2" gutterBottom>
                   Range Options
                 </Typography>
                 
-                <FormControl fullWidth>
+                <FormControl fullWidth size="small">
                   <InputLabel id="favored-range-label">Range</InputLabel>
                   <Select
                     labelId="favored-range-label"
@@ -805,65 +888,127 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             )}
           </Box>
         )}
-      </>
+        
+        {/* Summary */}
+        <Box sx={{ 
+          mt: 2, 
+          p: 2, 
+          bgcolor: theme => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)', 
+          borderRadius: 1 
+        }}>
+          <Typography variant="subtitle1" gutterBottom>Ability Summary</Typography>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <Chip label={`Words: ${selectedWords.length}`} sx={{ mr: 1, mb: 1 }} />
+              <Chip label={`Components: ${selectedComponentIds.length}`} sx={{ mr: 1, mb: 1 }} />
+              <Chip label={`Total Cost: ${totalCost}`} color="primary" sx={{ mr: 1, mb: 1 }} />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              {primaryCategory && (
+                <Chip 
+                  label={`Primary: ${primaryCategory.charAt(0).toUpperCase() + primaryCategory.slice(1)}`} 
+                  color="secondary" 
+                  sx={{ mr: 1, mb: 1 }}
+                />
+              )}
+              {isFavoredAbility && (
+                <Chip 
+                  label="Favored Ability" 
+                  color="warning"
+                  icon={<FaStar />} 
+                  sx={{ mr: 1, mb: 1 }}
+                />
+              )}
+            </Grid>
+          </Grid>
+        </Box>
+      </Box>
     );
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
-      <Box sx={{
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        width: '80%',
-        maxWidth: 'md',
-        maxHeight: '90vh',
-        bgcolor: 'background.paper',
-        boxShadow: 24,
-        borderRadius: 1,
-        display: 'flex',
-        flexDirection: 'column'
-      }}>
-        {/* Header */}
-        <Box sx={{ p: 3, borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="h6">
-            {isEditing ? 'Edit Ability' : 'Create New Ability'}
-          </Typography>
-        </Box>
-        
-        {/* Scrollable content */}
-        <Box sx={{ 
-          flex: '1 1 auto', 
-          overflow: 'auto',
-          p: 3
+    <>
+      <Modal open={open} onClose={onClose}>
+        <Box sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '80%',
+          maxWidth: 'md',
+          maxHeight: '90vh',
+          bgcolor: 'background.paper',
+          boxShadow: 24,
+          borderRadius: 1,
+          display: 'flex',
+          flexDirection: 'column'
         }}>
-          {renderTabs()}
+          {/* Header */}
+          <Box sx={{ p: 3, borderBottom: 1, borderColor: 'divider' }}>
+            <Typography variant="h6">
+              {isEditing ? 'Edit Ability' : 'Create New Ability'}
+            </Typography>
+          </Box>
+          
+          {/* Scrollable content */}
+          <Box sx={{ 
+            flex: '1 1 auto', 
+            overflow: 'auto',
+            p: 3
+          }}>
+            {renderTabs()}
+          </Box>
+          
+          {/* Footer */}
+          <Box sx={{ 
+            p: 3, 
+            borderTop: 1, 
+            borderColor: 'divider',
+            display: 'flex', 
+            justifyContent: 'flex-end', 
+            gap: 2
+          }}>
+            <Button onClick={onClose} color="inherit">
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleSave} 
+              variant="contained" 
+              color="primary"
+              disabled={!name || selectedComponentIds.length === 0}
+            >
+              {isEditing ? 'Update' : 'Create'} Ability
+            </Button>
+          </Box>
         </Box>
-        
-        {/* Footer */}
-        <Box sx={{ 
-          p: 3, 
-          borderTop: 1, 
-          borderColor: 'divider',
-          display: 'flex', 
-          justifyContent: 'flex-end', 
-          gap: 2
-        }}>
-          <Button onClick={onClose} color="inherit">
+      </Modal>
+
+      {/* Confirmation dialog for changing favored ability */}
+      <Dialog
+        open={showFavoredDialog}
+        onClose={cancelFavoredChange}
+        aria-labelledby="favored-dialog-title"
+        aria-describedby="favored-dialog-description"
+      >
+        <DialogTitle id="favored-dialog-title">
+          Remove Favored Ability Status
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="favored-dialog-description">
+            Are you sure you want to remove the favored ability status from {oldFavoredAbility}? 
+            You can only have one favored ability at a time.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={cancelFavoredChange} color="primary">
             Cancel
           </Button>
-          <Button 
-            onClick={handleSave} 
-            variant="contained" 
-            color="primary"
-            disabled={!name || !description || selectedComponentIds.length === 0}
-          >
-            {isEditing ? 'Update' : 'Create'} Ability
+          <Button onClick={confirmFavoredChange} color="primary" autoFocus>
+            Confirm
           </Button>
-        </Box>
-      </Box>
-    </Modal>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 

@@ -538,4 +538,41 @@ export const getComponentsForDisplay = (componentIds: string[] = []) => {
   });
   
   return result;
+};
+
+/**
+ * Get all range options for a specific ability category
+ * @param category The ability category (damage, effect, movement)
+ * @returns Array of formatted range options with name and cost
+ */
+export const getRangeOptionsForCategory = (category: 'damage' | 'effect' | 'movement' | null): string[] => {
+  if (!category) return [];
+  
+  let options: AbilityOptions = {};
+  
+  // Get the right ability data based on category
+  switch (category) {
+    case 'damage':
+      options = damageAbilities.options;
+      break;
+    case 'effect':
+      options = effectAbilities.options;
+      break;
+    case 'movement':
+      options = movementAbilities.options;
+      break;
+  }
+  
+  // Filter for range components and format them
+  const rangeOptions = Object.entries(options)
+    .filter(([id, component]) => component.subType === 'range')
+    .map(([id, component]) => `${component.name} (Cost: ${component.cost})`)
+    .sort((a, b) => {
+      // Sort by cost (extract cost number from string)
+      const costA = parseInt(a.match(/Cost: (\d+)/)?.[1] || '0');
+      const costB = parseInt(b.match(/Cost: (\d+)/)?.[1] || '0');
+      return costA - costB;
+    });
+  
+  return rangeOptions;
 }; 

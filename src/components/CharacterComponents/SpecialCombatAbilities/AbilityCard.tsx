@@ -16,9 +16,10 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  SelectChangeEvent
+  SelectChangeEvent,
+  FormHelperText
 } from '@mui/material';
-import { FaEdit, FaTrash, FaInfoCircle, FaStar } from 'react-icons/fa';
+import { FaEdit, FaTrash, FaInfoCircle, FaStar, FaArrowsAlt } from 'react-icons/fa';
 import { GiRollingDices } from 'react-icons/gi';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { generateAbilitySummary, getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
@@ -88,6 +89,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   
   // Handle favored range selection change
   const handleFavoredRangeChange = (event: SelectChangeEvent<string>) => {
+    event.stopPropagation(); // Prevent the card from collapsing
     if (onUpdateFavoredRange) {
       onUpdateFavoredRange(ability.id, event.target.value);
     }
@@ -209,7 +211,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <FaInfoCircle size={16} color="action" />
+              <FaArrowsAlt size={16} color="action" />
             </IconButton>
           </Tooltip>
           
@@ -230,6 +232,16 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               )}
             </Typography>
           </Box>
+          
+          {/* Hit modifier and stamina cost display */}
+          <Box sx={{ ml: 2, display: 'flex', alignItems: 'center' }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mr: 2 }}>
+              <strong>Hit:</strong> {hitModifier > 0 ? `+${hitModifier}` : hitModifier}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              <strong>Cost:</strong> {modifiedCost}
+            </Typography>
+          </Box>
         </Box>
         
         {/* Action buttons */}
@@ -246,7 +258,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             disabled={availableActions <= 0 || characterStamina < modifiedCost}
             sx={{ mr: 1, fontSize: '0.75rem' }}
           >
-            Use ({modifiedCost})
+            Use
           </Button>
           
           {/* Edit button */}
@@ -327,20 +339,40 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                   size="small" 
                   sx={{ mt: 1 }}
                 >
-                  <InputLabel id="favored-range-label">Range</InputLabel>
+                  <InputLabel id="favored-range-label">Favored Range</InputLabel>
                   <Select
                     labelId="favored-range-label"
                     id="favored-range-select"
                     value={selectedFavoredRange || favoredRanges[0]}
-                    label="Range"
+                    label="Favored Range"
                     onChange={handleFavoredRangeChange}
                   >
-                    {favoredRanges.map((range) => (
-                      <MenuItem key={range} value={range}>
-                        {range}
-                      </MenuItem>
-                    ))}
+                    {favoredRanges.map((range) => {
+                      // Extract range name and cost from format "Name (Cost: X)"
+                      const nameMatch = range.match(/(.*?)(?:\s+\(Cost:|\s+\()/);
+                      const costMatch = range.match(/Cost:\s*(\d+)/);
+                      
+                      const name = nameMatch ? nameMatch[1].trim() : range;
+                      const cost = costMatch ? parseInt(costMatch[1]) : 0;
+                      
+                      return (
+                        <MenuItem key={range} value={range}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                            <Typography component="span">
+                              {name}
+                            </Typography>
+                            <Typography component="span" color="text.secondary" sx={{ ml: 1, fontStyle: 'italic' }}>
+                              Cost: {cost}
+                            </Typography>
+                          </Box>
+                        </MenuItem>
+                      );
+                    })}
                   </Select>
+                  <FormHelperText>
+                    Range options for {ability.primaryCategory} abilities. 
+                    Changing this will update ability components and cost.
+                  </FormHelperText>
                 </FormControl>
               )}
             </Box>

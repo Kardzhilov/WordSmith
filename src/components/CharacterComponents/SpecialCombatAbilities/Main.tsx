@@ -5,8 +5,17 @@ import { Character } from '../../../types/Character';
 import AbilityList from './AbilityList';
 import AbilityModal from './AbilityModal';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
-import { calculateMaxSpecialAbilities, createEmptyAbility } from './utils/abilityUtils';
+import { 
+  calculateMaxSpecialAbilities, 
+  createEmptyAbility, 
+  getRangeOptionsForCategory, 
+  getCategoriesWithSelectedComponents,
+  calculateAbilityTotalCost
+} from './utils/abilityUtils';
 import channelingStones from '../../../data/channelingStones.json';
+import damageAbilities from '../../../data/combat/specialAbility/damageAbilities.json';
+import effectAbilities from '../../../data/combat/specialAbility/effectAbilities.json';
+import movementAbilities from '../../../data/combat/specialAbility/movementAbilities.json';
 import { StoneColorCircle } from '../../common/StoneColorCircle';
 
 interface CharacterSpecialCombatAbilitiesProps {
@@ -33,6 +42,10 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   const [selectedAbility, setSelectedAbility] = useState<SpecialCombatAbility | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorModalOpen, setErrorModalOpen] = useState<boolean>(false);
+  const [favoredDialogOpen, setFavoredDialogOpen] = useState(false);
+  const [pendingFavoredAbilityId, setPendingFavoredAbilityId] = useState<string | null>(null);
+  const [currentFavoredAbility, setCurrentFavoredAbility] = useState<SpecialCombatAbility | null>(null);
+  const [newFavoredAbility, setNewFavoredAbility] = useState<SpecialCombatAbility | null>(null);
   
   // Check if the character has a channeling stone
   const hasChannelingStone = character.channelingStone && character.channelingStone !== 'None';
@@ -82,7 +95,7 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     setCurrentAbility(ability);
   };
   
-  // Set an ability as the favored ability
+  // Modified function to set an ability as the favored ability
   const setFavoredAbility = (abilityId: string, isFavored: boolean) => {
     if (!hasChannelingStone || !hasFavoredAbilityFeature) return;
     
@@ -92,38 +105,22 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     const ability = abilities.find(a => a.id === abilityId);
     if (!ability) return;
     
-    // If setting to favored, unset any other favored abilities first
+    // If setting to favored
     if (isFavored) {
-      // Generate range options based on primary category
-      let favoredRanges: string[] = [];
-      if (ability.primaryCategory) {
-        switch (ability.primaryCategory) {
-          case 'damage':
-            favoredRanges = ['Melee', 'Short Range', 'Medium Range', 'Long Range'];
-            break;
-          case 'effect':
-            favoredRanges = ['Self', 'Touch', 'Area Effect', 'Target'];
-            break;
-          case 'movement':
-            favoredRanges = ['Adjacent', '5 feet', '10 feet', '15 feet', '20 feet'];
-            break;
-        }
+      // Check if there's already a favored ability
+      const currentFavored = abilities.find(a => a.isFavoredAbility);
+      
+      // If there's already a favored ability, show confirmation dialog
+      if (currentFavored && currentFavored.id !== abilityId) {
+        setCurrentFavoredAbility(currentFavored);
+        setNewFavoredAbility(ability);
+        setPendingFavoredAbilityId(abilityId);
+        setFavoredDialogOpen(true);
+        return;
       }
       
-      // Update all abilities (unset any existing favored)
-      const updatedAbilities = abilities.map(a => ({
-        ...a,
-        isFavoredAbility: a.id === abilityId,
-        ...(a.id === abilityId && {
-          favoredRanges,
-          selectedFavoredRange: favoredRanges.length > 0 ? favoredRanges[0] : ''
-        })
-      }));
-      
-      setCharacter({
-        ...character,
-        specialCombatAbilities: updatedAbilities
-      });
+      // Otherwise, proceed with the change
+      applyFavoredAbilityChange(abilityId);
     } else {
       // Just unset this one ability
       const updatedAbilities = abilities.map(a => 
@@ -139,14 +136,119 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     }
   };
   
+  // Helper function to apply favored ability change
+  const applyFavoredAbilityChange = (abilityId: string) => {
+    const abilities = character.specialCombatAbilities || [];
+    
+    // Find the ability
+    const ability = abilities.find(a => a.id === abilityId);
+    if (!ability) return;
+    
+    // Get range options based on primary category using the utility function
+    const favoredRanges = getRangeOptionsForCategory(ability.primaryCategory ?? null);
+    
+    // Update all abilities (unset any existing favored)
+    const updatedAbilities = abilities.map(a => ({
+      ...a,
+      isFavoredAbility: a.id === abilityId,
+      ...(a.id === abilityId && {
+        favoredRanges,
+        selectedFavoredRange: favoredRanges.length > 0 ? favoredRanges[0] : ''
+      })
+    }));
+    
+    setCharacter({
+      ...character,
+      specialCombatAbilities: updatedAbilities
+    });
+  };
+  
+  // Handle confirming the favored ability change
+  const confirmFavoredChange = () => {
+    if (pendingFavoredAbilityId) {
+      applyFavoredAbilityChange(pendingFavoredAbilityId);
+    }
+    
+    // Reset dialog state
+    setFavoredDialogOpen(false);
+    setPendingFavoredAbilityId(null);
+    setCurrentFavoredAbility(null);
+    setNewFavoredAbility(null);
+  };
+  
+  // Handle canceling the favored ability change
+  const cancelFavoredChange = () => {
+    // Reset dialog state
+    setFavoredDialogOpen(false);
+    setPendingFavoredAbilityId(null);
+    setCurrentFavoredAbility(null);
+    setNewFavoredAbility(null);
+  };
+  
   // Update the range of a favored ability
   const updateFavoredRange = (abilityId: string, range: string) => {
     if (!hasChannelingStone || !hasFavoredAbilityFeature) return;
     
     const abilities = character.specialCombatAbilities || [];
+    const abilityToUpdate = abilities.find(a => a.id === abilityId && a.isFavoredAbility);
+    
+    if (!abilityToUpdate || !abilityToUpdate.primaryCategory) return;
+    
+    // Extract the range name from the formatted string "Name (Cost: X)"
+    const nameMatch = range.match(/(.*?)(?:\s+\(Cost:|\s+\()/);
+    const rangeName = nameMatch ? nameMatch[1].trim() : range;
+    
+    // Get all ability components
+    const allComponents = {
+      damage: damageAbilities.options,
+      effect: effectAbilities.options,
+      movement: movementAbilities.options
+    };
+    
+    // Get all components from the ability's primary category
+    const categoryComponents = allComponents[abilityToUpdate.primaryCategory];
+    
+    // Find the component ID for the selected range
+    let newRangeComponentId = '';
+    
+    Object.entries(categoryComponents).forEach(([id, component]) => {
+      if (component.subType === 'range' && component.name === rangeName) {
+        newRangeComponentId = id;
+      }
+    });
+    
+    if (!newRangeComponentId) return;
+    
+    // Create a new array of component IDs with the old range replaced by the new one
+    let updatedComponentIds = [...(abilityToUpdate.componentIds || [])];
+    
+    // Remove any existing range components for this category
+    updatedComponentIds = updatedComponentIds.filter(id => {
+      // Type assertion to fix the TypeScript error
+      const component = (categoryComponents as any)[id];
+      return !(component && component.subType === 'range');
+    });
+    
+    // Add the new range component
+    updatedComponentIds.push(newRangeComponentId);
+    
+    // Recalculate the ability's total cost
+    const selectedCategories = getCategoriesWithSelectedComponents(updatedComponentIds);
+    const totalCost = calculateAbilityTotalCost(
+      updatedComponentIds, 
+      abilityToUpdate.primaryCategory, 
+      selectedCategories
+    );
+    
+    // Update the ability with the new range and total cost
     const updatedAbilities = abilities.map(a => 
       a.id === abilityId && a.isFavoredAbility
-        ? { ...a, selectedFavoredRange: range } 
+        ? { 
+            ...a, 
+            selectedFavoredRange: range, 
+            componentIds: updatedComponentIds,
+            totalCost
+          } 
         : a
     );
     
@@ -334,13 +436,13 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
               
               <AbilityList
                 abilities={character.specialCombatAbilities || []}
-                availableActions={availableActions}
-                characterStamina={character.currentStamina}
-                characterLevel={character.level}
                 onEditAbility={editAbility}
                 onDeleteAbility={handleDeleteAbility}
                 onUseAbility={handleUseAbility}
                 onReorderAbilities={reorderAbilities}
+                availableActions={availableActions}
+                characterStamina={character.currentStamina}
+                characterLevel={character.level || 1}
                 stoneModifier={getStoneModifier()}
                 hasChannelingStone={hasChannelingStone}
                 hasFavoredAbilityFeature={hasFavoredAbilityFeature}
@@ -382,6 +484,35 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
           </Button>
           <Button onClick={confirmDeleteAbility} color="primary" autoFocus>
             Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+      
+      {/* Add favored ability confirmation dialog */}
+      <Dialog
+        open={favoredDialogOpen}
+        onClose={cancelFavoredChange}
+        aria-labelledby="favored-dialog-title"
+      >
+        <DialogTitle id="favored-dialog-title">
+          Change Favored Ability
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to change your favored ability from 
+            <strong> {currentFavoredAbility?.name} </strong> 
+            to 
+            <strong> {newFavoredAbility?.name}</strong>?
+            
+            You can only have one favored ability at a time.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={cancelFavoredChange} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={confirmFavoredChange} color="primary" autoFocus>
+            Confirm
           </Button>
         </DialogActions>
       </Dialog>

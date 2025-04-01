@@ -94,80 +94,8 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
             
             {/* Interjections Section - new table-based implementation */}
             {character.interjections > 0 && (
-                <table 
-                    style={{
-                        margin: '0 auto 20px auto',
-                        backgroundColor: theme.palette.mode === 'dark' ? 'rgba(30, 30, 30, 0.8)' : 'rgba(250, 250, 250, 0.8)',
-                        borderRadius: '8px',
-                        padding: '0',
-                        boxShadow: theme.shadows[2],
-                        position: 'relative',
-                        width: 'auto',
-                        maxWidth: '600px',
-                        border: 'none',
-                        borderCollapse: 'collapse'
-                    }}
-                >
-                    <thead>
-                        <tr>
-                            <th colSpan={character.interjections > 1 ? 2 : 1} style={{ 
-                                textAlign: 'center', 
-                                padding: '16px 16px 8px 16px'
-                            }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <GiBoltSpellCast style={{ marginRight: '8px', color: theme.palette.primary.main }} />
-                                    <Typography variant="h6" component="span">
-                                        Interjections
-                                    </Typography>
-                                    <Tooltip title="Interjections reset each gaming session">
-                                        <Box component="span" sx={{ ml: 1, cursor: 'help', fontSize: '0.8rem', color: 'text.secondary' }}>
-                                            (?)
-                                        </Box>
-                                    </Tooltip>
-                                </div>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            {usedInterjections.map((used, index) => (
-                                <td key={index} style={{ 
-                                    padding: '8px 16px 16px 16px',
-                                    textAlign: 'center',
-                                    verticalAlign: 'top'
-                                }}>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={used}
-                                                onChange={(e) => handleInterjectionChange(index, e.target.checked)}
-                                                sx={{
-                                                    color: theme.palette.primary.main,
-                                                    '&.Mui-checked': {
-                                                        color: theme.palette.primary.main,
-                                                    },
-                                                }}
-                                            />
-                                        }
-                                        label={`Interjection${index > 0 ? ` ${index + 1}` : ''}`}
-                                        sx={{
-                                            padding: '8px',
-                                            border: '1px solid',
-                                            borderColor: used ? 'transparent' : theme.palette.divider,
-                                            borderRadius: '4px',
-                                            backgroundColor: used 
-                                                ? theme.palette.mode === 'dark' 
-                                                    ? 'rgba(20, 20, 20, 0.5)' 
-                                                    : 'rgba(230, 230, 230, 0.5)'
-                                                : 'transparent',
-                                            opacity: used ? 0.7 : 1,
-                                            transition: 'all 0.2s ease',
-                                        }}
-                                    />
-                                </td>
-                            ))}
-                        </tr>
-                    </tbody>
+                <div style={{ position: 'relative', width: 'auto', maxWidth: '600px', margin: '0 auto 20px auto' }}>
+                    {/* Background icon - positioned outside the table */}
                     <div className="interjection-background-icon" style={{ 
                         position: 'absolute',
                         top: '50%',
@@ -187,7 +115,82 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     }}>
                         <GiBoltSpellCast style={{ width: '100%', height: '100%' }} />
                     </div>
-                </table>
+
+                    {/* Table structure */}
+                    <table 
+                        style={{
+                            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(30, 30, 30, 0.8)' : 'rgba(250, 250, 250, 0.8)',
+                            borderRadius: '8px',
+                            padding: '0',
+                            boxShadow: theme.shadows[2],
+                            position: 'relative',
+                            width: '100%',
+                            border: 'none',
+                            borderCollapse: 'collapse'
+                        }}
+                    >
+                        <thead>
+                            <tr>
+                                <th colSpan={character.interjections > 1 ? 2 : 1} style={{ 
+                                    textAlign: 'center', 
+                                    padding: '16px 16px 8px 16px'
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <GiBoltSpellCast style={{ marginRight: '8px', color: theme.palette.primary.main }} />
+                                        <Typography variant="h6" component="span">
+                                            Interjections
+                                        </Typography>
+                                        <Tooltip title="Interjections reset each gaming session">
+                                            <Box component="span" sx={{ ml: 1, cursor: 'help', fontSize: '0.8rem', color: 'text.secondary' }}>
+                                                (?)
+                                            </Box>
+                                        </Tooltip>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                {usedInterjections.map((used, index) => (
+                                    <td key={index} style={{ 
+                                        padding: '8px 16px 16px 16px',
+                                        textAlign: 'center',
+                                        verticalAlign: 'top'
+                                    }}>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={used}
+                                                    onChange={(e) => handleInterjectionChange(index, e.target.checked)}
+                                                    sx={{
+                                                        color: theme.palette.primary.main,
+                                                        '&.Mui-checked': {
+                                                            color: theme.palette.primary.main,
+                                                        },
+                                                    }}
+                                                />
+                                            }
+                                            label={`Interjection${index > 0 ? ` ${index + 1}` : ''}`}
+                                            sx={{
+                                                padding: '8px',
+                                                border: '1px solid',
+                                                borderColor: used ? 'transparent' : theme.palette.divider,
+                                                borderRadius: '4px',
+                                                backgroundColor: used 
+                                                    ? theme.palette.mode === 'dark' 
+                                                        ? 'rgba(20, 20, 20, 0.5)' 
+                                                        : 'rgba(230, 230, 230, 0.5)'
+                                                    : 'transparent',
+                                                opacity: used ? 0.7 : 1,
+                                                transition: 'all 0.2s ease',
+                                            }}
+                                        />
+                                    </td>
+                                ))}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             )}
             
             <div className="flex-container">
