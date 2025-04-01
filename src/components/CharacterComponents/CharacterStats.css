@@ -1,6 +1,9 @@
 .character-stats {
   width: 100%;
   max-width: 500px;
+  margin: 0 auto;
+  padding: 12px;
+  box-sizing: border-box;
 }
 
 .health-input-container,
@@ -26,10 +29,32 @@
   margin-bottom: 10px;
 }
 
+/* Desktop optimization */
+@media (min-width: 1024px) {
+  .character-stats {
+    padding: 16px;
+  }
+  
+  .health-input-container,
+  .stamina-input-container {
+    margin-top: 12px;
+  }
+  
+  .button-input-button-container {
+    margin: 12px 0;
+  }
+  
+  .breath-buttons {
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+}
+
 /* Mobile styles */
 @media (max-width: 600px) {
   .character-stats {
     max-width: 100%;
+    padding: 8px;
   }
   
   .mobile-stats .MuiAccordionSummary-content {

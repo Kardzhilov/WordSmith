@@ -1,14 +1,15 @@
 .table-centered {
     display: flex;
-    /* grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); */
-    gap: 1rem;
+    gap: 20px;
     justify-content: center;
+    align-items: flex-start;
     margin: 0 auto;
     flex-wrap: wrap;
 }
 
 .table-centered > * {
-    flex: 1 1 300px;
+    flex: 1 1 400px;
+    max-width: 550px;
 }
 
 .flex-container {
@@ -143,16 +144,42 @@ margin: 0 auto;
     margin-top: 0.5rem;
 }
 
-/* New style to ensure content doesn't extend under sidebar */
+/* New style to ensure content doesn't extend under sidebar and is properly centered */
 .subpage-content {
     width: 100%;
     box-sizing: border-box;
-    padding: 10px;
-    margin-top: 10px; /* Add margin to separate from navbar */
+    padding: 16px;
+    margin: 0 auto;
+    max-width: 1200px;
+}
+
+/* Different sizing for different screen widths */
+@media (min-width: 1200px) {
+    .subpage-content {
+        padding: 24px;
+    }
+    
+    .table-centered {
+        gap: 30px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .subpage-content {
+        padding: 20px;
+    }
+    
+    .table-centered > * {
+        flex: 1 1 350px;
+    }
 }
 
 @media (max-width: 600px) {
     .table-centered {
         flex-direction: column;
+    }
+    
+    .subpage-content {
+        padding: 10px;
     }
 }

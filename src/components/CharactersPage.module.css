@@ -19,11 +19,42 @@
   box-sizing: border-box;
   position: relative;
   overflow: visible; /* Allow content to overflow for scrolling */
+  justify-content: center; /* Center the content horizontally */
 }
 
 /* Ensure content doesn't extend under the navbar */
 .content > * {
   padding-top: 1rem;
+}
+
+/* The main content area (content without the sidebar) */
+.mainContentArea {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto; /* Center the content */
+  padding: 0 20px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+/* Different max-widths for different screen sizes */
+@media (min-width: 1400px) {
+  .mainContentArea {
+    max-width: 1300px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .mainContentArea {
+    max-width: 960px;
+  }
+}
+
+@media (max-width: 992px) {
+  .mainContentArea {
+    max-width: 90%;
+    padding: 0 16px;
+  }
 }
 
 /* Fix for dark box at bottom */
@@ -62,8 +93,13 @@
   
   .content {
     min-height: calc(100vh - 56px);
-    padding: 0 4px; /* Add a small padding on mobile */
+    padding: 0;
     overflow: visible;
+  }
+  
+  .mainContentArea {
+    padding: 0 8px;
+    max-width: 100%;
   }
   
   .content > * {

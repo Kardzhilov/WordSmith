@@ -73,6 +73,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         removeItem(itemsToDelete);
         setItemsToDelete([]);
         setIsModalOpen(false);
+        setSelectedItems([]);
+        setMultiDeleteMode(false);
     };
 
     const handleRemoveItem = (index: number) => {
@@ -148,6 +150,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         } else {
             // Enter delete mode
             setMultiDeleteMode(true);
+            setSelectedItems([]);
         }
     };
 
@@ -226,8 +229,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
 
             <Typography variant="h6">Total Weight: {calculateTotalWeight()} Kg</Typography>
             <Button onClick={addItem}>Add Item</Button>
-            <Button onClick={toggleMultiDeleteMode}>
-                {multiDeleteMode ? (selectedItems.length === 0 ? "Cancel Multi Delete" : "Delete Selected Items") : "Multi Delete"}
+            <Button onClick={toggleMultiDeleteMode} color={multiDeleteMode ? "secondary" : "primary"}>
+                {multiDeleteMode ? (selectedItems.length === 0 ? "Cancel" : "Delete Selected") : "Multi Delete"}
             </Button>
             {inventory.map((item, index) => (
                 <Box key={index} sx={{ display: 'flex', alignItems: 'center' }}>
@@ -306,7 +309,10 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                         Are you sure you want to delete the following {itemsToDelete.length === 1 ? 'item' : 'items'}?
                     </Typography>
                     <Typography id="modal-description" sx={{ mt: 2 }}>
-                        {itemsToDelete.map(index => inventory[index].name).join(', ')}
+                        {itemsToDelete
+                            .filter(index => index < inventory.length)
+                            .map(index => inventory[index]?.name || "Unnamed item")
+                            .join(', ')}
                     </Typography>
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button onClick={handleCloseModal} sx={{ mr: 2 }}>Cancel</Button>

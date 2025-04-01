@@ -1,16 +1,35 @@
 .character-words-container {
   width: 100%;
   max-width: 500px;
+  margin: 0 auto;
+  padding: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .words-grid {
   width: 100%;
+  display: grid;
+  gap: 12px;
+}
+
+/* Desktop optimization */
+@media (min-width: 1024px) {
+  .character-words-container {
+    padding: 16px;
+  }
+  
+  .words-grid {
+    gap: 16px;
+  }
 }
 
 /* Mobile styles */
 @media (max-width: 600px) {
   .character-words-container {
     max-width: 100%;
+    padding: 8px;
     padding-bottom: 12px;
   }
   

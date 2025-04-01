@@ -4,19 +4,43 @@
   width: 100%;
   padding: 10px;
   overflow-y: auto;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .xp-field-container {
   margin-bottom: 15px;
+  display: flex;
+  justify-content: center;
 }
 
 .table-centered {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: center;
   margin-bottom: 20px;
-  gap: 20px;
+  gap: 30px;
   flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+/* Better distribute space for different screen sizes */
+@media (min-width: 1200px) {
+  .table-centered > * {
+    flex: 0 0 calc(50% - 30px);
+    max-width: 550px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .table-centered > * {
+    flex: 0 0 calc(50% - 20px);
+    max-width: 450px;
+  }
+  
+  .table-centered {
+    gap: 20px;
+  }
 }
 
 .flex-container {
@@ -24,6 +48,7 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
+  justify-content: center;
 }
 
 /* Growth button highlight effect */

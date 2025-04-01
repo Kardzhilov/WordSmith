@@ -2,7 +2,7 @@ import React, { createContext, useState, ReactNode, useContext, useEffect, useRe
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
-import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder } from '../../logic/utils/gapiUtils';
+import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder, ensureMainFolderExists } from '../../logic/utils/gapiUtils';
 
 const defaultCharacter: Character = {
     id: '',
@@ -89,6 +89,10 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const prevMaxStaminaRef = useRef<number | null>(null);
     // Flag to track if character was just loaded
     const wasJustLoadedRef = useRef<boolean>(false);
+    // Add a new ref at the top of the component where other refs are defined
+    const isCreatingFileRef = useRef<boolean>(false);
+    // Add a new ref to store the WordSmith folder ID
+    const wordsmithFolderIdRef = useRef<string | null>(null);
 
     // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
@@ -197,6 +201,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             console.log("Attempting to load character from Google Drive...");
             setIsLoading(true);
             
+            // No query needed - fetchFiles will look in the WordSmith folder by default
             fetchFiles().then(files => {
                 console.log("Fetched files:", files);
                 if (!files || files.length === 0) {
@@ -296,6 +301,24 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         };
     }, [character.currentHealth, character.currentStamina, character.maxHealth, character.maxStamina]);
 
+    // Add a function to get the WordSmith folder ID
+    const getWordsmithFolderId = async (): Promise<string> => {
+        // If we already have the folder ID cached, return it
+        if (wordsmithFolderIdRef.current) {
+            return wordsmithFolderIdRef.current;
+        }
+        
+        // Otherwise, ensure the folder exists and cache its ID
+        try {
+            const folderId = await ensureMainFolderExists();
+            wordsmithFolderIdRef.current = folderId;
+            return folderId;
+        } catch (error) {
+            console.error("Error getting WordSmith folder ID:", error);
+            throw error;
+        }
+    };
+
     // Save character function
     const saveCharacter = async () => {
         // Don't save if character is not properly initialized
@@ -314,6 +337,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         const saveTimeout = setTimeout(() => {
             console.log("Save operation timed out, resetting save state");
             setIsSaving(false);
+            isCreatingFileRef.current = false; // Also reset the file creation lock
         }, 30000); // 30 second timeout
 
         setIsSaving(true);
@@ -321,34 +345,82 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             // Create a deep copy of the character for saving
             const characterToSave = JSON.parse(JSON.stringify(character));
             
+            // Make sure the ID is included in the data being saved
+            if (character.id) {
+                characterToSave.id = character.id;
+            }
+            
             const characterData = JSON.stringify(characterToSave);
+            
+            // Get the WordSmith folder ID
+            const wordsmithFolderId = await getWordsmithFolderId();
             
             if (selectedFileId && selectedFileId !== '-1') {
                 console.log("Updating existing file:", selectedFileId);
-                await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData);
+                await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData, wordsmithFolderId);
                 console.log("Character saved successfully!");
             } else {
-                console.log("Creating new file");
+                // Prevent duplicate file creation with lock
+                if (isCreatingFileRef.current) {
+                    console.log("File creation already in progress, waiting...");
+                    // Wait a bit and then check if we now have a valid file ID
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    // After waiting, if we now have a valid file ID, use it instead of creating a new file
+                    if (selectedFileId && selectedFileId !== '-1') {
+                        console.log("File ID became available after waiting, updating instead of creating");
+                        await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData, wordsmithFolderId);
+                        console.log("Character saved successfully!");
+                        return Promise.resolve();
+                    }
+                }
+                
+                // Check if a file with the same name already exists in the WordSmith folder
+                try {
+                    if (characterToSave.name) {
+                        const files = await fetchFiles(`name='${characterToSave.name}.txt' and '${wordsmithFolderId}' in parents and trashed=false`);
+                        if (files && files.length > 0) {
+                            console.log(`Found existing file with name "${characterToSave.name}" in WordSmith folder, updating instead of creating`);
+                            const existingFileId = files[0].id;
+                            setSelectedFileId(existingFileId);
+                            await updateFileInFolder(existingFileId, characterToSave.name, characterData, wordsmithFolderId);
+                            
+                            // Update the character ID
+                            setCharacter(prev => ({
+                                ...prev,
+                                id: existingFileId
+                            }));
+                            
+                            console.log("Character updated successfully!");
+                            return Promise.resolve();
+                        }
+                    }
+                } catch (error) {
+                    console.warn("Error checking for existing files:", error);
+                    // Continue with file creation even if check fails
+                }
+                
+                console.log("Creating new file in WordSmith folder");
+                isCreatingFileRef.current = true; // Set the file creation lock
                 setSelectedFileId('-1'); // Temporary ID
                 
                 try {
                     const fileId = await createFileInFolder(
-                        "root", // Use root folder as the parent folder ID
+                        wordsmithFolderId, // Use WordSmith folder as the parent folder ID
                         characterToSave.name || "unnamed_character",
                         characterData
                     );
                     console.log("New file created with ID:", fileId);
                     
-                    // Only update the ID, not any actual character data
+                    // Update the selectedFileId state
                     setSelectedFileId(fileId);
                     
-                    // If we're creating a new character, only update the ID
-                    if (character.id !== fileId) {
-                        setCharacter(prev => ({
-                            ...prev,
-                            id: fileId
-                        }));
-                    }
+                    // Update the character with the new ID
+                    setCharacter(prev => {
+                        const updatedCharacter = { ...prev, id: fileId };
+                        console.log("Updated character with ID:", updatedCharacter);
+                        return updatedCharacter;
+                    });
                     
                     if (isCreatingNewCharacter) {
                         setIsCreatingNewCharacter(false);
@@ -357,6 +429,9 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                     console.error("Error creating file:", error);
                     setSelectedFileId('');
                     throw error;
+                } finally {
+                    // Release the file creation lock
+                    isCreatingFileRef.current = false;
                 }
             }
             

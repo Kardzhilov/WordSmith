@@ -196,6 +196,9 @@ const CharacterPage = () => {
             clearTimeout(debounceTimeout.current);
         }
         
+        // Use a longer debounce period for new characters
+        const debounceTime = character.id ? 3000 : 5000; // 5 seconds for new characters, 3 seconds for existing
+        
         debounceTimeout.current = setTimeout(() => {
             // Check if character has been loaded but not modified yet, using our ref
             if (isInitialLoadRef.current) {
@@ -204,9 +207,9 @@ const CharacterPage = () => {
                 return;
             }
             
-            // Only save if character has a species
-            if (character.species && character.species.length > 0) {
-                console.log("Auto-saving character...");
+            // Only save if character has a species and name
+            if (character.species && character.species.length > 0 && character.name && character.name.length > 0) {
+                console.log(`Auto-saving character${character.id ? ' (update)' : ' (new)'}...`);
                 
                 // Use context's saveCharacter and handle UI states
                 saveCharacter()
@@ -217,15 +220,18 @@ const CharacterPage = () => {
                             text: 'Character saved successfully!'
                         });
                     })
-                    .catch(_ => {
+                    .catch(error => {
+                        console.error("Error in auto-save:", error);
                         // Error message
                         setSaveMessage({
                             type: 'error',
                             text: 'Error saving character!'
                         });
                     });
+            } else {
+                console.log("Skipping auto-save: character missing name or species");
             }
-        }, 3000); // 3 second debounce
+        }, debounceTime);
     };
 
     // Add a dedicated effect to set hasLoaded after the first render completes
@@ -321,21 +327,19 @@ const CharacterPage = () => {
                     onCollapseChange={handleSidebarCollapseChange} 
                 />
                 <Box 
-                    className="main-content"
+                    className={`main-content ${styles.mainContentArea}`}
                     sx={{ 
-                        width: '100%',
-                        maxWidth: '1200px',
-                        padding: '0 16px',
                         marginRight: { 
                             xs: isSmallMobile && isSidebarCollapsed ? '0' : '60px', 
                             sm: '80px', 
                             md: '100px' 
-                        }, // Responsive margin based on screen size and sidebar state
-                        transition: 'margin-right 0.3s ease', // Smooth transition when sidebar collapses
-                        '@media (max-width: 600px)': {
-                            padding: '0 8px',
-                            marginRight: isSmallMobile && isSidebarCollapsed ? '0' : '60px',
-                        }
+                        }, // Responsive margin based on sidebar state
+                        marginLeft: {
+                            xs: '0',
+                            sm: '0',
+                            md: '0'
+                        }, // No left margin needed
+                        transition: 'all 0.3s ease', // Smooth transition when sidebar collapses
                     }}>
                     <CharacterNameBar 
                         character={character} 
