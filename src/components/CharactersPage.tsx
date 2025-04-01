@@ -7,7 +7,7 @@ import SubPageNotes from './CharacterComponents/SubPageNotes.tsx';
 import SubPageCombat from './CharacterComponents/SubPageCombat.tsx';
 import SubPageTime from './CharacterComponents/SubPageTime.tsx';
 
-import { levelUp } from '../services/characterService';
+import { levelUp, processXpGain } from '../services/characterService';
 import { forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { Character } from "../types/Character";
 import { SpeciesStatsData } from '../types/speciesType';
@@ -161,7 +161,7 @@ const CharacterPage = () => {
             
             // Handle XP changes (calculate level ups)
             if (name === "xp") {
-                return levelUp(updatedCharacter);
+                return processXpGain(updatedCharacter);
             }
             
             return updatedCharacter;
