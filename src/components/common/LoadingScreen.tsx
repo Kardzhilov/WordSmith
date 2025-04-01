@@ -1,16 +1,9 @@
 import React from 'react';
-import { Box, CircularProgress, Typography, Paper, keyframes } from '@mui/material';
+import { Box, CircularProgress, Typography, Paper } from '@mui/material';
 
 interface LoadingScreenProps {
   message?: string;
 }
-
-// Define keyframes animation
-const loadingAnimation = keyframes`
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(100%); }
-  100% { transform: translateX(300%); }
-`;
 
 const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' }) => {
   return (
@@ -26,48 +19,63 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
         top: 0,
         left: 0,
         zIndex: 9999,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)'
+        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        overflow: 'hidden'
       }}
     >
       <Paper
         elevation={3}
         sx={{
-          padding: 4,
+          width: 280,
+          height: 280,
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
-          gap: 3,
+          justifyContent: 'center',
           borderRadius: 2,
-          maxWidth: '90%',
           backgroundColor: (theme) => 
-            theme.palette.mode === 'dark' ? '#1e1e1e' : '#ffffff'
+            theme.palette.mode === 'dark' ? '#1e1e1e' : '#ffffff',
+          position: 'relative',
+          overflow: 'visible',
+          boxSizing: 'border-box'
         }}
       >
-        <CircularProgress size={60} thickness={4} color="primary" />
-        <Typography variant="h6" color="text.primary">
-          {message}
-        </Typography>
+        {/* Large spinning circle around text */}
         <Box
           sx={{
-            width: '100%',
-            height: '4px',
-            backgroundColor: 'rgba(0, 0, 0, 0.1)',
-            borderRadius: '2px',
-            overflow: 'hidden',
             position: 'relative',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              height: '100%',
-              width: '30%',
-              backgroundColor: 'primary.main',
-              animation: `${loadingAnimation} 1.5s infinite ease-in-out`,
-              borderRadius: '2px'
-            }
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 240,
+            height: 240,
+            overflow: 'visible'
           }}
-        />
+        >
+          <CircularProgress 
+            size={220} 
+            thickness={2} 
+            color="primary"
+            disableShrink
+            sx={{
+              position: 'absolute',
+              zIndex: 1
+            }}
+          />
+          <Typography 
+            variant="h6" 
+            color="text.primary"
+            sx={{
+              position: 'relative',
+              zIndex: 2,
+              textAlign: 'center',
+              maxWidth: '70%',
+              px: 2,
+              wordBreak: 'break-word'
+            }}
+          >
+            {message}
+          </Typography>
+        </Box>
       </Paper>
     </Box>
   );
