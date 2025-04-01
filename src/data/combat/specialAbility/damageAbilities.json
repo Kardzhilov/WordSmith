@@ -116,19 +116,11 @@
       "cost": 30
     },
     "damage_aoe_single": {
-      "name": "Single Target",
+      "name": "Single Target/Self",
       "description": "Affects only a single target",
       "type": "damage",
       "subType": "aoe",
-      "value": "Single Target",
-      "cost": 0
-    },
-    "damage_aoe_self": {
-      "name": "Self",
-      "description": "Affects only the user",
-      "type": "damage",
-      "subType": "aoe",
-      "value": "Self",
+      "value": "Single Target/Self",
       "cost": 0
     },
     "damage_aoe_3targets": {

@@ -3,21 +3,13 @@
   "name": "Effect Abilities",
   "description": "Options for status effects and conditions in special combat abilities",
   "options": {
-    "effect_type_stun": {
-      "name": "Stun",
-      "description": "Target is stunned and cannot take actions",
+    "effect_type_frightened": {
+      "name": "Frightened",
+      "description": "Target becomes frightened and may flee",
       "type": "effect",
       "subType": "effect_type",
-      "value": "Stun",
-      "cost": 3
-    },
-    "effect_type_blind": {
-      "name": "Blind",
-      "description": "Target is blinded and cannot see",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Blind",
-      "cost": 2
+      "value": "Frightened",
+      "cost": 0
     },
     "effect_type_knockback": {
       "name": "Knockback",
@@ -43,6 +35,22 @@
       "value": "Prone",
       "cost": 1
     },
+    "effect_type_damage_over_time": {
+      "name": "Damage Over Time",
+      "description": "Target takes damage over time. Add Damage Dice cost from Damage Abilities Table on page 20",
+      "type": "effect",
+      "subType": "effect_type",
+      "value": "Damage Over Time",
+      "cost": 1
+    },
+    "effect_type_blind": {
+      "name": "Blind",
+      "description": "Target is blinded and cannot see",
+      "type": "effect",
+      "subType": "effect_type",
+      "value": "Blind",
+      "cost": 2
+    },
     "effect_type_disarm": {
       "name": "Disarm",
       "description": "Target drops their weapon",
@@ -59,22 +67,6 @@
       "value": "Weakness",
       "cost": 2
     },
-    "effect_type_frightened": {
-      "name": "Frightened",
-      "description": "Target becomes frightened and may flee",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Frightened",
-      "cost": 0
-    },
-    "effect_type_damage_over_time": {
-      "name": "Damage Over Time",
-      "description": "Target takes damage over time. Add Damage Dice cost from Damage Abilities Table on page 20",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Damage Over Time",
-      "cost": 1
-    },
     "effect_type_confused": {
       "name": "Confused",
       "description": "Target is confused and acts unpredictably",
@@ -82,6 +74,14 @@
       "subType": "effect_type",
       "value": "Confused",
       "cost": 2
+    },
+    "effect_type_stun": {
+      "name": "Stun",
+      "description": "Target is stunned and cannot take actions",
+      "type": "effect",
+      "subType": "effect_type",
+      "value": "Stun",
+      "cost": 3
     },
     "effect_type_detection": {
       "name": "Detection",
@@ -195,20 +195,12 @@
       "value": "Time Acceleration/Deceleration",
       "cost": 30
     },
-    "effect_target_self": {
-      "name": "Self",
-      "description": "Affects only the user",
-      "type": "effect",
-      "subType": "target",
-      "value": "Self",
-      "cost": 0
-    },
     "effect_target_single": {
-      "name": "Single Target",
+      "name": "Single Target/Self",
       "description": "Affects only a single target",
       "type": "effect",
       "subType": "target",
-      "value": "Single Target",
+      "value": "Single Target/Self",
       "cost": 0
     },
     "effect_target_3targets": {
@@ -217,6 +209,14 @@
       "type": "effect",
       "subType": "target",
       "value": "Up to 3 targets",
+      "cost": 2
+    },
+    "effect_target_3m": {
+      "name": "3m Radius",
+      "description": "Affects all targets within a 3m radius",
+      "type": "effect",
+      "subType": "target",
+      "value": "3m",
       "cost": 2
     },
     "effect_target_chain_5m": {
@@ -234,14 +234,6 @@
       "subType": "target",
       "value": "Chain +15m",
       "cost": 5
-    },
-    "effect_target_3m": {
-      "name": "3m Radius",
-      "description": "Affects all targets within a 3m radius",
-      "type": "effect",
-      "subType": "target",
-      "value": "3m",
-      "cost": 2
     },
     "effect_target_15m": {
       "name": "15m Diameter",

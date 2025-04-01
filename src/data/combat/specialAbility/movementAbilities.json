@@ -91,20 +91,12 @@
       "value": "Any known",
       "cost": 30
     },
-    "movement_target_self": {
-      "name": "Self",
-      "description": "Only affects the user",
-      "type": "movement",
-      "subType": "target",
-      "value": "Self",
-      "cost": 0
-    },
     "movement_target_single": {
-      "name": "Single Target",
+      "name": "Single Target/Self",
       "description": "Affects one target",
       "type": "movement",
       "subType": "target",
-      "value": "Single Target",
+      "value": "Single Target/Self",
       "cost": 0
     },
     "movement_target_plus1": {
