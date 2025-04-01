@@ -61,6 +61,7 @@ export const ActiveCharacterContext = createContext<{
     isCreatingNewCharacter: boolean;
     setIsCreatingNewCharacter: React.Dispatch<React.SetStateAction<boolean>>;
     saveCharacter: () => Promise<void>;
+    isSaving: boolean;
 }>({
     character: defaultCharacter,
     setCharacter: () => {},
@@ -70,7 +71,8 @@ export const ActiveCharacterContext = createContext<{
     isLoading: false,
     isCreatingNewCharacter: false,
     setIsCreatingNewCharacter: () => {},
-    saveCharacter: async () => {}
+    saveCharacter: async () => {},
+    isSaving: false
 });
 
 export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -308,6 +310,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             return Promise.resolve();
         }
 
+        // Set a safety timeout to clear the saving state if it gets stuck
+        const saveTimeout = setTimeout(() => {
+            console.log("Save operation timed out, resetting save state");
+            setIsSaving(false);
+        }, 30000); // 30 second timeout
+
         setIsSaving(true);
         try {
             // Create a deep copy of the character for saving
@@ -357,6 +365,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             console.error("Error saving character:", error);
             return Promise.reject(error);
         } finally {
+            clearTimeout(saveTimeout);
             setIsSaving(false);
         }
     };
@@ -371,7 +380,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             isLoading,
             isCreatingNewCharacter,
             setIsCreatingNewCharacter,
-            saveCharacter
+            saveCharacter,
+            isSaving
         }}>
             {children}
         </ActiveCharacterContext.Provider>

@@ -9,7 +9,7 @@ import SubPageTime from './CharacterComponents/SubPageTime.tsx'; // Import the n
 import CharacterBasicActions from './CharacterComponents/CharacterBasicActions.tsx'; // Import the new component
 
 import { levelUp } from '../services/characterService';
-import { createFileInFolder, updateFileInFolder } from "../logic/utils/gapiUtils";
+import { createFileInFolder, updateFileInFolder, forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { Character } from "../types/Character";
 import { SpeciesStatsData } from '../types/speciesType';
 
@@ -46,8 +46,7 @@ const stringProps = ['name', 'species'] as const;
 type StringPropKey = typeof stringProps[number];
 
 const CharacterPage = () => {
-    const { character, setCharacter, selectedFileId, setSelectedFileId, isLoading, isCreatingNewCharacter, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
-    const [isSaving, setIsSaving] = useState(false);
+    const { character, setCharacter, selectedFileId, setSelectedFileId, isLoading, isCreatingNewCharacter, setIsCreatingNewCharacter, saveCharacter, isSaving } = useContext(ActiveCharacterContext);
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
     
     const [activePage, setActivePage] = useState<
@@ -209,96 +208,6 @@ const CharacterPage = () => {
         setCharacter(updatedCharacter);
     };
 
-    // Simple, reliable saveCharacter function
-    const saveCharacter = async () => {
-        // Don't save if character is not properly initialized
-        if (!character.species || character.species === '') {
-            console.warn("Cannot save: character species is not set");
-            setSaveMessage({
-                type: 'error',
-                text: 'Cannot save: character needs a species'
-            });
-            return Promise.reject(new Error("Character species not set"));
-        }
-
-        // Don't continue if we're already saving
-        if (isSaving) {
-            console.log("Already saving, skipping duplicate save request");
-            return Promise.resolve();
-        }
-
-        setIsSaving(true);
-        try {
-            // Create a deep copy of the character for saving
-            const characterToSave = JSON.parse(JSON.stringify(character));
-            
-            // Always use the latest UI words for saving
-            characterToSave.words = [...uiWords];
-            
-            console.log("Saving character with words:", characterToSave.words);
-            
-            const characterData = JSON.stringify(characterToSave);
-            
-            if (selectedFileId && selectedFileId !== '-1') {
-                console.log("Updating existing file:", selectedFileId);
-                await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData);
-                
-                // Don't update character state at all after saving
-                setSaveMessage({
-                    type: 'success',
-                    text: 'Character saved successfully!'
-                });
-            } else {
-                console.log("Creating new file");
-                setSelectedFileId('-1'); // Temporary ID
-                
-                try {
-                    const fileId = await createFileInFolder(
-                        "root", // Use root folder as the parent folder ID
-                        characterToSave.name || "unnamed_character",
-                        characterData
-                    );
-                    console.log("New file created with ID:", fileId);
-                    
-                    // Only update the ID, not any actual character data
-                    setSelectedFileId(fileId);
-                    
-                    // If we're creating a new character, only update the ID
-                    if (character.id !== fileId) {
-                        setCharacter(prev => ({
-                            ...prev,
-                            id: fileId
-                        }));
-                    }
-                    
-                    setSaveMessage({
-                        type: 'success',
-                        text: 'New character created!'
-                    });
-                    
-                    if (isCreatingNewCharacter) {
-                        setIsCreatingNewCharacter(false);
-                    }
-                } catch (error) {
-                    console.error("Error creating file:", error);
-                    setSelectedFileId('');
-                    throw error;
-                }
-            }
-            
-            return Promise.resolve();
-        } catch (error) {
-            console.error("Error saving character:", error);
-            setSaveMessage({
-                type: 'error',
-                text: 'Error saving character!'
-            });
-            return Promise.reject(error);
-        } finally {
-            setIsSaving(false);
-        }
-    };
-
     const debounceSaveCharacter = () => {
         if (debounceTimeout.current) {
             clearTimeout(debounceTimeout.current);
@@ -315,7 +224,23 @@ const CharacterPage = () => {
             // Only save if character has a species
             if (character.species && character.species.length > 0) {
                 console.log("Auto-saving character...");
-                saveCharacter();
+                
+                // Use context's saveCharacter and handle UI states
+                saveCharacter()
+                    .then(() => {
+                        // Success message
+                        setSaveMessage({
+                            type: 'success',
+                            text: 'Character saved successfully!'
+                        });
+                    })
+                    .catch(error => {
+                        // Error message
+                        setSaveMessage({
+                            type: 'error',
+                            text: 'Error saving character!'
+                        });
+                    });
             }
         }, 3000); // 3 second debounce
     };
@@ -506,6 +431,41 @@ const CharacterPage = () => {
                         {saveMessage?.text || ''}
                     </Alert>
                 </Snackbar>
+                
+                {/* Test button for token expiration - only in development mode */}
+                {process.env.NODE_ENV === 'development' && (
+                    <Box 
+                        sx={{
+                            position: 'fixed',
+                            bottom: '20px',
+                            left: '20px',
+                            zIndex: 1000
+                        }}
+                    >
+                        <Button 
+                            variant="contained"
+                            color="warning"
+                            size="small"
+                            onClick={() => {
+                                // Force token expiration for testing
+                                const expired = forceTokenExpiration();
+                                if (expired) {
+                                    // Try to save right after expiring the token
+                                    console.log("Simulating save after token expiration");
+                                    saveCharacter()
+                                        .then(() => {
+                                            console.log("Save completed after token refresh");
+                                        })
+                                        .catch(error => {
+                                            console.error("Save failed after token expiration test:", error);
+                                        });
+                                }
+                            }}
+                        >
+                            Test Token Expiration
+                        </Button>
+                    </Box>
+                )}
             </div>
         </div>
     );

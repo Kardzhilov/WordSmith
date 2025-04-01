@@ -34,7 +34,12 @@ const handleApiRequest = async (requestFunction: () => Promise<any>) => {
                     
                     // Retry the original request with new token
                     console.log("Retrying operation with new token...");
-                    return await requestFunction();
+                    try {
+                        return await requestFunction();
+                    } catch (retryError) {
+                        console.error("Failed retry with new token:", retryError);
+                        throw retryError;
+                    }
                 } else {
                     // Token refresh mechanism not available
                     console.error("Token refresh not available. User must log in again.");
@@ -572,4 +577,19 @@ export const ensureMainFolderExists = async () => {
     return handleApiRequest(async () => {
         return await ensureFolderExists("WordSmith");
     });
+};
+
+// Add a helper function for testing token expiration
+export const forceTokenExpiration = () => {
+    if (window.gapi && window.gapi.client) {
+        const currentToken = window.gapi.client.getToken();
+        if (currentToken) {
+            console.log("Forcing token expiration for testing");
+            // Clear the token to simulate expiration
+            window.gapi.client.setToken(null);
+            return true;
+        }
+    }
+    console.log("Could not force token expiration - no active token found");
+    return false;
 };
