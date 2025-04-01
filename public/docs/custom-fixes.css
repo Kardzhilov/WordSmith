@@ -1,0 +1,50 @@
+/* Custom fixes for Docsify layout issues */
+
+/* Hamburger menu positioning */
+.sidebar-toggle {
+  top: 7px !important;
+  bottom: unset !important;
+}
+
+/* Search bar positioning */
+.search .input-wrap {
+  margin-top: 42px !important;
+}
+
+/* Fix for footnotes */
+.footnote-item {
+  margin-bottom: 0.5em;
+}
+
+.footnote-backref {
+  margin-left: 0.5em;
+}
+
+/* Fix for flexible-alerts (callouts) */
+.alert.callout {
+  position: relative;
+  margin: 1.5em 0;
+  clear: both;
+}
+
+.alert.callout .content {
+  position: static;
+  overflow: visible;
+  padding: 0;
+}
+
+/* Fix for tabs */
+.docsify-tabs {
+  margin-bottom: 1.5em;
+}
+
+/* Fix for long tables that might overflow */
+.markdown-section table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Fix for nested content */
+.content > * {
+  height: auto;
+} 
