@@ -33,7 +33,8 @@ type CategoryClassification = 'primary' | 'secondary' | 'tertiary';
  * @returns The maximum number of special abilities
  */
 export const calculateMaxSpecialAbilities = (character: Character): number => {
-  const baseByLevel = Math.max(1, Math.ceil(character.level / 2));
+  // Use character level directly instead of dividing by 2
+  const baseByLevel = character.level || 0;
   
   const modifierBonus = character.modifiers?.numSpecialAbilities || 0;
   

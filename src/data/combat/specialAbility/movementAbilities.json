@@ -10,7 +10,7 @@
       "subType": "movement_type",
       "value": "Run",
       "cost": 0,
-      "exclusive": false
+      "exclusive": true
     },
     "movement_type_fly": {
       "name": "Fly",
@@ -19,7 +19,7 @@
       "subType": "movement_type",
       "value": "Fly",
       "cost": 4,
-      "exclusive": false
+      "exclusive": true
     },
     "movement_type_teleport": {
       "name": "Teleport",
@@ -28,7 +28,7 @@
       "subType": "movement_type",
       "value": "Teleport",
       "cost": 8,
-      "exclusive": false
+      "exclusive": true
     },
     "movement_type_interdimensional": {
       "name": "Interdimensional",
@@ -37,7 +37,7 @@
       "subType": "movement_type",
       "value": "Interdimensional",
       "cost": 30,
-      "exclusive": false
+      "exclusive": true
     },
     "movement_range_10m": {
       "name": "10m Range",

@@ -338,6 +338,10 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                   fullWidth 
                   size="small" 
                   sx={{ mt: 1 }}
+                  onClick={(e: React.MouseEvent<HTMLDivElement>) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }}
                 >
                   <InputLabel id="favored-range-label">Favored Range</InputLabel>
                   <Select
@@ -345,7 +349,24 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                     id="favored-range-select"
                     value={selectedFavoredRange || favoredRanges[0]}
                     label="Favored Range"
-                    onChange={handleFavoredRangeChange}
+                    onChange={(event) => {
+                      event.stopPropagation();
+                      handleFavoredRangeChange(event);
+                    }}
+                    onClick={(e: React.MouseEvent<HTMLDivElement>) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                    }}
+                    onClose={(e: React.SyntheticEvent) => {
+                      e.stopPropagation();
+                    }}
+                    MenuProps={{
+                      onClick: (e: React.MouseEvent) => e.stopPropagation(),
+                      PaperProps: {
+                        onClick: (e: React.MouseEvent) => e.stopPropagation(),
+                        style: { zIndex: 9999 }
+                      }
+                    }}
                   >
                     {favoredRanges.map((range) => {
                       // Extract range name and cost from format "Name (Cost: X)"
@@ -356,7 +377,11 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                       const cost = costMatch ? parseInt(costMatch[1]) : 0;
                       
                       return (
-                        <MenuItem key={range} value={range}>
+                        <MenuItem 
+                          key={range} 
+                          value={range} 
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        >
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
                             <Typography component="span">
                               {name}

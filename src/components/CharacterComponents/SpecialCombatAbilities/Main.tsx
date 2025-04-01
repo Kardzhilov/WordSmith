@@ -79,9 +79,23 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   // Calculate maximum special abilities based on level and any modifiers
   const maxSpecialAbilities = calculateMaxSpecialAbilities(character);
   
+  // Debug calculation
+  console.log('Character level:', character.level);
+  console.log('Special abilities modifier:', character.modifiers?.numSpecialAbilities || 0);
+  console.log('Max special abilities:', maxSpecialAbilities);
+  
   // Create a new ability
   const createAbility = () => {
     if (!hasChannelingStone) return;
+    
+    // Check if we've already reached the maximum number of special abilities
+    const currentAbilities = character.specialCombatAbilities?.length || 0;
+    if (currentAbilities >= maxSpecialAbilities) {
+      setErrorMessage(`You cannot create more than ${maxSpecialAbilities} special abilities (Level + Modifiers).`);
+      setErrorModalOpen(true);
+      return;
+    }
+    
     setModalOpen(true);
     setIsEditing(false);
     setCurrentAbility(createEmptyAbility());
@@ -263,21 +277,37 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     if (!hasChannelingStone) return;
     const abilities = character.specialCombatAbilities || [];
     
-    if (isEditing) {
-      // Update existing ability
+    // If adding a new ability, check against the limit
+    if (!isEditing) {
+      const currentAbilities = abilities.length;
+      if (currentAbilities >= maxSpecialAbilities) {
+        setErrorMessage(`You cannot have more than ${maxSpecialAbilities} special abilities (Level + Modifiers).`);
+        setErrorModalOpen(true);
+        return;
+      }
+    }
+    
+    // If this ability is marked as favored, ensure no other abilities are favored
+    if (ability.isFavoredAbility) {
       const updatedAbilities = abilities.map(a => 
-        a.id === ability.id ? ability : a
+        a.id === ability.id ? ability : { ...a, isFavoredAbility: false, favoredRanges: [], selectedFavoredRange: '' }
       );
       
       setCharacter({
         ...character,
-        specialCombatAbilities: updatedAbilities
+        specialCombatAbilities: isEditing 
+          ? updatedAbilities 
+          : [...updatedAbilities, ability]
       });
     } else {
-      // Add new ability
+      // Standard update without changing favored status
+      const updatedAbilities = isEditing
+        ? abilities.map(a => a.id === ability.id ? ability : a)
+        : [...abilities, ability];
+      
       setCharacter({
         ...character,
-        specialCombatAbilities: [...abilities, ability]
+        specialCombatAbilities: updatedAbilities
       });
     }
     
@@ -359,7 +389,7 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
       <AccordionSummary expandIcon={<FaExpandAlt />}>
         <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {character.channelingStone && character.channelingStone !== 'None' ? (
-            <StoneColorCircle color={character.channelingStone} size={20} />
+            <StoneColorCircle color={character.channelingStone} size={24} />
           ) : (
             <FaGem />
           )}
