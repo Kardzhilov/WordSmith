@@ -1,40 +1,29 @@
 import React from 'react';
-import { 
-  Box, 
-  Typography, 
-  Button, 
-  Divider, 
+import {
+  Typography,
+  Box,
   Chip,
   IconButton,
+  Button,
   Tooltip,
+  Divider,
   List,
   ListItem,
-  ListItemText,
-  Paper,
-  Collapse
+  ListItemText
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import { FaEdit, FaTrash, FaInfoCircle } from 'react-icons/fa';
+import { GiRollingDices } from 'react-icons/gi';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { generateAbilitySummary, getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
-import { formatToHit } from './utils/formatUtils';
-import OptionsList from './OptionsList';
 
 interface AbilityCardProps {
   ability: SpecialCombatAbility;
-  index: number;
   isExpanded: boolean;
   availableActions: number;
   characterStamina: number;
   characterLevel: number;
   isDragging: boolean;
   isDragOver: boolean;
-  totalAbilities: number;
   onToggleExpand: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -44,22 +33,18 @@ interface AbilityCardProps {
   onDragEnd: () => void;
   onDrop: (e: React.DragEvent<HTMLDivElement>) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
   stoneModifier?: number;
   hasChannelingStone?: boolean;
 }
 
 const AbilityCard: React.FC<AbilityCardProps> = ({
   ability,
-  index,
   isExpanded,
   availableActions,
   characterStamina,
   characterLevel,
   isDragging,
   isDragOver,
-  totalAbilities,
   onToggleExpand,
   onEdit,
   onDelete,
@@ -69,8 +54,6 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   onDragEnd,
   onDrop,
   onKeyDown,
-  onMoveUp,
-  onMoveDown,
   stoneModifier = 0,
   hasChannelingStone = true
 }) => {
@@ -194,15 +177,15 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <DragIndicatorIcon fontSize="small" color="action" />
+              <FaInfoCircle size={16} color="action" />
             </IconButton>
           </Tooltip>
           
           {/* Ability name with expand/collapse icon */}
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {isExpanded ? 
-              <ExpandLessIcon sx={{ color: 'action.active', mr: 0.5, fontSize: 18 }} /> : 
-              <ExpandMoreIcon sx={{ color: 'action.active', mr: 0.5, fontSize: 18 }} />
+              <FaInfoCircle size={16} color="action" style={{ marginRight: 8 }} /> : 
+              <GiRollingDices size={16} color="action" style={{ marginRight: 8 }} />
             }
             <Typography variant="body1" fontWeight="medium">{ability.name}</Typography>
           </Box>
@@ -243,7 +226,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               }}
               sx={{ mr: 0.5 }}
             >
-              <EditIcon fontSize="small" />
+              <FaEdit size={16} />
             </IconButton>
             
             {/* Delete button */}
@@ -255,7 +238,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                 onDelete();
               }}
             >
-              <DeleteIcon fontSize="small" />
+              <FaTrash size={16} />
             </IconButton>
           </Box>
         </Box>

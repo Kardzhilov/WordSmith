@@ -1,38 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Button,
   TextField,
   Grid,
   Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Chip,
   Box,
   Divider,
-  FormHelperText,
-  Slider,
-  OutlinedInput,
-  Checkbox,
-  ListItemText,
-  SelectChangeEvent,
-  Tabs,
-  Tab,
   FormControlLabel,
   List,
   ListItem,
-  Paper
+  Paper,
+  Modal,
+  Tabs,
+  Tab,
+  Checkbox
 } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { 
   getAllAbilityComponents, 
   calculateAbilityTotalCost, 
-  formatComponent, 
   getCategoriesWithSelectedComponents,
   getComponentsInCategory,
   isComponentExclusive,
@@ -91,7 +78,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   }, [ability, isEditing]);
   
   // Handle tab change
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setCurrentTab(newValue);
   };
 
@@ -349,12 +336,23 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   };
   
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>
-        {isEditing ? 'Edit Ability' : 'Create New Ability'}
-      </DialogTitle>
-      
-      <DialogContent dividers>
+    <Modal open={open} onClose={onClose}>
+      <Box sx={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: '80%',
+        maxWidth: 'md',
+        bgcolor: 'background.paper',
+        boxShadow: 24,
+        p: 4,
+        borderRadius: 1
+      }}>
+        <Typography variant="h6" gutterBottom>
+          {isEditing ? 'Edit Ability' : 'Create New Ability'}
+        </Typography>
+        
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 2 }}>
           {/* Basic fields */}
           <TextField
@@ -694,19 +692,19 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             </Grid>
           </Grid>
         </Box>
-      </DialogContent>
-      
-      <DialogActions>
-        <Button onClick={onClose} color="inherit">Cancel</Button>
-        <Button 
-          onClick={handleSave} 
-          variant="contained" 
-          disabled={!name.trim() || selectedWords.length === 0 || selectedComponentIds.length === 0}
-        >
-          {isEditing ? 'Update' : 'Create'}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        
+        <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
+          <Button onClick={onClose} color="inherit">Cancel</Button>
+          <Button 
+            onClick={handleSave} 
+            variant="contained" 
+            disabled={!name.trim() || selectedWords.length === 0 || selectedComponentIds.length === 0}
+          >
+            {isEditing ? 'Update' : 'Create'}
+          </Button>
+        </Box>
+      </Box>
+    </Modal>
   );
 };
 

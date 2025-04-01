@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Character } from '../../types/Character';
-import { Accordion, AccordionSummary, AccordionDetails, Button, TextField, Paper, Box, Table, TableBody, TableRow, TableCell, Typography, Tooltip, colors, useTheme, useMediaQuery } from '@mui/material';
+import { Accordion, AccordionSummary, AccordionDetails, Button, TextField, Paper, Box, Table, TableBody, TableRow, TableCell, Typography, Tooltip, useTheme, useMediaQuery } from '@mui/material';
 import { FaRunning, FaHeart, FaArrowCircleDown, } from 'react-icons/fa';
 import { GiHealing, GiCheckedShield, } from 'react-icons/gi';
 import { BsFillLightningFill, } from 'react-icons/bs';

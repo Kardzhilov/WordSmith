@@ -3,7 +3,6 @@ import { UserPreferences, defaultUserPreferences } from '../../types/UserPrefere
 import { AuthContext } from './AuthContextProvider';
 import { 
     createFileInFolder, 
-    fetchFiles, 
     updateFileInFolder, 
     fetchFilesFromFolder, 
     ensureMiscFolderExists, 

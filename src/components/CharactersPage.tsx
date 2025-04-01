@@ -1,39 +1,30 @@
 import { useEffect, useState, useRef, useContext } from "react";
 import SideBar from './CharacterComponents/SideBar.tsx';
-import CharacterNameBar from './CharacterComponents/CharacterNameBar.tsx'; // Import the new component
-import SubPageCharacter from './CharacterComponents/SubPageCharacter.tsx'; // Import the new component
-import SubPageInventory from './CharacterComponents/SubPageInventory.tsx'; // Import the new component
-import SubPageNotes from './CharacterComponents/SubPageNotes.tsx'; // Import the new component
-import SubPageCombat from './CharacterComponents/SubPageCombat.tsx'; // Import the new component
-import SubPageTime from './CharacterComponents/SubPageTime.tsx'; // Import the new component
-import CharacterBasicActions from './CharacterComponents/CharacterBasicActions.tsx'; // Import the new component
+import CharacterNameBar from './CharacterComponents/CharacterNameBar.tsx';
+import SubPageCharacter from './CharacterComponents/SubPageCharacter.tsx';
+import SubPageInventory from './CharacterComponents/SubPageInventory.tsx';
+import SubPageNotes from './CharacterComponents/SubPageNotes.tsx';
+import SubPageCombat from './CharacterComponents/SubPageCombat.tsx';
+import SubPageTime from './CharacterComponents/SubPageTime.tsx';
 
 import { levelUp } from '../services/characterService';
-import { createFileInFolder, updateFileInFolder, forceTokenExpiration } from "../logic/utils/gapiUtils";
+import { forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { Character } from "../types/Character";
 import { SpeciesStatsData } from '../types/speciesType';
-
-import { AuthContext } from "./contexts/AuthContextProvider";
-
 import speciesData from '../data/speciesStartStats.json';
-import './CharacterPage.css'; // Import the CSS file
-import styles from './CharactersPage.module.css'; // Import new module CSS
-import { ActiveCharacterContext } from "./contexts/ActiveCharacter";
-import { 
-    Modal, 
-    Button, 
-    IconButton, 
-    Paper, 
-    TextField, 
-    MenuItem, 
-    Box, 
-    Snackbar, 
-    Alert, 
-    CircularProgress,
-    Backdrop,
-    useTheme,
-    useMediaQuery
-} from '@mui/material';
+
+import { ActiveCharacterContext } from './contexts/ActiveCharacter.tsx';
+import { AuthContext } from './contexts/AuthContextProvider';
+import styles from './CharactersPage.module.css';
+
+import {
+    Box,
+    Button,
+    useMediaQuery,
+    Alert,
+    Snackbar,
+    CircularProgress
+} from "@mui/material";
 
 // Character property keys that should be numeric
 const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'maxHealth', 
@@ -41,12 +32,8 @@ const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'm
 
 type NumericPropKey = typeof numericProps[number];
 
-// String property keys
-const stringProps = ['name', 'species'] as const;
-type StringPropKey = typeof stringProps[number];
-
 const CharacterPage = () => {
-    const { character, setCharacter, selectedFileId, setSelectedFileId, isLoading, isCreatingNewCharacter, setIsCreatingNewCharacter, saveCharacter, isSaving } = useContext(ActiveCharacterContext);
+    const { character, setCharacter, saveCharacter, isSaving } = useContext(ActiveCharacterContext);
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
     
     const [activePage, setActivePage] = useState<
@@ -57,13 +44,9 @@ const CharacterPage = () => {
 
     // Add state to track sidebar collapse state
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-    const theme = useTheme();
     const isSmallMobile = useMediaQuery('(max-width:480px)');
 
     const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const prevCharacterRef = useRef<Character | null>(null);
-    // Add a state reference to track in-flight changes
-    const pendingChangesRef = useRef<{changes: boolean, words?: string[]}>({changes: false});
     // Add a ref to track initial loading to prevent auto-saving on load
     const isInitialLoadRef = useRef<boolean>(true);
     // Track if component has mounted - helps prevent auto-save on first render
@@ -234,7 +217,7 @@ const CharacterPage = () => {
                             text: 'Character saved successfully!'
                         });
                     })
-                    .catch(error => {
+                    .catch(_ => {
                         // Error message
                         setSaveMessage({
                             type: 'error',
@@ -456,8 +439,8 @@ const CharacterPage = () => {
                                         .then(() => {
                                             console.log("Save completed after token refresh");
                                         })
-                                        .catch(error => {
-                                            console.error("Save failed after token expiration test:", error);
+                                        .catch(err => {
+                                            console.error("Save failed after token expiration test:", err);
                                         });
                                 }
                             }}

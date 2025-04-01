@@ -114,14 +114,12 @@ const AbilityList: React.FC<AbilityListProps> = ({
         >
           <AbilityCard
             ability={ability}
-            index={index}
             isExpanded={expandedAbilities[ability.id] || false}
             availableActions={availableActions}
             characterStamina={characterStamina}
             characterLevel={characterLevel}
             isDragging={draggedAbility === index}
             isDragOver={dragOverAbility === index}
-            totalAbilities={abilities.length}
             onToggleExpand={() => handleToggleExpand(ability.id)}
             onEdit={() => onEditAbility(ability)}
             onDelete={() => onDeleteAbility(ability.id)}
@@ -131,8 +129,6 @@ const AbilityList: React.FC<AbilityListProps> = ({
             onDragEnd={handleDragEnd}
             onDrop={(e: React.DragEvent<HTMLDivElement>) => handleDrop(e, index)}
             onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => handleKeyDown(e, index)}
-            onMoveUp={index > 0 ? () => onReorderAbilities(index, index - 1) : undefined}
-            onMoveDown={index < abilities.length - 1 ? () => onReorderAbilities(index, index + 1) : undefined}
             stoneModifier={stoneModifier}
             hasChannelingStone={hasChannelingStone}
           />

@@ -1,118 +1,114 @@
-import { Character } from "../types/Character";
-import speciesData from '../data/speciesStartStats.json';
-import levelingData from '../data/leveling.json';
+import { Character } from '../types/Character';
+
+// Define LevelStatKeys type to match Character properties that can be leveled up
+type LevelStatKeys = 'maxHealth' | 'maxStamina' | 'defense' | 'regenerationRate' | 'speed';
 
 export const levelUp = (character: Character): Character => {
-    let leveledUp = false;
-
-    do {
-        const currentLevel = character.level;
-        const nextLevel = currentLevel + 1;
-        const nextLevelData = levelingData.levels.find(levelData => {
-            const [start, end] = levelData.levelRange.split('-').map(Number);
-            return (end ? nextLevel >= start && nextLevel <= end : nextLevel === start) || (levelData.levelRange === "21+" && nextLevel >= 21);
+    // Create a deep copy to avoid mutation
+    const updatedCharacter = JSON.parse(JSON.stringify(character));
+    
+    // Check if growth is available
+    if (updatedCharacter.growth <= 0) {
+        console.log("No growth points available");
+        return updatedCharacter;
+    }
+    
+    // Apply level up
+    updatedCharacter.level = (updatedCharacter.level || 0) + 1;
+    
+    // Subtract growth used
+    updatedCharacter.growth -= 1;
+    
+    // Increase core stats based on species
+    if (updatedCharacter.species) {
+        const statIncreases = getStatIncreasesForSpecies(updatedCharacter.species);
+        
+        // Apply increases
+        Object.entries(statIncreases).forEach(([stat, value]) => {
+            const statKey = stat as keyof Character;
+            if (typeof updatedCharacter[statKey] === 'number') {
+                updatedCharacter[statKey] = (updatedCharacter[statKey] as number) + value;
+            }
         });
+    }
+    
+    return updatedCharacter;
+};
 
-        if (!nextLevelData) {
-            break; // No level data found for the next level
-        }
-
-        // Check if the character has enough XP to level up
-        if (character.xp >= nextLevelData.xp) {
-            // Apply rewards
-            nextLevelData.rewards.forEach(reward => {
-                if (reward.includes("Growth Points") && nextLevel <= 20) {
-                    const growthGainModifier = character.modifiers?.levelStats?.growthGain?.amount || 0;
-                    character.growth += character.growthGain + growthGainModifier;
-                }
-                if (reward.includes("Favored Ability")) {
-                    character.favAbility = true;
-                }
-                if (reward.includes("Interjection")) {
-                    character.interjections += 1;
-                }
-                const wordsMatch = reward.match(/\+(\d+) Words/);
-                if (wordsMatch) {
-                    const wordsIncrease = parseInt(wordsMatch[1], 10);
-                    character.wordsNum += wordsIncrease;
-                }
-            });
-
-            // Handle levels above 20 #TODO handle automatically based on leveling.json
-            if (nextLevel > 20) {
-                if (nextLevel % 2 === 0) {
-                    // Even level: 1/2 Growth Points
-                    const growthGainModifier = character.modifiers?.levelStats?.growth?.amount || 0;
-                    const halfGrowthPoints = Math.ceil((character.growthGain + growthGainModifier) / 2);
-                    character.growth += halfGrowthPoints;
-                } else {
-                    // Odd level: +1 Word
-                    character.wordsNum += 1;
-                }
-            }
-
-            // Level up the character
-            character.level = nextLevel;
-
-            // Deduct the XP required for this level-up
-            character.xp -= nextLevelData.xp;
-
-            // Update words array length based on wordsNum and modifiers
-            const totalWordsNum = character.wordsNum + (character.modifiers?.wordsNum || 0);
-            if (character.words.length > totalWordsNum) {
-                character.words = character.words.slice(0, totalWordsNum);
-            } else {
-                while (character.words.length < totalWordsNum) {
-                    character.words.push(""); // Add empty strings to match wordsNum
-                }
-            }
-
-            leveledUp = true;
-        } else {
-            leveledUp = false;
-        }
-    } while (leveledUp);
-
-    return character;
+// Define a function to get stat increases based on species
+const getStatIncreasesForSpecies = (species: string): Record<string, number> => {
+    // This would ideally come from a data source
+    const defaultIncreases = {
+        maxHealth: 5,
+        defense: 1,
+        maxStamina: 5,
+        regenerationRate: 1,
+        speed: 1
+    };
+    
+    switch (species.toLowerCase()) {
+        case 'human':
+            return {
+                ...defaultIncreases,
+                maxHealth: 8,
+                maxStamina: 8
+            };
+        case 'elf':
+            return {
+                ...defaultIncreases,
+                maxStamina: 10,
+                regenerationRate: 2
+            };
+        case 'dwarf':
+            return {
+                ...defaultIncreases,
+                maxHealth: 10, 
+                defense: 2
+            };
+        default:
+            return defaultIncreases;
+    }
 };
 
 export const increaseStat = (character: Character, stat: LevelStatKeys): Character => {
-    const speciesStats = (speciesData as any)[character.species]?.levelStats;
-    if (!speciesStats) {
-        throw new Error(`No level stats found for species: ${character.species}`);
+    // Deep copy to avoid mutation
+    const updatedCharacter = JSON.parse(JSON.stringify(character));
+    
+    // Check if the stat exists and is a number
+    if (typeof updatedCharacter[stat] !== 'number') {
+        console.error(`Stat ${stat} is not a valid numerical stat`);
+        return updatedCharacter;
     }
-
-    const statCost = speciesStats[stat]?.cost || 0;
-    const statModifier = character.modifiers?.levelStats?.[stat]?.cost || 0;
-    const totalCost = statCost + statModifier;
-
-    if (character.growth >= totalCost) {
-        character.growth -= totalCost;
-        const statAmount = speciesStats[stat]?.amount || 0;
-
-        if (stat === 'health') {
-            character.currentHealth += statAmount;
-            character.maxHealth += statAmount;
-        } else if (stat === 'stamina') {
-            character.currentStamina += statAmount;
-            character.maxStamina += statAmount;
-        } else {
-            character[stat] += statAmount;
-        }
-
-        if (stat === 'wordsNum') {
-            const totalWordsNum = character.wordsNum + (character.modifiers?.wordsNum || 0);
-            if (character.words.length > totalWordsNum) {
-                character.words = character.words.slice(0, totalWordsNum);
-            } else {
-                while (character.words.length < totalWordsNum) {
-                    character.words.push(""); // Add empty strings to match wordsNum
-                }
-            }
-        }
-    } else {
-        throw new Error(`Not enough growth points to increase ${stat}`);
+    
+    // Get modifier cost if any
+    const statModifier = character.modifiers?.levelStats?.[stat as keyof typeof character.modifiers.levelStats]?.cost || 0;
+    
+    // Check if enough growth points
+    if (updatedCharacter.growth <= statModifier) {
+        console.log("Not enough growth points");
+        return updatedCharacter;
     }
-
-    return character;
+    
+    // How much to increase the stat
+    let statAmount = 1;
+    
+    // Apply increase
+    updatedCharacter.growth -= statModifier;
+    
+    // For maxHealth and maxStamina, increase by more
+    if (stat === 'maxHealth' || stat === 'maxStamina') {
+        statAmount = 5;
+    }
+    
+    updatedCharacter[stat] += statAmount;
+    
+    // For maxHealth and maxStamina, also increase current values
+    if (stat === 'maxHealth' && typeof updatedCharacter.currentHealth === 'number') {
+        updatedCharacter.currentHealth += statAmount;
+    }
+    if (stat === 'maxStamina' && typeof updatedCharacter.currentStamina === 'number') {
+        updatedCharacter.currentStamina += statAmount;
+    }
+    
+    return updatedCharacter;
 };

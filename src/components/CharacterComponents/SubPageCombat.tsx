@@ -15,12 +15,11 @@ interface SubPageCombatProps {
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
 }
 
-const SubPageCombat = ({ character, finalStats, setCharacter }: SubPageCombatProps) => {
+const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, setCharacter }) => {
     const [temporaryModifiers, setTemporaryModifiers] = useState<{ defense?: number }>({});
     const [actions, setActions] = useState<number>(0);
     const [spentActions, setSpentActions] = useState<number>(0);
     const [usedFreeActions, setUsedFreeActions] = useState<Set<string>>(new Set());
-    const [vitalityChecks, setVitalityChecks] = useState<{ passed: boolean }[]>(character.vitalityChecks || []);
 
     // Calculate stats after temporary modifiers
     const modifiedFinalStats = {

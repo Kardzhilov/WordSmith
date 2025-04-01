@@ -80,7 +80,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
         }
     };
 
-    const handleProficientWeaponAttack = (weaponName: string) => {
+    const handleProficientWeaponAttack = (_: string) => {
         setCharacter(prevCharacter => ({
             ...prevCharacter,
             currentStamina: Math.max(prevCharacter.currentStamina - 3, 0)
@@ -198,7 +198,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                 </Accordion>
                             </Box>
                         ))}
-                        <CharacterProficientWeapon character={character} setCharacter={setCharacter} handleStandardAction={handleStandardAction} />
+                        <CharacterProficientWeapon character={character} setCharacter={setCharacter} />
                     </Box>
                 </AccordionDetails>
             </Accordion>

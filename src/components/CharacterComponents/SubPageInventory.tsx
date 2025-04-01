@@ -5,7 +5,6 @@ import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary,
 import { FaTrash, FaExpandAlt, FaGem } from 'react-icons/fa';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import channelingStones from '../../data/channelingStones.json';
-import { getStoneColorEmoji, getStoneColorValue } from '../../utils/colorUtils';
 import { StoneColorCircle } from '../common/StoneColorCircle';
 
 interface SubPageInventoryProps {
@@ -81,11 +80,6 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         setIsModalOpen(true);
     };
 
-    const removeSelectedItems = () => {
-        setItemsToDelete(selectedItems);
-        setIsModalOpen(true);
-    };
-
     const saveInventory = (updatedInventory: Item[]) => {
         // Update the character with the new inventory
         const updatedCharacter = { ...character, inventory: updatedInventory };
@@ -115,7 +109,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         setInventory(character.inventory || []);
     }, [character]);
 
-    const handleAccordionChange = (index: number) => (event: React.SyntheticEvent, isExpanded: boolean) => {
+    const handleAccordionChange = (index: number) => (_: React.SyntheticEvent, isExpanded: boolean) => {
         setExpanded(isExpanded ? index : false);
     };
 
@@ -125,10 +119,6 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                 ? prevSelectedItems.filter(item => item !== index)
                 : [...prevSelectedItems, index]
         );
-    };
-
-    const handleOpenModal = () => {
-        setIsModalOpen(true);
     };
 
     const handleCloseModal = () => {
@@ -146,9 +136,17 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     const toggleMultiDeleteMode = () => {
-        if (multiDeleteMode && selectedItems.length === 0) {
-            setMultiDeleteMode(false);
+        if (multiDeleteMode) {
+            if (selectedItems.length > 0) {
+                // When in delete mode with selected items, show modal to confirm deletion
+                setItemsToDelete(selectedItems);
+                setIsModalOpen(true);
+            } else {
+                // Just exit delete mode if nothing selected
+                setMultiDeleteMode(false);
+            }
         } else {
+            // Enter delete mode
             setMultiDeleteMode(true);
         }
     };

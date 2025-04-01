@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Button, Box, Typography, IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, useTheme, useMediaQuery, Divider } from "@mui/material";
 import { Character, LevelStatKeys } from "../../types/Character";
+import { FaTimes, FaPlus, FaMinus } from "react-icons/fa";
+import speciesData from "../../data/speciesStartStats.json";
 import { SpeciesStatsData } from "../../types/speciesType";
-import speciesData from '../../data/speciesStartStats.json';
-import { FaPlus, FaMinus, FaTimes } from 'react-icons/fa';
-import './IncreaseStatsSection.css'; // Import CSS file
+import "./IncreaseStatsSection.css";
 
 interface IncreaseStatsSectionProps {
     character: Character;
@@ -12,26 +12,21 @@ interface IncreaseStatsSectionProps {
     onClose?: () => void; // Optional onClose function for the modal
 }
 
-const IncreaseStatsSection: React.FC<IncreaseStatsSectionProps> = ({
-    character, 
-    setCharacter,
-    onClose
-}) => {
+const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStatsSectionProps) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
-    const [statAmounts, setStatAmounts] = useState<{ [key in LevelStatKeys]: number }>({
+    const [statAmounts, setStatAmounts] = useState<Record<LevelStatKeys, number>>({
         health: 1,
         stamina: 1,
         regeneration: 1,
         speed: 1,
         defense: 1,
         growthGain: 1,
-        growth: 1,
+        growth: 1
     });
     
     const totalGrowthGain = character.growthGain + (character.modifiers?.levelStats?.growthGain?.amount ?? 0);
-    const totalGrowth = character.growth + (character.modifiers?.levelStats?.growth?.amount ?? 0);
     // Stats to iterate over
     const stats = ["health", "stamina", "regeneration", "speed", "defense"] as LevelStatKeys[];
 
@@ -89,24 +84,6 @@ const IncreaseStatsSection: React.FC<IncreaseStatsSectionProps> = ({
         setStatAmounts(prev => ({
             ...prev,
             [stat]: 1,
-        }));
-    };
-
-    const handleLevelStatModifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        const [ ,stat, val] = name.split(".") as [string, LevelStatKeys, string];
-        setCharacter(prevCharacter => ({
-            ...prevCharacter,
-            modifiers: {
-                ...prevCharacter.modifiers,
-                levelStats: {
-                    ...prevCharacter.modifiers?.levelStats,
-                    [stat]: {
-                        ...prevCharacter.modifiers?.levelStats?.[stat],
-                        [val]: parseInt(value)
-                    }
-                }
-            }
         }));
     };
 

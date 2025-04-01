@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { TextField, Paper, Modal, Box, Button, useTheme, useMediaQuery } from '@mui/material';
+import { TextField, Modal, Box, Button, useTheme, useMediaQuery } from '@mui/material';
 import { FaTree } from 'react-icons/fa';
 import { TbChartRadar } from 'react-icons/tb';
-import CharacterStats from './CharacterStats';
-import CharacterWords from './CharacterWords';
-import IncreaseStatsSection from './IncreaseStatsSection';
+import CharacterStats from './CharacterStats.tsx';
+import CharacterWords from './CharacterWords.tsx';
+import IncreaseStatsSection from './IncreaseStatsSection.tsx';
 import RadarChart from '../RadarChart';
 import { Character } from '../../types/Character';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
+import { createRadarChartData } from '../../services/radarChartService';
 
 interface SubPageCharacterProps {
     character: Character;
@@ -155,7 +156,12 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     borderRadius: 2,
                     boxShadow: 24
                 }}>
-                    <RadarChart character={{ ...character, ...finalStats }} />
+                    <div className="stats-container character-radar-chart">
+                        <h3>Character Stats</h3>
+                        <RadarChart 
+                            data={createRadarChartData({ ...character, ...finalStats })} 
+                        />
+                    </div>
                 </Box>
             </Modal>
         </div>

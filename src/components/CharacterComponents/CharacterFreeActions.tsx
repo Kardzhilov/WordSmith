@@ -1,18 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Box, Accordion, AccordionSummary, AccordionDetails, Button, Typography } from '@mui/material';
 import { FaExpandAlt } from 'react-icons/fa';
 import standardActions from '../../data/combat/standardActions.json';
 import { Character } from '../../types/Character';
-
-const CharacterActions = ({ character }: { character: Character }) => {
-    const [usedFreeActions, setUsedFreeActions] = useState<Set<string>>(new Set());
-
-    return (
-        <Box>
-            <CharacterFreeActions character={character} usedFreeActions={usedFreeActions} setUsedFreeActions={setUsedFreeActions} />
-        </Box>
-    );
-};
 
 interface CharacterFreeActionsProps {
     character: Character;

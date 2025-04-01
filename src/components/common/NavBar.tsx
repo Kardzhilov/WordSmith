@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, AppBar, Toolbar, Typography, Box, IconButton, MenuItem } from '@mui/material';
 import { AuthContext } from '../contexts/AuthContextProvider';

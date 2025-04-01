@@ -1,19 +1,11 @@
 import React, { useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button, useTheme, useMediaQuery } from "@mui/material";
-import { FaCog, FaArrowCircleDown, FaTree, FaHourglassHalf, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { 
-    GiUnstableOrb, 
-    GiPositionMarker,
     GiCampfire, 
-    Gi3dMeeple, 
     GiKnapsack, 
     GiScrollQuill, 
-    GiWaxTablet, 
-    GiTiedScroll, 
     GiBarbute, 
-    GiCaesar, 
-    GiCharacter,
-    GiSkills,
     GiCrossedSwords,
 } from 'react-icons/gi';
 import CharacterModifiersBase from './CharacterModifiersBase.tsx';

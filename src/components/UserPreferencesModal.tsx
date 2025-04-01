@@ -8,7 +8,6 @@ import {
   Modal, 
   Radio, 
   RadioGroup, 
-  Switch, 
   Typography
 } from '@mui/material';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
@@ -80,13 +79,6 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     setLocalPreferences({
       ...localPreferences,
       fontSize: newFontSize
-    });
-  };
-
-  const handleToggleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setLocalPreferences({
-      ...localPreferences,
-      [event.target.name]: event.target.checked
     });
   };
 

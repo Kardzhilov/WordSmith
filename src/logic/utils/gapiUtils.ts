@@ -64,16 +64,13 @@ export const createFileInFolder = async (
 ) => {
     return handleApiRequest(async () => {
         try {
-            // Create the metadata for the file
-            const fileMetadata = {
-                name: fileName + ".txt",
-                mimeType: "text/plain",
-                parents: [parentFolderId]
-            };
-
-            // Create a new file within the folder
+            // Create empty file with metadata
             const createResponse = await window.gapi.client.drive.files.create({
-                resource: fileMetadata,
+                resource: {
+                    name: fileName + ".txt",
+                    mimeType: "text/plain",
+                    parents: parentFolderId ? [parentFolderId] : [],
+                },
                 fields: "id",
             });
 
@@ -82,7 +79,7 @@ export const createFileInFolder = async (
             // console.log("File created with metadata:", createResponse);
 
             // Upload the content to the newly created file
-            const uploadResponse = await window.gapi.client.request({
+            await window.gapi.client.request({
                 path: `/upload/drive/v3/files/${fileId}`,
                 method: 'PATCH',
                 params: {
@@ -139,7 +136,7 @@ export const updateFileInFolder = async (
             }
             
             // Update the existing file metadata (e.g., title)
-            const updateMetadataResponse = await window.gapi.client.drive.files.update({
+            await window.gapi.client.drive.files.update({
                 fileId: fileId,
                 resource: {
                     name: fileName + ".txt",

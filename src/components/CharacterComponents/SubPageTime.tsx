@@ -8,7 +8,7 @@ interface SubPageTimeProps {
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
 }
 
-const SubPageTime = ({ character, setCharacter }: SubPageTimeProps) => {
+const SubPageTime = ({ character: _, setCharacter }: SubPageTimeProps) => {
     const [days, setDays] = useState<number>(1);
     const [restType, setRestType] = useState<string>(restingData.rest[0].name);
     const [medicineType, setMedicineType] = useState<string>(restingData.medicine[0].name);

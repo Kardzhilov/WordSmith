@@ -2,7 +2,6 @@ import React from 'react';
 import { Character } from '../../types/Character';
 import { TextField, Typography, Box, Tooltip, useTheme, useMediaQuery } from '@mui/material';
 import { FaInfoCircle } from 'react-icons/fa';
-import { getStoneColorEmoji } from '../../utils/colorUtils';
 import { StoneColorCircle } from '../common/StoneColorCircle';
 import './CharacterWords.css';
 

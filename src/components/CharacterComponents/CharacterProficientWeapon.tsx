@@ -8,10 +8,9 @@ import { Weapon } from '../../types/Weapon';
 interface CharacterProficientWeaponProps {
     character: Character;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
-    handleStandardAction: (actionName: string) => void;
 }
 
-const CharacterProficientWeapon = ({ character, setCharacter, handleStandardAction }: CharacterProficientWeaponProps) => {
+const CharacterProficientWeapon = ({ character, setCharacter }: CharacterProficientWeaponProps) => {
     const [modalOpen, setModalOpen] = useState<boolean>(false);
     const [selectedWeapon, setSelectedWeapon] = useState<Weapon | null>(null);
     const [searchTerm, setSearchTerm] = useState<string>('');
@@ -92,7 +91,7 @@ const CharacterProficientWeapon = ({ character, setCharacter, handleStandardActi
                             <Autocomplete
                                 options={filteredWeaponOptions}
                                 getOptionLabel={(option) => option.label}
-                                onChange={(event, newValue) => {
+                                onChange={(_, newValue) => {
                                     const weapon = basicWeapons.Melee.concat(basicWeapons.Ranged).find(w => w.name === newValue?.value);
                                     setSelectedWeapon(weapon || null);
                                 }}

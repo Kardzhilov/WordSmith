@@ -1,6 +1,6 @@
 import React from 'react';
-import { Character, LevelStatKeys, CharacterModifiers } from '../../types/Character';
-import { Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Character, LevelStatKeys } from '../../types/Character';
+import { Table, TableBody, TableCell, TableRow, TextField } from '@mui/material';
 import speciesData from '../../data/speciesStartStats.json';
 
 type CharacterModifiersProps = {

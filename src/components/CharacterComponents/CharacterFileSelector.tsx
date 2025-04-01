@@ -33,7 +33,6 @@ const isCharacterFile = (file: any) => {
 const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: boolean) => void }) => {
     const { setCharacter, setSelectedFileId, selectedFileId } = useContext(ActiveCharacterContext);
     const [files, setFiles] = useState<any>([]);
-    const [selectedFile, setSelectedFile] = useState<string>("");
     const [isLoading, setIsLoading] = useState(false);
     const nav = useNavigate();
 

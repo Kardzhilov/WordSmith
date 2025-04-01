@@ -7,7 +7,6 @@ import AbilityModal from './AbilityModal';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { calculateMaxSpecialAbilities, createEmptyAbility } from './utils/abilityUtils';
 import channelingStones from '../../../data/channelingStones.json';
-import { getStoneColorEmoji } from '../../../utils/colorUtils';
 import { StoneColorCircle } from '../../common/StoneColorCircle';
 
 interface CharacterSpecialCombatAbilitiesProps {

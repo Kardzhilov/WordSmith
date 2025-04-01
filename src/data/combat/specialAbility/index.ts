@@ -1,12 +1,51 @@
-import { AbilityCategory, AbilityOptionType, DamageOption, MovementOption, EffectOption } from '../../../types/SpecialCombatAbility';
+import { AbilityCategory, AbilityOptionType, DamageOption, MovementOption, EffectOption, AbilityOptionTypeType } from '../../../types/SpecialCombatAbility';
 import damageAbilities from './damageAbilities.json';
 import movementAbilities from './movementAbilities.json';
 import effectAbilities from './effectAbilities.json';
 
-// Export individual ability categories
-export const damage: AbilityCategory = damageAbilities as AbilityCategory;
-export const movement: AbilityCategory = movementAbilities as AbilityCategory;
-export const effect: AbilityCategory = effectAbilities as AbilityCategory;
+// Interface to match the JSON file structure
+interface RawAbilityCategory {
+  id: string;
+  name: string;
+  description: string;
+  options: Record<string, {
+    name: string;
+    description: string;
+    type: string;
+    subType: string;
+    value: string;
+    cost: number;
+    exclusive: boolean;
+  }>;
+}
+
+// Function to transform raw JSON data to expected AbilityCategory format
+const transformToAbilityCategory = (rawCategory: RawAbilityCategory): AbilityCategory => {
+  const transformedOptions: Record<string, Omit<AbilityOptionTypeType, 'id'>> = {};
+  
+  // Transform each option
+  Object.entries(rawCategory.options).forEach(([id, option]) => {
+    transformedOptions[id] = {
+      ...option,
+      damageModifier: 0, // Default value
+      toHitModifier: 0,  // Default value
+      category: rawCategory.id,
+      // Keep the rest of the properties from the original
+    } as Omit<AbilityOptionTypeType, 'id'>;
+  });
+  
+  return {
+    id: rawCategory.id,
+    name: rawCategory.name,
+    description: rawCategory.description,
+    options: transformedOptions
+  };
+};
+
+// Export individual ability categories after transformation
+export const damage: AbilityCategory = transformToAbilityCategory(damageAbilities as RawAbilityCategory);
+export const movement: AbilityCategory = transformToAbilityCategory(movementAbilities as RawAbilityCategory);
+export const effect: AbilityCategory = transformToAbilityCategory(effectAbilities as RawAbilityCategory);
 
 // Export all ability categories together
 export const allAbilityCategories: AbilityCategory[] = [
@@ -33,26 +72,18 @@ export const getOptionsByType = (type: 'damage' | 'movement' | 'effect', subType
       options = {};
   }
   
-  // Convert options object to array with IDs and proper type casting
-  const optionsArray = Object.entries(options).map(([id, option]) => {
-    // Create a complete option with id
-    const completeOption = {
-      ...option,
-      id
-    };
-    
-    // Cast to the specific type based on the 'type' property
-    if (option.type === 'damage') {
-      return completeOption as DamageOption;
-    } else if (option.type === 'movement') {
-      return completeOption as MovementOption;
-    } else {
-      return completeOption as EffectOption;
-    }
-  });
+  // Convert options object to array with IDs
+  const optionsArray = Object.entries(options).map(([id, option]) => ({
+    ...option,
+    id,
+    // Make sure the type property is properly set based on the category
+    type: type as 'damage' | 'movement' | 'effect'
+  })) as AbilityOptionType[];
   
   if (subType) {
-    return optionsArray.filter(option => option.subType === subType);
+    return optionsArray.filter(option => 
+      (option as DamageOption | MovementOption | EffectOption).subType === subType
+    );
   }
   
   return optionsArray;
