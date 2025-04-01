@@ -317,14 +317,18 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             
             if (selectedFileId && selectedFileId !== '-1') {
                 console.log("Updating existing file:", selectedFileId);
-                await updateFileInFolder(characterData, characterToSave.name || "unnamed_character", selectedFileId);
+                await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData);
                 console.log("Character saved successfully!");
             } else {
                 console.log("Creating new file");
                 setSelectedFileId('-1'); // Temporary ID
                 
                 try {
-                    const fileId = await createFileInFolder(characterData, characterToSave.name || "unnamed_character");
+                    const fileId = await createFileInFolder(
+                        "root", // Use root folder as the parent folder ID
+                        characterToSave.name || "unnamed_character",
+                        characterData
+                    );
                     console.log("New file created with ID:", fileId);
                     
                     // Only update the ID, not any actual character data
