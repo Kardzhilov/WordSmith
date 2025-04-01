@@ -77,8 +77,42 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   // Get component details
   const componentDetails = getComponentsForDisplay(ability.componentIds || []);
   
-  // Calculate hit modifier using the character level
-  const hitModifier = getHitModifier(ability.componentIds || [], characterLevel);
+  // Calculate modified stamina cost with channeling stone
+  const getModifiedCost = () => {
+    if (!hasChannelingStone) return ability.totalCost;
+    
+    // Black stone reduces cost by half
+    if (stoneModifier === 30) {
+      return Math.ceil(ability.totalCost / 2);
+    }
+    
+    // Other stones reduce cost by their modifier
+    return Math.max(1, ability.totalCost - stoneModifier);
+  };
+
+  const modifiedCost = getModifiedCost();
+
+  // For favored abilities, determine if it can be used and what range is selected
+  const isFavoredAbility = ability.isFavoredAbility === true;
+  const favoredRanges = ability.favoredRanges || [];
+  const selectedFavoredRange = ability.selectedFavoredRange;
+
+  // Calculate hit modifier using the character level and considering modified cost
+  const getAdjustedHitModifier = () => {
+    // Base calculation from original component IDs
+    const baseHitModifier = getHitModifier(ability.componentIds || [], characterLevel);
+    
+    // If the cost has been modified by a favored ability range or channeling stone,
+    // we need to adjust the hit modifier based on the new cost
+    if (modifiedCost !== ability.totalCost) {
+      // Using the formula: (Character Level - Current Cost) * 3
+      return (characterLevel - modifiedCost) * 3;
+    }
+    
+    return baseHitModifier;
+  };
+  
+  const hitModifier = getAdjustedHitModifier();
 
   // Handle favored ability checkbox change
   const handleFavoredAbilityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -142,26 +176,6 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
     
     return null;
   };
-
-  // Calculate modified stamina cost with channeling stone
-  const getModifiedCost = () => {
-    if (!hasChannelingStone) return ability.totalCost;
-    
-    // Black stone reduces cost by half
-    if (stoneModifier === 30) {
-      return Math.ceil(ability.totalCost / 2);
-    }
-    
-    // Other stones reduce cost by their modifier
-    return Math.max(1, ability.totalCost - stoneModifier);
-  };
-
-  const modifiedCost = getModifiedCost();
-
-  // For favored abilities, determine if it can be used and what range is selected
-  const isFavoredAbility = ability.isFavoredAbility === true;
-  const favoredRanges = ability.favoredRanges || [];
-  const selectedFavoredRange = ability.selectedFavoredRange;
 
   return (
     <Box 
@@ -547,8 +561,15 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               </Box>
               
               <Box>
-                <Typography variant="caption" fontWeight="bold">Success Chance:</Typography>
-                <Typography variant="body2">{Math.min(95, Math.max(5, ability.successChance + hitModifier))}%</Typography>
+                <Typography variant="caption" fontWeight="bold">Hit Modifier:</Typography>
+                <Typography 
+                  variant="body2"
+                  sx={{ 
+                    color: hitModifier > 0 ? 'success.main' : hitModifier < 0 ? 'error.main' : 'text.secondary'
+                  }}
+                >
+                  {hitModifier > 0 ? `+${hitModifier}` : hitModifier}
+                </Typography>
               </Box>
               
               {ability.primaryCategory && (
