@@ -52,6 +52,20 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         }
     }, [isCollapsed, onCollapseChange]);
 
+    // Reset collapse timer whenever user interacts with sidebar
+    const resetCollapseTimer = useCallback(() => {
+        if (isSmallMobile) {
+            if (collapseTimeoutRef.current) {
+                clearTimeout(collapseTimeoutRef.current);
+            }
+            collapseTimeoutRef.current = setTimeout(() => {
+                if (!isHovering) {
+                    setIsCollapsed(true);
+                }
+            }, 3000);
+        }
+    }, [isSmallMobile, isHovering]);
+
     // Dynamic button style based on screen size and collapse state
     const buttonStyle = (isActive: boolean) => ({
         width: isMobile ? (isSmallMobile ? '38px' : '42px') : '60px',
@@ -108,7 +122,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                 clearTimeout(collapseTimeoutRef.current);
             }
         };
-    }, [isSmallMobile, isCollapsed, isHovering]);
+    }, [isSmallMobile, isCollapsed, isHovering, resetCollapseTimer]);
 
     // Handler for sidebar content area mouse enter/leave
     const handleMouseEnter = useCallback(() => {
@@ -138,10 +152,12 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         if (buttonName !== null && buttonName !== 'mods' && buttonName !== activePage) {
             setActivePage(buttonName);
         }
+        resetCollapseTimer();
     };
 
     const handleModsClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
+        resetCollapseTimer();
     };
 
     const handleClose = () => {
@@ -159,24 +175,29 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             setTimeout(() => setSaveSuccess(null), 3000); // Reset status after 3 seconds
         }
         handleClose(); // Close the menu
+        resetCollapseTimer();
     };
 
     const handleModifyValuesClick = () => {
         setIsModalOpen(true);
         handleClose();
+        resetCollapseTimer();
     };
 
     const handleDeleteCharacterClick = () => {
         setIsDeleteModalOpen(true);
         handleClose();
+        resetCollapseTimer();
     };
 
     const handleModalClose = () => {
         setIsModalOpen(false);
+        resetCollapseTimer();
     };
 
     const handleDeleteModalClose = () => {
         setIsDeleteModalOpen(false);
+        resetCollapseTimer();
     };
 
     const handleConfirmDelete = async () => {
@@ -191,6 +212,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             setCharacterToDefault();
             setIsDeleteModalOpen(false);
             navigate('/characters'); // Navigate to the new character page
+            resetCollapseTimer();
         } catch (error) {
             console.error("Error deleting character:", error);
         }
@@ -225,7 +247,8 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                 className={`character-sidebar ${isMobile ? 'mobile-sidebar' : ''} ${isSmallMobile ? 'small-mobile-sidebar' : ''} ${isCollapsed ? 'collapsed' : ''}`}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
-                onTouchStart={isCollapsed ? handleTriggerClick : undefined}
+                onClick={resetCollapseTimer}
+                onTouchStart={isCollapsed ? handleTriggerClick : resetCollapseTimer}
                 sx={{
                     position: 'fixed',
                     top: 'calc(50% + 32px)', // Add half the navbar height to center in the remaining space
