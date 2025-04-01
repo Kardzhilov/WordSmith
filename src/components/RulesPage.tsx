@@ -40,14 +40,15 @@ const RulesPage = () => {
   }, [preferences.theme, iframeRef]);
 
   return (
-    <div style={{ height: 'calc(100vh - 64px)', bottom: 0 }}>
+    <div style={{ height: 'calc(100vh)', bottom: 0 }}>
       <iframe
         ref={setIframeRef}
         src={iframeUrl}
         style={{
           width: '100%',
-          height: '100%',
+          height: 'calc(100vh - 64px)',
           border: 'none',
+          marginTop: '64px',
         }}
         title="WordSmith Rules"
       />

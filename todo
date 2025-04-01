@@ -2,7 +2,6 @@ Todo list
 
 
 Selected to focus on
-- [ ] Button toggle state visual indicator
 
 
 Bugs
@@ -23,13 +22,9 @@ Big tasks
 - [ ] Add webtoon/anime visual aestetic as an option
 
 Polish
-- [ ] Add a loading screen
 - [ ] Intuitive ui
 - [ ] Balance the radar chart limits
 
-Rules
-- [ ] Convert latex rules to a format that makes sense for the site
-    - [ ] Markdown?
 
 Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
@@ -64,3 +59,9 @@ Update Radar Chart to use the new mui x radar chart, should be out in March 2025
 - [X] Add basic combat actions
 - [X] Implement Main/Inventory/Abilities/Notes?/settings or modifiers/ tabs
 - [X] Add a way to delete characters
+- [X] Button toggle state visual indicator
+Rules
+- [X] Convert latex rules to a format that makes sense for the site
+    - [X] Markdown?
+Polish
+- [X] Add a loading screen
