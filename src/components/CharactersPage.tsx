@@ -7,7 +7,7 @@ import SubPageNotes from './CharacterComponents/SubPageNotes.tsx';
 import SubPageCombat from './CharacterComponents/SubPageCombat.tsx';
 import SubPageTime from './CharacterComponents/SubPageTime.tsx';
 
-import { levelUp, processXpGain } from '../services/characterService';
+import { processXpGain } from '../services/characterService';
 import { forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { Character } from "../types/Character";
 import { SpeciesStatsData } from '../types/speciesType';

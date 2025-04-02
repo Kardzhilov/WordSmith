@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Typography, Button, Accordion, AccordionSummary, AccordionDetails, Alert, Tooltip, Paper, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
-import { FaExpandAlt, FaInfoCircle, FaGem, FaStar, FaPlus } from 'react-icons/fa';
+import { FaExpandAlt, FaInfoCircle, FaGem, FaStar } from 'react-icons/fa';
 import { Character } from '../../../types/Character';
 import AbilityList from './AbilityList';
 import AbilityModal from './AbilityModal';
@@ -39,7 +39,7 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   const [currentAbility, setCurrentAbility] = useState<Partial<SpecialCombatAbility> | null>(null);
   const [abilityToDelete, setAbilityToDelete] = useState<SpecialCombatAbility | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
-  const [selectedAbility, setSelectedAbility] = useState<SpecialCombatAbility | null>(null);
+  // const [selectedAbility, setSelectedAbility] = useState<SpecialCombatAbility | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorModalOpen, setErrorModalOpen] = useState<boolean>(false);
   const [favoredDialogOpen, setFavoredDialogOpen] = useState(false);

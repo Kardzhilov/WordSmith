@@ -86,47 +86,6 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   // Tab state
   const [currentTab, setCurrentTab] = useState<number>(0);
   
-  // Local state
-  const [activeTab, setActiveTab] = useState(0);
-  const [localAbility, setLocalAbility] = useState<SpecialCombatAbility>(() => {
-    if (ability) {
-      return {
-        id: ability.id || generateUniqueId(),
-        characterId: ability.characterId || '',
-        name: ability.name || '',
-        description: ability.description || '',
-        baseCost: ability.baseCost || 0,
-        totalCost: ability.totalCost || 0,
-        successChance: ability.successChance || 65,
-        primaryCategory: ability.primaryCategory,
-        isFavoredAbility: ability.isFavoredAbility || false,
-        favoredRanges: ability.favoredRanges || [],
-        selectedFavoredRange: ability.selectedFavoredRange || '',
-        optionIds: ability.optionIds || [],
-        componentIds: ability.componentIds || [],
-        selectedWords: ability.selectedWords || []
-      };
-    } else {
-      return {
-        id: generateUniqueId(),
-        characterId: '',
-        name: '',
-        description: '',
-        baseCost: 0,
-        totalCost: 0,
-        successChance: 65,
-        primaryCategory: undefined,
-        isFavoredAbility: false,
-        favoredRanges: [],
-        selectedFavoredRange: '',
-        optionIds: [],
-        componentIds: [],
-        selectedWords: []
-      };
-    }
-  });
-  const [isValid, setIsValid] = useState(false);
-  
   // Get all ability components
   const allComponents = getAllAbilityComponents();
   

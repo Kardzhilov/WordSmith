@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { TextField, Modal, Box, Button, useTheme, useMediaQuery, Checkbox, FormControlLabel, Typography, Tooltip, Paper } from '@mui/material';
-import { FaTree, FaBookOpen, FaStar } from 'react-icons/fa';
+import { TextField, Modal, Box, Button, useTheme, useMediaQuery, Checkbox, FormControlLabel, Typography, Tooltip } from '@mui/material';
+import { FaTree } from 'react-icons/fa';
 import { GiBoltSpellCast } from 'react-icons/gi';
 import { TbChartRadar } from 'react-icons/tb';
 import CharacterStats from './CharacterStats.tsx';

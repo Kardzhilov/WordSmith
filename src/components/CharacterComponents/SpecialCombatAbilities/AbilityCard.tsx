@@ -6,10 +6,6 @@ import {
   IconButton,
   Button,
   Tooltip,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
   FormControlLabel,
   Checkbox,
   Select,
@@ -22,7 +18,7 @@ import {
 import { FaEdit, FaTrash, FaInfoCircle, FaStar, FaArrowsAlt } from 'react-icons/fa';
 import { GiRollingDices } from 'react-icons/gi';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
-import { generateAbilitySummary, getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
+import { getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
 
 interface AbilityCardProps {
   ability: SpecialCombatAbility;
@@ -71,9 +67,6 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   onSetFavoredAbility,
   onUpdateFavoredRange
 }) => {
-  // Generate summary for the ability
-  const summaryText = generateAbilitySummary(ability);
-  
   // Get component details
   const componentDetails = getComponentsForDisplay(ability.componentIds || []);
   
@@ -129,7 +122,8 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
     }
   };
 
-  // Helper function to determine category classification
+  // Helper function to determine category classification - preserved for future use
+  /* 
   const getCategoryClassification = (category: 'damage' | 'effect' | 'movement'): 'primary' | 'secondary' | 'tertiary' | null => {
     const hasComponents = {
       damage: componentDetails.damage.length > 0,
@@ -176,6 +170,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
     
     return null;
   };
+  */
 
   return (
     <Box 

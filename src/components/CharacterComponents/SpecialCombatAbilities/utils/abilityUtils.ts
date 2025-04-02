@@ -549,25 +549,13 @@ export const getComponentsForDisplay = (componentIds: string[] = []) => {
 export const getRangeOptionsForCategory = (category: 'damage' | 'effect' | 'movement' | null): string[] => {
   if (!category) return [];
   
-  let options: AbilityOptions = {};
+  // Get the appropriate options based on category
+  const options = getAbilityComponents(category);
   
-  // Get the right ability data based on category
-  switch (category) {
-    case 'damage':
-      options = damageAbilities.options;
-      break;
-    case 'effect':
-      options = effectAbilities.options;
-      break;
-    case 'movement':
-      options = movementAbilities.options;
-      break;
-  }
-  
-  // Filter for range components and format them
+  // Extract just the range options
   const rangeOptions = Object.entries(options)
-    .filter(([id, component]) => component.subType === 'range')
-    .map(([id, component]) => `${component.name} (Cost: ${component.cost})`)
+    .filter(([_, component]) => component.subType === 'range')
+    .map(([_, component]) => `${component.name} (Cost: ${component.cost})`)
     .sort((a, b) => {
       // Sort by cost (extract cost number from string)
       const costA = parseInt(a.match(/Cost: (\d+)/)?.[1] || '0');
