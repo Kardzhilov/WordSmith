@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Accordion, AccordionSummary, AccordionDetails, TextField, Box, IconButton, Tooltip } from '@mui/material';
+import { Accordion, AccordionSummary, AccordionDetails, TextField, Box, IconButton, Tooltip, Alert } from '@mui/material';
 import { FaExpandAlt, FaPencilAlt, FaEye } from 'react-icons/fa';
 import ReactMarkdown from 'react-markdown';
 import { Character } from '../../types/Character';
@@ -109,6 +109,10 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
                     {renderNoteContent('other', character.notes?.other)}
                 </AccordionDetails>
             </Accordion>
+            
+            <Alert severity="info" sx={{ mt: 2, mb: 1 }}>
+                Pro tip: Write your notes in Markdown format and switch to read mode to see them rendered with formatting.
+            </Alert>
         </Box>
     );
 };
