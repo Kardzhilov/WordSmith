@@ -17,10 +17,22 @@ type CharacterStatsProps = {
         speed: number;
     };
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
+    usedNonFreeAction?: boolean;
+    setUsedNonFreeAction?: React.Dispatch<React.SetStateAction<boolean>>;
+    usedContinuedCatchBreath?: boolean;
+    setUsedContinuedCatchBreath?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 
-const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsProps) => {
+const CharacterStats = ({ 
+    character, 
+    finalStats, 
+    setCharacter, 
+    usedNonFreeAction = false, 
+    setUsedNonFreeAction,
+    usedContinuedCatchBreath = false,
+    setUsedContinuedCatchBreath
+}: CharacterStatsProps) => {
     const [healthChangeAmount, setHealthChangeAmount] = useState<number>(0);
     const [staminaChangeAmount, setStaminaChangeAmount] = useState<number>(0);
     const [catchBreathUsed, setCatchBreathUsed] = useState<boolean>(false);
@@ -115,22 +127,32 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
     };
 
     const handleCatchBreath = () => {
+        if (usedNonFreeAction || usedContinuedCatchBreath) return;
+        
         const restoreAmount = Math.max(Math.ceil(finalStats.maxStamina / 4), 3);
         setCharacter(prevCharacter => ({
             ...prevCharacter,
             currentStamina: Math.min(prevCharacter.currentStamina + restoreAmount, finalStats.maxStamina)
         }));
         setCatchBreathUsed(true);
+        
+        if (setUsedNonFreeAction) {
+            setUsedNonFreeAction(true);
+        }
     };
 
     const handleContinuedCatchBreath = () => {
-        if (catchBreathUsed) {
+        if (catchBreathUsed && !usedNonFreeAction) {
             const restoreAmount = Math.max(Math.ceil(finalStats.maxStamina / 2), 5);
             setCharacter(prevCharacter => ({
                 ...prevCharacter,
                 currentStamina: Math.min(prevCharacter.currentStamina + restoreAmount, finalStats.maxStamina)
             }));
-            setCatchBreathUsed(false); // Reset the flag after using Continued Catch Your Breath
+            setCatchBreathUsed(false);
+            
+            if (setUsedContinuedCatchBreath) {
+                setUsedContinuedCatchBreath(true);
+            }
         }
     };
 
@@ -234,13 +256,14 @@ const CharacterStats = ({ character, finalStats, setCharacter }: CharacterStatsP
                                                 onClick={handleCatchBreath}
                                                 size={isMobile ? "small" : "medium"}
                                                 sx={{ mb: isMobile ? 1 : 2 }}
+                                                disabled={usedNonFreeAction || usedContinuedCatchBreath}
                                             >
                                                 Catch breath
                                             </Button>
                                             <Button 
                                                 variant="contained" 
                                                 onClick={handleContinuedCatchBreath} 
-                                                disabled={!catchBreathUsed}
+                                                disabled={!catchBreathUsed || usedNonFreeAction}
                                                 size={isMobile ? "small" : "medium"}
                                                 sx={{ mb: isMobile ? 1 : 2 }}
                                             >

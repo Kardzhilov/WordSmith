@@ -15,13 +15,24 @@ interface CharacterBasicActionsProps {
     finalStats: {
         maxStamina: number;
     };
+    usedNonFreeAction: boolean;
+    setUsedNonFreeAction: React.Dispatch<React.SetStateAction<boolean>>;
+    usedContinuedCatchBreath: boolean;
+    setUsedContinuedCatchBreath: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const CharacterBasicActions = ({ character, actions, spentActions, setSpentActions, setTemporaryModifiers, setCharacter, finalStats }: CharacterBasicActionsProps) => {
+const CharacterBasicActions = ({ character, actions, spentActions, setSpentActions, setTemporaryModifiers, setCharacter, finalStats, usedNonFreeAction, setUsedNonFreeAction, usedContinuedCatchBreath, setUsedContinuedCatchBreath }: CharacterBasicActionsProps) => {
     const [lastAction, setLastAction] = useState<string | null>(null);
     const [moveDistance, setMoveDistance] = useState<number>(character.speed);
 
     const handleStandardAction = (actionName: string) => {
+        // Catch your breath doesn't require an action and sets all available actions to 0
+        if (actionName === "Catch your breath") {
+            handleCatchBreath();
+            return;
+        }
+
+        // If not Catch your breath, check if we have actions left
         if (spentActions < actions) {
             if (actionName === "Defend") {
                 setTemporaryModifiers({ defense: 10 });
@@ -29,16 +40,17 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                     ...prevCharacter,
                     currentStamina: Math.max(prevCharacter.currentStamina - 1, 0)
                 }));
-            } else if (actionName === "Catch your breath") {
-                handleCatchBreath();
+                setUsedNonFreeAction(true);
             } else if (actionName === "Continued catch your breath") {
                 handleContinuedCatchBreath();
             } else if (actionName === "Moving") {
                 handleMove();
+                setUsedNonFreeAction(true);
             } else {
                 handleAttack(actionName);
+                setUsedNonFreeAction(true);
             }
-            // Implement other standard action logic here
+            
             setSpentActions(prev => prev + 1);
             setLastAction(actionName);
         }
@@ -51,6 +63,8 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
             currentStamina: Math.min(prevCharacter.currentStamina + restoreAmount, finalStats.maxStamina)
         }));
         setSpentActions(actions); // Set available actions to 0 for that turn
+        setLastAction("Catch your breath");
+        setUsedNonFreeAction(true);
     };
 
     const handleContinuedCatchBreath = () => {
@@ -60,6 +74,8 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
             currentStamina: Math.min(prevCharacter.currentStamina + restoreAmount, finalStats.maxStamina)
         }));
         setSpentActions(actions); // Set available actions to 0 for that turn
+        setUsedContinuedCatchBreath(true); // Mark that continued catch breath was used
+        setLastAction("Continued catch your breath");
     };
 
     const handleMove = () => {
@@ -86,6 +102,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
             currentStamina: Math.max(prevCharacter.currentStamina - 3, 0)
         }));
         setSpentActions(prev => prev + 1);
+        setUsedNonFreeAction(true);
     };
 
     const increaseMoveDistance = () => {
@@ -136,7 +153,17 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                                 </IconButton>
                                             </Box>
                                         )}
-                                        <Button variant="contained" onClick={() => handleStandardAction(action.name)} disabled={spentActions >= actions || (action.name === "Continued catch your breath" && lastAction !== "Catch your breath")}>
+                                        <Button
+                                            variant="contained"
+                                            onClick={() => handleStandardAction(action.name)}
+                                            disabled={
+                                                action.name === "Catch your breath"
+                                                    ? usedNonFreeAction || usedContinuedCatchBreath // Catch breath - disabled if used non-free action or already used continued catch breath
+                                                    : action.name === "Continued catch your breath"
+                                                        ? (lastAction !== "Catch your breath" || spentActions >= actions) // Continued catch breath - disabled if not after catch breath or no actions left
+                                                        : (character.currentStamina <= 0 || spentActions >= actions) // All other actions - disabled if no stamina or no actions left
+                                            }
+                                        >
                                             Perform {action.name} {action.name === "Moving" ? `(${Math.ceil(moveDistance / character.speed) * 2} stamina)` : action.name === "Defend" ? `(${standardActions.standardStaminaActions.find(a => a.name === "Defend")?.cost} stamina)` : ""}
                                         </Button>
                                     </AccordionDetails>
@@ -166,7 +193,11 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                             <br />
                                             Damage: {action.damage}
                                         </Typography>
-                                        <Button variant="contained" onClick={() => handleStandardAction(action.name)} disabled={spentActions >= actions}>
+                                        <Button 
+                                            variant="contained" 
+                                            onClick={() => handleStandardAction(action.name)} 
+                                            disabled={character.currentStamina <= 0 || spentActions >= actions}
+                                        >
                                             {action.name} ({action.cost} stamina)
                                         </Button>
                                     </AccordionDetails>
@@ -191,7 +222,11 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                             <br />
                                             Damage: {weapon.damage}
                                         </Typography>
-                                        <Button variant="contained" onClick={() => handleProficientWeaponAttack(weapon.name)} disabled={spentActions >= actions}>
+                                        <Button 
+                                            variant="contained" 
+                                            onClick={() => handleProficientWeaponAttack(weapon.name)} 
+                                            disabled={character.currentStamina <= 0 || spentActions >= actions}
+                                        >
                                             Attack ({3} stamina)
                                         </Button>
                                     </AccordionDetails>

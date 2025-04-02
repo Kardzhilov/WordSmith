@@ -20,6 +20,8 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     const [actions, setActions] = useState<number>(0);
     const [spentActions, setSpentActions] = useState<number>(0);
     const [usedFreeActions, setUsedFreeActions] = useState<Set<string>>(new Set());
+    const [usedNonFreeAction, setUsedNonFreeAction] = useState<boolean>(false);
+    const [usedContinuedCatchBreath, setUsedContinuedCatchBreath] = useState<boolean>(false);
 
     // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
@@ -63,6 +65,8 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
         setTemporaryModifiers({});
         setSpentActions(0);
         setUsedFreeActions(new Set());
+        setUsedNonFreeAction(false);
+        setUsedContinuedCatchBreath(false);
 
         // Update character based on end of turn effects
         // e.g., regeneration
@@ -98,7 +102,15 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                 <Button variant="contained" onClick={handleEndTurn} sx={{ position: 'absolute', right: 0 }}>End Turn</Button>
             </Box>
             </Paper>
-            <CharacterStats character={character} finalStats={modifiedFinalStats} setCharacter={setCharacter} />
+            <CharacterStats 
+                character={character} 
+                finalStats={modifiedFinalStats} 
+                setCharacter={setCharacter} 
+                usedNonFreeAction={usedNonFreeAction} 
+                setUsedNonFreeAction={setUsedNonFreeAction}
+                usedContinuedCatchBreath={usedContinuedCatchBreath}
+                setUsedContinuedCatchBreath={setUsedContinuedCatchBreath}
+            />
             {character.currentHealth > 0 ? (
                 <>
                     <CharacterFreeActions
@@ -113,7 +125,11 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                         setSpentActions={setSpentActions}
                         setTemporaryModifiers={setTemporaryModifiers}
                         setCharacter={setCharacter}
-                        finalStats={finalStats} // Pass finalStats here
+                        finalStats={finalStats}
+                        usedNonFreeAction={usedNonFreeAction}
+                        setUsedNonFreeAction={setUsedNonFreeAction}
+                        usedContinuedCatchBreath={usedContinuedCatchBreath}
+                        setUsedContinuedCatchBreath={setUsedContinuedCatchBreath}
                     />
                     <CharacterSpecialCombatAbilities
                         character={character}
