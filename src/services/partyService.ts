@@ -392,6 +392,32 @@ export const updatePartyNotes = async (
   }
 };
 
+// Update party details
+export const updateParty = async (
+  partyFolderId: string,
+  updates: { name?: string; description?: string }
+): Promise<Party> => {
+  try {
+    const party = await getPartyData(partyFolderId);
+    
+    if (updates.name) {
+      party.name = updates.name;
+    }
+    
+    if (updates.description !== undefined) {
+      party.description = updates.description;
+    }
+    
+    party.updatedAt = new Date().toISOString();
+    
+    await savePartyData(partyFolderId, party);
+    return party;
+  } catch (error) {
+    console.error('Error updating party details:', error);
+    throw error;
+  }
+};
+
 // Delete a party
 export const deleteParty = async (partyFolderId: string): Promise<boolean> => {
   try {

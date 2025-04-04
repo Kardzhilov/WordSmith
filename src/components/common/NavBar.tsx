@@ -82,16 +82,6 @@ const NavBar = () => {
         >
           Characters
         </Button>
-        {isSignedIn && (
-          <Button 
-            component={Link} 
-            to="/party" 
-            className={`${styles.navButton} ${location.pathname === '/party' ? styles.active : ''}`}
-            disableRipple
-          >
-            Party
-          </Button>
-        )}
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: '8px' }}>
           <IconButton 
             edge="end" 

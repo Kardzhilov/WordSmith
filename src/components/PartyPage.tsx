@@ -11,6 +11,7 @@ import PartyLoot from './PartyComponents/PartyLoot';
 import PartyNotes from './PartyComponents/PartyNotes';
 import CreatePartyForm from './PartyComponents/CreatePartyForm';
 import JoinPartyForm from './PartyComponents/JoinPartyForm';
+import MorePartyOptions from './PartyComponents/MorePartyOptions';
 import { handleSignoutClick } from '../logic/utils/gapiUtils';
 
 // Interface for tab panel props
@@ -50,7 +51,8 @@ const PartyPage: React.FC = () => {
     createNewParty, 
     joinExistingParty, 
     leaveCurrentParty,
-    deleteParty 
+    deleteParty,
+    setIsPartyPageActive
   } = useParty();
   
   const { isSignedIn, setIsSignedIn, refreshUserEmail, userEmail } = useContext(AuthContext);
@@ -59,27 +61,20 @@ const PartyPage: React.FC = () => {
   // Check if the current user is the party creator
   const isPartyCreator = party && userEmail ? party.createdBy === userEmail : false;
   
+  // Set the party page active status for polling
+  useEffect(() => {
+    setIsPartyPageActive(true);
+    
+    return () => {
+      setIsPartyPageActive(false);
+    };
+  }, [setIsPartyPageActive]);
+  
   // Handle tab change
   const handleTabChange = (event: React.ChangeEvent<{}>, newValue: number) => {
     setTabValue(newValue);
   };
   
-  // Handle leave party button click
-  const handleLeaveParty = async () => {
-    if (window.confirm('Are you sure you want to leave this party? You can rejoin later with the party ID.')) {
-      await leaveCurrentParty();
-    }
-  };
-
-  // Handle delete party button click
-  const handleDeleteParty = async () => {
-    if (window.confirm('Are you sure you want to DELETE this party? This action cannot be undone!')) {
-      if (window.confirm('This will permanently delete the party for ALL members. Are you absolutely sure?')) {
-        await deleteParty();
-      }
-    }
-  };
-
   // Handle auth refresh
   const handleAuthRefresh = async () => {
     try {
@@ -194,26 +189,6 @@ const PartyPage: React.FC = () => {
                 </Typography>
               )}
             </Box>
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              {isPartyCreator && (
-                <Button 
-                  variant="outlined" 
-                  color="error" 
-                  onClick={handleDeleteParty}
-                  className="delete-party-button"
-                >
-                  Delete Party
-                </Button>
-              )}
-              <Button 
-                variant="outlined" 
-                color="secondary" 
-                onClick={handleLeaveParty}
-                className="leave-party-button"
-              >
-                Leave Party
-              </Button>
-            </Box>
           </Box>
           
           {error && (
@@ -231,27 +206,32 @@ const PartyPage: React.FC = () => {
                 variant="scrollable"
                 scrollButtons="auto"
               >
-                <Tab label="Members" />
                 <Tab label="Quests" />
                 <Tab label="Loot" />
                 <Tab label="Notes" />
+                <Tab label="More" />
               </Tabs>
             </Box>
             
             <TabPanel value={tabValue} index={0}>
-              <PartyMembers party={party} />
-            </TabPanel>
-            
-            <TabPanel value={tabValue} index={1}>
               <PartyQuests />
             </TabPanel>
             
-            <TabPanel value={tabValue} index={2}>
+            <TabPanel value={tabValue} index={1}>
               <PartyLoot />
             </TabPanel>
             
-            <TabPanel value={tabValue} index={3}>
+            <TabPanel value={tabValue} index={2}>
               <PartyNotes />
+            </TabPanel>
+            
+            <TabPanel value={tabValue} index={3}>
+              <MorePartyOptions 
+                party={party}
+                isPartyCreator={isPartyCreator}
+                onLeaveParty={leaveCurrentParty}
+                onDeleteParty={deleteParty}
+              />
             </TabPanel>
           </Box>
         </>

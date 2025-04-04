@@ -115,7 +115,7 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
       <Divider sx={{ my: 2 }} />
 
       <Typography variant="h6" gutterBottom>
-        Party Members ({party.members?.length || 0})
+        Members ({party.members?.length || 0})
       </Typography>
 
       {!party.members || party.members.length === 0 ? (

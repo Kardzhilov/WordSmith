@@ -20,6 +20,8 @@ interface PartyContextType {
   updatePartyNotes: (notes: string) => Promise<void>;
   refreshParty: () => Promise<Party | undefined>;
   partySaveInProgress: boolean;
+  setIsPartyPageActive: (isActive: boolean) => void;
+  updateParty: (updates: { name?: string; description?: string }) => Promise<void>;
 }
 
 // Create the context with a default value
@@ -32,6 +34,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [error, setError] = useState<string | null>(null);
   const [partySaveInProgress, setPartySaveInProgress] = useState<boolean>(false);
   const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
+  const [isPartyPageActive, setIsPartyPageActive] = useState<boolean>(false);
   
   const { character, setCharacter, saveCharacter } = useContext(ActiveCharacterContext);
   const { isSignedIn, userEmail, getCurrentUserEmail, refreshUserEmail } = useContext(AuthContext);
@@ -53,11 +56,14 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // Clear any existing interval
     if (pollInterval) {
       clearInterval(pollInterval);
+      setPollInterval(null);
     }
     
-    if (!party || !isSignedIn) {
+    if (!party || !isSignedIn || !isPartyPageActive) {
       return;
     }
+    
+    console.log('Starting party polling as party page is active');
     
     // Keep track of consecutive errors
     let errorCount = 0;
@@ -83,8 +89,9 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     
     return () => {
       clearInterval(interval);
+      setPollInterval(null);
     };
-  }, [party?.id, isSignedIn]);
+  }, [party?.id, isSignedIn, isPartyPageActive]);
   
   // Load party data by ID
   const loadParty = async (partyId: string) => {
@@ -522,6 +529,26 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
   
+  // Update party
+  const updateParty = async (updates: { name?: string; description?: string }) => {
+    if (!party) {
+      return;
+    }
+    
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      
+      const updatedParty = await partyService.updateParty(party.id, updates);
+      setParty(updatedParty);
+    } catch (err) {
+      console.error('Error updating party:', err);
+      setError('Failed to update party. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
   return (
     <PartyContext.Provider
       value={{
@@ -538,6 +565,8 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         updatePartyNotes,
         refreshParty,
         partySaveInProgress,
+        setIsPartyPageActive,
+        updateParty,
       }}
     >
       {children}
