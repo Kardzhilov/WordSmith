@@ -5,10 +5,10 @@ import { useContext } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
 import { ActiveCharacterContext } from './contexts/ActiveCharacter';
 import './PartyPage.css';
-import PartyMembers from './PartyComponents/PartyMembers';
 import PartyQuests from './PartyComponents/PartyQuests';
 import PartyLoot from './PartyComponents/PartyLoot';
 import PartyNotes from './PartyComponents/PartyNotes';
+import PartyMembers from './PartyComponents/PartyMembers';
 import CreatePartyForm from './PartyComponents/CreatePartyForm';
 import JoinPartyForm from './PartyComponents/JoinPartyForm';
 import MorePartyOptions from './PartyComponents/MorePartyOptions';
@@ -31,10 +31,14 @@ function TabPanel(props: TabPanelProps) {
       hidden={value !== index}
       id={`party-tabpanel-${index}`}
       aria-labelledby={`party-tab-${index}`}
-      {...other}
       className="party-tabpanel"
+      {...other}
     >
-      {value === index && <Box p={3}>{children}</Box>}
+      {value === index && (
+        <Box p={2} sx={{ overflow: 'auto' }}>
+          {children}
+        </Box>
+      )}
     </div>
   );
 }
@@ -101,70 +105,97 @@ const PartyPage: React.FC = () => {
     }
   };
   
-  // If party exists, show party interface
   return (
-    <Box className="party-page" sx={{ padding: '16px' }}>
+    <Box 
+      className="subpage-content party-page"
+      sx={{ 
+        maxWidth: '1200px',
+        margin: '0 auto',
+        padding: { xs: '8px', sm: '16px', md: '20px' },
+        boxSizing: 'border-box',
+        width: '100%'
+      }}
+    >
       {!isSignedIn ? (
-        <Typography variant="h5" sx={{ textAlign: 'center', mt: 4 }}>
-          Please sign in to access party features.
-        </Typography>
+        <Box sx={{ textAlign: 'center', my: 4 }}>
+          <Typography variant="h5">
+            Please sign in to access party features.
+          </Typography>
+        </Box>
       ) : !character || !character.id ? (
-        <Typography variant="h5" sx={{ textAlign: 'center', mt: 4 }}>
-          Please select a character to access party features.
-        </Typography>
+        <Box sx={{ textAlign: 'center', my: 4 }}>
+          <Typography variant="h5">
+            Please select a character to access party features.
+          </Typography>
+        </Box>
       ) : isLoadingParty ? (
-        <Box className="party-page loading" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', my: 4 }}>
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            my: 4,
+            minHeight: '300px'
+          }}
+        >
           <CircularProgress />
           <Typography variant="body1" sx={{ mt: 2 }}>
             Loading party data...
           </Typography>
         </Box>
       ) : !party ? (
-        <Box className="party-page no-party">
-          <Typography variant="h4" sx={{ mb: 3 }}>Party System</Typography>
+        <Box sx={{ width: '100%', maxWidth: '800px', mx: 'auto' }}>
+          <Typography variant="h5" sx={{ mb: 3, textAlign: 'center' }}>Party System</Typography>
           
           {error && (
-            <Paper elevation={0} className="party-error">
-              <Typography color="error">{error}</Typography>
-            </Paper>
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
           )}
 
           {error && error.includes('Unable to get user email') && (
-            <Box sx={{ mb: 3 }}>
-              <Alert 
-                severity="warning" 
-                action={
-                  <Box sx={{ display: 'flex', gap: 1 }}>
-                    <Button color="inherit" size="small" onClick={handleAuthRefresh}>
-                      Refresh Auth
-                    </Button>
-                    <Button color="inherit" size="small" onClick={handleSignOutAndSignIn}>
-                      Sign Out & In
-                    </Button>
-                  </Box>
-                }
-              >
-                Authentication issue detected. Try refreshing your authentication or sign out and back in.
-                {userEmail ? ` Current email: ${userEmail}` : ' No email detected.'}
-                {authRefreshStatus === 'refreshing' && ' Refreshing authentication...'}
-                {authRefreshStatus === 'success' && ' Authentication refreshed successfully!'}
-                {authRefreshStatus === 'failed' && ' Failed to refresh authentication.'}
-              </Alert>
-            </Box>
+            <Alert 
+              severity="warning" 
+              action={
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Button color="inherit" size="small" onClick={handleAuthRefresh}>
+                    Refresh Auth
+                  </Button>
+                  <Button color="inherit" size="small" onClick={handleSignOutAndSignIn}>
+                    Sign Out & In
+                  </Button>
+                </Box>
+              }
+              sx={{ mb: 3 }}
+            >
+              Authentication issue detected. Try refreshing your authentication or sign out and back in.
+              {userEmail ? ` Current email: ${userEmail}` : ' No email detected.'}
+              {authRefreshStatus === 'refreshing' && ' Refreshing authentication...'}
+              {authRefreshStatus === 'success' && ' Authentication refreshed successfully!'}
+              {authRefreshStatus === 'failed' && ' Failed to refresh authentication.'}
+            </Alert>
           )}
           
-          <Box className="party-action-buttons">
+          <Box 
+            sx={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              gap: 2, 
+              mb: 3 
+            }}
+          >
             <Button 
               variant={!showJoinParty ? "contained" : "outlined"} 
               onClick={() => setShowJoinParty(false)}
-              className="party-button"
+              sx={{ minWidth: '120px' }}
             >
               Create Party
             </Button>
             <Button 
               variant={showJoinParty ? "contained" : "outlined"} 
               onClick={() => setShowJoinParty(true)}
-              className="party-button"
+              sx={{ minWidth: '120px' }}
             >
               Join Party
             </Button>
@@ -172,44 +203,84 @@ const PartyPage: React.FC = () => {
           
           <Divider sx={{ my: 3 }} />
           
-          {showJoinParty ? (
-            <JoinPartyForm onJoinParty={joinExistingParty} />
-          ) : (
-            <CreatePartyForm onCreateParty={createNewParty} />
-          )}
+          <Box sx={{ maxWidth: '600px', mx: 'auto' }}>
+            {showJoinParty ? (
+              <JoinPartyForm onJoinParty={joinExistingParty} />
+            ) : (
+              <CreatePartyForm onCreateParty={createNewParty} />
+            )}
+          </Box>
         </Box>
       ) : (
-        <>
-          <Box className="party-header">
+        <Box sx={{ width: '100%' }}>
+          <Paper 
+            elevation={0}
+            sx={{ 
+              p: { xs: 1.5, sm: 3 }, 
+              mb: { xs: 2, sm: 3 }, 
+              borderRadius: 1,
+              backgroundColor: 'background.paper'
+            }}
+          >
             <Box>
-              <Typography variant="h4" component="h1" gutterBottom className="party-name">
+              <Typography 
+                variant="h5" 
+                component="h1" 
+                sx={{ 
+                  fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: { xs: 0.5, sm: 1 }
+                }}
+              >
                 {party.name}
                 {party.rank && (
                   <Typography 
                     component="span" 
-                    variant="h6" 
+                    variant="subtitle1" 
                     color="primary" 
-                    sx={{ ml: 2, verticalAlign: 'middle' }}
+                    sx={{ 
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      bgcolor: 'primary.light',
+                      color: 'primary.contrastText',
+                      px: 1,
+                      py: 0.5,
+                      borderRadius: 1,
+                      ml: 1,
+                      fontSize: { xs: '0.75rem', sm: '0.875rem' }
+                    }}
                   >
                     Rank {party.rank}
                   </Typography>
                 )}
               </Typography>
               {party.description && (
-                <Typography variant="body1" color="textSecondary">
+                <Typography 
+                  variant="body2" 
+                  color="text.secondary"
+                  sx={{ mt: 1, maxWidth: '600px', fontSize: { xs: '0.875rem', sm: '1rem' } }}
+                >
                   {party.description}
                 </Typography>
               )}
             </Box>
-          </Box>
+          </Paper>
           
           {error && (
-            <Paper elevation={0} className="party-error">
-              <Typography color="error">{error}</Typography>
-            </Paper>
+            <Alert severity="error" sx={{ mb: 3 }}>
+              {error}
+            </Alert>
           )}
           
-          <Box className="party-content">
+          <Paper 
+            elevation={1} 
+            sx={{ 
+              borderRadius: 1,
+              overflow: 'hidden'
+            }}
+          >
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tabs 
                 value={tabValue} 
@@ -217,6 +288,15 @@ const PartyPage: React.FC = () => {
                 aria-label="party tabs"
                 variant="scrollable"
                 scrollButtons="auto"
+                sx={{
+                  backgroundColor: 'background.default',
+                  '& .MuiTab-root': {
+                    minWidth: { xs: '80px', sm: '100px' },
+                    py: { xs: 1, sm: 1.5 },
+                    px: { xs: 1, sm: 2 },
+                    fontSize: { xs: '0.875rem', sm: '1rem' }
+                  }
+                }}
               >
                 <Tab label="Quests" />
                 <Tab label="Loot" />
@@ -245,8 +325,8 @@ const PartyPage: React.FC = () => {
                 onDeleteParty={deleteParty}
               />
             </TabPanel>
-          </Box>
-        </>
+          </Paper>
+        </Box>
       )}
     </Box>
   );

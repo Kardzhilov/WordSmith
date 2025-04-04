@@ -1,7 +1,7 @@
 .party-page {
-  padding: 20px;
-  height: 100%;
+  width: 100%;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .party-page.loading {
@@ -40,7 +40,6 @@
 }
 
 .party-tabpanel {
-  height: calc(100% - 48px);
   overflow-y: auto;
 }
 
@@ -105,13 +104,25 @@
   margin-top: 16px;
 }
 
+/* Responsive styling */
 @media (max-width: 600px) {
-  .party-header {
+  .quest-header, .loot-header {
     flex-direction: column;
-    gap: 16px;
+    align-items: flex-start;
+    gap: 8px;
   }
   
-  .leave-party-button {
-    align-self: flex-start;
+  .party-id-display {
+    flex-direction: column;
+    gap: 8px;
   }
+}
+
+/* Dark mode support */
+:global([data-theme="dark"]) .party-id-display {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+:global([data-theme="dark"]) .party-member-item {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 } 

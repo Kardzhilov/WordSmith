@@ -109,19 +109,44 @@ const PartyLoot: React.FC = () => {
   
   return (
     <Box>
+
       {/* Credits Section */}
-      <Paper elevation={1} sx={{ p: 2, mb: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="h6">
+      <Paper 
+        elevation={1} 
+        sx={{ 
+          p: { xs: 1.5, sm: 2 }, 
+          mb: { xs: 2, sm: 4 },
+          borderRadius: '4px'
+        }}
+      >
+        <Box sx={{ 
+          display: 'flex', 
+          flexDirection: { xs: 'column', sm: 'row' },
+          justifyContent: 'space-between', 
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          gap: { xs: 1, sm: 0 }
+        }}>
+          <Typography 
+            variant="h6"
+            sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}
+          >
             Party Credits: {party.credits || 0}
           </Typography>
-          <Box>
+          <Box sx={{ 
+            display: 'flex',
+            gap: 1,
+            alignSelf: { xs: 'flex-start', sm: 'center' }
+          }}>
             <Button
               variant="outlined"
               color="primary"
               startIcon={<AddIcon />}
               onClick={handleOpenIncreaseCredits}
-              sx={{ mr: 1 }}
+              sx={{ 
+                fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                py: 0.5
+              }}
+              size="small"
               disabled={partySaveInProgress}
             >
               Add
@@ -131,6 +156,11 @@ const PartyLoot: React.FC = () => {
               color="secondary"
               startIcon={<RemoveIcon />}
               onClick={handleOpenDecreaseCredits}
+              sx={{ 
+                fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                py: 0.5
+              }}
+              size="small"
               disabled={partySaveInProgress || !party.credits}
             >
               Spend
@@ -139,8 +169,15 @@ const PartyLoot: React.FC = () => {
         </Box>
       </Paper>
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h6">
+      <Box sx={{ 
+        display: 'flex', 
+        flexDirection: { xs: 'column', sm: 'row' },
+        justifyContent: 'space-between', 
+        alignItems: { xs: 'flex-start', sm: 'center' }, 
+        mb: { xs: 1.5, sm: 2 },
+        gap: { xs: 1, sm: 0 }
+      }}>
+        <Typography variant="h6" sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
           Party Loot ({party.loot?.length || 0})
         </Typography>
         
@@ -153,6 +190,12 @@ const PartyLoot: React.FC = () => {
             }
           }}
           disabled={partySaveInProgress}
+          size="small"
+          sx={{ 
+            alignSelf: { xs: 'flex-start', sm: 'auto' },
+            py: { xs: 0.5, sm: 0.75 },
+            fontSize: { xs: '0.8125rem', sm: '0.875rem' }
+          }}
         >
           {showAddForm ? 'Cancel' : 'Add Loot'}
         </Button>
@@ -214,35 +257,57 @@ const PartyLoot: React.FC = () => {
       )}
       
       {!party.loot || party.loot.length === 0 ? (
-        <Typography variant="body2" color="textSecondary">
+        <Typography variant="body2" color="textSecondary" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
           No loot has been added yet. Click "Add Loot" to add items your party has acquired.
         </Typography>
       ) : (
-        <Grid container spacing={2}>
+        <Grid container spacing={{ xs: 1, sm: 2 }}>
           {party.loot.map((item) => (
             <Grid item xs={12} sm={6} md={4} key={item.id}>
-              <Card className="loot-list-item">
-                <CardContent>
-                  <Box className="loot-header">
-                    <Typography variant="h6">{item.name}</Typography>
-                    <Typography variant="subtitle1" color="textSecondary">
+              <Card className="loot-list-item" sx={{ borderRadius: '4px' }}>
+                <CardContent sx={{ p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
+                  <Box className="loot-header" sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography 
+                      variant="h6" 
+                      sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, fontWeight: 'medium' }}
+                    >
+                      {item.name}
+                    </Typography>
+                    <Typography 
+                      variant="subtitle1" 
+                      color="textSecondary"
+                      sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
+                    >
                       Qty: {item.quantity}
                     </Typography>
                   </Box>
                   
                   {item.description && (
-                    <Typography variant="body2" sx={{ mt: 1 }}>
+                    <Typography 
+                      variant="body2" 
+                      sx={{ 
+                        mt: 1,
+                        fontSize: { xs: '0.8125rem', sm: '0.875rem' }
+                      }}
+                    >
                       {item.description}
                     </Typography>
                   )}
                   
                   {item.holder && (
-                    <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
+                    <Typography 
+                      variant="body2" 
+                      color="textSecondary" 
+                      sx={{ 
+                        mt: 1,
+                        fontSize: { xs: '0.75rem', sm: '0.8125rem' }
+                      }}
+                    >
                       Held by: {item.holder}
                     </Typography>
                   )}
                 </CardContent>
-                <CardActions sx={{ justifyContent: 'flex-end' }}>
+                <CardActions sx={{ justifyContent: 'flex-end', p: 1 }}>
                   <IconButton size="small" aria-label="delete" disabled={partySaveInProgress}>
                     <DeleteIcon fontSize="small" />
                   </IconButton>
@@ -254,11 +319,16 @@ const PartyLoot: React.FC = () => {
       )}
       
       {/* Credits Dialog */}
-      <Dialog open={openCreditsDialog} onClose={handleCloseCreditsDialog}>
-        <DialogTitle>
+      <Dialog 
+        open={openCreditsDialog} 
+        onClose={handleCloseCreditsDialog}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' }, py: { xs: 1.5, sm: 2 } }}>
           {isIncreasing ? 'Add Credits' : 'Spend Credits'}
         </DialogTitle>
-        <DialogContent>
+        <DialogContent sx={{ pt: { xs: 1, sm: 2 }, px: { xs: 2, sm: 3 } }}>
           <TextField
             autoFocus
             margin="dense"
@@ -268,16 +338,32 @@ const PartyLoot: React.FC = () => {
             inputProps={{ min: 0 }}
             value={creditsAmount}
             onChange={(e) => setCreditsAmount(Math.max(0, parseInt(e.target.value) || 0))}
+            size="small"
+            InputLabelProps={{ 
+              sx: { fontSize: '0.875rem' } 
+            }}
+            InputProps={{ 
+              sx: { fontSize: '0.9375rem' } 
+            }}
           />
           {!isIncreasing && party.credits < creditsAmount && (
-            <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+            <Typography 
+              color="error" 
+              variant="body2" 
+              sx={{ mt: 1, fontSize: '0.8125rem' }}
+            >
               Warning: This will reduce credits to 0 (not enough credits to spend).
             </Typography>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseCreditsDialog}>Cancel</Button>
-          <Button onClick={handleSubmitCreditsChange} variant="contained" color="primary">
+        <DialogActions sx={{ px: 2, py: 1.5 }}>
+          <Button onClick={handleCloseCreditsDialog} size="small">Cancel</Button>
+          <Button 
+            onClick={handleSubmitCreditsChange} 
+            variant="contained" 
+            color="primary"
+            size="small"
+          >
             {isIncreasing ? 'Add' : 'Spend'}
           </Button>
         </DialogActions>

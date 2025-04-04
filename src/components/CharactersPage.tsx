@@ -438,7 +438,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 </Snackbar>
                 
                 {/* Test button for token expiration - only in development mode */}
-                {process.env.NODE_ENV === 'development' && (
+                {/* {process.env.NODE_ENV === 'development' && (
                     <Box 
                         sx={{
                             position: 'fixed',
@@ -470,7 +470,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                             Test Token Expiration
                         </Button>
                     </Box>
-                )}
+                )} */}
             </div>
         </div>
     );
