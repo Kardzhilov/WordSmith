@@ -1,28 +1,24 @@
 Todo list
 
 
-Selected to focus on
 
-
-Bugs
 
 Task list
 - [ ] Add list of abilities to the character page, make it inherit species abilities plus any other abilities
 - [ ] Add Guild card?
-- [ ] Implement profile and settings pages?
+- [ ] Add armour items / maybe general gear types of items?
 
 Big tasks
 - [ ] Import charcter portrait
 - [ ] Add ability to colaborate on files
 - [ ] DM screen where you can see all the characters
-- [ ] Add party system? Where you can track party inventory?
 - [ ] Add webtoon/anime visual aestetic as an option
 
 Polish
 - [ ] Balance the radar chart limits
+    Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
 
-Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
 <## Tasks that make development more annoying potentially ##>
     Smaller Tasks
@@ -65,3 +61,7 @@ Rules
 Polish
 - [X] Add a loading screen
 - [X] Intuitive ui
+- [X] Add party system? Where you can track party inventory?
+    - Remove Party from Navbar
+    - Handle host deleting party, as in what happens to client
+- [X] Implement profile and settings pages?

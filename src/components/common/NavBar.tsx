@@ -13,7 +13,7 @@ const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [openLoadModal, setOpenLoadModal] = useState(false); 
   const [openPreferencesModal, setOpenPreferencesModal] = useState(false);
-  const { setCharacterToDefault } = useContext(ActiveCharacterContext);
+  const { setCharacterToDefault, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
   const location = useLocation();
   const nav = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -21,6 +21,7 @@ const NavBar = () => {
 
   const handleNewCharacter = () => {
     console.log("Creating new character - resetting to default");
+    setIsCreatingNewCharacter(true);
     setCharacterToDefault();
     nav('/characters');
   }

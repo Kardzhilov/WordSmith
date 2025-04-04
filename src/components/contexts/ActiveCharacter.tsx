@@ -61,6 +61,7 @@ export const ActiveCharacterContext = createContext<{
     selectedFileId: string;
     setSelectedFileId: React.Dispatch<React.SetStateAction<string>>;
     setCharacterToDefault: () => void;
+    finishCreatingCharacter: () => void;
     isLoading: boolean;
     isCreatingNewCharacter: boolean;
     setIsCreatingNewCharacter: React.Dispatch<React.SetStateAction<boolean>>;
@@ -72,6 +73,7 @@ export const ActiveCharacterContext = createContext<{
     selectedFileId: '',
     setSelectedFileId: () => {},
     setCharacterToDefault: () => {},
+    finishCreatingCharacter: () => {},
     isLoading: false,
     isCreatingNewCharacter: false,
     setIsCreatingNewCharacter: () => {},
@@ -97,15 +99,29 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const isCreatingFileRef = useRef<boolean>(false);
     // Add a new ref to store the WordSmith folder ID
     const wordsmithFolderIdRef = useRef<string | null>(null);
+    // Add a flag to skip auto-loading after character creation
+    const skipNextAutoLoadRef = useRef<boolean>(false);
 
     // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
+        console.log("Setting character to default and enabling creation mode");
+        // Set flag to prevent auto-loading FIRST (before setting the character)
+        setIsCreatingNewCharacter(true);
+        
         // Create a fresh copy of defaultCharacter to avoid reference issues
         const freshDefaultCharacter = JSON.parse(JSON.stringify(defaultCharacter));
+        
+        // Reset character to defaults
         setCharacter(freshDefaultCharacter);
         setSelectedFileId('');
-        // Set flag to prevent auto-loading
-        setIsCreatingNewCharacter(true);
+    };
+    
+    // Custom function to safely turn off creation mode without triggering auto-load
+    const finishCreatingCharacter = () => {
+        console.log("🎉 SUCCESSFULLY CREATED CHARACTER:", character.name, "the", character.species);
+        console.log("Finishing character creation - preventing auto-load");
+        skipNextAutoLoadRef.current = true; // Set flag to skip next auto-load
+        setIsCreatingNewCharacter(false);
     };
     
     // Used for login reset, doesn't prevent auto-loading
@@ -125,6 +141,28 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         }
         
         try {
+            // Log original data for debugging
+            console.log("Setting character data:", typeof newCharacterData === 'function' ? 'Function update' : JSON.stringify(newCharacterData));
+            
+            // If it's a function update, apply it directly to current state
+            if (typeof newCharacterData === 'function') {
+                console.log("Function update detected");
+                setCharacter(prevChar => {
+                    const updatedChar = newCharacterData(prevChar);
+                    console.log("Character after function update:", updatedChar);
+                    return updatedChar;
+                });
+                return;
+            }
+            
+            // For direct updates during character creation, just set the object directly
+            if (isCreatingNewCharacter) {
+                console.log("Direct update during character creation - setting directly");
+                setCharacter(newCharacterData); // Use the object directly without merging
+                return;
+            }
+            
+            // For normal/full updates, parse the object more carefully
             // For full object updates, ensure safety by making a deep copy
             // When loading a character completely, don't merge with defaultCharacter
             // as this could preserve old state - just use the loaded data with defaults as fallback
@@ -133,7 +171,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             const safeCharacter = JSON.parse(JSON.stringify(
                 isFullCharacterLoad 
                     ? { ...defaultCharacter, ...newCharacterData } 
-                    : { ...defaultCharacter, ...newCharacterData }
+                    : { ...defaultCharacter, ...character, ...newCharacterData }
             ));
             
             // Log the operation type
@@ -186,6 +224,9 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 console.log(`Character has active party: ${safeCharacter.parties.activePartyId}`);
             }
             
+            // Log final character state before updating
+            console.log("Final character state:", safeCharacter);
+            
             setCharacter(safeCharacter);
         } catch (error) {
             console.error("Error setting character safely:", error);
@@ -208,6 +249,13 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         // Don't try to load a character if we're creating a new one
         if (isCreatingNewCharacter) {
             console.log("Creating new character, skipping auto-load");
+            return;
+        }
+        
+        // Check if we should skip this auto-load (after finishing character creation)
+        if (skipNextAutoLoadRef.current) {
+            console.log("Skipping auto-load after character creation");
+            skipNextAutoLoadRef.current = false; // Reset the flag for next time
             return;
         }
 
@@ -335,10 +383,11 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
 
     // Save character function
     const saveCharacter = async () => {
-        // Don't save if character is not properly initialized
+        // For new characters being created, don't throw an error if species isn't set yet
+        // Just skip the save operation silently
         if (!character.species || character.species === '') {
-            console.warn("Cannot save: character species is not set");
-            return Promise.reject(new Error("Character species not set"));
+            console.log("Skipping save: character species not set yet");
+            return Promise.resolve(); // Resolve without error for new characters
         }
 
         // Don't continue if we're already saving
@@ -437,7 +486,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                     });
                     
                     if (isCreatingNewCharacter) {
-                        setIsCreatingNewCharacter(false);
+                        console.log("Finishing character creation after save");
+                        finishCreatingCharacter(); // Use our custom function instead of direct state update
                     }
                 } catch (error) {
                     console.error("Error creating file:", error);
@@ -466,6 +516,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             selectedFileId, 
             setSelectedFileId, 
             setCharacterToDefault,
+            finishCreatingCharacter,
             isLoading,
             isCreatingNewCharacter,
             setIsCreatingNewCharacter,

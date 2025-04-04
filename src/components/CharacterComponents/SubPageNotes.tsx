@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useContext, useEffect } from 'react';
 import { Accordion, AccordionSummary, AccordionDetails, TextField, Box, IconButton, Tooltip, Alert } from '@mui/material';
 import { FaExpandAlt, FaPencilAlt, FaEye } from 'react-icons/fa';
 import ReactMarkdown from 'react-markdown';
 import { Character } from '../../types/Character';
+import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 
 interface SubPageNotesProps {
     character: Character;
@@ -11,28 +12,48 @@ interface SubPageNotesProps {
 
 const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) => {
     const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+    const { saveCharacter } = useContext(ActiveCharacterContext);
     const [editMode, setEditMode] = useState<{ [key: string]: boolean }>({
         appearance: false,
         backstory: false,
         other: false,
     });
 
+    // Clean up timeout on unmount
+    useEffect(() => {
+        return () => {
+            if (debounceTimeout.current) {
+                clearTimeout(debounceTimeout.current);
+            }
+        };
+    }, []);
+
     const handleNoteChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, noteType: string) => {
         const { value } = e.target;
         const updatedNotes = { ...character.notes, [noteType]: value };
         const updatedCharacter = { ...character, notes: updatedNotes };
         setCharacter(updatedCharacter);
-        debounceSaveCharacter(updatedCharacter);
+        debounceSaveCharacter();
     };
 
-    const debounceSaveCharacter = (updatedCharacter: Character) => {
+    const debounceSaveCharacter = () => {
         if (debounceTimeout.current) {
             clearTimeout(debounceTimeout.current);
         }
         debounceTimeout.current = setTimeout(() => {
-            // Save character to backend or local storage
-            console.log("Character saved:", updatedCharacter);
-        }, 2000); // Adjust the delay as needed
+            // Save character using the context function
+            if (saveCharacter) {
+                saveCharacter()
+                    .then(() => {
+                        console.log("Notes saved successfully");
+                    })
+                    .catch(error => {
+                        console.error("Error saving notes:", error);
+                    });
+            } else {
+                console.warn("saveCharacter function not available");
+            }
+        }, 2000); // 2 second debounce
     };
 
     const toggleEditMode = (noteType: string) => {

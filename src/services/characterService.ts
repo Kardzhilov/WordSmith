@@ -13,31 +13,38 @@ export const canLevelUp = (character: Character): boolean => {
     // Find the level entry for the current level
     const levelThresholds = levelingData.levels;
     
-    // Find the matching level range entry
-    for (const levelEntry of levelThresholds) {
-        const range = levelEntry.levelRange;
-        
-        // Check if the range is a single level
-        if (!range.includes('-') && !range.includes('+')) {
-            if (parseInt(range) === level) {
-                requiredXP = levelEntry.xp;
-                break;
+    // If level is 1, use the XP requirement for level 2-4 (should be 3 XP)
+    if (level === 1) {
+        // Find the entry for level 2-4
+        const level2Entry = levelThresholds.find(entry => entry.levelRange === "2-4");
+        requiredXP = level2Entry?.xp || 3; // Default to 3 if not found
+    } else {
+        // Find the matching level range entry for current level
+        for (const levelEntry of levelThresholds) {
+            const range = levelEntry.levelRange;
+            
+            // Check if the range is a single level
+            if (!range.includes('-') && !range.includes('+')) {
+                if (parseInt(range) === level) {
+                    requiredXP = levelEntry.xp;
+                    break;
+                }
+            } 
+            // Check if it's a range like "2-4"
+            else if (range.includes('-')) {
+                const [min, max] = range.split('-').map(n => parseInt(n));
+                if (level >= min && level <= max) {
+                    requiredXP = levelEntry.xp;
+                    break;
+                }
             }
-        } 
-        // Check if it's a range like "2-4"
-        else if (range.includes('-')) {
-            const [min, max] = range.split('-').map(n => parseInt(n));
-            if (level >= min && level <= max) {
-                requiredXP = levelEntry.xp;
-                break;
-            }
-        }
-        // Check if it's "21+" style range
-        else if (range.includes('+')) {
-            const min = parseInt(range.replace('+', ''));
-            if (level >= min) {
-                requiredXP = levelEntry.xp;
-                break;
+            // Check if it's "21+" style range
+            else if (range.includes('+')) {
+                const min = parseInt(range.replace('+', ''));
+                if (level >= min) {
+                    requiredXP = levelEntry.xp;
+                    break;
+                }
             }
         }
     }

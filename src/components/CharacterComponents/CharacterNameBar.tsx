@@ -7,24 +7,53 @@ import { Character } from '../../types/Character';
 interface CharacterNameBarProps {
     character: Character;
     handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+    isCreatingNewCharacter?: boolean;
 }
 
-const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ character, handleChange }) => {
+const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ 
+    character, 
+    handleChange,
+    isCreatingNewCharacter = false
+}) => {
     const [lockedFields, setLockedFields] = useState<{ [key: string]: boolean }>({
-        name: false,
-        species: false,
+        name: !isCreatingNewCharacter && !!character.name,
+        species: !isCreatingNewCharacter && !!character.species,
     });
-    const [isNameEditing, setIsNameEditing] = useState<boolean>(!character.name);
+    const [isNameEditing, setIsNameEditing] = useState<boolean>(!character.name || isCreatingNewCharacter);
     const nameDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    // Reset name editing state if character changes
+    
+    // Force edit mode for name and species when creating a new character
+    // Otherwise, lock fields for existing characters
     useEffect(() => {
-        if (!character.name) {
+        console.log("CharacterNameBar useEffect - isCreatingNewCharacter:", isCreatingNewCharacter);
+        if (isCreatingNewCharacter) {
             setIsNameEditing(true);
+            setLockedFields({
+                name: false,
+                species: false,
+            });
+        } else {
+            // For existing characters, lock both fields if they have values
+            if (character.name) {
+                setIsNameEditing(false);
+            } else {
+                setIsNameEditing(true);
+            }
+            
+            setLockedFields({
+                name: !!character.name,
+                species: !!character.species,
+            });
         }
-    }, [character.id]); // Only when character ID changes (new character loaded)
+    }, [character.id, isCreatingNewCharacter, character.name, character.species]);
 
     const toggleLock = (field: string, forceLock?: boolean) => {
+        // Don't allow locking fields for new characters
+        if (isCreatingNewCharacter) {
+            console.log("Cannot lock fields while creating new character");
+            return;
+        }
+        
         if (field === 'name') {
             // For name field, toggle the editing state
             const newEditingState = forceLock === undefined ? !isNameEditing : !forceLock;
@@ -46,6 +75,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ character, handleCh
 
     // Handle name input with debounced locking
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        console.log("Name changed:", e.target.value);
         // Call the parent handler first to update the character
         handleChange(e);
         
@@ -54,8 +84,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ character, handleCh
             clearTimeout(nameDebounceRef.current);
         }
         
-        // Only set up debounce if there's actual content
-        if (e.target.value) {
+        // Only set up debounce if there's actual content and not creating a new character
+        if (e.target.value && !isCreatingNewCharacter) {
             // Set up new timeout to lock the field after 30 seconds
             nameDebounceRef.current = setTimeout(() => {
                 if (e.target.value) { // Double check value is still there
@@ -76,9 +106,61 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ character, handleCh
 
     const toggleSx = { fontSize: 10 };
 
+    // Always show editors when creating a new character
+    const shouldShowNameEditor = isNameEditing || isCreatingNewCharacter;
+    const shouldShowSpeciesEditor = !lockedFields.species || !character.species || isCreatingNewCharacter;
+
+    console.log("Render CharacterNameBar:", {
+        isCreatingNewCharacter,
+        shouldShowNameEditor,
+        shouldShowSpeciesEditor,
+        characterName: character.name,
+        characterSpecies: character.species
+    });
+
+    // When creating a new character, show a simplified version
+    if (isCreatingNewCharacter) {
+        console.log("Rendering character creation form", {
+            name: character.name,
+            species: character.species
+        });
+        
+        return (
+            <h3>
+                <TextField
+                    label="Name"
+                    variant="standard"
+                    name="name"
+                    value={character.name || ""}
+                    onChange={handleChange}
+                    placeholder="Character Name"
+                    autoFocus
+                    sx={{ marginRight: '10px', minWidth: '120px' }}
+                />
+                a Level <span>{character.level || 1}</span>&nbsp;
+                <TextField
+                    select
+                    label="Species"
+                    name="species"
+                    value={character.species || ""}
+                    onChange={handleChange}
+                    variant="standard"
+                    error={!character.species}
+                    sx={{ minWidth: '120px' }}
+                >
+                    <MenuItem value="" disabled>Select Species</MenuItem>
+                    {Object.keys(speciesData).map(species => (
+                        <MenuItem key={species} value={species}>{species}</MenuItem>
+                    ))}
+                </TextField>
+            </h3>
+        );
+    }
+
+    // Regular character editing view
     return (
         <h3>
-            {!isNameEditing && character.name ? (
+            {!shouldShowNameEditor ? (
                 <>
                     <span>{character.name}</span>
                     <IconButton onClick={() => toggleLock('name')} sx={toggleSx}>
@@ -95,14 +177,17 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ character, handleCh
                         value={character.name}
                         onChange={handleNameChange}
                         placeholder="Character Name"
+                        autoFocus={!character.name}
                     />
-                    <IconButton onClick={() => toggleLock('name', true)} sx={toggleSx}>
-                        <FaCheck />
-                    </IconButton>
+                    {character.name && (
+                        <IconButton onClick={() => toggleLock('name', true)} sx={toggleSx}>
+                            <FaCheck />
+                        </IconButton>
+                    )}
                 </>
             )}
             a Level <span>{character.level}</span>&nbsp;
-            {!lockedFields.species && character.species ? (
+            {!shouldShowSpeciesEditor ? (
                 <>
                     <span>{character.species}</span>
                     <IconButton onClick={() => toggleLock('species')} sx={toggleSx}>
@@ -124,9 +209,11 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({ character, handleCh
                             <MenuItem key={species} value={species}>{species}</MenuItem>
                         ))}
                     </TextField>
-                    <IconButton onClick={() => toggleLock('species')} sx={toggleSx}>
-                        <FaCheck />
-                    </IconButton>
+                    {character.species && (
+                        <IconButton onClick={() => toggleLock('species')} sx={toggleSx}>
+                            <FaCheck />
+                        </IconButton>
+                    )}
                 </>
             )}
         </h3>
