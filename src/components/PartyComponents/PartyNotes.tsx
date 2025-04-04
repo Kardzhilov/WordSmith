@@ -18,7 +18,8 @@ const PartyNotes: React.FC = () => {
   
   // Handle notes change
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setNotes(e.target.value);
+    const currentValue = e.target.value;
+    setNotes(currentValue);
     setIsDirty(true);
     
     // Set up debounce for auto-save
@@ -27,20 +28,20 @@ const PartyNotes: React.FC = () => {
     }
     
     const timeoutId = window.setTimeout(() => {
-      saveNotes();
+      saveNotes(currentValue);
     }, 2000); // Auto-save after 2 seconds of inactivity
     
     setSaveTimeout(timeoutId);
   };
   
   // Save notes
-  const saveNotes = async () => {
+  const saveNotes = async (currentNotes = notes) => {
     if (!party || !isDirty || partySaveInProgress) {
       return;
     }
     
     try {
-      await updatePartyNotes(notes);
+      await updatePartyNotes(currentNotes);
       setIsDirty(false);
     } catch (err) {
       console.error('Error saving notes:', err);
