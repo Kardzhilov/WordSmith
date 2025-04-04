@@ -4,7 +4,7 @@ import { Character } from './Character';
 export interface PartyMember {
     id: string;          // Character ID
     name: string;        // Character name
-    owner: string;       // User email
+    owner?: string;      // User email (optional for privacy)
     joinedAt: string;    // ISO date string
 }
 

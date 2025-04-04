@@ -357,8 +357,14 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         throw new Error('You must be signed in with an active character in a party to delete it.');
       }
       
-      // Check if this user is the creator of the party
+      // Get user email for verification
       const userEmail = getCurrentUserEmail();
+      
+      if (!userEmail) {
+        throw new Error('Unable to verify party creator. Please try signing out and signing in again.');
+      }
+      
+      // Check if this user is the creator of the party
       if (party.createdBy !== userEmail) {
         throw new Error('Only the party creator can delete the party.');
       }
@@ -388,6 +394,14 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       
       setCharacter(updatedCharacter);
       setParty(null);
+      
+      // Save the character to persist the change
+      try {
+        console.log('Saving character after deleting party');
+        await saveCharacter();
+      } catch (saveErr) {
+        console.error('Error saving character after deleting party:', saveErr);
+      }
     } catch (err) {
       console.error('Error deleting party:', err);
       setError(err instanceof Error ? err.message : 'Failed to delete party. Please try again.');

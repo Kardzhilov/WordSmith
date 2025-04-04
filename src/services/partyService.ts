@@ -30,13 +30,12 @@ export const createParty = async (name: string, description: string, character: 
       id: partyNameFolderId,
       name: name,
       description: description,
-      createdBy: creatorEmail,
+      createdBy: creatorEmail, // Store creator's email in plaintext
       createdAt: currentDate,
       updatedAt: currentDate,
       members: [{
         id: character.id || '',
         name: character.name,
-        owner: creatorEmail,
         joinedAt: currentDate
       }],
       quests: [],
@@ -90,11 +89,10 @@ export const joinParty = async (
     // Check if character is already a member
     const isAlreadyMember = party.members.some(member => member.id === character.id);
     if (!isAlreadyMember) {
-      // Add character to party members
+      // Add character to party members (without storing email)
       party.members.push({
         id: character.id || '',
         name: character.name,
-        owner: userEmail,
         joinedAt: new Date().toISOString(),
       });
 

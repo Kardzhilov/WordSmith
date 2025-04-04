@@ -128,7 +128,7 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
             <ListItem key={member.id} className="party-member-item">
               <ListItemText
                 primary={member.name}
-                secondary={`${member.owner} • Joined ${formatDistanceToNow(new Date(member.joinedAt))} ago`}
+                secondary={`Joined ${formatDistanceToNow(new Date(member.joinedAt))} ago`}
               />
             </ListItem>
           ))}

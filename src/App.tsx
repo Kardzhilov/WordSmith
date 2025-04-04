@@ -1,5 +1,5 @@
 import './App.css';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import LoginPage from './components/LoginPage';
 import HomePage from './components/HomePage';
 import RulesPage from './components/RulesPage';
@@ -46,6 +46,8 @@ const App = () => {
                   <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
                   <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
                   <Route path="/attributions" element={<AttributionsPage />} />
+                  {/* Catch-all route to redirect any unrecognized URL to home page */}
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Box>  
               <AuthErrorNotification />
