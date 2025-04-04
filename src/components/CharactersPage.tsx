@@ -9,7 +9,7 @@ import SubPageTime from './CharacterComponents/SubPageTime.tsx';
 import PartyPage from './PartyPage';
 
 import { processXpGain } from '../services/characterService';
-import { forceTokenExpiration } from "../logic/utils/gapiUtils";
+// import { forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { Character } from "../types/Character";
 import { SpeciesStatsData } from '../types/speciesType';
 import speciesData from '../data/speciesStartStats.json';
@@ -20,7 +20,6 @@ import styles from './CharactersPage.module.css';
 
 import {
     Box,
-    Button,
     useMediaQuery,
     Alert,
     Snackbar,
@@ -45,7 +44,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         saveCharacter, 
         isSaving, 
         isCreatingNewCharacter, 
-        setIsCreatingNewCharacter,
         finishCreatingCharacter 
     } = useContext(ActiveCharacterContext);
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
@@ -65,6 +63,8 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const isInitialLoadRef = useRef<boolean>(true);
     // Track if component has mounted - helps prevent auto-save on first render
     const hasLoadedRef = useRef<boolean>(false);
+    // Track previous party ID to detect changes
+    const prevPartyIdRef = useRef<string | undefined>(undefined);
 
     // Add an extra state to track UI words separately from Character words
     const [uiWords, setUiWords] = useState<string[]>(["", "", ""]);
@@ -110,7 +110,8 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         }
     }, [character, setCharacter]);
 
-    // Separate function to handle species selection
+    // Comment out unused function
+    /*
     const handleSpeciesSelection = (species: string, prevCharacter: Character) => {
         console.log(`Species selection: ${species}`, { prevCharacter });
         
@@ -149,6 +150,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         
         return updatedCharacter;
     };
+    */
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -435,6 +437,26 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             });
         }
     }, [character, isCreatingNewCharacter]);
+
+    // Effect to check if party page should be active
+    useEffect(() => {
+        // Only handle redirection if we're on the party page
+        if (activePage !== "party") {
+            return;
+        }
+
+        // Get current party ID
+        const currentPartyId = character?.parties?.activePartyId;
+        
+        // If we had a party before, but now it's gone, redirect to character page
+        if (prevPartyIdRef.current && !currentPartyId) {
+            console.log('Party was removed, switching to character page');
+            setActivePage("character");
+        }
+        
+        // Update previous party ID for next check
+        prevPartyIdRef.current = currentPartyId;
+    }, [character?.parties?.activePartyId, activePage]);
 
     return (
         <div className={styles.charactersPageWrapper}>

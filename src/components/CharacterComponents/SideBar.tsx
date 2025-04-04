@@ -219,11 +219,11 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         }
     };
 
-    // Handler for party button click
-    const handlePartyClick = useCallback(() => {
-        setActivePage('party');
-        resetCollapseTimer();
-    }, [setActivePage]);
+    // Commented out for future use
+    // const handlePartyClick = useCallback(() => {
+    //     onPageChange("party");
+    //     setSelectedMenuItem("party");
+    // }, [onPageChange]);
 
     const AccordionSx = { mt: 2, '&:last-child': { mb: 2 } };
 

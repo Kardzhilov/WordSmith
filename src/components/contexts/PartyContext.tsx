@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Party, Quest, PartyLoot, CharacterParties } from '../../types/Party';
-import { Character } from '../../types/Character';
+import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
+import { Party, Quest } from '../../types/Party';
 import * as partyService from '../../services/partyService';
 import { ActiveCharacterContext } from './ActiveCharacter';
 import { AuthContext } from './AuthContextProvider';
@@ -36,20 +35,56 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [partySaveInProgress, setPartySaveInProgress] = useState<boolean>(false);
   const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
   const [isPartyPageActive, setIsPartyPageActive] = useState<boolean>(false);
+  // Keep track of the previous character ID to detect character changes
+  const prevCharacterIdRef = useRef<string | undefined>(undefined);
   
   const { character, setCharacter, saveCharacter } = useContext(ActiveCharacterContext);
   const { isSignedIn, userEmail, getCurrentUserEmail, refreshUserEmail } = useContext(AuthContext);
   
   // Effect to load party when character changes or on initial load
   useEffect(() => {
-    if (!isSignedIn || !character || !character.parties || !character.parties.activePartyId) {
+    // If no character or not signed in, clear party state
+    if (!isSignedIn || !character) {
+      if (party !== null) {
+        console.log('Clearing party state - no character or not signed in');
+        setParty(null);
+        setError(null);
+      }
       return;
     }
     
-    const activePartyId = character.parties.activePartyId;
-    if (activePartyId) {
-      loadParty(activePartyId);
+    // Check if we've switched to a different character
+    const currentCharacterId = character.id;
+    const characterChanged = prevCharacterIdRef.current !== currentCharacterId;
+    
+    if (characterChanged) {
+      console.log(`Character changed from ${prevCharacterIdRef.current} to ${currentCharacterId}`);
     }
+    
+    // Update the previous character ID ref
+    prevCharacterIdRef.current = currentCharacterId;
+    
+    // If character has an active party, load it
+    if (character.parties && character.parties.activePartyId) {
+      const activePartyId = character.parties.activePartyId;
+      loadParty(activePartyId);
+    } else {
+      // Character has no party - clear party state if we switched characters or
+      // if we somehow have party data for a character without a party association
+      if (characterChanged && party !== null) {
+        console.log('Clearing party state - switched to character without party');
+        setParty(null);
+        setError(null);
+      } else if (party !== null) {
+        // This case shouldn't happen often, but handle it anyway
+        console.log('Character has no active party but party state exists - clearing');
+        setParty(null);
+      } else {
+        console.log('Character has no active party - ready for party creation/joining');
+      }
+    }
+    // We intentionally omit party from the dependency array to avoid potential re-render loops
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [character?.id, character?.parties?.activePartyId, isSignedIn]);
   
   // Set up polling to check for party updates
@@ -213,10 +248,10 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         throw new Error('Unable to get user email. Please try signing out and signing in again.');
       }
       
-      console.log(`Joining party as ${email}`);
+      console.log(`Joining party ${partyId} as ${email}`);
       
-      // Join the party using the email
-      const joinedParty = await partyService.joinParty(partyId, character, email);
+      // Join the party with the character
+      const joinedParty = await partyService.joinParty(partyId, character);
       setParty(joinedParty);
       
       // Update the character's parties

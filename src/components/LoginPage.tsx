@@ -15,7 +15,7 @@ const SCOPES = import.meta.env.VITE_GOOGLE_SCOPES;
 const DISCOVERY_DOC = import.meta.env.VITE_GOOGLE_DISCOVERY_DOCS;
 
 const LoginPage = () => {
-  const { isSignedIn, setIsSignedIn, setUserEmail } = useContext(AuthContext);
+  const { isSignedIn, setIsSignedIn } = useContext(AuthContext);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const navigate = useNavigate();
   

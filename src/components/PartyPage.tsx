@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Button, TextField, Tabs, Tab, CircularProgress, Paper, Divider, Alert } from '@mui/material';
+import { Box, Typography, Button, Tabs, Tab, CircularProgress, Paper, Divider, Alert } from '@mui/material';
 import { useParty } from './contexts/PartyContext';
 import { useContext } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
@@ -8,7 +8,6 @@ import './PartyPage.css';
 import PartyQuests from './PartyComponents/PartyQuests';
 import PartyLoot from './PartyComponents/PartyLoot';
 import PartyNotes from './PartyComponents/PartyNotes';
-import PartyMembers from './PartyComponents/PartyMembers';
 import CreatePartyForm from './PartyComponents/CreatePartyForm';
 import JoinPartyForm from './PartyComponents/JoinPartyForm';
 import MorePartyOptions from './PartyComponents/MorePartyOptions';
@@ -75,7 +74,7 @@ const PartyPage: React.FC = () => {
   }, [setIsPartyPageActive]);
   
   // Handle tab change
-  const handleTabChange = (event: React.ChangeEvent<{}>, newValue: number) => {
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
   };
   
@@ -144,74 +143,7 @@ const PartyPage: React.FC = () => {
             Loading party data...
           </Typography>
         </Box>
-      ) : !party ? (
-        <Box sx={{ width: '100%', maxWidth: '800px', mx: 'auto' }}>
-          <Typography variant="h5" sx={{ mb: 3, textAlign: 'center' }}>Party System</Typography>
-          
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          {error && error.includes('Unable to get user email') && (
-            <Alert 
-              severity="warning" 
-              action={
-                <Box sx={{ display: 'flex', gap: 1 }}>
-                  <Button color="inherit" size="small" onClick={handleAuthRefresh}>
-                    Refresh Auth
-                  </Button>
-                  <Button color="inherit" size="small" onClick={handleSignOutAndSignIn}>
-                    Sign Out & In
-                  </Button>
-                </Box>
-              }
-              sx={{ mb: 3 }}
-            >
-              Authentication issue detected. Try refreshing your authentication or sign out and back in.
-              {userEmail ? ` Current email: ${userEmail}` : ' No email detected.'}
-              {authRefreshStatus === 'refreshing' && ' Refreshing authentication...'}
-              {authRefreshStatus === 'success' && ' Authentication refreshed successfully!'}
-              {authRefreshStatus === 'failed' && ' Failed to refresh authentication.'}
-            </Alert>
-          )}
-          
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              gap: 2, 
-              mb: 3 
-            }}
-          >
-            <Button 
-              variant={!showJoinParty ? "contained" : "outlined"} 
-              onClick={() => setShowJoinParty(false)}
-              sx={{ minWidth: '120px' }}
-            >
-              Create Party
-            </Button>
-            <Button 
-              variant={showJoinParty ? "contained" : "outlined"} 
-              onClick={() => setShowJoinParty(true)}
-              sx={{ minWidth: '120px' }}
-            >
-              Join Party
-            </Button>
-          </Box>
-          
-          <Divider sx={{ my: 3 }} />
-          
-          <Box sx={{ maxWidth: '600px', mx: 'auto' }}>
-            {showJoinParty ? (
-              <JoinPartyForm onJoinParty={joinExistingParty} />
-            ) : (
-              <CreatePartyForm onCreateParty={createNewParty} />
-            )}
-          </Box>
-        </Box>
-      ) : (
+      ) : party ? (
         <Box sx={{ width: '100%' }}>
           <Paper 
             elevation={0}
@@ -326,6 +258,74 @@ const PartyPage: React.FC = () => {
               />
             </TabPanel>
           </Paper>
+        </Box>
+      ) : (
+        // Character has no party, show create/join options
+        <Box sx={{ width: '100%', maxWidth: '800px', mx: 'auto' }}>
+          <Typography variant="h5" sx={{ mb: 3, textAlign: 'center' }}>Party System</Typography>
+          
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
+
+          {error && error.includes('Unable to get user email') && (
+            <Alert 
+              severity="warning" 
+              action={
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Button color="inherit" size="small" onClick={handleAuthRefresh}>
+                    Refresh Auth
+                  </Button>
+                  <Button color="inherit" size="small" onClick={handleSignOutAndSignIn}>
+                    Sign Out & In
+                  </Button>
+                </Box>
+              }
+              sx={{ mb: 3 }}
+            >
+              Authentication issue detected. Try refreshing your authentication or sign out and back in.
+              {userEmail ? ` Current email: ${userEmail}` : ' No email detected.'}
+              {authRefreshStatus === 'refreshing' && ' Refreshing authentication...'}
+              {authRefreshStatus === 'success' && ' Authentication refreshed successfully!'}
+              {authRefreshStatus === 'failed' && ' Failed to refresh authentication.'}
+            </Alert>
+          )}
+          
+          <Box 
+            sx={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              gap: 2, 
+              mb: 3 
+            }}
+          >
+            <Button 
+              variant={!showJoinParty ? "contained" : "outlined"} 
+              onClick={() => setShowJoinParty(false)}
+              sx={{ minWidth: '120px' }}
+            >
+              Create Party
+            </Button>
+            <Button 
+              variant={showJoinParty ? "contained" : "outlined"} 
+              onClick={() => setShowJoinParty(true)}
+              sx={{ minWidth: '120px' }}
+            >
+              Join Party
+            </Button>
+          </Box>
+          
+          <Divider sx={{ my: 3 }} />
+          
+          <Box sx={{ maxWidth: '600px', mx: 'auto' }}>
+            {showJoinParty ? (
+              <JoinPartyForm onJoinParty={joinExistingParty} />
+            ) : (
+              <CreatePartyForm onCreateParty={createNewParty} />
+            )}
+          </Box>
         </Box>
       )}
     </Box>

@@ -1,8 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
-import { Party, PartyMember, Quest, PartyLoot } from '../types/Party';
+import { Party, Quest, PartyLoot } from '../types/Party';
 import { Character } from '../types/Character';
 import * as gapiUtils from '../logic/utils/gapiUtils';
-import * as characterService from './characterService';
 
 const WORDSMITH_FOLDER_NAME = 'WordSmith';
 const PARTY_FOLDER_NAME = 'party';
@@ -59,8 +58,7 @@ export const createParty = async (name: string, description: string, character: 
 // Join an existing party
 export const joinParty = async (
   partyFolderId: string,
-  character: Character,
-  userEmail: string
+  character: Character
 ): Promise<Party> => {
   try {
     // Verify the party folder exists
@@ -169,6 +167,8 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
           id: partyFolderId,
           name: partyName,
           description: '',
+          rank: 'F', // Default rank
+          credits: 0, // Initial credits
           createdBy: '',
           createdAt: timestamp,
           updatedAt: timestamp,

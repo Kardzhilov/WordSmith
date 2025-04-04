@@ -1,5 +1,3 @@
-import { Character } from './Character';
-
 // Basic party member information
 export interface PartyMember {
     id: string;          // Character ID

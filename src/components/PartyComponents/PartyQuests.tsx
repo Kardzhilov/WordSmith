@@ -4,8 +4,6 @@ import {
   Typography, 
   Button, 
   TextField,
-  List,
-  ListItem,
   Paper,
   Accordion,
   AccordionSummary,
@@ -19,10 +17,12 @@ import {
   Chip,
   FormGroup,
   FormControlLabel,
-  Checkbox
+  Checkbox,
+  List,
+  ListItem
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Quest } from '../../types/Party';
+// import { Quest } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
 
 const PartyQuests: React.FC = () => {

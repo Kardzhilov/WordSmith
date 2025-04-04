@@ -5,7 +5,6 @@ import HomePage from './components/HomePage';
 import RulesPage from './components/RulesPage';
 import CharactersPage from './components/CharactersPage';
 import AttributionsPage from './components/AttributionsPage';
-import PartyPage from './components/PartyPage';
 import NavBar from './components/common/NavBar';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
