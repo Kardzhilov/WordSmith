@@ -1,0 +1,541 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Party, Quest, PartyLoot, CharacterParties } from '../../types/Party';
+import { Character } from '../../types/Character';
+import * as partyService from '../../services/partyService';
+import { ActiveCharacterContext } from './ActiveCharacter';
+import { AuthContext } from './AuthContextProvider';
+
+// Define the shape of the context
+interface PartyContextType {
+  party: Party | null;
+  isLoadingParty: boolean;
+  error: string | null;
+  createNewParty: (name: string, description: string) => Promise<void>;
+  joinExistingParty: (partyId: string) => Promise<void>;
+  leaveCurrentParty: () => Promise<void>;
+  deleteParty: () => Promise<void>;
+  addPartyQuest: (title: string, description: string) => Promise<void>;
+  updatePartyQuest: (questId: string, updates: Partial<Quest>) => Promise<void>;
+  addPartyLoot: (name: string, description: string, quantity: number) => Promise<void>;
+  updatePartyNotes: (notes: string) => Promise<void>;
+  refreshParty: () => Promise<Party | undefined>;
+  partySaveInProgress: boolean;
+}
+
+// Create the context with a default value
+const PartyContext = createContext<PartyContextType | undefined>(undefined);
+
+// Party provider component
+export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [party, setParty] = useState<Party | null>(null);
+  const [isLoadingParty, setIsLoadingParty] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [partySaveInProgress, setPartySaveInProgress] = useState<boolean>(false);
+  const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
+  
+  const { character, setCharacter, saveCharacter } = useContext(ActiveCharacterContext);
+  const { isSignedIn, userEmail, getCurrentUserEmail, refreshUserEmail } = useContext(AuthContext);
+  
+  // Effect to load party when character changes or on initial load
+  useEffect(() => {
+    if (!isSignedIn || !character || !character.parties || !character.parties.activePartyId) {
+      return;
+    }
+    
+    const activePartyId = character.parties.activePartyId;
+    if (activePartyId) {
+      loadParty(activePartyId);
+    }
+  }, [character?.id, character?.parties?.activePartyId, isSignedIn]);
+  
+  // Set up polling to check for party updates
+  useEffect(() => {
+    // Clear any existing interval
+    if (pollInterval) {
+      clearInterval(pollInterval);
+    }
+    
+    if (!party || !isSignedIn) {
+      return;
+    }
+    
+    // Keep track of consecutive errors
+    let errorCount = 0;
+    const MAX_ERRORS = 5; // Stop polling after 5 consecutive errors
+    
+    const interval = setInterval(async () => {
+      try {
+        await refreshParty();
+        // Reset error count on success
+        errorCount = 0;
+      } catch (err) {
+        errorCount++;
+        console.warn(`Party refresh error (${errorCount}/${MAX_ERRORS}):`, err);
+        if (errorCount >= MAX_ERRORS) {
+          console.error(`Stopping party polling after ${MAX_ERRORS} consecutive errors`);
+          clearInterval(interval);
+          setPollInterval(null);
+        }
+      }
+    }, 10000); // Check every 10 seconds
+    
+    setPollInterval(interval);
+    
+    return () => {
+      clearInterval(interval);
+    };
+  }, [party?.id, isSignedIn]);
+  
+  // Load party data by ID
+  const loadParty = async (partyId: string) => {
+    try {
+      setIsLoadingParty(true);
+      setError(null);
+      
+      const partyData = await partyService.getPartyData(partyId);
+      setParty(partyData);
+    } catch (err) {
+      console.error('Error loading party:', err);
+      setError('Failed to load party data. Check your connection and try again.');
+    } finally {
+      setIsLoadingParty(false);
+    }
+  };
+  
+  // Create a new party
+  const createNewParty = async (name: string, description: string) => {
+    try {
+      if (!character || !isSignedIn) {
+        throw new Error('You must be signed in with an active character to create a party.');
+      }
+      
+      setIsLoadingParty(true);
+      setError(null);
+      
+      // Get email - first try direct methods, then refresh if necessary
+      let email = userEmail || getCurrentUserEmail();
+      
+      // If still no email, try refreshing authentication
+      if (!email) {
+        console.log('Attempting to refresh auth to get email for party creation');
+        email = await refreshUserEmail();
+      }
+      
+      if (!email) {
+        throw new Error('Unable to get user email. Please try signing out and signing in again.');
+      }
+      
+      console.log(`Creating party as ${email}`);
+      
+      // Create the party using the email
+      const newParty = await partyService.createParty(name, description, character, email);
+      setParty(newParty);
+      
+      // Update the character's parties
+      const now = new Date().toISOString();
+      const updatedCharacter = { ...character };
+      
+      if (!updatedCharacter.parties) {
+        updatedCharacter.parties = {
+          activePartyId: newParty.id,
+          joinedParties: [
+            {
+              id: newParty.id,
+              name: newParty.name,
+              joinedAt: now,
+            },
+          ],
+        };
+      } else {
+        updatedCharacter.parties.activePartyId = newParty.id;
+        
+        if (!updatedCharacter.parties.joinedParties) {
+          updatedCharacter.parties.joinedParties = [];
+        }
+        
+        // Add to joined parties if not already present
+        if (!updatedCharacter.parties.joinedParties.find(p => p.id === newParty.id)) {
+          updatedCharacter.parties.joinedParties.push({
+            id: newParty.id,
+            name: newParty.name,
+            joinedAt: now,
+          });
+        }
+      }
+      
+      setCharacter(updatedCharacter);
+      
+      // Save the character to preserve the party membership
+      try {
+        console.log('Saving character to persist party membership after creating party');
+        await saveCharacter();
+      } catch (saveErr) {
+        console.error('Error saving character after creating party:', saveErr);
+        // Don't throw here - we've already created the party, just notify the user
+        setError('Created party but failed to save character. Your party membership might not persist after logout.');
+      }
+    } catch (err) {
+      console.error('Error creating party:', err);
+      setError(err instanceof Error ? err.message : 'Failed to create party. Please try again.');
+    } finally {
+      setIsLoadingParty(false);
+    }
+  };
+  
+  // Join an existing party
+  const joinExistingParty = async (partyId: string) => {
+    try {
+      if (!character || !isSignedIn) {
+        throw new Error('You must be signed in with an active character to join a party.');
+      }
+      
+      setIsLoadingParty(true);
+      setError(null);
+      
+      // Get email - first try direct methods, then refresh if necessary
+      let email = userEmail || getCurrentUserEmail();
+      
+      // If still no email, try refreshing authentication
+      if (!email) {
+        console.log('Attempting to refresh auth to get email for joining party');
+        email = await refreshUserEmail();
+      }
+      
+      if (!email) {
+        throw new Error('Unable to get user email. Please try signing out and signing in again.');
+      }
+      
+      console.log(`Joining party as ${email}`);
+      
+      // Join the party using the email
+      const joinedParty = await partyService.joinParty(partyId, character, email);
+      setParty(joinedParty);
+      
+      // Update the character's parties
+      const now = new Date().toISOString();
+      const updatedCharacter = { ...character };
+      
+      if (!updatedCharacter.parties) {
+        updatedCharacter.parties = {
+          activePartyId: joinedParty.id,
+          joinedParties: [
+            {
+              id: joinedParty.id,
+              name: joinedParty.name,
+              joinedAt: now,
+            },
+          ],
+        };
+      } else {
+        updatedCharacter.parties.activePartyId = joinedParty.id;
+        
+        if (!updatedCharacter.parties.joinedParties) {
+          updatedCharacter.parties.joinedParties = [];
+        }
+        
+        // Add to joined parties if not already present
+        if (!updatedCharacter.parties.joinedParties.find(p => p.id === joinedParty.id)) {
+          updatedCharacter.parties.joinedParties.push({
+            id: joinedParty.id,
+            name: joinedParty.name,
+            joinedAt: now,
+          });
+        }
+      }
+      
+      setCharacter(updatedCharacter);
+      
+      // Save the character to preserve the party membership
+      try {
+        console.log('Saving character to persist party membership after joining party');
+        await saveCharacter();
+      } catch (saveErr) {
+        console.error('Error saving character after joining party:', saveErr);
+        // Don't throw here - we've already joined the party, just notify the user
+        setError('Joined party but failed to save character. Your party membership might not persist after logout.');
+      }
+    } catch (err) {
+      console.error('Error joining party:', err);
+      setError(err instanceof Error ? err.message : 'Failed to join party. Check the party ID and try again.');
+    } finally {
+      setIsLoadingParty(false);
+    }
+  };
+  
+  // Leave the current party
+  const leaveCurrentParty = async () => {
+    try {
+      if (!character || !party || !isSignedIn) {
+        throw new Error('You must be signed in with an active character in a party to leave.');
+      }
+      
+      // Check for invalid party ID
+      if (!party.id || party.id === 'undefined') {
+        console.error('Invalid party ID detected:', party.id);
+        
+        // Handle the case of invalid party ID gracefully
+        const updatedCharacter = { ...character };
+        
+        if (updatedCharacter.parties) {
+          // Remove the invalid party ID from the character
+          updatedCharacter.parties.activePartyId = undefined;
+          
+          // Remove from joined parties if it exists
+          if (updatedCharacter.parties.joinedParties) {
+            updatedCharacter.parties.joinedParties = updatedCharacter.parties.joinedParties.filter(
+              p => p.id !== party.id
+            );
+          }
+        }
+        
+        setCharacter(updatedCharacter);
+        setParty(null);
+        
+        // Save the character to persist the removal
+        try {
+          console.log('Saving character to persist removal of invalid party');
+          await saveCharacter();
+        } catch (saveErr) {
+          console.error('Error saving character after removing invalid party:', saveErr);
+        }
+        
+        return;
+      }
+      
+      setIsLoadingParty(true);
+      setError(null);
+      
+      try {
+        // Leave the party
+        await partyService.leaveParty(party.id, character);
+      } catch (leaveError) {
+        console.error('Error from leave party API:', leaveError);
+        // Continue with removing from local state even if API fails
+      }
+      
+      // Update the character's parties
+      const updatedCharacter = { ...character };
+      
+      if (updatedCharacter.parties) {
+        // Remove from active party if it's the current one
+        if (updatedCharacter.parties.activePartyId === party.id) {
+          updatedCharacter.parties.activePartyId = undefined;
+        }
+        
+        // Remove from joined parties
+        if (updatedCharacter.parties.joinedParties) {
+          updatedCharacter.parties.joinedParties = updatedCharacter.parties.joinedParties.filter(
+            p => p.id !== party.id
+          );
+        }
+      }
+      
+      setCharacter(updatedCharacter);
+      setParty(null);
+      
+      // Save the character to persist the party removal
+      try {
+        console.log('Saving character to persist party removal after leaving party');
+        await saveCharacter();
+      } catch (saveErr) {
+        console.error('Error saving character after leaving party:', saveErr);
+        // Don't throw here - we've already left the party, just notify the user
+        setError('Left party but failed to save character. Your party status might not update correctly after logout.');
+      }
+    } catch (err) {
+      console.error('Error leaving party:', err);
+      setError('Failed to leave party. Please try again.');
+    } finally {
+      setIsLoadingParty(false);
+    }
+  };
+  
+  // Delete the current party (only allowed for the creator)
+  const deleteParty = async () => {
+    try {
+      if (!character || !party || !isSignedIn) {
+        throw new Error('You must be signed in with an active character in a party to delete it.');
+      }
+      
+      // Check if this user is the creator of the party
+      const userEmail = getCurrentUserEmail();
+      if (party.createdBy !== userEmail) {
+        throw new Error('Only the party creator can delete the party.');
+      }
+      
+      setIsLoadingParty(true);
+      setError(null);
+      
+      // Delete the party
+      await partyService.deleteParty(party.id);
+      
+      // Update the character's parties
+      const updatedCharacter = { ...character };
+      
+      if (updatedCharacter.parties) {
+        // Remove from active party if it's the current one
+        if (updatedCharacter.parties.activePartyId === party.id) {
+          updatedCharacter.parties.activePartyId = undefined;
+        }
+        
+        // Remove from joined parties
+        if (updatedCharacter.parties.joinedParties) {
+          updatedCharacter.parties.joinedParties = updatedCharacter.parties.joinedParties.filter(
+            p => p.id !== party.id
+          );
+        }
+      }
+      
+      setCharacter(updatedCharacter);
+      setParty(null);
+    } catch (err) {
+      console.error('Error deleting party:', err);
+      setError(err instanceof Error ? err.message : 'Failed to delete party. Please try again.');
+    } finally {
+      setIsLoadingParty(false);
+    }
+  };
+  
+  // Refresh party data
+  const refreshParty = async () => {
+    if (!party || partySaveInProgress) {
+      return;
+    }
+    
+    try {
+      // Use a timeout to prevent hanging forever
+      const refreshPromise = partyService.getPartyData(party.id);
+      const refreshedParty = await Promise.race([
+        refreshPromise,
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Party refresh timed out')), 8000)
+        )
+      ]) as Party;
+      
+      // Only update if there are actual changes
+      if (JSON.stringify(refreshedParty) !== JSON.stringify(party)) {
+        console.log('Party data changed, updating...');
+        setParty(refreshedParty);
+      }
+      
+      return refreshedParty;
+    } catch (err) {
+      console.error('Error refreshing party data:', err);
+      // Don't set an error here to avoid constant error notifications during background polling
+      
+      // Re-throw so the polling error handler can count errors
+      throw err;
+    }
+  };
+  
+  // Add a quest to the party
+  const addPartyQuest = async (title: string, description: string) => {
+    if (!party) {
+      return;
+    }
+    
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      
+      const updatedParty = await partyService.addQuest(party.id, title, description);
+      setParty(updatedParty);
+    } catch (err) {
+      console.error('Error adding quest:', err);
+      setError('Failed to add quest. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
+  // Update a quest
+  const updatePartyQuest = async (questId: string, updates: Partial<Quest>) => {
+    if (!party) {
+      return;
+    }
+    
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      
+      const updatedParty = await partyService.updateQuest(party.id, questId, updates);
+      setParty(updatedParty);
+    } catch (err) {
+      console.error('Error updating quest:', err);
+      setError('Failed to update quest. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
+  // Add loot to the party
+  const addPartyLoot = async (name: string, description: string, quantity: number) => {
+    if (!party) {
+      return;
+    }
+    
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      
+      const updatedParty = await partyService.addLoot(party.id, name, description, quantity);
+      setParty(updatedParty);
+    } catch (err) {
+      console.error('Error adding loot:', err);
+      setError('Failed to add loot. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
+  // Update party notes
+  const updatePartyNotes = async (notes: string) => {
+    if (!party) {
+      return;
+    }
+    
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      
+      const updatedParty = await partyService.updatePartyNotes(party.id, notes);
+      setParty(updatedParty);
+    } catch (err) {
+      console.error('Error updating party notes:', err);
+      setError('Failed to update party notes. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
+  return (
+    <PartyContext.Provider
+      value={{
+        party,
+        isLoadingParty,
+        error,
+        createNewParty,
+        joinExistingParty,
+        leaveCurrentParty,
+        deleteParty,
+        addPartyQuest,
+        updatePartyQuest,
+        addPartyLoot,
+        updatePartyNotes,
+        refreshParty,
+        partySaveInProgress,
+      }}
+    >
+      {children}
+    </PartyContext.Provider>
+  );
+};
+
+// Hook to use the party context
+export const useParty = () => {
+  const context = useContext(PartyContext);
+  if (context === undefined) {
+    throw new Error('useParty must be used within a PartyProvider');
+  }
+  return context;
+}; 

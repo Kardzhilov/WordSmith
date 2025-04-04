@@ -13,6 +13,23 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Standard placeholder styling across browsers */
+::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+/* For Firefox */
+::-moz-placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+/* For Webkit browsers */
+::-webkit-input-placeholder {
+  color: #999;
+}
+
 a {
   font-weight: 500;
   color: #646cff;

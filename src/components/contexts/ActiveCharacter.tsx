@@ -12,13 +12,13 @@ const defaultCharacter: Character = {
     xp: 0,
     growth: 0,
     growthGain: 0,
-    currentHealth: 0,
-    maxHealth: 0,
+    currentHealth: 1,
+    maxHealth: 1,
     defense: 0,
     regenerationRate: 0,
-    currentStamina: 0,
-    maxStamina: 0,
-    speed: 0,
+    currentStamina: 1,
+    maxStamina: 1,
+    speed: 1,
     words: ["","",""],
     wordsNum: 3,
     favAbility: false,
@@ -48,7 +48,11 @@ const defaultCharacter: Character = {
         }
     },
     proficientWeapons: [],
-    vitalityChecks: []
+    vitalityChecks: [],
+    parties: {
+        joinedParties: [],
+        activePartyId: undefined
+    }
 };
 
 export const ActiveCharacterContext = createContext<{
@@ -115,17 +119,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
 
     // Function to safely set character data
     const safeSetCharacter = (newCharacterData: any) => {
-        // Check if we're making a targeted update (like updating a single word)
-        const isTargetedUpdate = typeof newCharacterData === 'function';
-        
-        if (isTargetedUpdate) {
-            // If it's a function update (like in handleWordChange), just pass it through
-            console.log("Using function update for character");
-            setCharacter(newCharacterData);
-            return;
-        }
-        
-        // If newCharacterData is null or undefined, log warning and don't update
         if (!newCharacterData) {
             console.warn("Attempted to set character with null or undefined data");
             return;
@@ -170,6 +163,27 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             // Ensure name is defined
             if (safeCharacter.name === undefined) {
                 safeCharacter.name = "";
+            }
+            
+            // Ensure parties object is preserved and properly structured
+            if (newCharacterData.parties) {
+                // Make a deep copy of the parties data
+                safeCharacter.parties = JSON.parse(JSON.stringify(newCharacterData.parties));
+                
+                // Ensure joinedParties is an array
+                if (!Array.isArray(safeCharacter.parties.joinedParties)) {
+                    safeCharacter.parties.joinedParties = [];
+                }
+            } else if (!safeCharacter.parties) {
+                // Initialize empty parties object if it doesn't exist
+                safeCharacter.parties = {
+                    joinedParties: []
+                };
+            }
+            
+            // Log party information after character load
+            if (safeCharacter.parties && safeCharacter.parties.activePartyId) {
+                console.log(`Character has active party: ${safeCharacter.parties.activePartyId}`);
             }
             
             setCharacter(safeCharacter);

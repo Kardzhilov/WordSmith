@@ -5,11 +5,13 @@ import HomePage from './components/HomePage';
 import RulesPage from './components/RulesPage';
 import CharactersPage from './components/CharactersPage';
 import AttributionsPage from './components/AttributionsPage';
+import PartyPage from './components/PartyPage';
 import NavBar from './components/common/NavBar';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
 import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
+import { PartyProvider } from './components/contexts/PartyContext';
 import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
 
@@ -33,19 +35,22 @@ const App = () => {
     <AuthContextProvider>
       <UserPreferencesProvider>
         <ActiveCharacterProvider>
-          <Router>
-            <NavBar />
-            <Box className='frame' id='frame' sx={appStyles.frame}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/rules/*" element={<RulesPage />} />
-                <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
-                <Route path="/attributions" element={<AttributionsPage />} />
-              </Routes>
-            </Box>  
-            <AuthErrorNotification />
-          </Router>
+          <PartyProvider>
+            <Router>
+              <NavBar />
+              <Box className='frame' id='frame' sx={appStyles.frame}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/rules/*" element={<RulesPage />} />
+                  <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
+                  <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
+                  <Route path="/attributions" element={<AttributionsPage />} />
+                </Routes>
+              </Box>  
+              <AuthErrorNotification />
+            </Router>
+          </PartyProvider>
         </ActiveCharacterProvider>
       </UserPreferencesProvider>
     </AuthContextProvider>

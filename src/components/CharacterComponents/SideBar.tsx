@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button, useTheme, useMediaQuery } from "@mui/material";
-import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight, FaUsers } from 'react-icons/fa';
 import { 
     GiCampfire, 
     GiKnapsack, 
@@ -22,8 +22,8 @@ import './SideBar.css';
 type SideBarProps = {
     character: Character;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
-    setActivePage: React.Dispatch<React.SetStateAction<"character" | "inventory" | "notes" | "combat" | "time">>;
-    activePage: "character" | "inventory" | "notes" | "combat" | "time";
+    setActivePage: React.Dispatch<React.SetStateAction<"character" | "inventory" | "notes" | "combat" | "time" | "party">>;
+    activePage: "character" | "inventory" | "notes" | "combat" | "time" | "party";
     onCollapseChange?: (collapsed: boolean) => void; // Optional callback for collapse state
 };
 
@@ -149,7 +149,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         setIsCollapsed(false);
     }, []);
 
-    const handleButtonClick = (buttonName: "character" | "inventory" | "notes" | "combat" | "time" | 'mods') => {
+    const handleButtonClick = (buttonName: "character" | "inventory" | "notes" | "combat" | "time" | "party" | 'mods') => {
         if (buttonName !== null && buttonName !== 'mods' && buttonName !== activePage) {
             setActivePage(buttonName);
         }
@@ -218,6 +218,12 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             console.error("Error deleting character:", error);
         }
     };
+
+    // Handler for party button click
+    const handlePartyClick = useCallback(() => {
+        setActivePage('party');
+        resetCollapseTimer();
+    }, [setActivePage]);
 
     const AccordionSx = { mt: 2, '&:last-child': { mb: 2 } };
 
@@ -380,6 +386,15 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         size={isMobile ? 'small' : 'medium'}
                     > 
                         <GiCampfire />
+                    </IconButton>
+                </Tooltip>
+                <Tooltip title="Party" placement={side === 'right' ? 'left' : 'right'}>
+                    <IconButton 
+                        sx={buttonStyle(activePage === 'party')} 
+                        onClick={() => handleButtonClick('party')}
+                        size={isMobile ? 'small' : 'medium'}
+                    > 
+                        <FaUsers />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Settings" placement={side === 'right' ? 'left' : 'right'}>

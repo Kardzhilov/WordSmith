@@ -6,6 +6,7 @@ import SubPageInventory from './CharacterComponents/SubPageInventory.tsx';
 import SubPageNotes from './CharacterComponents/SubPageNotes.tsx';
 import SubPageCombat from './CharacterComponents/SubPageCombat.tsx';
 import SubPageTime from './CharacterComponents/SubPageTime.tsx';
+import PartyPage from './PartyPage';
 
 import { processXpGain } from '../services/characterService';
 import { forceTokenExpiration } from "../logic/utils/gapiUtils";
@@ -32,13 +33,18 @@ const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'm
 
 type NumericPropKey = typeof numericProps[number];
 
-const CharacterPage = () => {
+// Define props interface for CharacterPage
+interface CharactersPageProps {
+  subpage?: string;
+}
+
+const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const { character, setCharacter, saveCharacter, isSaving } = useContext(ActiveCharacterContext);
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
     
     const [activePage, setActivePage] = useState<
-        "character" | "inventory" | "notes" | "combat" | "time"
-    >( "character" );
+        "character" | "inventory" | "notes" | "combat" | "time" | "party"
+    >(subpage === "party" ? "party" : "character");
 
     const { isSignedIn } = useContext(AuthContext); 
 
@@ -316,6 +322,13 @@ const CharacterPage = () => {
         setIsSidebarCollapsed(collapsed);
     };
 
+    // Effect to set active page based on subpage prop
+    useEffect(() => {
+        if (subpage === "party") {
+            setActivePage("party");
+        }
+    }, [subpage]);
+
     return (
         <div className={styles.charactersPageWrapper}>
             <div className={styles.content}>
@@ -341,10 +354,12 @@ const CharacterPage = () => {
                         }, // No left margin needed
                         transition: 'all 0.3s ease', // Smooth transition when sidebar collapses
                     }}>
-                    <CharacterNameBar 
-                        character={character} 
-                        handleChange={handleChange} 
-                    />
+                    {activePage !== "party" && (
+                        <CharacterNameBar 
+                            character={character} 
+                            handleChange={handleChange} 
+                        />
+                    )}
                     {activePage === "character" && (
                         <SubPageCharacter
                             character={character}
@@ -378,6 +393,9 @@ const CharacterPage = () => {
                             character={character}
                             setCharacter={setCharacter}
                         />
+                    )}
+                    {activePage === "party" && (
+                        <PartyPage />
                     )}
                 </Box>
                 

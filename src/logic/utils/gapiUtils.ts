@@ -1,6 +1,20 @@
 import { Character } from "../../types/Character";
 import { triggerAuthError } from "../../components/common/AuthErrorNotification";
 
+// Define basic interfaces for Drive API responses
+export interface DriveFile {
+  id: string;
+  name: string;
+  mimeType: string;
+  modifiedTime?: string;
+}
+
+export interface DriveFolder {
+  id: string;
+  name: string;
+  mimeType: string;
+}
+
 // Store tokenClient globally for token refreshing
 let globalTokenClient: any = null;
 
@@ -266,8 +280,8 @@ export const ensureMiscFolderExists = async (mainFolderId: string) => {
     });
 };
 
-// Add wrapper to existing function
-export const fetchFilesFromFolder = async (folderId: string, query?: string) => {
+// Fetch files from a specific folder
+export const fetchFilesFromFolder = async (folderId: string, query?: string): Promise<DriveFile[]> => {
     return handleApiRequest(async () => {
         try {
             const queryToUse = query || "mimeType != 'application/vnd.google-apps.folder' and trashed=false";
@@ -282,7 +296,7 @@ export const fetchFilesFromFolder = async (folderId: string, query?: string) => 
             // console.log("Files fetched response:", response);
             
             // Process the file results (e.g., remove .txt extension)
-            const files = response.result.files.map((file: any) => ({
+            const files = response.result.files.map((file: DriveFile) => ({
                 ...file,
                 name: file.name.replace(/\.txt$/, '') // Remove .txt extension
             }));
@@ -448,13 +462,52 @@ export const handleFileSelect = async (fileId: string, setCharacter: (character:
 };
 
 export const handleSignoutClick = (setIsSignedIn: (isSignedIn: boolean) => void) => {
-    const token = window.gapi.client.getToken()
-    if (token && token.access_token) {
-        window.gapi.client.setToken(null);
-        console.log("User signed out.");
-        setIsSignedIn(false);
+    try {
+        console.log("Starting sign out process");
+        
+        // Clear client token
+        if (window.gapi && window.gapi.client) {
+            const token = window.gapi.client.getToken();
+            if (token && token.access_token) {
+                window.gapi.client.setToken(null);
+                console.log("GAPI client token cleared");
+            }
+        }
+        
+        // Sign out from auth2 if it exists
+        if (window.gapi && window.gapi.auth2) {
+            try {
+                const authInstance = window.gapi.auth2.getAuthInstance();
+                if (authInstance) {
+                    console.log("Signing out from auth2");
+                    authInstance.signOut().then(() => {
+                        console.log("Auth2 sign out complete");
+                    });
+                }
+            } catch (authError) {
+                console.error("Error during auth2 signout:", authError);
+            }
+        }
+        
+        // Clear local storage items related to auth
+        localStorage.removeItem('token_expiry');
+        localStorage.removeItem('google_user_id');
+        
         // Reset global token client
         globalTokenClient = null;
+        
+        // Update application state
+        console.log("User signed out successfully");
+        setIsSignedIn(false);
+        
+        // Force page reload to make sure everything is reset
+        setTimeout(() => {
+            window.location.href = '/login';
+        }, 500);
+    } catch (error) {
+        console.error("Error during sign out:", error);
+        // Still update application state even if there was an error
+        setIsSignedIn(false);
     }
 };
 
@@ -481,7 +534,7 @@ export const loadApis = async (
     onCancelled?: () => void
 ) => {
     try {
-        console.log("Loading Google APIs...");
+        console.log("Loading Google APIs with scopes:", scopes);
 
         // Load the Google API client library
         const gapiLoadPromise = new Promise<void>((resolve, reject) => {
@@ -509,7 +562,7 @@ export const loadApis = async (
         // Initialize the gapi.client with API key and discovery docs
         await window.gapi.client.init({
             apiKey: apiKey,
-            discoveryDocs: [discoveryDoc],
+            discoveryDocs: [discoveryDoc]
         });
 
         console.log("GAPI client initialized");
@@ -518,12 +571,53 @@ export const loadApis = async (
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: scopes,
-            prompt: '',
+            prompt: 'consent',
             callback: (tokenResponse: any) => {
+                if (tokenResponse.error !== undefined) {
+                    console.error("Error getting token:", tokenResponse);
+                    if (onCancelled) onCancelled();
+                    return;
+                }
+                
                 // Store access token
                 window.gapi.client.setToken(tokenResponse);
-                console.log("User has signed in");
+                console.log("User has signed in with token:", tokenResponse);
+                
+                // Store a rough token expiry time
+                if (tokenResponse.expires_in) {
+                    const expiryTime = new Date().getTime() + (tokenResponse.expires_in * 1000);
+                    localStorage.setItem('token_expiry', expiryTime.toString());
+                }
+                
                 setIsSignedIn(true);
+                
+                // Try to get user profile info
+                try {
+                    // Use the token to fetch user info from Google's userinfo endpoint
+                    fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                        headers: {
+                            'Authorization': `Bearer ${tokenResponse.access_token}`
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(userInfo => {
+                        console.log("Got user info:", userInfo);
+                        // Dispatch an event with the user info
+                        const event = new CustomEvent('userProfileLoaded', { 
+                            detail: { 
+                                email: userInfo.email,
+                                name: userInfo.name,
+                                picture: userInfo.picture 
+                            } 
+                        });
+                        window.dispatchEvent(event);
+                    })
+                    .catch(error => {
+                        console.error("Error fetching user info:", error);
+                    });
+                } catch (err) {
+                    console.error("Error while trying to fetch user profile:", err);
+                }
             }
         });
 
@@ -536,12 +630,37 @@ export const loadApis = async (
         if (token && token.access_token) {
             console.log("Already have access token");
             setIsSignedIn(true);
+            
+            // Also fetch user info when using existing token
+            try {
+                fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: {
+                        'Authorization': `Bearer ${token.access_token}`
+                    }
+                })
+                .then(response => response.json())
+                .then(userInfo => {
+                    console.log("Got user info from existing token:", userInfo);
+                    // Dispatch an event with the user info
+                    const event = new CustomEvent('userProfileLoaded', { 
+                        detail: { 
+                            email: userInfo.email,
+                            name: userInfo.name,
+                            picture: userInfo.picture 
+                        } 
+                    });
+                    window.dispatchEvent(event);
+                })
+                .catch(error => {
+                    console.error("Error fetching user info from existing token:", error);
+                });
+            } catch (err) {
+                console.error("Error fetching user profile from existing token:", err);
+            }
         } else {
             console.log("Requesting new token");
             // Show the OAuth consent screen
-            tokenClient.requestAccessToken({
-                prompt: 'consent'
-            });
+            tokenClient.requestAccessToken();
         }
     } catch (error) {
         console.error("Error initializing GAPI client:", error);
@@ -569,10 +688,44 @@ export const loadUserPreferences = async (preferencesFileId: string) => {
     });
 };
 
-// Helper function to ensure the main WordSmith folder exists
-export const ensureMainFolderExists = async () => {
+// Ensure the main WordSmith folder exists, creating it if needed
+export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): Promise<string> => {
     return handleApiRequest(async () => {
-        return await ensureFolderExists("WordSmith");
+        try {
+            // Check if folder already exists
+            const query = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+            
+            const response = await window.gapi.client.drive.files.list({
+                q: query,
+                fields: 'files(id, name)',
+                spaces: 'drive',
+            });
+            
+            const folders = response.result.files;
+            
+            if (folders && folders.length > 0) {
+                // Use the first folder found
+                console.log(`Folder '${folderName}' already exists.`);
+                return folders[0].id;
+            } else {
+                // Create a new folder
+                const fileMetadata = {
+                    name: folderName,
+                    mimeType: 'application/vnd.google-apps.folder',
+                };
+                
+                const folderResponse = await window.gapi.client.drive.files.create({
+                    resource: fileMetadata,
+                    fields: 'id',
+                });
+                
+                console.log(`Folder '${folderName}' created.`);
+                return folderResponse.result.id;
+            }
+        } catch (error) {
+            console.error(`Error ensuring folder '${folderName}' exists:`, error);
+            throw error;
+        }
     });
 };
 
@@ -589,4 +742,38 @@ export const forceTokenExpiration = () => {
     }
     console.log("Could not force token expiration - no active token found");
     return false;
+};
+
+// Get folder information by ID
+export const getFolderInfo = async (folderId: string): Promise<DriveFolder | null> => {
+    return handleApiRequest(async () => {
+        try {
+            const response = await window.gapi.client.drive.files.get({
+                fileId: folderId,
+                fields: 'id,name,mimeType',
+            });
+            
+            return response.result;
+        } catch (error) {
+            console.error("Error getting folder info:", error);
+            return null;
+        }
+    });
+};
+
+// Read content from a file by ID
+export const readFileContent = async (fileId: string): Promise<string> => {
+    return handleApiRequest(async () => {
+        try {
+            const response = await window.gapi.client.drive.files.get({
+                fileId: fileId,
+                alt: 'media',
+            });
+            
+            return response.body || '';
+        } catch (error) {
+            console.error("Error reading file content:", error);
+            throw error;
+        }
+    });
 };

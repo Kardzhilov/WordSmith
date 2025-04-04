@@ -1,6 +1,7 @@
 import { Item } from './Item';
 import { Weapon } from './Weapon';
 import { SpecialCombatAbility } from './SpecialCombatAbility';
+import { CharacterParties } from './Party';
 
 // Define the modifier type separately for clarity
 export interface CharacterModifiers {
@@ -53,6 +54,7 @@ export interface Character {
     modifiers?: CharacterModifiers;
     proficientWeapons?: Weapon[];
     vitalityChecks: { passed: boolean }[];
+    parties?: CharacterParties; // Add parties to track joined parties
 }
 
 export type LevelStatKeys = 'growth' | 'growthGain' | 'health' | 'stamina' | 'regeneration' | 'speed' | 'defense';
