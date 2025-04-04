@@ -182,7 +182,19 @@ const PartyPage: React.FC = () => {
         <>
           <Box className="party-header">
             <Box>
-              <Typography variant="h4">{party.name}</Typography>
+              <Typography variant="h4" component="h1" gutterBottom className="party-name">
+                {party.name}
+                {party.rank && (
+                  <Typography 
+                    component="span" 
+                    variant="h6" 
+                    color="primary" 
+                    sx={{ ml: 2, verticalAlign: 'middle' }}
+                  >
+                    Rank {party.rank}
+                  </Typography>
+                )}
+              </Typography>
               {party.description && (
                 <Typography variant="body1" color="textSecondary">
                   {party.description}

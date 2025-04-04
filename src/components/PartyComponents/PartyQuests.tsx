@@ -14,7 +14,12 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  SelectChangeEvent
+  SelectChangeEvent,
+  Grid,
+  Chip,
+  FormGroup,
+  FormControlLabel,
+  Checkbox
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Quest } from '../../types/Party';
@@ -25,12 +30,18 @@ const PartyQuests: React.FC = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [questTitle, setQuestTitle] = useState('');
   const [questDescription, setQuestDescription] = useState('');
+  const [questRank, setQuestRank] = useState<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S'>('F');
+  const [questReward, setQuestReward] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const [hideCompleted, setHideCompleted] = useState(false);
+  const [hideFailed, setHideFailed] = useState(false);
   
   // Reset form state
   const resetForm = () => {
     setQuestTitle('');
     setQuestDescription('');
+    setQuestRank('F');
+    setQuestReward('');
     setLocalError(null);
   };
   
@@ -44,7 +55,7 @@ const PartyQuests: React.FC = () => {
     }
     
     try {
-      await addPartyQuest(questTitle.trim(), questDescription.trim());
+      await addPartyQuest(questTitle.trim(), questDescription.trim(), questRank, questReward.trim());
       resetForm();
       setShowAddForm(false);
     } catch (err) {
@@ -63,6 +74,16 @@ const PartyQuests: React.FC = () => {
     }
   };
   
+  // Handle rank change for a quest
+  const handleRankChange = async (questId: string, e: SelectChangeEvent<string>) => {
+    const newRank = e.target.value as 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
+    try {
+      await updatePartyQuest(questId, { rank: newRank });
+    } catch (err) {
+      console.error('Error updating quest rank:', err);
+    }
+  };
+  
   // Handle notes change for a quest
   const handleNotesChange = async (questId: string, notes: string) => {
     try {
@@ -72,9 +93,31 @@ const PartyQuests: React.FC = () => {
     }
   };
   
+  // Handle reward change for a quest
+  const handleRewardChange = async (questId: string, reward: string) => {
+    try {
+      await updatePartyQuest(questId, { reward, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      console.error('Error updating quest reward:', err);
+    }
+  };
+  
+  // Filter quests based on selected filters
+  const getFilteredQuests = () => {
+    if (!party?.quests) return [];
+    
+    return party.quests.filter(quest => {
+      if (hideCompleted && quest.status === 'completed') return false;
+      if (hideFailed && quest.status === 'failed') return false;
+      return true;
+    });
+  };
+  
   if (!party) {
     return null;
   }
+  
+  const filteredQuests = getFilteredQuests();
   
   return (
     <Box>
@@ -97,6 +140,34 @@ const PartyQuests: React.FC = () => {
         </Button>
       </Box>
       
+      <Box sx={{ mb: 3 }}>
+        <FormGroup row>
+          <Typography variant="subtitle2" sx={{ mr: 2, alignSelf: 'center' }}>
+            Filter:
+          </Typography>
+          <FormControlLabel
+            control={
+              <Checkbox 
+                checked={hideCompleted}
+                onChange={() => setHideCompleted(!hideCompleted)}
+                color="primary"
+              />
+            }
+            label="Hide Completed"
+          />
+          <FormControlLabel
+            control={
+              <Checkbox 
+                checked={hideFailed}
+                onChange={() => setHideFailed(!hideFailed)}
+                color="primary"
+              />
+            }
+            label="Hide Failed"
+          />
+        </FormGroup>
+      </Box>
+      
       {showAddForm && (
         <Paper elevation={1} sx={{ p: 2, mb: 3 }}>
           <form onSubmit={handleAddQuest} className="quest-form">
@@ -108,33 +179,69 @@ const PartyQuests: React.FC = () => {
               </Typography>
             )}
             
-            <TextField
-              label="Quest Title"
-              value={questTitle}
-              onChange={(e) => setQuestTitle(e.target.value)}
-              fullWidth
-              required
-              disabled={partySaveInProgress}
-            />
+            <Grid container spacing={2}>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  label="Quest Title"
+                  value={questTitle}
+                  onChange={(e) => setQuestTitle(e.target.value)}
+                  fullWidth
+                  required
+                  disabled={partySaveInProgress}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <FormControl fullWidth>
+                  <InputLabel id="quest-rank-label">Rank</InputLabel>
+                  <Select
+                    labelId="quest-rank-label"
+                    value={questRank}
+                    label="Rank"
+                    onChange={(e) => setQuestRank(e.target.value as 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S')}
+                    disabled={partySaveInProgress}
+                  >
+                    <MenuItem value="F">F</MenuItem>
+                    <MenuItem value="E">E</MenuItem>
+                    <MenuItem value="D">D</MenuItem>
+                    <MenuItem value="C">C</MenuItem>
+                    <MenuItem value="B">B</MenuItem>
+                    <MenuItem value="A">A</MenuItem>
+                    <MenuItem value="S">S</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField
+                  label="Reward"
+                  value={questReward}
+                  onChange={(e) => setQuestReward(e.target.value)}
+                  fullWidth
+                  disabled={partySaveInProgress}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  label="Quest Description"
+                  value={questDescription}
+                  onChange={(e) => setQuestDescription(e.target.value)}
+                  fullWidth
+                  multiline
+                  rows={3}
+                  disabled={partySaveInProgress}
+                />
+              </Grid>
+            </Grid>
             
-            <TextField
-              label="Quest Description"
-              value={questDescription}
-              onChange={(e) => setQuestDescription(e.target.value)}
-              fullWidth
-              multiline
-              rows={3}
-              disabled={partySaveInProgress}
-            />
-            
-            <Button 
-              type="submit" 
-              variant="contained" 
-              color="primary"
-              disabled={partySaveInProgress || !questTitle.trim()}
-            >
-              Add Quest
-            </Button>
+            <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
+              <Button 
+                type="submit" 
+                variant="contained" 
+                color="primary"
+                disabled={partySaveInProgress || !questTitle.trim()}
+              >
+                Add Quest
+              </Button>
+            </Box>
           </form>
         </Paper>
       )}
@@ -143,22 +250,33 @@ const PartyQuests: React.FC = () => {
         <Typography variant="body2" color="textSecondary">
           No quests have been added yet. Click "Add Quest" to create your first party quest.
         </Typography>
+      ) : filteredQuests.length === 0 ? (
+        <Typography variant="body2" color="textSecondary">
+          No quests match your current filters.
+        </Typography>
       ) : (
         <List>
-          {party.quests.map((quest) => (
+          {filteredQuests.map((quest) => (
             <ListItem key={quest.id} disableGutters className="quest-list-item">
               <Accordion sx={{ width: '100%' }}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <Box className="quest-header" sx={{ width: '100%', pr: 2 }}>
-                    <Typography variant="subtitle1">{quest.title}</Typography>
-                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                  <Box className="quest-header" sx={{ width: '100%', pr: 2, display: 'flex', alignItems: 'center' }}>
+                    <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>{quest.title}</Typography>
+                    
+                    <Chip 
+                      label={`Rank ${quest.rank}`} 
+                      size="small" 
+                      color={quest.rank === 'S' ? 'secondary' : 'default'}
+                      sx={{ mr: 1 }}
+                    />
+                    
+                    <FormControl size="small" sx={{ minWidth: 120 }} onClick={(e) => e.stopPropagation()}>
                       <InputLabel id={`status-label-${quest.id}`}>Status</InputLabel>
                       <Select
                         labelId={`status-label-${quest.id}`}
                         value={quest.status}
                         label="Status"
                         onChange={(e) => handleStatusChange(quest.id, e)}
-                        onClick={(e) => e.stopPropagation()}
                       >
                         <MenuItem value="active">Active</MenuItem>
                         <MenuItem value="completed">Completed</MenuItem>
@@ -168,25 +286,61 @@ const PartyQuests: React.FC = () => {
                   </Box>
                 </AccordionSummary>
                 <AccordionDetails>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    {quest.description || 'No description provided.'}
-                  </Typography>
-                  
-                  <Typography variant="subtitle2" gutterBottom>
-                    Quest Notes
-                  </Typography>
-                  
-                  <TextField
-                    label="Notes"
-                    value={quest.notes}
-                    onChange={(e) => handleNotesChange(quest.id, e.target.value)}
-                    fullWidth
-                    multiline
-                    rows={4}
-                    variant="outlined"
-                    size="small"
-                    placeholder="Add notes about this quest here..."
-                  />
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} md={6}>
+                      <Typography variant="body2">
+                        {quest.description || 'No description provided.'}
+                      </Typography>
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                      <Box sx={{ mb: 2 }}>
+                        <FormControl fullWidth size="small">
+                          <InputLabel id={`rank-label-${quest.id}`}>Rank</InputLabel>
+                          <Select
+                            labelId={`rank-label-${quest.id}`}
+                            value={quest.rank}
+                            label="Rank"
+                            onChange={(e) => handleRankChange(quest.id, e)}
+                          >
+                            <MenuItem value="F">F</MenuItem>
+                            <MenuItem value="E">E</MenuItem>
+                            <MenuItem value="D">D</MenuItem>
+                            <MenuItem value="C">C</MenuItem>
+                            <MenuItem value="B">B</MenuItem>
+                            <MenuItem value="A">A</MenuItem>
+                            <MenuItem value="S">S</MenuItem>
+                          </Select>
+                        </FormControl>
+                      </Box>
+                      
+                      <TextField
+                        label="Reward"
+                        value={quest.reward}
+                        onChange={(e) => handleRewardChange(quest.id, e.target.value)}
+                        fullWidth
+                        size="small"
+                        placeholder="Quest reward..."
+                        sx={{ mb: 2 }}
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Typography variant="subtitle2" gutterBottom>
+                        Quest Notes
+                      </Typography>
+                      
+                      <TextField
+                        label="Notes"
+                        value={quest.notes}
+                        onChange={(e) => handleNotesChange(quest.id, e.target.value)}
+                        fullWidth
+                        multiline
+                        rows={4}
+                        variant="outlined"
+                        size="small"
+                        placeholder="Add notes about this quest here..."
+                      />
+                    </Grid>
+                  </Grid>
                 </AccordionDetails>
               </Accordion>
             </ListItem>

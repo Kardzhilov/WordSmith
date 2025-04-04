@@ -14,7 +14,12 @@ import {
   ListItemText,
   Paper,
   Tooltip,
-  IconButton
+  IconButton,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  SelectChangeEvent
 } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -124,6 +129,18 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
+  // Handle party rank change
+  const handlePartyRankChange = async (e: SelectChangeEvent<string>) => {
+    try {
+      const newRank = e.target.value as 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
+      if (updateParty) {
+        await updateParty({ rank: newRank });
+      }
+    } catch (error) {
+      console.error('Error updating party rank:', error);
+    }
+  };
+
   return (
     <Box className="more-party-options">
       <Box sx={{ mb: 4 }}>
@@ -200,20 +217,39 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
       {isPartyCreator && (
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" sx={{ mb: 2 }}>Settings</Typography>
-          <Button
-            variant="outlined"
-            color="primary"
-            onClick={handleOpenRenameDialog}
-            sx={{ mb: 2, mr: 2 }}
-          >
-            Update Party Details
-          </Button>
-          <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
-            Party ID: {party.id}
-          </Typography>
-          <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
-            Created: {formatDistanceToNow(new Date(party.createdAt))} ago
-          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Button
+              variant="outlined"
+              color="primary"
+              onClick={handleOpenRenameDialog}
+              sx={{ alignSelf: 'center' }}
+            >
+              Update Party Details
+            </Button>
+            
+            <Box sx={{ mt: 2, mb: 2 }}>
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="party-rank-label">Party Rank</InputLabel>
+                <Select
+                  labelId="party-rank-label"
+                  value={party.rank || 'F'}
+                  label="Party Rank"
+                  onChange={handlePartyRankChange}
+                >
+                  <MenuItem value="F">F Rank</MenuItem>
+                  <MenuItem value="E">E Rank</MenuItem>
+                  <MenuItem value="D">D Rank</MenuItem>
+                  <MenuItem value="C">C Rank</MenuItem>
+                  <MenuItem value="B">B Rank</MenuItem>
+                  <MenuItem value="A">A Rank</MenuItem>
+                  <MenuItem value="S">S Rank</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
+              Created: {formatDistanceToNow(new Date(party.createdAt))} ago
+            </Typography>
+          </Box>
         </Box>
       )}
 

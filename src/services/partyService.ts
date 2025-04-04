@@ -30,6 +30,8 @@ export const createParty = async (name: string, description: string, character: 
       id: partyNameFolderId,
       name: name,
       description: description,
+      rank: 'F', // Default rank
+      credits: 0, // Initial credits
       createdBy: creatorEmail, // Store creator's email in plaintext
       createdAt: currentDate,
       updatedAt: currentDate,
@@ -43,26 +45,10 @@ export const createParty = async (name: string, description: string, character: 
       notes: ''
     };
     
-    // Save the party data to the new folder
-    try {
-      await savePartyData(partyNameFolderId, newParty);
-      console.log('Successfully saved initial party data');
-    } catch (error) {
-      console.error('Error saving initial party data:', error);
-      // Make a second attempt with more detailed logging
-      try {
-        const contentJson = JSON.stringify(newParty, null, 2);
-        const result = await gapiUtils.createFileInFolder('content.json', contentJson, partyNameFolderId);
-        console.log('Second attempt to save party data succeeded with file ID:', result);
-        
-        // Also make the content file accessible
-        await makePartyFolderAccessible(result);
-      } catch (secondError) {
-        console.error('Second attempt to save party data failed:', secondError);
-        throw new Error('Failed to create party content file');
-      }
-    }
+    // Save the party data to the folder
+    await savePartyData(partyNameFolderId, newParty);
     
+    console.log('Party created successfully:', newParty);
     return newParty;
   } catch (error) {
     console.error('Error creating party:', error);
@@ -287,7 +273,9 @@ export const savePartyData = async (partyFolderId: string, party: Party): Promis
 export const addQuest = async (
   partyFolderId: string,
   title: string,
-  description: string
+  description: string,
+  rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' = 'F',
+  reward: string = ''
 ): Promise<Party> => {
   try {
     const party = await getPartyData(partyFolderId);
@@ -298,6 +286,8 @@ export const addQuest = async (
       title,
       description,
       status: 'active',
+      rank,
+      reward,
       notes: '',
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -466,6 +456,25 @@ export const makePartyFolderAccessible = async (partyFolderId: string): Promise<
     }
   } catch (error) {
     console.error('Error making party folder accessible:', error);
+    throw error;
+  }
+};
+
+// Add updatePartyCredits function
+export const updatePartyCredits = async (
+  partyFolderId: string,
+  credits: number
+): Promise<Party> => {
+  try {
+    const party = await getPartyData(partyFolderId);
+    
+    party.credits = credits;
+    party.updatedAt = new Date().toISOString();
+    
+    await savePartyData(partyFolderId, party);
+    return party;
+  } catch (error) {
+    console.error('Error updating party credits:', error);
     throw error;
   }
 }; 

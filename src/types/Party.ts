@@ -14,6 +14,8 @@ export interface Quest {
     title: string;       // Quest name
     description: string; // Quest description
     status: 'active' | 'completed' | 'failed'; // Quest status
+    rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S'; // Quest rank
+    reward: string;      // Quest reward
     notes: string;       // Additional notes
     createdAt: string;   // ISO date string
     updatedAt: string;   // ISO date string
@@ -34,6 +36,8 @@ export interface Party {
     id: string;          // Party ID (folder ID in Google Drive)
     name: string;        // Party name
     description: string; // Party description
+    rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S'; // Party rank
+    credits: number;     // Party currency/credits
     createdBy: string;   // User email
     createdAt: string;   // ISO date string
     updatedAt: string;   // ISO date string

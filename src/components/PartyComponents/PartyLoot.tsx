@@ -11,18 +11,30 @@ import {
   CardContent,
   CardActions,
   Grid,
-  IconButton
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Divider
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 import { useParty } from '../contexts/PartyContext';
 
 const PartyLoot: React.FC = () => {
-  const { party, addPartyLoot, partySaveInProgress } = useParty();
+  const { party, addPartyLoot, partySaveInProgress, updatePartyCredits } = useParty();
   const [showAddForm, setShowAddForm] = useState(false);
   const [lootName, setLootName] = useState('');
   const [lootDescription, setLootDescription] = useState('');
   const [lootQuantity, setLootQuantity] = useState(1);
   const [localError, setLocalError] = useState<string | null>(null);
+  
+  // Credits management
+  const [openCreditsDialog, setOpenCreditsDialog] = useState(false);
+  const [creditsAmount, setCreditsAmount] = useState<number>(0);
+  const [isIncreasing, setIsIncreasing] = useState(true);
   
   // Reset form state
   const resetForm = () => {
@@ -56,12 +68,77 @@ const PartyLoot: React.FC = () => {
     }
   };
   
+  // Open increase credits dialog
+  const handleOpenIncreaseCredits = () => {
+    setCreditsAmount(0);
+    setIsIncreasing(true);
+    setOpenCreditsDialog(true);
+  };
+  
+  // Open decrease credits dialog
+  const handleOpenDecreaseCredits = () => {
+    setCreditsAmount(0);
+    setIsIncreasing(false);
+    setOpenCreditsDialog(true);
+  };
+  
+  // Close credits dialog
+  const handleCloseCreditsDialog = () => {
+    setOpenCreditsDialog(false);
+  };
+  
+  // Submit credits change
+  const handleSubmitCreditsChange = async () => {
+    if (!party) return;
+    
+    try {
+      const newCreditsTotal = isIncreasing 
+        ? party.credits + creditsAmount 
+        : Math.max(0, party.credits - creditsAmount);
+      
+      await updatePartyCredits(newCreditsTotal);
+      setOpenCreditsDialog(false);
+    } catch (err) {
+      console.error('Error updating credits:', err);
+    }
+  };
+  
   if (!party) {
     return null;
   }
   
   return (
     <Box>
+      {/* Credits Section */}
+      <Paper elevation={1} sx={{ p: 2, mb: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="h6">
+            Party Credits: {party.credits || 0}
+          </Typography>
+          <Box>
+            <Button
+              variant="outlined"
+              color="primary"
+              startIcon={<AddIcon />}
+              onClick={handleOpenIncreaseCredits}
+              sx={{ mr: 1 }}
+              disabled={partySaveInProgress}
+            >
+              Add
+            </Button>
+            <Button
+              variant="outlined"
+              color="secondary"
+              startIcon={<RemoveIcon />}
+              onClick={handleOpenDecreaseCredits}
+              disabled={partySaveInProgress || !party.credits}
+            >
+              Spend
+            </Button>
+          </Box>
+        </Box>
+      </Paper>
+
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h6">
           Party Loot ({party.loot?.length || 0})
@@ -80,6 +157,8 @@ const PartyLoot: React.FC = () => {
           {showAddForm ? 'Cancel' : 'Add Loot'}
         </Button>
       </Box>
+      
+      <Divider sx={{ my: 3 }} />
       
       {showAddForm && (
         <Paper elevation={1} sx={{ p: 2, mb: 3 }}>
@@ -173,6 +252,36 @@ const PartyLoot: React.FC = () => {
           ))}
         </Grid>
       )}
+      
+      {/* Credits Dialog */}
+      <Dialog open={openCreditsDialog} onClose={handleCloseCreditsDialog}>
+        <DialogTitle>
+          {isIncreasing ? 'Add Credits' : 'Spend Credits'}
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            margin="dense"
+            label={isIncreasing ? "Amount to Add" : "Amount to Spend"}
+            type="number"
+            fullWidth
+            inputProps={{ min: 0 }}
+            value={creditsAmount}
+            onChange={(e) => setCreditsAmount(Math.max(0, parseInt(e.target.value) || 0))}
+          />
+          {!isIncreasing && party.credits < creditsAmount && (
+            <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+              Warning: This will reduce credits to 0 (not enough credits to spend).
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseCreditsDialog}>Cancel</Button>
+          <Button onClick={handleSubmitCreditsChange} variant="contained" color="primary">
+            {isIncreasing ? 'Add' : 'Spend'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

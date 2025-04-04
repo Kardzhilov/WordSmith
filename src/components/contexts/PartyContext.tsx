@@ -14,14 +14,15 @@ interface PartyContextType {
   joinExistingParty: (partyId: string) => Promise<void>;
   leaveCurrentParty: () => Promise<void>;
   deleteParty: () => Promise<void>;
-  addPartyQuest: (title: string, description: string) => Promise<void>;
+  addPartyQuest: (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string) => Promise<void>;
   updatePartyQuest: (questId: string, updates: Partial<Quest>) => Promise<void>;
   addPartyLoot: (name: string, description: string, quantity: number) => Promise<void>;
   updatePartyNotes: (notes: string) => Promise<void>;
   refreshParty: () => Promise<Party | undefined>;
   partySaveInProgress: boolean;
   setIsPartyPageActive: (isActive: boolean) => void;
-  updateParty: (updates: { name?: string; description?: string }) => Promise<void>;
+  updateParty: (updates: { name?: string; description?: string; rank?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' }) => Promise<void>;
+  updatePartyCredits: (credits: number) => Promise<void>;
 }
 
 // Create the context with a default value
@@ -450,7 +451,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
   
   // Add a quest to the party
-  const addPartyQuest = async (title: string, description: string) => {
+  const addPartyQuest = async (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string) => {
     if (!party) {
       return;
     }
@@ -459,7 +460,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(true);
       setError(null);
       
-      const updatedParty = await partyService.addQuest(party.id, title, description);
+      const updatedParty = await partyService.addQuest(party.id, title, description, rank, reward);
       setParty(updatedParty);
     } catch (err) {
       console.error('Error adding quest:', err);
@@ -530,7 +531,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
   
   // Update party
-  const updateParty = async (updates: { name?: string; description?: string }) => {
+  const updateParty = async (updates: { name?: string; description?: string; rank?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' }) => {
     if (!party) {
       return;
     }
@@ -544,6 +545,26 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } catch (err) {
       console.error('Error updating party:', err);
       setError('Failed to update party. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
+  // Update party credits
+  const updatePartyCredits = async (credits: number) => {
+    if (!party) {
+      return;
+    }
+    
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      
+      const updatedParty = await partyService.updatePartyCredits(party.id, credits);
+      setParty(updatedParty);
+    } catch (err) {
+      console.error('Error updating party credits:', err);
+      setError('Failed to update party credits. Please try again.');
     } finally {
       setPartySaveInProgress(false);
     }
@@ -567,6 +588,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         partySaveInProgress,
         setIsPartyPageActive,
         updateParty,
+        updatePartyCredits,
       }}
     >
       {children}
