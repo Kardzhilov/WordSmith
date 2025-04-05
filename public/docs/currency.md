@@ -101,7 +101,7 @@ Here is an overview of the cost of some everyday goods and services.
 
 ## Magic Equipment
 
-[For the cost and multiplier of the channeling dust, refer to the table on page \pageref{sec:magicCostMultiplier}]
+For the cost and multiplier of the channeling dust, refer to the table on [Magic - Magical Items](magic?id=magical-items)
 
 <!-- tabs:start -->
 
@@ -110,6 +110,8 @@ Here is an overview of the cost of some everyday goods and services.
 Extra-dimensional storage allows the user to store items in a container without the weight or size of the items impacting the size or weight of the container. This is achieved by creating a small extra-dimensional space. The form of this storage is usually in pouch or backpack format. The limitations of the extra-dimensional storage are measured by the size of the pocket dimension and the opening of the container. A standard container would have an opening of around 150cm circumference and an internal volume of 10 cubic meters. Larger storage options are possible but would have a higher dust consumption rate or requirement.
 
 {{{random.10cube}}}
+
+*Image source: [Removals Packaging Materials](https://removalspackagingmaterials.com/smartblog/6_ten-cubic-metres)*
 
 **Dust cost:** 1 White per month
 

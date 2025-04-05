@@ -120,7 +120,7 @@ If you are using miniatures or tokens, you can use a ruler to measure the distan
 
 ---
 
-## Special Combat Abilities {#sec:staminaActions}
+## Special Combat Abilities
 
 Special combat abilities are ones that utilize your words of power. They might not be unique to one individual though. A clan of water sprites might all know the same water spells, for example.
 
@@ -146,15 +146,11 @@ Combat abilities differ from standard word spells due to their requirement for p
 
 You can pick options from more than one of the categories but for each aditional category the prices doubles, so first 2x and then 3x. Additionally the minimum price for options jumps from 0 to 1 and 2 stamina depending on how many categories you have picked.
 
----
-
-### Final Stamina Cost {#sec:finalStamina}
+### Final Stamina Cost
 
 The actual stamina cost is the cost sum from the tables above minus your channelling stone modifier.
 
----
-
-### Calculate Chance of Success {#sec:hitMod}
+### Calculate Chance of Success
 
 If an ability targets an unwilling target, then you have to roll to see if it works. You roll a d100 + the hit modifier against the target's defense stat. The hit modifier is determined using this formula:
 
@@ -181,7 +177,7 @@ Which tier you are able to use is based on your level. The stone modifier lowers
 > **Note**: The lowest stamina cost possible is 1, even if the final cost is.
 
 
-## Examples {#sec:abilityExamples}
+## Examples
 
 ### **Frightful Knife Throw**
 
@@ -200,7 +196,7 @@ The ability modifier to hit for a level 3 character using a pink stone would be:
 
 The final equation then looks like this (2−6)/2+0 = −2
 
-Meaning that you roll a d20−2 against your target’s defences.
+Meaning that you roll a d20−2 against your target's defences.
 
 ---
 
@@ -221,7 +217,7 @@ The ability modifier to hit for a level 3 character using a pink stone would be:
 (3 − 12)/2 + 3 = −1:5 ≈ −1*
 *Rounded up
 
-Meaning that you roll a d20 - 1 against your target’s defenses. With AOE spells that hit less than 10 targets, you roll once per target; if it is more than 10, you roll once and that counts for everyone.
+Meaning that you roll a d20 - 1 against your target's defenses. With AOE spells that hit less than 10 targets, you roll once per target; if it is more than 10, you roll once and that counts for everyone.
 
 ---
 
