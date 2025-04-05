@@ -12,7 +12,9 @@ When adventurers complete quests for the guild, they get paid in credits directl
 
 Here is an overview of the cost of some everyday goods and services.
 
-### Shelter
+<!-- tabs:start -->
+
+#### **Shelter**
 
 | Stay                | Cost         |
 |---------------------|--------------|
@@ -20,7 +22,7 @@ Here is an overview of the cost of some everyday goods and services.
 | Room in a Tavern    | 3 Credits    |
 | Luxury Suite        | 10-15 Credits|
 
-### Food and Drink
+#### **Food and Drink**
 
 | Item                     | Cost         |
 |--------------------------|--------------|
@@ -31,7 +33,7 @@ Here is an overview of the cost of some everyday goods and services.
 | Animal feed             | 1 Credit     |
 | High quality animal feed | 3 Credits    |
 
-### Travel
+#### **Travel**
 
 | Travel                  | Cost         |
 |-------------------------|--------------|
@@ -43,7 +45,7 @@ Here is an overview of the cost of some everyday goods and services.
 | Buy Rowboat             | 100 Credits  |
 | Buy Sailing Ship        | 700 Credits  |
 
-### Services
+#### **Services**
 
 | Service                 | Cost         |
 |-------------------------|--------------|
@@ -53,7 +55,7 @@ Here is an overview of the cost of some everyday goods and services.
 | Scribe Service          | 1-5 Credits  |
 | Guide Service           | 10-50 Credits|
 
-### Adventuring Gear
+#### **Adventuring Gear**
 
 | Item                    | Cost         |
 |-------------------------|--------------|
@@ -74,7 +76,7 @@ Here is an overview of the cost of some everyday goods and services.
 | Climbing Gear           | 15 Credits   |
 | Lockpicking Set         | 10 Credits   |
 
-### Weapons and Armour
+#### **Weapons and Armour**
 
 | Item                    | Cost         |
 |-------------------------|--------------|
@@ -91,6 +93,8 @@ Here is an overview of the cost of some everyday goods and services.
 | Medium Shield           | 30-60 Credits |
 | Heavy Shield            | 50-100 Credits |
 
+<!-- tabs:end -->
+
 > **Note**: All the weapons and armour prices above are for non-magical versions and without special properties.
 
 # Equipment
@@ -99,7 +103,9 @@ Here is an overview of the cost of some everyday goods and services.
 
 [For the cost and multiplier of the channeling dust, refer to the table on page \pageref{sec:magicCostMultiplier}]
 
-### Extra Dimensional Storage
+<!-- tabs:start -->
+
+#### **Extra Dimensional Storage**
 
 Extra-dimensional storage allows the user to store items in a container without the weight or size of the items impacting the size or weight of the container. This is achieved by creating a small extra-dimensional space. The form of this storage is usually in pouch or backpack format. The limitations of the extra-dimensional storage are measured by the size of the pocket dimension and the opening of the container. A standard container would have an opening of around 150cm circumference and an internal volume of 10 cubic meters. Larger storage options are possible but would have a higher dust consumption rate or requirement.
 
@@ -107,7 +113,7 @@ Extra-dimensional storage allows the user to store items in a container without 
 
 **Dust cost:** 1 White per month
 
-### Stasis Storage
+#### **Stasis Storage**
 
 Similar to extra-dimensional storage, stasis storage utilizes an extra-dimensional space to store items. The difference is that stasis storage freezes the items in time, meaning that the items are not affected by time while the bag is closed. This is useful for storing food, perishable items, or items that are sensitive to time. The internal size of the stasis storage is the same as its external size, but the weight of the items inside the stasis storage is not added to the weight of the container.
 
@@ -115,11 +121,13 @@ To conserve dust, the stasis storage can be turned off and on. When turned off, 
 
 **Dust cost:** 1 White per week
 
-### Combined Storage
+#### **Combined Storage**
 
 Containers that combine extra-dimensional storage and stasis storage are available. These containers are far more expensive and require more rare dust to maintain. The combined storage can have the stasis field and extra-dimensional field turned on and off independently of each other to conserve dust.
 
 **Dust cost:** 1 Red per week of stasis / 1 Pink per month of extra-dimensional storage
+
+<!-- tabs:end -->
 
 ## Weapons
 
@@ -127,7 +135,9 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 
 ### Melee Weapons
 
-#### Light Melee Weapons
+<!-- tabs:start -->
+
+#### **Light Melee Weapons**
 
 | **Name**         | **Damage Dice** | **Hit Modifier** |
 |------------------|-----------------|------------------|
@@ -142,7 +152,7 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 | Trident          | 1d8             | +35              |
 | Light Staff      | 1d6             | +32              |
 
-#### Medium Melee Weapons
+#### **Medium Melee Weapons**
 
 | **Name**         | **Damage Dice** | **Hit Modifier** |
 |------------------|-----------------|------------------|
@@ -159,7 +169,7 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 | Quarterstaff     | 1d8             | +18              |
 | War Scythe       | 1d10            | +27              |
 
-#### Heavy Melee Weapons
+#### **Heavy Melee Weapons**
 
 | **Name**         | **Damage Dice** | **Hit Modifier** |
 |------------------|-----------------|------------------|
@@ -176,11 +186,15 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 | Poleaxe          | 2d10            | -12              |
 | Greataxe         | 2d12            | -8               |
 
+<!-- tabs:end -->
+
 ---
 
 ### Ranged Weapons
 
-#### Light Ranged Weapons
+<!-- tabs:start -->
+
+#### **Light Ranged Weapons**
 
 | **Name**         | **Damage Dice** | **Hit Modifier** |
 |------------------|-----------------|------------------|
@@ -196,7 +210,7 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 | Mini Ballista    | 1d8             | +50              |
 | Throwing Net     | 1d4             | +30              |
 
-#### Medium Ranged Weapons
+#### **Medium Ranged Weapons**
 
 | **Name**         | **Damage Dice** | **Hit Modifier** |
 |------------------|-----------------|------------------|
@@ -213,8 +227,7 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 | Sling Staff      | 2d6             | +20              |
 | Light Repeating Crossbow | 2d6 | +30 |
 
-
- #### Heavy Ranged Weapons
+#### **Heavy Ranged Weapons**
 
 | **Name**              | **Damage Dice** | **Hit Modifier** |
 |-----------------------|-----------------|------------------|
@@ -231,13 +244,17 @@ Weapons can be divided into two categories: Melee and Ranged. And further into s
 | Great Bow             | 2d12            | -20              |
 | Arbalest              | 2d12            | -12              |
 
+<!-- tabs:end -->
+
 ---
 
 ### Armor
 
 Armor can be divided into three categories: Light, Medium, and Heavy. The main difference between the categories is how they interact with your character's existing defense stat. Light armor increases your existing defense, medium builds upon your existing defense stat up to a point, and heavy armor replaces your existing defense stat. In order to use heavy armor, you usually need training in order to not be slowed down by the weight and move freely in combat.
 
-#### Light Armor
+<!-- tabs:start -->
+
+#### **Light Armor**
 
 | **Name**              | **Defense Bonus** | **Max Existing Defense** |
 |-----------------------|-------------------|--------------------------|
@@ -254,9 +271,7 @@ Armor can be divided into three categories: Light, Medium, and Heavy. The main d
 
 * There is no limit to how high your base defense can be with light armor.
 
----
-
-#### Medium Armor
+#### **Medium Armor**
 
 | **Name**              | **Defense Bonus** | **Max Existing Defense** |
 |-----------------------|-------------------|--------------------------|
@@ -271,9 +286,7 @@ Armor can be divided into three categories: Light, Medium, and Heavy. The main d
 | Scale Mail            | +45              | 30                       |
 | Splint Armor          | +50              | 40                       |
 
----
-
-#### Heavy Armor
+#### **Heavy Armor**
 
 | **Name**              | **Defense Bonus** | **Max Existing Defense** |
 |-----------------------|-------------------|--------------------------|
@@ -288,6 +301,8 @@ Armor can be divided into three categories: Light, Medium, and Heavy. The main d
 | Mirror Armor          | +95              | 0                        |
 | Plate Mail            | +120             | 0                        |
 
+<!-- tabs:end -->
+
 Heavy armor replaces your existing defense stat, so 0 does not mean that you cannot have any defense; it means that none of your existing defense is added to the armor bonus.
 
 ---
@@ -298,22 +313,35 @@ Shields work the same way as armor but are held in your off-hand and can be used
 
 > **Note**: When using the **Defend Action** while wielding a shield, instead of adding +10 to defense, you **add double your shield bonus to defense again**. This means that if, for example, your only source of defense was a +6 shield, your total defense when you do a Defend Action would be 18.
 
+<!-- tabs:start -->
+
+#### **Light Shields**
+
 | **Name**              | **Defense Bonus** | **Two-Handed** |
 |-----------------------|-------------------|----------------|
-| **Light Shields**     |                   |                |
 | Buckler               | +6                | No             |
 | Targe                 | +9                | No             |
 | Small Shield          | +8                | No             |
 | Short Kite Shield     | +11               | No             |
-| **Medium Shields**    |                   |                |
+
+#### **Medium Shields**
+
+| **Name**              | **Defense Bonus** | **Two-Handed** |
+|-----------------------|-------------------|----------------|
 | Heater Shield         | +17               | No             |
 | Kite Shield           | +19               | No             |
 | Large Shield          | +16               | No             |
 | Round Shield          | +15               | No             |
-| **Heavy Shields**     |                   |                |
+
+#### **Heavy Shields**
+
+| **Name**              | **Defense Bonus** | **Two-Handed** |
+|-----------------------|-------------------|----------------|
 | Pavise                | +25               | No             |
 | Shield Wall           | +38               | Yes            |
 | Spiked Shield         | +28               | Yes            |
 | Tower Shield          | +23               | No             |
+
+<!-- tabs:end -->
 
 > **Note**: The spiked shield can be used as a Maul if the user is wearing heavy armor.
