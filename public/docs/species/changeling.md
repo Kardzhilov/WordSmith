@@ -4,7 +4,11 @@ Changelings are shapeshifters who can alter their appearance at will, allowing t
 
 {{{species.Changeling}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -14,7 +18,7 @@ Changelings are shapeshifters who can alter their appearance at will, allowing t
 | **Movement Speed** | {{Changeling.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Changeling.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -25,10 +29,10 @@ Changelings are shapeshifters who can alter their appearance at will, allowing t
 | **Movement Speed** | {{Changeling.levelStats.speed.cost}} {{{stat.growth}}} → +{{Changeling.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Changeling.levelStats.defense.cost}} {{{stat.growth}}} → +{{Changeling.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Shapeshift**: Changelings can perfectly mimic the appearance and voice of any humanoid they have observed, allowing them to seamlessly blend into different environments or impersonate specific individuals. While doing this, they keep their original mass.
 - **Low Light Vision**: Changelings see excellently in low light (not completely dark) environments.
 - **Water Retention**: Changelings store water in glands for long periods, allowing them to go on long journeys while requiring fewer rations than others.
-
-> **Note**: This species is typically not available for players to choose, but the GM may allow it if they deem it appropriate for the campaign.

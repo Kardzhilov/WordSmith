@@ -5,7 +5,11 @@ Dwarves are a hardy and industrious people known for their craftsmanship and res
 
 {{{species.Dwarf}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -15,7 +19,7 @@ Dwarves are a hardy and industrious people known for their craftsmanship and res
 | **Movement Speed** | {{Dwarf.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Dwarf.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -26,8 +30,9 @@ Dwarves are a hardy and industrious people known for their craftsmanship and res
 | **Movement Speed** | {{Dwarf.levelStats.speed.cost}} {{{stat.growth}}} → +{{Dwarf.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Dwarf.levelStats.defense.cost}} {{{stat.growth}}} → +{{Dwarf.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Low Light Vision**: Dwarves see excellently in low light (not completely dark) environments.
 - **Alcohol Tolerance**: Dwarves can drink more alcohol than most species without getting drunk, allowing them to stay alert even in the face of temptation.
-- **Stout Endurance**: Dwarves possess remarkable stamina and endurance, enabling them to withstand prolonged physical exertion and resist fatigue more effectively than other species.

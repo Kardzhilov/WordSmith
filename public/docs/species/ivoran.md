@@ -4,7 +4,11 @@ Ivorians are a subsection of Beastkin that have evolved to live in the harsh tun
 
 {{{species.Ivoran}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -14,7 +18,7 @@ Ivorians are a subsection of Beastkin that have evolved to live in the harsh tun
 | **Movement Speed** | {{Ivoran.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Ivoran.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -25,10 +29,11 @@ Ivorians are a subsection of Beastkin that have evolved to live in the harsh tun
 | **Movement Speed** | {{Ivoran.levelStats.speed.cost}} {{{stat.growth}}} → +{{Ivoran.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Ivoran.levelStats.defense.cost}} {{{stat.growth}}} → +{{Ivoran.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Tusks**: Ivorians have formidable tusks that they can use as natural weapons in combat, delivering devastating charges and powerful strikes.
 - **Cold Resistance**: Adapted to frigid climates, mammoth people have a natural resistance to cold temperatures, allowing them to endure harsh winter conditions without issue.
 - **Camouflage**: Ivorians can blend into natural surroundings containing dense forests or lots of snow, becoming almost invisible to the naked eye.
 
-> **Note**: This species is typically not available for players to choose, but the GM may allow it if they deem it appropriate for the campaign.

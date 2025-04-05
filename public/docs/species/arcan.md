@@ -4,7 +4,11 @@ The Arcans are a very private and secretive species that mostly keep to themselv
 
 {{{species.Arcan}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -14,7 +18,7 @@ The Arcans are a very private and secretive species that mostly keep to themselv
 | **Movement Speed** | {{Arcan.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Arcan.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -25,10 +29,10 @@ The Arcans are a very private and secretive species that mostly keep to themselv
 | **Movement Speed** | {{Arcan.levelStats.speed.cost}} {{{stat.growth}}} → +{{Arcan.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Arcan.levelStats.defense.cost}} {{{stat.growth}}} → +{{Arcan.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Camouflage**: Arcans can blend into natural surroundings, becoming almost invisible to the naked eye.
 - **Mycelial Network**: The Arcans can communicate with other fungi and mushrooms, gaining information about the surrounding environment.
 - **Regeneration**: Arcans can regenerate lost limbs or other body parts, allowing them to recover from even the most severe injuries.
-
-> **Note**: This species is typically not available for players to choose, but the GM may allow it if they deem it appropriate for the campaign.

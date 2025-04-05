@@ -4,7 +4,11 @@ Elves are a free-spirited people who live in harmony with nature. They are known
 
 {{{species.Elf}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -14,7 +18,7 @@ Elves are a free-spirited people who live in harmony with nature. They are known
 | **Movement Speed** | {{Elf.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Elf.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -25,8 +29,9 @@ Elves are a free-spirited people who live in harmony with nature. They are known
 | **Movement Speed** | {{Elf.levelStats.speed.cost}} {{{stat.growth}}} → +{{Elf.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Elf.levelStats.defense.cost}} {{{stat.growth}}} → +{{Elf.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Eternal Youth**: While Elves do not have an increased lifespan, many believe they do because Elves do not seem to age after they reach adolescence.
 - **Keen Perception**: Elves possess a heightened perception, allowing them to discern the age of their fellow Elves with remarkable accuracy. This keen perception extends to interactions with other species, enabling Elves to easily read their emotions, intentions, and deceptions.
-- **Trance Affinity**: Elves only experience the positive effects of recreational drugs, enjoying heightened sensory perception and euphoria without any negative consequences.

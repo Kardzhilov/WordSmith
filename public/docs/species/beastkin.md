@@ -6,7 +6,11 @@ Their movement speed and defense stats depend on which animal they are most clos
 
 {{{species.Beastkin}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -16,7 +20,7 @@ Their movement speed and defense stats depend on which animal they are most clos
 | **Movement Speed** | {{Beastkin.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Beastkin.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -27,8 +31,9 @@ Their movement speed and defense stats depend on which animal they are most clos
 | **Movement Speed** | {{Beastkin.levelStats.speed.cost}} {{{stat.growth}}} → +{{Beastkin.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Beastkin.levelStats.defense.cost}} {{{stat.growth}}} → +{{Beastkin.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Animal Empathy**: Beastkin have an innate ability to communicate (not talk) with animals similar to them, making it easier to tame and train them.
 - **Mind Control Resistance**: Beastkin with this trait are immune to mind control and other forms of mental manipulation, making them difficult to control or deceive.
-- **Beastkin Adaptation**: Beastkin possess a deep connection to their animal heritage, resulting in unique traits reflecting their chosen animal. This affinity grants specialized abilities, such as heightened senses or enhanced strength and resilience. The effect is usually unique to the individual.

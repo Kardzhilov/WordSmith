@@ -4,7 +4,12 @@ Humans are the most versatile species, capable of excelling in various roles and
 
 {{{species.Human}}}
 
-#### Starting Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
+
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
 | **Health** | {{Human.baseStats.health}} {{{stat.health}}} |
@@ -13,7 +18,8 @@ Humans are the most versatile species, capable of excelling in various roles and
 | **Movement Speed** | {{Human.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Human.baseStats.defense}} {{{stat.defence}}}|
 
-#### Level Up Stats
+#### **Stat Increase Cost**
+
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
 | **Growth** | Gain {{Human.levelStats.growthGain.amount}}{{{stat.growth}}} per level |
@@ -23,7 +29,8 @@ Humans are the most versatile species, capable of excelling in various roles and
 | **Movement Speed** | {{Human.levelStats.speed.cost}} {{{stat.growth}}} → +{{Human.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Human.levelStats.defense.cost}} {{{stat.growth}}} → +{{Human.levelStats.defense.amount}} {{{stat.defence}}} |
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Universal Blood Compatibility**: Humans can donate and receive blood from individuals of any species without compatibility issues, making them essential in medical emergencies.
-- **Stubborn Adaptability**: Human stubbornness ensures that their descendants, even generations later, can survive and adapt to various uninviting environments without significant issue.

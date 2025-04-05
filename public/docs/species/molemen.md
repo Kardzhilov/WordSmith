@@ -4,7 +4,11 @@ Molemen are a subsection of Beastkin that have evolved to live in the dark under
 
 {{{species.Moleman}}}
 
-### Stats
+#### **Stats**
+
+<!-- tabs:start -->
+
+#### **Level 1**
 
 | Stat                          | Value                                                                 |
 |-------------------------------|-----------------------------------------------------------------------|
@@ -14,7 +18,7 @@ Molemen are a subsection of Beastkin that have evolved to live in the dark under
 | **Movement Speed** | {{Moleman.baseStats.speed}}m {{{stat.movementSpeed}}}|
 | **Defence** | {{Moleman.baseStats.defense}} {{{stat.defence}}}|
 
-### Level Up Stats
+#### **Stat Increase Cost**
 
 | Growth Resource               | Exchange Rate                                                                                      |
 |-------------------------------|----------------------------------------------------------------------------------------------------|
@@ -25,9 +29,10 @@ Molemen are a subsection of Beastkin that have evolved to live in the dark under
 | **Movement Speed** | {{Moleman.levelStats.speed.cost}} {{{stat.growth}}} → +{{Moleman.levelStats.speed.amount}}m {{{stat.movementSpeed}}} |
 | **Defence** | {{Moleman.levelStats.defense.cost}} {{{stat.growth}}} → +{{Moleman.levelStats.defense.amount}} {{{stat.defence}}}|
 
+<!-- tabs:end -->
+
 ### Racial Traits
 
 - **Echolocation**: Molemen can navigate in complete darkness by using echolocation, allowing them to detect enemies and obstacles more easily in the dark.
 - **Poison Resistance**: Molemen have a natural resistance to poison and venom, making them less susceptible to their effects.
 
-> **Note**: This species is typically not available for players to choose, but the GM may allow it if they deem it appropriate for the campaign.
