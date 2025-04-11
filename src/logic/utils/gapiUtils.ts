@@ -1,5 +1,6 @@
 import { Character } from "../../types/Character";
 import { triggerAuthError } from "../../components/common/AuthErrorNotification";
+import { storeUserSession, clearAuthData } from '../../utils/cookieUtils';
 
 // Define basic interfaces for Drive API responses
 export interface DriveFile {
@@ -489,25 +490,18 @@ export const handleSignoutClick = (setIsSignedIn: (isSignedIn: boolean) => void)
             }
         }
         
-        // Clear local storage items related to auth
-        localStorage.removeItem('token_expiry');
-        localStorage.removeItem('google_user_id');
+        // Clear all auth data including cookies and local storage
+        clearAuthData();
         
-        // Reset global token client
+        // Clear the global token client
         globalTokenClient = null;
         
-        // Update application state
-        console.log("User signed out successfully");
+        // Update the sign in state
         setIsSignedIn(false);
         
-        // Force page reload to make sure everything is reset
-        setTimeout(() => {
-            window.location.href = '/login';
-        }, 500);
+        console.log("Sign out complete");
     } catch (error) {
-        console.error("Error during sign out:", error);
-        // Still update application state even if there was an error
-        setIsSignedIn(false);
+        console.error("Error during signout:", error);
     }
 };
 
@@ -531,20 +525,27 @@ export const loadApis = async (
     clientId: string, 
     scopes: string, 
     setIsSignedIn: (isSignedIn: boolean) => void, 
-    onCancelled?: () => void
+    onCancelled?: () => void,
+    silentMode: boolean = false
 ) => {
     try {
         console.log("Loading Google APIs with scopes:", scopes);
 
         // Load the Google API client library
         const gapiLoadPromise = new Promise<void>((resolve, reject) => {
+            if (!window.gapi) {
+                console.error('Google API not available - window.gapi undefined');
+                reject(new Error('Google API not available'));
+                return;
+            }
+
             window.gapi.load('client', {
                 callback: () => {
                     console.log('Gapi client loaded');
                     resolve();
                 },
-                onerror: () => {
-                    console.error('Error loading gapi client');
+                onerror: (error: any) => {
+                    console.error('Error loading gapi client:', error);
                     if (onCancelled) onCancelled();
                     reject(new Error('Error loading gapi client'));
                 },
@@ -560,18 +561,30 @@ export const loadApis = async (
         await gapiLoadPromise;
 
         // Initialize the gapi.client with API key and discovery docs
-        await window.gapi.client.init({
-            apiKey: apiKey,
-            discoveryDocs: [discoveryDoc]
-        });
+        try {
+            await window.gapi.client.init({
+                apiKey: apiKey,
+                discoveryDocs: [discoveryDoc]
+            });
+            console.log("GAPI client initialized");
+        } catch (error) {
+            console.error("Failed to initialize GAPI client:", error);
+            if (onCancelled) onCancelled();
+            throw error;
+        }
 
-        console.log("GAPI client initialized");
+        // Make sure Google Identity Services is available
+        if (!window.google?.accounts?.oauth2) {
+            console.error("Google Identity Services not available");
+            if (onCancelled) onCancelled();
+            throw new Error("Google Identity Services not available");
+        }
 
         // Create Google Identity Services client
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: scopes,
-            prompt: 'consent',
+            prompt: silentMode ? '' : 'consent',
             callback: (tokenResponse: any) => {
                 if (tokenResponse.error !== undefined) {
                     console.error("Error getting token:", tokenResponse);
@@ -582,14 +595,6 @@ export const loadApis = async (
                 // Store access token
                 window.gapi.client.setToken(tokenResponse);
                 console.log("User has signed in with token:", tokenResponse);
-                
-                // Store a rough token expiry time
-                if (tokenResponse.expires_in) {
-                    const expiryTime = new Date().getTime() + (tokenResponse.expires_in * 1000);
-                    localStorage.setItem('token_expiry', expiryTime.toString());
-                }
-                
-                setIsSignedIn(true);
                 
                 // Try to get user profile info
                 try {
@@ -602,6 +607,13 @@ export const loadApis = async (
                     .then(response => response.json())
                     .then(userInfo => {
                         console.log("Got user info:", userInfo);
+                        
+                        // Store complete session data
+                        storeUserSession({
+                            ...tokenResponse,
+                            email: userInfo.email
+                        });
+                        
                         // Dispatch an event with the user info
                         const event = new CustomEvent('userProfileLoaded', { 
                             detail: { 
@@ -618,6 +630,8 @@ export const loadApis = async (
                 } catch (err) {
                     console.error("Error while trying to fetch user profile:", err);
                 }
+                
+                setIsSignedIn(true);
             }
         });
 
@@ -629,42 +643,80 @@ export const loadApis = async (
         
         if (token && token.access_token) {
             console.log("Already have access token");
-            setIsSignedIn(true);
             
-            // Also fetch user info when using existing token
+            // Validate the token to make sure it's still good
             try {
-                fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                const response = await fetch('https://www.googleapis.com/oauth2/v3/tokeninfo', {
+                    method: 'GET',
                     headers: {
-                        'Authorization': `Bearer ${token.access_token}`
-                    }
-                })
-                .then(response => response.json())
-                .then(userInfo => {
-                    console.log("Got user info from existing token:", userInfo);
-                    // Dispatch an event with the user info
-                    const event = new CustomEvent('userProfileLoaded', { 
-                        detail: { 
-                            email: userInfo.email,
-                            name: userInfo.name,
-                            picture: userInfo.picture 
-                        } 
-                    });
-                    window.dispatchEvent(event);
-                })
-                .catch(error => {
-                    console.error("Error fetching user info from existing token:", error);
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        access_token: token.access_token 
+                    })
                 });
+                
+                if (response.ok) {
+                    setIsSignedIn(true);
+                    
+                    // Also fetch user info when using existing token
+                    try {
+                        fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                            headers: {
+                                'Authorization': `Bearer ${token.access_token}`
+                            }
+                        })
+                        .then(response => response.json())
+                        .then(userInfo => {
+                            console.log("Got user info from existing token:", userInfo);
+                            // Dispatch an event with the user info
+                            const event = new CustomEvent('userProfileLoaded', { 
+                                detail: { 
+                                    email: userInfo.email,
+                                    name: userInfo.name,
+                                    picture: userInfo.picture 
+                                } 
+                            });
+                            window.dispatchEvent(event);
+                        })
+                        .catch(error => {
+                            console.error("Error fetching user info from existing token:", error);
+                        });
+                    } catch (err) {
+                        console.error("Error fetching user profile from existing token:", err);
+                    }
+                } else {
+                    console.warn("Token validation failed, requesting new token");
+                    // The token is no longer valid, request a new one
+                    if (silentMode) {
+                        tokenClient.requestAccessToken({ prompt: '' });
+                    } else {
+                        tokenClient.requestAccessToken();
+                    }
+                }
             } catch (err) {
-                console.error("Error fetching user profile from existing token:", err);
+                console.error("Error validating token:", err);
+                // Handle the error by requesting a new token
+                if (silentMode) {
+                    tokenClient.requestAccessToken({ prompt: '' });
+                } else {
+                    tokenClient.requestAccessToken();
+                }
             }
         } else {
             console.log("Requesting new token");
-            // Show the OAuth consent screen
-            tokenClient.requestAccessToken();
+            // Show the OAuth consent screen (if not in silent mode)
+            if (silentMode) {
+                console.log("Silent mode enabled, attempting to get token silently");
+                tokenClient.requestAccessToken({ prompt: '' });
+            } else {
+                tokenClient.requestAccessToken();
+            }
         }
     } catch (error) {
         console.error("Error initializing GAPI client:", error);
         if (onCancelled) onCancelled();
+        throw error;
     }
 };
 

@@ -3,9 +3,11 @@ import AuthType from '../types/authType';
 import { loadApis } from '../logic/utils/gapiUtils';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
-import { Box, Typography, Tooltip, Paper, Alert } from '@mui/material';
+import { Box, Typography, Tooltip, Paper } from '@mui/material';
 import LoadingScreen from './common/LoadingScreen';
 import InfoIcon from '@mui/icons-material/Info';
+import CookieConsent from './common/CookieConsent';
+import { hasAcceptedCookies } from '../utils/cookieUtils';
 
 // Import the styles for the buttons
 import './styles/GoogleButton.css';
@@ -18,6 +20,7 @@ const DISCOVERY_DOC = import.meta.env.VITE_GOOGLE_DISCOVERY_DOCS;
 const LoginPage = () => {
   const { isSignedIn, setIsSignedIn } = useContext(AuthContext);
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [cookiesAccepted, setCookiesAccepted] = useState(hasAcceptedCookies());
   const navigate = useNavigate();
   
   useEffect(() => {
@@ -31,6 +34,11 @@ const LoginPage = () => {
       return () => clearTimeout(redirectTimer);
     }
   }, [isSignedIn, navigate]);
+
+  // Check cookie consent on initial load
+  useEffect(() => {
+    setCookiesAccepted(hasAcceptedCookies());
+  }, []);
 
   // Check for authentication cancellation
   useEffect(() => {
@@ -46,6 +54,12 @@ const LoginPage = () => {
   }, [isRedirecting, isSignedIn]);
 
   const handleLogin = async (authType: AuthType) => {
+    // Don't proceed if cookies aren't accepted
+    if (!cookiesAccepted) {
+      console.log("Cannot login without cookie consent");
+      return;
+    }
+
     if(authType === 'google') {
       try {
         setIsRedirecting(true);
@@ -104,6 +118,14 @@ const LoginPage = () => {
       setIsRedirecting(false);
     });
   }
+
+  const handleCookieAccept = () => {
+    setCookiesAccepted(true);
+  };
+
+  const handleCookieDecline = () => {
+    setCookiesAccepted(false);
+  };
 
   // Show loading screen if redirecting
   if (isRedirecting) {
@@ -168,8 +190,10 @@ const LoginPage = () => {
         <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2, maxWidth: '300px' }}>
           <button 
             type="button" 
-            className="gsi-material-button"
+            className={`gsi-material-button ${!cookiesAccepted ? 'disabled' : ''}`}
             onClick={() => handleLogin('google')}
+            disabled={!cookiesAccepted}
+            style={{ opacity: cookiesAccepted ? 1 : 0.6 }}
           >
             <div className="gsi-material-button-state"></div>
             <div className="gsi-material-button-content-wrapper">
@@ -182,7 +206,9 @@ const LoginPage = () => {
                   <path fill="none" d="M0 0h48v48H0z"/>
                 </svg>
               </div>
-              <span className="gsi-material-button-contents">Sign in with Google</span>
+              <span className="gsi-material-button-contents">
+                {cookiesAccepted ? 'Sign in with Google' : 'Accept cookies to sign in'}
+              </span>
             </div>
           </button>
 
@@ -210,6 +236,12 @@ const LoginPage = () => {
           </Tooltip>
         </Box>
       </Box>
+
+      {/* Cookie consent dialog */}
+      <CookieConsent 
+        onAccept={handleCookieAccept} 
+        onDecline={handleCookieDecline} 
+      />
     </Box>
   );
 };

@@ -5,11 +5,10 @@ import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import CharacterFileSelector from '../CharacterComponents/CharacterFileSelector';
 import UserPreferencesModal from '../UserPreferencesModal';
-import { handleSignoutClick } from '../../logic/utils/gapiUtils';
 import styles from './NavBar.module.css';
 
 const NavBar = () => {
-  const { isSignedIn, setIsSignedIn } = useContext(AuthContext);
+  const { isSignedIn, signOut } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
   const [openLoadModal, setOpenLoadModal] = useState(false); 
   const [openPreferencesModal, setOpenPreferencesModal] = useState(false);
@@ -31,7 +30,9 @@ const NavBar = () => {
   };
   
   const handleSignoutClickCallback = () => {
-    handleSignoutClick(setIsSignedIn);
+    signOut();
+    // Redirect to home page after sign out
+    nav('/');
   };
 
   const openLoadCharacterModal = () => {

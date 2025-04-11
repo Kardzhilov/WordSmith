@@ -11,7 +11,6 @@ import PartyNotes from './PartyComponents/PartyNotes';
 import CreatePartyForm from './PartyComponents/CreatePartyForm';
 import JoinPartyForm from './PartyComponents/JoinPartyForm';
 import MorePartyOptions from './PartyComponents/MorePartyOptions';
-import { handleSignoutClick } from '../logic/utils/gapiUtils';
 
 // Interface for tab panel props
 interface TabPanelProps {
@@ -58,7 +57,7 @@ const PartyPage: React.FC = () => {
     setIsPartyPageActive
   } = useParty();
   
-  const { isSignedIn, setIsSignedIn, refreshUserEmail, userEmail } = useContext(AuthContext);
+  const { isSignedIn, refreshUserEmail, userEmail, signOut } = useContext(AuthContext);
   const { character } = useContext(ActiveCharacterContext);
   
   // Check if the current user is the party creator
@@ -100,7 +99,9 @@ const PartyPage: React.FC = () => {
   // Handle complete sign out and sign in again
   const handleSignOutAndSignIn = () => {
     if (window.confirm('This will sign you out completely. You will need to sign in again. Continue?')) {
-      handleSignoutClick(setIsSignedIn);
+      signOut();
+      // Redirect to login page
+      window.location.href = '/login';
     }
   };
   

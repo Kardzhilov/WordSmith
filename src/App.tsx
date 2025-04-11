@@ -13,6 +13,7 @@ import { UserPreferencesProvider } from './components/contexts/UserPreferencesCo
 import { PartyProvider } from './components/contexts/PartyContext';
 import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
+import PrivacyPolicy from './components/PrivacyPolicy';
 
 const navHeight = '64px';
 
@@ -45,6 +46,7 @@ const App = () => {
                   <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
                   <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
                   <Route path="/attributions" element={<AttributionsPage />} />
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
                   {/* Catch-all route to redirect any unrecognized URL to home page */}
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
