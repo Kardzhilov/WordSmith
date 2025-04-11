@@ -3,8 +3,9 @@ import AuthType from '../types/authType';
 import { loadApis } from '../logic/utils/gapiUtils';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
-import { Box, Typography, Tooltip } from '@mui/material';
+import { Box, Typography, Tooltip, Paper, Alert } from '@mui/material';
 import LoadingScreen from './common/LoadingScreen';
+import InfoIcon from '@mui/icons-material/Info';
 
 // Import the styles for the buttons
 import './styles/GoogleButton.css';
@@ -138,6 +139,31 @@ const LoginPage = () => {
         <Typography variant="body1" sx={{ mb: 4 }}>
           Sign in to start writing your adventure
         </Typography>
+        
+        {/* Data Storage Disclaimer */}
+        <Paper 
+          elevation={0} 
+          sx={{ 
+            width: '100%', 
+            p: 2, 
+            mb: 3, 
+            backgroundColor: 'rgba(25, 118, 210, 0.08)', 
+            border: '1px solid rgba(25, 118, 210, 0.2)',
+            borderRadius: 2
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 1 }}>
+            <InfoIcon color="primary" sx={{ mr: 1, mt: 0.2 }} />
+            <Typography variant="subtitle1" fontWeight="medium" textAlign="left">
+              Data Storage Information
+            </Typography>
+          </Box>
+          <Typography variant="body2" textAlign="left">
+            By signing in, you authorize WordSmith to create a folder named "WordSmith" in your <strong>Google Drive</strong>. 
+            All your character data will be stored in this folder and remains under your control.<br />
+            WordSmith does not store any of your data on our servers.
+          </Typography>
+        </Paper>
         
         <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2, maxWidth: '300px' }}>
           <button 
