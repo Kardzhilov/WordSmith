@@ -1,0 +1,49 @@
+{
+    "freeAction1Name": "Talking",
+    "freeAction1Description": "You can speak short phrases or ask yes/no questions.",
+    
+    "freeAction2Name": "Walking",
+    "freeAction2Description": "You can move up to half your movement speed in distance for free.",
+    
+    "freeAction3Name": "Drawing",
+    "freeAction3Description": "You can draw a weapon or item from your inventory.",
+    
+    "freeAction4Name": "Dropping",
+    "freeAction4Description": "You can drop an item or weapon from your inventory.",
+    
+    "freeAction5Name": "Picking up",
+    "freeAction5Description": "You can pick up an item or weapon from the ground.",
+    
+    "staminaAction1Name": "Moving",
+    "staminaAction1Description": "Move your movement speed in distance per 2 stamina points spent",
+    "staminaAction1Cost": "2",
+    
+    "staminaAction2Name": "Catch your breath",
+    "staminaAction2Description": "Restore 1/4 of max stamina (minimum of 3<sup>a</sup>)",
+    
+    "staminaAction3Name": "Continued catch your breath",
+    "staminaAction3Description": "Restore 1/2 of max stamina (minimum of 5<sup>a</sup>)<sup>c</sup>",
+    
+    "staminaAction4Name": "Defend",
+    "staminaAction4Description": "+10 to Defence for 1 turn",
+    "staminaAction4Cost": "1",
+    
+    "attackAction1Name": "Unarmed attack",
+    "attackAction1Description": "Attacking without a weapon",
+    "attackAction1Hit": "+0",
+    "attackAction1Damage": "1d4",
+    "attackAction1Cost": "2",
+    
+    "attackAction2Name": "Attack with improvised weapon",
+    "attackAction2Description": "Attacking with an improvised weapon",
+    "attackAction2Hit": "-15",
+    "attackAction2Damage": "1d8",
+    "attackAction2Cost": "3",
+    
+    "attackAction3Name": "Attack with proficient weapon",
+    "attackAction3Description": "Attacking with a weapon you're proficient with",
+    "attackAction3Hit": "+15",
+    "attackAction3Damage": "(1d8 to 1d12)",
+    "attackAction3Cost": "3",
+    "attackAction3Note": "true"
+} 

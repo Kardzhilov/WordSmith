@@ -58,11 +58,11 @@ Common actions are ones that everyone has access to, regardless of specializatio
 
 You can do any of these actions per turn without affecting stamina or the number of actions.
 
-- **Talking:** You can speak short phrases or ask yes/no questions.
-- **Walking:** You can move up to half your movement speed in distance for free.
-- **Drawing:** You can draw a weapon or item from your inventory.
-- **Dropping:** You can drop an item or weapon from your inventory.
-- **Picking up:** You can pick up an item or weapon from the ground.
+- **{{freeAction1Name}}:** {{freeAction1Description}}
+- **{{freeAction2Name}}:** {{freeAction2Description}}
+- **{{freeAction3Name}}:** {{freeAction3Description}}
+- **{{freeAction4Name}}:** {{freeAction4Description}}
+- **{{freeAction5Name}}:** {{freeAction5Description}}
 
 ### Stamina Actions
 
@@ -70,26 +70,26 @@ These actions affect your stamina pool in some way, and you can only do one per 
 
 ## Stamina Actions
 
-- **Moving**  
-  Move your movement speed in distance per 2 stamina points spent.
+- **{{staminaAction1Name}}**  
+  {{staminaAction1Description}}, {{staminaAction1Cost}} Stamina cost.
 
-- **Catch your breath**  
-  Restore 1/4 of max stamina (minimum of 3[^1]).
+- **{{staminaAction2Name}}**  
+  {{staminaAction2Description}}.
 
-- **Continued catch your breath**  
-  Restore 1/2 of max stamina (minimum of 5[^1])[^3].
+- **{{staminaAction3Name}}**  
+  {{staminaAction3Description}}.
 
-- **Unarmed attack**  
-  d100 to Hit and 1d4 Damage, 2 Stamina cost.
+- **{{staminaAction4Name}}**  
+  {{staminaAction4Description}}, {{staminaAction4Cost}} Stamina cost.
 
-- **Attack with improvised weapon**  
-  d100-15 to Hit and 1d8 Damage, 3 Stamina.
+- **{{attackAction1Name}}**  
+  d100 {{attackAction1Hit}} to Hit and {{attackAction1Damage}} Damage, {{attackAction1Cost}} Stamina cost.
 
-- **Attack with proficient weapon**  
-  d100+15 to Hit and (1d8 to 1d12) Damage, 3 Stamina[^2].
+- **{{attackAction2Name}}**  
+  d100 {{attackAction2Hit}} to Hit and {{attackAction2Damage}} Damage, {{attackAction2Cost}} Stamina cost.
 
-- **Defend**  
-  +10 to Defence for 1 turn, 1 Stamina.
+- **{{attackAction3Name}}**  
+  d100 {{attackAction3Hit}} to Hit and {{attackAction3Damage}} Damage, {{attackAction3Cost}} Stamina cost[^2].
 
 ---
 
@@ -259,13 +259,13 @@ The number of actions you can do in a turn is decided by the amount of stamina y
 
 | **Actions** | **Stamina** |
 |-------------|-------------|
-| 0           | 0           |
-| 1           | 1-10        |
-| 2           | 11-20       |
-| 3           | 21-30       |
-| 4           | 31-40       |
-| 5           | 41-50       |
-| 6           | 51+         |
+| 0           | {{action0Stamina}} |
+| 1           | {{action1Stamina}} |
+| 2           | {{action2Stamina}} |
+| 3           | {{action3Stamina}} |
+| 4           | {{action4Stamina}} |
+| 5           | {{action5Stamina}} |
+| 6           | {{action6Stamina}} |
 
 ---
 

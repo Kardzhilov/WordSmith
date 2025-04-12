@@ -19,6 +19,7 @@
     - [Leveling up](/levelUp.md)
     - [Progression](/progression.md)
     - [Combat](/combat.md)
+    - [Combat Reference](/combat-reference.md)
 - Lore / Worldbuilding
     - [Magic](/magic.md)
     - [Currency / Costs](/currency.md)

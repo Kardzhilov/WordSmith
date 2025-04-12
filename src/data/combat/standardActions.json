@@ -1,6 +1,14 @@
 {
     "freeActions": [
         {
+            "name": "Talking",
+            "description": "You can speak short phrases or ask yes/no questions."
+        },
+        {
+            "name": "Walking",
+            "description": "You can move up to half your movement speed in distance for free."
+        },
+        {
             "name": "Drawing",
             "description": "You can draw a weapon or item from your inventory."
         },
@@ -11,20 +19,13 @@
         {
             "name": "Picking up",
             "description": "You can pick up an item or weapon from the ground."
-        },
-        {
-            "name": "Talking",
-            "description": "You can speak short phrases or ask yes no questions."
-        },
-        {
-            "name": "Walking",
-            "description": "You can move up to half your movement speed in distance for free."
         }
     ],
     "standardStaminaActions": [
         {
             "name": "Moving",
-            "description": "Move your movement speed in distance per 2 stamina points spent"
+            "description": "Move your movement speed in distance per 2 stamina points spent",
+            "cost": 2
         },
         {
             "name": "Catch your breath",
@@ -56,7 +57,14 @@
             "hit": -15,
             "damage": "1d8",
             "cost": 3
+        },
+        {
+            "name": "Attack with proficient weapon",
+            "description": "Attacking with a weapon you're proficient with",
+            "hit": 15,
+            "damage": "(1d8 to 1d12)",
+            "cost": 3,
+            "note": "Depending on the weapon type"
         }
     ]
-    
 }
