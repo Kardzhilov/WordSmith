@@ -1,5 +1,5 @@
 import { Character } from "../../types/Character";
-import { triggerAuthError } from "../../components/common/AuthErrorNotification";
+import { triggerAuthError, setGlobalRefreshHandler } from "../../components/common/AuthErrorNotification";
 import { storeUserSession, clearAuthData } from '../../utils/cookieUtils';
 
 // Define basic interfaces for Drive API responses
@@ -19,51 +19,94 @@ export interface DriveFolder {
 // Store tokenClient globally for token refreshing
 let globalTokenClient: any = null;
 
-// Create a wrapper function to handle token refreshing
-const handleApiRequest = async (requestFunction: () => Promise<any>) => {
+// Higher-order function to handle API request errors
+export const handleApiRequest = async <T>(requestFunction: () => Promise<T>): Promise<T> => {
     try {
-        // First attempt to execute the request
         return await requestFunction();
     } catch (error: any) {
-        // Check if the error is a 401 UNAUTHENTICATED error
-        if (error.status === 401) {
-            console.log("Token expired, attempting to refresh...");
+        // Check if this is a token error (authorization issue)
+        if (error.result && (error.result.error === "invalid_grant" || 
+                            error.result.error === "unauthorized_client" ||
+                            error.result.error === "interaction_required" ||
+                            error.status === 401 || error.status === 403)) {
+            console.log("Token expired or authorization error, attempting to refresh...");
             try {
                 // If token refresh mechanism is available
                 if (globalTokenClient) {
-                    // Refresh token without prompting
-                    await new Promise<void>((resolve, reject) => {
-                        globalTokenClient.requestAccessToken({
-                            prompt: '',  // No UI prompt
-                            callback: (tokenResponse: any) => {
-                                if (tokenResponse.error) {
-                                    reject(new Error('Token refresh failed'));
-                                } else {
-                                    window.gapi.client.setToken(tokenResponse);
-                                    console.log("Access token refreshed");
-                                    resolve();
-                                }
-                            }
-                        });
-                    });
-                    
-                    // Retry the original request with new token
-                    console.log("Retrying operation with new token...");
+                    // First try silent refresh with prompt=none
                     try {
-                        return await requestFunction();
-                    } catch (retryError) {
-                        console.error("Failed retry with new token:", retryError);
-                        throw retryError;
+                        await new Promise<void>((resolve, reject) => {
+                            console.log("Attempting silent token refresh...");
+                            globalTokenClient.requestAccessToken({
+                                prompt: 'none',  // Try silently first
+                                callback: (tokenResponse: any) => {
+                                    if (tokenResponse.error) {
+                                        // Check for interaction_required error
+                                        console.warn("Silent refresh failed:", tokenResponse.error);
+                                        
+                                        if (tokenResponse.error === "interaction_required") {
+                                            // This is expected in some cases, we need user interaction
+                                            console.log("Interaction required, triggering auth prompt");
+                                            reject(new Error('interaction_required'));
+                                        } else {
+                                            reject(new Error('Silent token refresh failed: ' + tokenResponse.error));
+                                        }
+                                    } else {
+                                        window.gapi.client.setToken(tokenResponse);
+                                        console.log("Access token refreshed silently");
+                                        resolve();
+                                    }
+                                }
+                            });
+                        });
+                        
+                        // Retry the original request with new token
+                        console.log("Retrying operation with new token...");
+                        try {
+                            return await requestFunction();
+                        } catch (retryError) {
+                            console.error("Failed retry with new token:", retryError);
+                            throw retryError;
+                        }
+                    } catch (silentRefreshError: any) {
+                        // Check if this was an interaction_required error
+                        if (silentRefreshError.message === 'interaction_required') {
+                            console.log("Need user interaction for token refresh");
+                            
+                            // Set up the refresh handler that will refresh the token when called
+                            setGlobalRefreshHandler(() => {
+                                console.log("Token refresh handler called by user");
+                                
+                                // Request a new token with interactive mode
+                                globalTokenClient.requestAccessToken({ prompt: '' });
+                                
+                                // We should also reload the current page after token refresh
+                                setTimeout(() => {
+                                    window.location.reload();
+                                }, 2000);
+                            });
+                            
+                            // Display a user-friendly message with the refresh dialog
+                            triggerAuthError(
+                                "Your session has expired. Click 'Refresh Session' to continue without losing your work.", 
+                                true // Show dialog
+                            );
+                        } else {
+                            console.error("Failed to refresh token silently:", silentRefreshError);
+                            triggerAuthError("Session expired. Please log in again.");
+                        }
+                        
+                        throw new Error("Token refresh failed. User interaction required.");
                     }
                 } else {
                     // Token refresh mechanism not available
                     console.error("Token refresh not available. User must log in again.");
-                    triggerAuthError(); // Trigger the auth error notification
+                    triggerAuthError("Session expired. Please log in again.");
                     throw new Error("Session expired. Please log in again.");
                 }
             } catch (refreshError) {
                 console.error("Failed to refresh token:", refreshError);
-                triggerAuthError(); // Trigger the auth error notification
+                // Notification already triggered in inner catch blocks
                 throw new Error("Authentication error. Please log in again.");
             }
         }
@@ -584,10 +627,41 @@ export const loadApis = async (
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: scopes,
-            prompt: silentMode ? '' : 'consent',
+            // For silent mode, use 'none' to avoid prompting the user
+            // For interactive mode, use '' (empty string) which is the default
+            prompt: silentMode ? 'none' : '',
             callback: (tokenResponse: any) => {
                 if (tokenResponse.error !== undefined) {
                     console.error("Error getting token:", tokenResponse);
+                    
+                    // Handle specific error case for silent mode
+                    if (silentMode && tokenResponse.error === "interaction_required") {
+                        console.log("Silent token refresh not possible, interaction required");
+                        
+                        // We don't need to clear cookies or sign out here
+                        // Just notify the auth context that initialization failed but session might be recoverable
+                        if (onCancelled) {
+                            console.log("Triggering callback for interaction required");
+                            onCancelled();
+                        }
+                        
+                        // Set up the refresh handler that will refresh the token when called
+                        setGlobalRefreshHandler(() => {
+                            console.log("Token refresh handler called by user");
+                            
+                            // Request a new token with interactive mode
+                            tokenClient.requestAccessToken({ prompt: '' });
+                        });
+                        
+                        // Display a user-friendly message and dialog with one-click renewal
+                        triggerAuthError(
+                            "Your session has expired. Click 'Refresh Session' to continue without losing your work.", 
+                            true // This tells our component to show the dialog instead of snackbar
+                        );
+                        
+                        return;
+                    }
+                    
                     if (onCancelled) onCancelled();
                     return;
                 }
@@ -689,7 +763,7 @@ export const loadApis = async (
                     console.warn("Token validation failed, requesting new token");
                     // The token is no longer valid, request a new one
                     if (silentMode) {
-                        tokenClient.requestAccessToken({ prompt: '' });
+                        tokenClient.requestAccessToken({ prompt: 'none' });
                     } else {
                         tokenClient.requestAccessToken();
                     }
@@ -698,18 +772,19 @@ export const loadApis = async (
                 console.error("Error validating token:", err);
                 // Handle the error by requesting a new token
                 if (silentMode) {
-                    tokenClient.requestAccessToken({ prompt: '' });
+                    tokenClient.requestAccessToken({ prompt: 'none' });
                 } else {
                     tokenClient.requestAccessToken();
                 }
             }
         } else {
             console.log("Requesting new token");
-            // Show the OAuth consent screen (if not in silent mode)
+            // If silentMode and token refresh mechanism not available
             if (silentMode) {
-                console.log("Silent mode enabled, attempting to get token silently");
-                tokenClient.requestAccessToken({ prompt: '' });
+                console.log("Silent mode enabled, attempting to get token silently with prompt=none");
+                tokenClient.requestAccessToken({ prompt: 'none' });
             } else {
+                console.log("Interactive mode, will show consent dialog if needed");
                 tokenClient.requestAccessToken();
             }
         }

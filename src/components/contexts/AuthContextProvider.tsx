@@ -9,6 +9,7 @@ import {
     USER_EMAIL_COOKIE
 } from '../../utils/cookieUtils';
 import { loadApis } from '../../logic/utils/gapiUtils';
+import { triggerAuthError } from '../common/AuthErrorNotification';
 
 interface AuthContextProps {
     isSignedIn: boolean;
@@ -107,22 +108,27 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                     if (apiSignedIn) {
                         setIsSignedIn(true);
                     } else if (silentMode) {
-                        // If this was a silent mode restore and failed, clear cookies
-                        console.log('Silent authentication failed, clearing cookies');
-                        signOut();
+                        // For silent mode, we don't need to clear cookies if refresh failed
+                        // Just set isInitializing to false so the UI is responsive
+                        console.log('Silent authentication failed, but keeping session data for interactive refresh');
                     }
                     
                     setIsInitializing(false);
                 }, 
                 () => {
-                    // Auth cancelled
+                    // Auth cancelled or failed
                     console.log('Auth cancelled or failed');
                     apiInitialized.current = false; // Reset to allow retry
                     setIsGapiReady(false);
                     
                     if (silentMode) {
-                        console.log('Silent authentication cancelled, clearing cookies');
-                        signOut();
+                        // When silent auth fails, we don't automatically sign out anymore
+                        // This keeps the session info for a chance to renew via user interaction
+                        console.log('Silent authentication cancelled, keeping session data for interactive refresh');
+                        
+                        // We'll still update the state to reflect we're not signed in
+                        // But we won't clear cookies or other session data
+                        setIsSignedIn(false);
                     }
                     
                     setIsInitializing(false);
@@ -161,10 +167,24 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             
             // Initialize Google API in silent mode (no UI)
             initializeGoogleApi(true);
-        } else if (sessionStatus.expired && sessionStatus.refreshToken && sessionStatus.email) {
-            console.log('Session expired, attempting to refresh token');
-            setUserEmail(sessionStatus.email);
-            initializeGoogleApi(true); // Try silent refresh
+        } else if (sessionStatus.expired) {
+            console.log('Session expired, handling gracefully');
+            
+            // Keep the email in UI state so it feels more continuous to the user
+            if (sessionStatus.email) {
+                setUserEmail(sessionStatus.email);
+            }
+            
+            // Try silent refresh first, may fail with interaction_required
+            initializeGoogleApi(true);
+            
+            // Show a session refresh notification with a delay
+            // We delay to let the API initialization attempt complete first
+            if (!window.location.pathname.includes('/login')) {
+                setTimeout(() => {
+                    triggerAuthError("Your session has expired. Please click 'Login' to continue.");
+                }, 2000);
+            }
         } else {
             setIsInitializing(false);
         }
