@@ -21,45 +21,44 @@ As you spend stamina, you will have fewer actions until you rest.
 ## Free Actions
 These actions can be taken during your turn without spending stamina:
 
-➤ **{{freeAction1Name}}**: {{freeAction1Description}}
+- **{{freeAction1Name}}**: {{freeAction1Description}}
 
-➤ **{{freeAction2Name}}**: {{freeAction2Description}}
+- **{{freeAction2Name}}**: {{freeAction2Description}}
 
-➤ **{{freeAction3Name}}**: {{freeAction3Description}}
+- **{{freeAction3Name}}**: {{freeAction3Description}}
 
-➤ **{{freeAction4Name}}**: {{freeAction4Description}}
+- **{{freeAction4Name}}**: {{freeAction4Description}}
 
-➤ **{{freeAction5Name}}**: {{freeAction5Description}}
+- **{{freeAction5Name}}**: {{freeAction5Description}}
 
 ## Stamina Actions
 These actions affect your stamina pool, and you can only do one per action available:
 
-➤ **{{staminaAction1Name}}**  
-   {{staminaAction1Description}}, {{staminaAction1Cost}} Stamina.
+- **{{staminaAction1Name}}**  
+  {{staminaAction1Description}}, {{staminaAction1Cost}} Stamina cost.
 
-➤ **{{staminaAction2Name}}**  
-   {{staminaAction2Description}}.
+- **{{staminaAction2Name}}**  
+  {{staminaAction2Description}}[^1].
 
-➤ **{{staminaAction3Name}}**  
-   {{staminaAction3Description}}.
+- **{{staminaAction3Name}}**  
+  {{staminaAction3Description}}[^1][^3].
 
-➤ **{{staminaAction4Name}}**  
-   {{staminaAction4Description}}, {{staminaAction4Cost}} Stamina.
+- **{{staminaAction4Name}}**  
+  {{staminaAction4Description}}, {{staminaAction4Cost}} Stamina cost.
 
-➤ **{{attackAction1Name}}**  
-   d100 {{attackAction1Hit}} to Hit and {{attackAction1Damage}} Damage, {{attackAction1Cost}} Stamina.
+- **{{attackAction1Name}}**  
+  d100 {{attackAction1Hit}} to Hit and {{attackAction1Damage}} Damage, {{attackAction1Cost}} Stamina cost.
 
-➤ **{{attackAction2Name}}**  
-   d100 {{attackAction2Hit}} to Hit and {{attackAction2Damage}} Damage, {{attackAction2Cost}} Stamina.
+- **{{attackAction2Name}}**  
+  d100 {{attackAction2Hit}} to Hit and {{attackAction2Damage}} Damage, {{attackAction2Cost}} Stamina cost.
 
-➤ **{{attackAction3Name}}**  
-   d100 {{attackAction3Hit}} to Hit and {{attackAction3Damage}} Damage, {{attackAction3Cost}} Stamina<sup>b</sup>.
+- **{{attackAction3Name}}**  
+  d100 {{attackAction3Hit}} to Hit and {{attackAction3Damage}} Damage, {{attackAction3Cost}} Stamina cost[^2].
 
-<div class="reference-notes">
-<sup>a</sup> Cannot exceed character's maximum stamina.<br>
-<sup>b</sup> Depending on the weapon type.<br>
-<sup>c</sup> Only available if previous turn was spent on Catch your breath.
-</div>
+[^1]: Cannot exceed character's maximum stamina.  
+[^2]: Depending on the weapon type.  
+[^3]: Only available if the previous turn was spent on **Catch your breath**. 
+
 
 ## Combat Distances
 For theater of mind combat:

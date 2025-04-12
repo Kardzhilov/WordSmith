@@ -49,44 +49,6 @@
   height: auto;
 }
 
-/* Combat Reference Sheet Styling */
-#combat-reference-sheet h1 {
-  color: #3d7ab3;
-  border-bottom: 2px solid #3d7ab3;
-  padding-bottom: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-#combat-reference-sheet h2 {
-  color: #3d7ab3;
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px solid #e1e4e8;
-  padding-bottom: 0.25rem;
-}
-
-#combat-reference-sheet table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-}
-
-#combat-reference-sheet th {
-  background-color: #3d7ab3;
-  color: white;
-  text-align: left;
-  padding: 0.5rem;
-}
-
-#combat-reference-sheet td {
-  border: 1px solid #e1e4e8;
-  padding: 0.5rem;
-}
-
-#combat-reference-sheet tr:nth-child(even) {
-  background-color: #f6f8fa;
-}
-
 .reference-notes {
   background-color: #f6f8fa;
   border-left: 4px solid #3d7ab3;
@@ -107,49 +69,3 @@
   background-color: #2d2d2d;
   border-left-color: #2b5a8a;
 }
-
-/* Direct targeting for elements within the combat reference page */
-[data-page="combat-reference.md"] h1 {
-  color: #3d7ab3;
-  border-bottom: 2px solid #3d7ab3;
-  padding-bottom: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-[data-page="combat-reference.md"] h2 {
-  color: #3d7ab3;
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px solid #e1e4e8;
-  padding-bottom: 0.25rem;
-}
-
-[data-page="combat-reference.md"] table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-}
-
-[data-page="combat-reference.md"] th {
-  background-color: #3d7ab3;
-  color: white;
-  text-align: left;
-  padding: 0.5rem;
-}
-
-[data-page="combat-reference.md"] td {
-  border: 1px solid #e1e4e8;
-  padding: 0.5rem;
-}
-
-[data-page="combat-reference.md"] tr:nth-child(even) {
-  background-color: #f6f8fa;
-}
-
-.dark-mode [data-page="combat-reference.md"] th {
-  background-color: #2b5a8a;
-}
-
-.dark-mode [data-page="combat-reference.md"] tr:nth-child(even) {
-  background-color: #2d2d2d;
-} 
