@@ -1,75 +1,21 @@
-# WordSmith Rules
+# Rules
 
-## How to play?
+WordSmith is a tabletop roleplaying game where words hold immense power. Players take on the roles of adventurers who can shape reality by creatively combining Words.
 
-To get started, you should read the basics page. It will give you a understanding of the core mechanics.
+## Core Concepts
 
+To understand how to play, you'll need to grasp these fundamental ideas:
 
-## Footnote example
-Example of footnote linking to the rolls page. [^1] linking to a part on the rolls page [^2]
+*   **Rolls:** Most actions with uncertain outcomes are resolved by rolling percentile dice (d100). You generally need to roll *over* a target number set by the Game Master (GM).
+*   **Words:** These are the building blocks of your character's special abilities. You'll collect Words throughout your adventures and combine them in unique ways to overcome challenges. Relevant Words can even grant bonuses to your rolls!
+*   **Stats:** Characters are defined by core statistics like Health, Stamina, Defence, and Movement Speed, which determine their capabilities in the game world.
 
-Can also make footnotes like this^[but then the footnote can only be text]
+## Getting Started
 
-[^1]: [The Rolls](rolls)
-[^2]: [Criticals](rolls?id=criticals)
+Ready to dive deeper? The best place to begin is the **Getting Started** section:
 
+*   Start with the basics of [Rolls](/rolls.md) and how [Words](/words.md) function.
+*   Learn about the different [Stats](/stats.md) that define your character.
+*   Explore [Character Creation](/characterCreation.md) to build your own adventurer.
 
-## Tabs example
-<!-- tabs:start -->
-
-#### **English**
-
-Hello!
-
-#### **French**
-
-Bonjour!
-
-#### **Italian**
-
-Ciao!
-
-<!-- tabs:end -->
-
-
-<!-- tabs:start -->
-
-#### **Tab A**
-
-This is some textA.
-
-<!-- tabs:start -->
-
-#### **Nested Tab 1**
-
-Nested Text 1
-
-#### **Nested Tab 2**
-
-Nested Text 2
-
-<!-- tabs:end -->
-
-#### **Tab B**
-
-This is some textB.
-
-<!-- tabs:end -->
-
-## Alert examples
-
-> [!NOTE]
-> An alert of type 'note' using global style 'callout'.
-
-> [!TIP]
-> An alert of type 'tip' using global style 'callout'.
-
-> [!WARNING]
-> An alert of type 'warning' using global style 'callout'.
-
-> [!ATTENTION]
-> An alert of type 'attention' using global style 'callout'.
-
-> [!TIP|style:flat|label:My own heading|iconVisibility:hidden]
-> An alert of type 'tip' using alert specific style 'flat' which overrides global style 'callout'.
-> In addition, this alert uses an own heading and hides specific icon.
+Follow the links in the sidebar to navigate through the complete ruleset. Enjoy your adventures in WordSmith!

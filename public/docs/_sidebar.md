@@ -19,8 +19,16 @@
     - [Leveling up](/levelUp.md)
     - [Progression](/progression.md)
     - [Combat](/combat.md)
+        - [Combat Order](/combat/combat-order.md)
+        - [Common Actions](/combat/common-actions.md)
+        - [Special Abilities](/combat/special-abilities.md)
+        - [Damage, Healing, & Stamina](/combat/damage-healing-stamina.md)
+        - [Miniatures/Theatre of the Mind](/combat/miniatures.md)
     - [Combat Reference](/combat-reference.md)
 - Lore / Worldbuilding
     - [Magic](/magic.md)
     - [Currency / Costs](/currency.md)
     - [Adventurers Guild](/adventurersGuild.md)
+
+- Dev Stuff
+    - [Formatting](/formatting.md)

@@ -19,10 +19,10 @@
     "staminaAction1Cost": "2",
     
     "staminaAction2Name": "Catch your breath",
-    "staminaAction2Description": "Restore 1/4 of max stamina (minimum of 3<sup>a</sup>)",
+    "staminaAction2Description": "Restore 1/4 of max stamina (minimum of 3)",
     
     "staminaAction3Name": "Continued catch your breath",
-    "staminaAction3Description": "Restore 1/2 of max stamina (minimum of 5<sup>a</sup>)<sup>c</sup>",
+    "staminaAction3Description": "Restore 1/2 of max stamina (minimum of 5)",
     
     "staminaAction4Name": "Defend",
     "staminaAction4Description": "+10 to Defence for 1 turn",
