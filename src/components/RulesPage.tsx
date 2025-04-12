@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
 
@@ -7,7 +7,26 @@ const RulesPage = () => {
   const navigate = useNavigate();
   const { preferences } = useContext(UserPreferencesContext);
   const [iframeUrl, setIframeUrl] = useState(`/docs/index.html${location.hash}`);
-  const [iframeRef, setIframeRef] = useState<HTMLIFrameElement | null>(null);
+  const iframeElementRef = useRef<HTMLIFrameElement | null>(null);
+
+  const setIframeRefCallback = useCallback((node: HTMLIFrameElement | null) => {
+    if (node) {
+      iframeElementRef.current = node;
+    } 
+  }, []);
+
+  const sendThemeToIframe = useCallback((theme: string) => {
+    const iframe = iframeElementRef.current;
+    if (iframe && iframe.contentWindow) {
+       console.log(`[Parent App] Sending theme '${theme}' to iframe.`);
+      iframe.contentWindow.postMessage({
+        type: 'themeChange',
+        theme: theme
+      }, '*');
+    } else {
+       console.warn('[Parent App] Iframe content window not ready when trying to send theme.');
+    }
+  }, []);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -29,20 +48,33 @@ const RulesPage = () => {
     setIframeUrl(`/docs/index.html${location.hash}`);
   }, [location.hash]);
 
-  // Pass the current theme to the iframe
   useEffect(() => {
-    if (iframeRef && iframeRef.contentWindow) {
-      iframeRef.contentWindow.postMessage({
-        type: 'themeChange',
-        theme: preferences.theme
-      }, '*');
+    sendThemeToIframe(preferences.theme);
+  }, [preferences.theme, sendThemeToIframe]);
+
+  useEffect(() => {
+    const iframeElement = iframeElementRef.current;
+
+    const handleLoad = () => {
+      console.log('[Parent App] Iframe loaded. Sending initial theme.');
+      sendThemeToIframe(preferences.theme); 
+    };
+
+    if (iframeElement) {
+      iframeElement.addEventListener('load', handleLoad);
+      console.log('[Parent App] Added load event listener to iframe.');
+
+      return () => {
+        iframeElement.removeEventListener('load', handleLoad);
+        console.log('[Parent App] Removed load event listener from iframe.');
+      };
     }
-  }, [preferences.theme, iframeRef]);
+  }, [preferences.theme, sendThemeToIframe]);
 
   return (
     <div style={{ height: 'calc(100vh)', bottom: 0 }}>
       <iframe
-        ref={setIframeRef}
+        ref={setIframeRefCallback}
         src={iframeUrl}
         style={{
           width: '100%',

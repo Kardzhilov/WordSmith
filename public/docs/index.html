@@ -8,8 +8,11 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta name="description" content="Description">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
-    <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
-    <link rel="stylesheet" href="dark-theme.css">
+    <!-- <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css"> -->
+    <!-- <link rel="stylesheet" href="dark-theme.css"> -->
+    <!-- Docsify Themeable -->
+    <link rel="stylesheet" id="docsify-themeable-light" href="//cdn.jsdelivr.net/npm/docsify-themeable@0/dist/css/theme-simple.css" title="Light">
+    <link rel="stylesheet" id="docsify-themeable-dark" href="//cdn.jsdelivr.net/npm/docsify-themeable@0/dist/css/theme-simple-dark.css" title="Dark" disabled>
     <link rel="stylesheet" href="custom-fixes.css">
     <style>
         body,
@@ -108,12 +111,24 @@
 
             // Listen for theme change messages from parent window
             window.addEventListener('message', function(event) {
+                console.log('[Docsify Theme] Message received:', event.data);
                 if (event.data.type === 'themeChange') {
+                    // Get references inside the listener now
+                    const lightThemeLink = document.getElementById('docsify-themeable-light');
+                    const darkThemeLink = document.getElementById('docsify-themeable-dark');
+                    
+                    console.log('[Docsify Theme] Theme change message detected. New theme:', event.data.theme);
                     if (event.data.theme === 'dark') {
-                        document.body.classList.add('dark-theme');
+                        console.log('[Docsify Theme] Enabling dark theme, disabling light via message.');
+                        if (lightThemeLink) lightThemeLink.disabled = true;
+                        if (darkThemeLink) darkThemeLink.disabled = false;
                     } else {
-                        document.body.classList.remove('dark-theme');
+                        console.log('[Docsify Theme] Enabling light theme, disabling dark via message.');
+                        if (lightThemeLink) lightThemeLink.disabled = false;
+                        if (darkThemeLink) darkThemeLink.disabled = true;
                     }
+                    console.log('[Docsify Theme] Light theme disabled after message:', lightThemeLink?.disabled);
+                    console.log('[Docsify Theme] Dark theme disabled after message:', darkThemeLink?.disabled);
                 }
             });
         });
