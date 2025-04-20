@@ -236,26 +236,32 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     // Load character when signed in
     useEffect(() => {
         if (!isSignedIn) {
-            console.log("User not signed in, resetting to default character");
-            resetCharacter(); // Use resetCharacter instead of setCharacterToDefault
-            return;
-        }
-
-        if (isLoading) {
-            console.log("Already loading character, skipping");
-            return;
-        }
-
-        // Don't try to load a character if we're creating a new one
-        if (isCreatingNewCharacter) {
-            console.log("Creating new character, skipping auto-load");
+            console.log("Not signed in, resetting character");
+            resetCharacter();
             return;
         }
         
-        // Check if we should skip this auto-load (after finishing character creation)
+        // Skip loading if we're already in character creation mode
+        if (isCreatingNewCharacter) {
+            console.log("Character creation mode active, skipping auto-load");
+            return;
+        }
+        
+        // Skip loading if the flag is set and reset the flag
         if (skipNextAutoLoadRef.current) {
-            console.log("Skipping auto-load after character creation");
-            skipNextAutoLoadRef.current = false; // Reset the flag for next time
+            console.log("Skipping auto-load due to flag");
+            skipNextAutoLoadRef.current = false;
+            return;
+        }
+        
+        if (isCreatingFileRef.current) {
+            console.log("File creation in progress, skipping auto-load");
+            return;
+        }
+        
+        // Skip if we're already loading
+        if (isLoading) {
+            console.log("Already loading character, skipping");
             return;
         }
 
@@ -269,6 +275,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 if (!files || files.length === 0) {
                     console.log("No character files found");
                     setIsLoading(false);
+                    
+                    // Add this fix: When no characters are found, create a new one automatically
+                    if (!isCreatingNewCharacter && !skipNextAutoLoadRef.current) {
+                        console.log("No characters found, creating a new character automatically");
+                        setCharacterToDefault();
+                    }
                     return;
                 }
                 
@@ -278,6 +290,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 if (characterFiles.length === 0) {
                     console.log("No character files found after filtering");
                     setIsLoading(false);
+                    
+                    // Same fix here for when filtered results are empty
+                    if (!isCreatingNewCharacter && !skipNextAutoLoadRef.current) {
+                        console.log("No character files after filtering, creating a new character automatically");
+                        setCharacterToDefault();
+                    }
                     return;
                 }
                 
