@@ -54,6 +54,31 @@ export default defineConfig(({ mode }) => {
         'wordsmithrpg.com'
       ]
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor': [
+              'react',
+              'react-dom',
+              'react-router-dom',
+              '@mui/material',
+              '@emotion/react',
+              '@emotion/styled'
+            ],
+            'charts': [
+              'chart.js',
+              'react-chartjs-2'
+            ],
+            'google': [
+              '@react-oauth/google',
+              'google-auth-library',
+              'gapi-script'
+            ]
+          }
+        }
+      }
+    },
     define: {
       // Make env variables available to the client-side code
       // This will expose all variables with VITE_ prefix

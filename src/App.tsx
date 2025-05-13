@@ -1,10 +1,6 @@
 import './App.css';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
-import LoginPage from './components/LoginPage';
-import HomePage from './components/HomePage';
-import RulesPage from './components/RulesPage';
-import CharactersPage from './components/CharactersPage';
-import AttributionsPage from './components/AttributionsPage';
+import { Suspense, lazy } from 'react';
 import NavBar from './components/common/NavBar';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -13,7 +9,16 @@ import { UserPreferencesProvider } from './components/contexts/UserPreferencesCo
 import { PartyProvider } from './components/contexts/PartyContext';
 import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
-import PrivacyPolicy from './components/PrivacyPolicy';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import LazyLoadFallback from './components/common/LazyLoadFallback';
+
+// Lazy load components
+const HomePage = lazy(() => import('./components/HomePage'));
+const LoginPage = lazy(() => import('./components/LoginPage'));
+const RulesPage = lazy(() => import('./components/RulesPage'));
+const CharactersPage = lazy(() => import('./components/CharactersPage'));
+const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
+const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 
 const navHeight = '64px';
 
@@ -39,17 +44,20 @@ const App = () => {
             <Router>
               <NavBar />
               <Box className='frame' id='frame' sx={appStyles.frame}>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/rules/*" element={<RulesPage />} />
-                  <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
-                  <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
-                  <Route path="/attributions" element={<AttributionsPage />} />
-                  <Route path="/privacy" element={<PrivacyPolicy />} />
-                  {/* Catch-all route to redirect any unrecognized URL to home page */}
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                <ErrorBoundary>
+                  <Suspense fallback={<LazyLoadFallback />}>
+                    <Routes>
+                      <Route path="/" element={<HomePage />} />
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/rules/*" element={<RulesPage />} />
+                      <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
+                      <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
+                      <Route path="/attributions" element={<AttributionsPage />} />
+                      <Route path="/privacy" element={<PrivacyPolicy />} />
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                  </Suspense>
+                </ErrorBoundary>
               </Box>  
               <AuthErrorNotification />
             </Router>
