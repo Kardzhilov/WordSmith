@@ -1,12 +1,15 @@
-import { useEffect, useState, useRef, useContext } from "react";
+import { useEffect, useState, useRef, useContext, lazy, Suspense } from "react";
 import SideBar from './CharacterComponents/SideBar.tsx';
 import CharacterNameBar from './CharacterComponents/CharacterNameBar.tsx';
-import SubPageCharacter from './CharacterComponents/SubPageCharacter.tsx';
-import SubPageInventory from './CharacterComponents/SubPageInventory.tsx';
-import SubPageNotes from './CharacterComponents/SubPageNotes.tsx';
-import SubPageCombat from './CharacterComponents/SubPageCombat.tsx';
-import SubPageTime from './CharacterComponents/SubPageTime.tsx';
-import PartyPage from './PartyPage';
+import LazyLoadFallback from './common/LazyLoadFallback';
+
+// Lazy load subcomponents
+const SubPageCharacter = lazy(() => import('./CharacterComponents/SubPageCharacter'));
+const SubPageInventory = lazy(() => import('./CharacterComponents/SubPageInventory'));
+const SubPageNotes = lazy(() => import('./CharacterComponents/SubPageNotes'));
+const SubPageCombat = lazy(() => import('./CharacterComponents/SubPageCombat'));
+const SubPageTime = lazy(() => import('./CharacterComponents/SubPageTime'));
+const PartyPage = lazy(() => import('./PartyPage'));
 
 import { processXpGain } from '../services/characterService';
 // import { forceTokenExpiration } from "../logic/utils/gapiUtils";
@@ -491,41 +494,53 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                         />
                     )}
                     {activePage === "character" && (
-                        <SubPageCharacter
-                            character={character}
-                            finalStats={finalStats}
-                            handleChange={handleChange}
-                            setCharacter={setCharacter}
-                            handleWordChange={handleWordChange} 
-                        />
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <SubPageCharacter
+                                character={character}
+                                finalStats={finalStats}
+                                handleChange={handleChange}
+                                setCharacter={setCharacter}
+                                handleWordChange={handleWordChange} 
+                            />
+                        </Suspense>
                     )}
                     {activePage === "inventory" && (
-                        <SubPageInventory
-                            character={character}
-                            setCharacter={setCharacter}
-                        />
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <SubPageInventory
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </Suspense>
                     )}
                     {activePage === "notes" && (
-                        <SubPageNotes
-                            character={character}
-                            setCharacter={setCharacter}
-                        />
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <SubPageNotes
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </Suspense>
                     )}
                     {activePage === "combat" && (
-                        <SubPageCombat
-                            character={character}
-                            finalStats={finalStats}
-                            setCharacter={setCharacter}
-                        />
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <SubPageCombat
+                                character={character}
+                                finalStats={finalStats}
+                                setCharacter={setCharacter}
+                            />
+                        </Suspense>
                     )}
                     {activePage === "time" && (
-                        <SubPageTime
-                            character={character}
-                            setCharacter={setCharacter}
-                        />
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <SubPageTime
+                                character={character}
+                                setCharacter={setCharacter}
+                            />
+                        </Suspense>
                     )}
                     {activePage === "party" && (
-                        <PartyPage />
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <PartyPage />
+                        </Suspense>
                     )}
                 </Box>
                 

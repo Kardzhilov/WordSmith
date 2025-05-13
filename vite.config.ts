@@ -58,23 +58,21 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: {
-            'vendor': [
-              'react',
-              'react-dom',
-              'react-router-dom',
-              '@mui/material',
-              '@emotion/react',
-              '@emotion/styled'
-            ],
-            'charts': [
-              'chart.js',
-              'react-chartjs-2'
-            ],
-            'google': [
-              '@react-oauth/google',
-              'google-auth-library',
-              'gapi-script'
-            ]
+            // Split React and React DOM into separate chunks
+            'react-core': ['react', 'react-dom'],
+            // Split React Router into its own chunk
+            'react-router': ['react-router-dom'],
+            // Split MUI into smaller chunks
+            'mui-core': ['@mui/material'],
+            'mui-styles': ['@emotion/react', '@emotion/styled'],
+            // Keep charts separate
+            'charts': ['chart.js', 'react-chartjs-2'],
+            // Keep Google-related packages together
+            'google': ['@react-oauth/google', 'google-auth-library', 'gapi-script'],
+            // Split other UI components
+            'ui-components': ['@mui/icons-material', 'react-icons'],
+            // Split utility libraries
+            'utils': ['date-fns', 'uuid']
           }
         }
       }
