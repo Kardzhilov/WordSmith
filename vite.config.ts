@@ -45,6 +45,15 @@ export default defineConfig(({ mode }) => {
         ]
       })
     ],
+    server: {
+      allowedHosts: [
+        '192.168.50.77.nip.io',
+        'https://www.wordsmithrpg.com/',
+        'http://www.wordsmithrpg.com',
+        'www.wordsmithrpg.com',
+        'wordsmithrpg.com'
+      ]
+    },
     define: {
       // Make env variables available to the client-side code
       // This will expose all variables with VITE_ prefix
