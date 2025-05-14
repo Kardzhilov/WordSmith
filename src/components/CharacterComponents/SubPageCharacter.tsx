@@ -6,10 +6,9 @@ import { TbChartRadar } from 'react-icons/tb';
 import CharacterStats from './CharacterStats.tsx';
 import CharacterWords from './CharacterWords.tsx';
 import IncreaseStatsSection from './IncreaseStatsSection.tsx';
-import RadarChart from '../RadarChart';
+import { Unstable_RadarChart as RadarChart } from '@mui/x-charts/RadarChart';
 import { Character } from '../../types/Character';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
-import { createRadarChartData } from '../../services/radarChartService';
 
 interface SubPageCharacterProps {
     character: Character;
@@ -403,9 +402,45 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                 }}>
                     <div className="stats-container character-radar-chart">
                         <h3>Character Stats</h3>
-                        <RadarChart 
-                            data={createRadarChartData({ ...character, ...finalStats })} 
-                        />
+                        <Typography id="radar-chart-modal-title" variant="h6" component="h2" sx={{ mb: 2 }}>
+                            Character Stats Radar
+                        </Typography>
+                        {character && (
+                            <RadarChart
+                                height={isMobile ? 300 : 400} // Adjust height for mobile
+                                series={[
+                                    {
+                                        label: character.name || 'Stats',
+                                        data: [
+                                            character.maxHealth || 0,
+                                            character.defense || 0,
+                                            character.regenerationRate || 0,
+                                            character.maxStamina || 0,
+                                            character.speed || 0,
+                                        ],
+                                        // fill: true, // Optional: if you want the area filled
+                                        // color: theme.palette.primary.main, // Optional: set a specific color
+                                    },
+                                ]}
+                                radar={{
+                                    metrics: [
+                                        { name: 'Health', max: 200 },
+                                        { name: 'Defense', max: 30 },
+                                        { name: 'Regeneration', max: 20 },
+                                        { name: 'Stamina', max: 200 },
+                                        { name: 'Speed', max: 30 },
+                                    ],
+                                    // shape: 'circular', // Optional: for circular grid
+                                    // startAngle: -30, // Optional: to rotate the chart
+                                    // divisions: 5, // Optional: number of grid divisions
+                                }}
+                                // You can add more props like slotProps for tooltip customization if needed
+                                // slotProps={{
+                                //     tooltip: { trigger: 'axis' } // Example from MUI docs
+                                // }}
+                            />
+                        )}
+                        <Button onClick={handleCloseRadarChart} sx={{ mt: 2 }}>Close</Button>
                     </div>
                 </Box>
             </Modal>

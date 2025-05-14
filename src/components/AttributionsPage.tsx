@@ -39,17 +39,10 @@ const AttributionsPage: React.FC = () => {
             </div>
 
             <div className={styles.attributionItem}>
-              <h3>Chart.js</h3>
-              <p>Simple, clean and engaging HTML5 based JavaScript charts.</p>
+              <h3>MUI X Charts (@mui/x-charts)</h3>
+              <p>Advanced data visualization components, including Radar charts.</p>
               <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/chartjs/Chart.js/blob/master/LICENSE.md" target="_blank" rel="noopener noreferrer">https://github.com/chartjs/Chart.js/blob/master/LICENSE.md</a></p>
-            </div>
-
-            <div className={styles.attributionItem}>
-              <h3>react-chartjs-2</h3>
-              <p>React components for Chart.js.</p>
-              <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/reactchartjs/react-chartjs-2/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/reactchartjs/react-chartjs-2/blob/master/LICENSE</a></p>
+              <p><a href="https://github.com/mui/mui-x/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/mui/mui-x/blob/master/LICENSE</a></p>
             </div>
 
             <div className={styles.attributionItem}>
