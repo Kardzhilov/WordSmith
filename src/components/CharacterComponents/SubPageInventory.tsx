@@ -5,6 +5,7 @@ import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary,
 import { FaTrash, FaExpandAlt, FaGem } from 'react-icons/fa';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import channelingStones from '../../data/channelingStones.json';
+import currenciesData from '../../data/currencies.json';
 import { StoneColorCircle } from '../common/StoneColorCircle';
 
 interface SubPageInventoryProps {
@@ -22,7 +23,13 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
     const { saveCharacter } = useContext(ActiveCharacterContext);
 
-    // Handle channeling stone selection
+    // State for currency modal
+    const [isCurrencyModalOpen, setIsCurrencyModalOpen] = useState(false);
+    const [currencyAmount, setCurrencyAmount] = useState<string>("0");
+    const [transactionType, setTransactionType] = useState<'add' | 'spend'>('add');
+    const [selectedCurrency, setSelectedCurrency] = useState<string>(currenciesData.baseCurrency);
+    const [confirmButtonError, setConfirmButtonError] = useState<string | null>(null); // For modal error feedback
+
     const handleChannelingStoneChange = (stoneColor: string) => {
         const updatedCharacter = { ...character, channelingStone: stoneColor };
         setCharacter(updatedCharacter);
@@ -34,12 +41,10 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
     };
 
-    // Check if a stone is available based on character level
     const isStoneAvailable = (stoneMinLevel: number) => {
         return character.level >= stoneMinLevel;
     };
 
-    // Get the channeling stone's modifier based on color
     const getStoneModifier = (stoneColor: string) => {
         const stone = channelingStones.stones.find(stone => stone.color === stoneColor);
         return stone ? stone.modifier : 0;
@@ -171,6 +176,53 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         p: 4,
     };
 
+    const handleConfirmCurrencyTransaction = () => {
+        const amount = parseFloat(currencyAmount);
+        if (isNaN(amount) || amount < 0) {
+            // TODO: Show some error to the user (e.g., using a snackbar or alert)
+            console.error("Invalid currency amount entered.");
+            return;
+        }
+
+        let amountInCredits = amount;
+        if (selectedCurrency !== currenciesData.baseCurrency) {
+            const exchangeRate = currenciesData.exchangeCurrencies.find(c => c.id === selectedCurrency)?.rateToCredit;
+            if (exchangeRate) {
+                amountInCredits = amount * exchangeRate;
+            } else {
+                console.error("Could not find exchange rate for selected currency.");
+                return;
+            }
+        }
+
+        const currentCredits = character.credits || 0;
+        let newCredits = currentCredits;
+
+        if (transactionType === 'add') {
+            newCredits = currentCredits + amountInCredits;
+        } else { // spend
+            if (currentCredits < amountInCredits) {
+                setConfirmButtonError("Not enough credits");
+                setTimeout(() => setConfirmButtonError(null), 3000);
+                return;
+            }
+            newCredits = currentCredits - amountInCredits;
+        }
+
+        const updatedCharacter = { ...character, credits: parseFloat(newCredits.toFixed(2)) }; // Keep 2 decimal places for credits
+        setCharacter(updatedCharacter);
+        if (saveCharacter) {
+            saveCharacter();
+        }
+
+        // Reset and close modal
+        setIsCurrencyModalOpen(false);
+        setCurrencyAmount("0");
+        setSelectedCurrency(currenciesData.baseCurrency);
+        setTransactionType('add');
+        setConfirmButtonError(null); // Reset error on successful transaction or modal close
+    };
+
     return (
         <Box sx={boxSx} className="subpage-content">
             {/* Channeling Stone Section */}
@@ -225,6 +277,29 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                         Your {character.channelingStone} stone provides a modifier of {getStoneModifier(character.channelingStone)} to stamina costs.
                     </Typography>
                 )}
+            </Paper>
+
+            {/* Currency Section */}
+            <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="h6">
+                        {currenciesData.baseCurrency}: {character.credits?.toFixed(2) || '0.00'}
+                    </Typography>
+                    <Button variant="outlined" onClick={() => setIsCurrencyModalOpen(true)}>
+                        Manage Currency
+                    </Button>
+                </Box>
+                <Typography variant="subtitle1" sx={{ mb: 1, color: 'text.secondary' }}>Exchange Values:</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
+                    {currenciesData.exchangeCurrencies.map(currency => {
+                        const amountInOtherCurrency = (character.credits || 0) / currency.rateToCredit;
+                        return (
+                            <Typography key={currency.id} variant="body2" sx={{ color: 'text.secondary' }}>
+                                {currency.name} ({currency.symbol}): {amountInOtherCurrency.toFixed(2)}
+                            </Typography>
+                        );
+                    })}
+                </Box>
             </Paper>
 
             <Typography variant="h6">Total Weight: {calculateTotalWeight()} Kg</Typography>
@@ -334,6 +409,86 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button onClick={handleCloseModal} sx={{ mr: 2 }}>Cancel</Button>
                         <Button onClick={confirmRemoveItems} color="error">Delete</Button>
+                    </Box>
+                </Box>
+            </Modal>
+
+            {/* Currency Management Modal */}
+            <Modal
+                open={isCurrencyModalOpen}
+                onClose={() => {
+                    setIsCurrencyModalOpen(false);
+                    setCurrencyAmount("0"); // Reset on close
+                    setSelectedCurrency(currenciesData.baseCurrency); // Reset on close
+                    setTransactionType('add'); // Reset on close
+                    setConfirmButtonError(null); // Reset error on modal close
+                }}
+                aria-labelledby="currency-modal-title"
+            >
+                <Box sx={modalStyle}> 
+                    <Typography id="currency-modal-title" variant="h6" component="h2" sx={{ mb: 2 }}>
+                        Manage Currency
+                    </Typography>
+
+                    <FormControl fullWidth sx={{ mb: 2 }}>
+                        <InputLabel id="transaction-type-label">Transaction Type</InputLabel>
+                        <Select
+                            labelId="transaction-type-label"
+                            value={transactionType}
+                            label="Transaction Type"
+                            onChange={(e) => setTransactionType(e.target.value as 'add' | 'spend')}
+                        >
+                            <MenuItem value="add">Add</MenuItem>
+                            <MenuItem value="spend">Spend</MenuItem>
+                        </Select>
+                    </FormControl>
+
+                    <FormControl fullWidth sx={{ mb: 2 }}>
+                        <InputLabel id="currency-type-label">Currency</InputLabel>
+                        <Select
+                            labelId="currency-type-label"
+                            value={selectedCurrency}
+                            label="Currency"
+                            onChange={(e) => setSelectedCurrency(e.target.value as string)}
+                        >
+                            <MenuItem value={currenciesData.baseCurrency}>{currenciesData.baseCurrency}</MenuItem>
+                            {currenciesData.exchangeCurrencies.map(c => (
+                                <MenuItem key={c.id} value={c.id}>{c.name} ({c.symbol})</MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+
+                    <TextField
+                        label="Amount"
+                        type="number"
+                        value={currencyAmount}
+                        onChange={(e) => setCurrencyAmount(e.target.value)}
+                        InputProps={{ inputProps: { step: "any", min: "0" } }} // Allow decimals, disallow negative direct input
+                        fullWidth
+                        sx={{ mb: 2 }}
+                    />
+
+                    {selectedCurrency !== currenciesData.baseCurrency && (
+                        <Typography variant="body2" sx={{ mb: 2, fontStyle: 'italic' }}>
+                            Equivalent to: {((parseFloat(currencyAmount) || 0) * (currenciesData.exchangeCurrencies.find(c => c.id === selectedCurrency)?.rateToCredit || 0)).toFixed(2)} {currenciesData.baseCurrency}
+                        </Typography>
+                    )}
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button onClick={() => {
+                            setIsCurrencyModalOpen(false);
+                            setCurrencyAmount("0");
+                            setSelectedCurrency(currenciesData.baseCurrency);
+                            setTransactionType('add');
+                            setConfirmButtonError(null); // Also reset error on cancel
+                        }} sx={{ mr: 2 }}>Cancel</Button>
+                        <Button 
+                            onClick={handleConfirmCurrencyTransaction} 
+                            variant="contained" 
+                            color={confirmButtonError ? 'error' : 'primary'}
+                        >
+                            {confirmButtonError || 'Confirm'}
+                        </Button>
                     </Box>
                 </Box>
             </Modal>

@@ -55,6 +55,11 @@ export interface Character {
     proficientWeapons?: Weapon[];
     vitalityChecks: { passed: boolean }[];
     parties?: CharacterParties; // Add parties to track joined parties
+    credits?: number; // Added for currency
 }
 
 export type LevelStatKeys = 'growth' | 'growthGain' | 'health' | 'stamina' | 'regeneration' | 'speed' | 'defense';
+
+export interface LevelingChoice {
+    // ... existing code ...
+}

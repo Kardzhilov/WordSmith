@@ -36,7 +36,8 @@ const defaultCharacter: Character = {
     },
     modifiers: {},
     proficientWeapons: [],
-    vitalityChecks: []
+    vitalityChecks: [],
+    credits: 0
 };
 
 export const ActiveCharacterContext = createContext<ActiveCharacterContextProps>({
