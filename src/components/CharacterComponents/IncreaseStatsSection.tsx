@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Button, Box, Typography, IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, useTheme, useMediaQuery, Divider } from "@mui/material";
+import { useState, useEffect } from "react";
+import { Button, Box, Typography, IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, useTheme, useMediaQuery, Divider, Modal } from "@mui/material";
 import { Character, LevelStatKeys } from "../../types/Character";
 import { FaTimes, FaPlus, FaMinus } from "react-icons/fa";
 import speciesData from "../../data/speciesStartStats.json";
@@ -16,140 +16,165 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
-    const [statAmounts, setStatAmounts] = useState<Record<LevelStatKeys, number>>({
-        health: 1,
-        stamina: 1,
-        regeneration: 1,
-        speed: 1,
-        defense: 1,
-        growthGain: 1,
-        growth: 1
-    });
+    const initialPendingIncrements: Record<LevelStatKeys, number> = {
+        health: 0,
+        stamina: 0,
+        regeneration: 0,
+        speed: 0,
+        defense: 0,
+        growth: 0,
+        growthGain: 0,
+    };
+    const [pendingIncrements, setPendingIncrements] = useState<Record<LevelStatKeys, number>>(initialPendingIncrements);
+
+    const [totalPendingCost, setTotalPendingCost] = useState<number>(0);
+    const [isConfirmModalOpen, setIsConfirmModalOpen] = useState<boolean>(false);
     
-    const totalGrowthGain = character.growthGain + (character.modifiers?.levelStats?.growthGain?.amount ?? 0);
-    // Stats to iterate over
-    const stats = ["health", "stamina", "regeneration", "speed", "defense"] as LevelStatKeys[];
+    const speciesStatsData = speciesData as SpeciesStatsData;
 
-    const handleIncrease = (stat: LevelStatKeys) => {
-        setStatAmounts(prev => ({
-            ...prev,
-            [stat]: prev[stat] + 1,
-        }));
+    type SpendableStat = Extract<LevelStatKeys, "health" | "stamina" | "regeneration" | "speed" | "defense">;
+    const spendableStats: SpendableStat[] = ["health", "stamina", "regeneration", "speed", "defense"];
+
+    const spendableStatToCharPropMap: Record<SpendableStat, keyof Character> = {
+        health: 'maxHealth',
+        stamina: 'maxStamina',
+        regeneration: 'regenerationRate',
+        speed: 'speed',
+        defense: 'defense',
+    };
+    const spendableStatToDisplayMap: Record<SpendableStat, string> = {
+        health: "Health",
+        stamina: "Stamina",
+        regeneration: "Regeneration",
+        speed: "Speed",
+        defense: "Defense"
     };
 
-    const handleDecrease = (stat: LevelStatKeys) => {
-        setStatAmounts(prev => ({
-            ...prev,
-            [stat]: Math.max(1, prev[stat] - 1), // Ensure minimum value of 1
-        }));
-    };
-
-    const handleSpend = (stat: LevelStatKeys) => {
-        if (stat === "growthGain" || stat === "growth") return null;
-        // Get species-specific stats and modifiers
-        const speciesStats = (speciesData as SpeciesStatsData)[character.species]?.levelStats;
-        const statCost = speciesStats?.[stat]?.cost || 0;
-        const statModifier = character.modifiers?.levelStats?.[stat]?.cost || 0;
-        const totalCost = (statCost + statModifier) * statAmounts[stat];
-        const baseStatGain = speciesStats?.[stat]?.amount || 0;
-        const modStatGain = character.modifiers?.levelStats?.[stat]?.amount || 0;
-        const statGain = (baseStatGain + modStatGain) || 0;
-
-        // Update character stats and growth
-        setCharacter(prevCharacter => {
-            const updatedCharacter = { ...prevCharacter };
-
-            // Increment the stat by the total gain
-            if (stat === "health") {
-                updatedCharacter.maxHealth += statGain * statAmounts[stat];
-                updatedCharacter.currentHealth = Math.min(updatedCharacter.currentHealth + statGain * statAmounts[stat], updatedCharacter.maxHealth);
-            } else if (stat === "stamina") {
-                updatedCharacter.maxStamina += statGain * statAmounts[stat];
-                updatedCharacter.currentStamina = Math.min(updatedCharacter.currentStamina + statGain * statAmounts[stat], updatedCharacter.maxStamina);
-            } else if (stat === "regeneration") {
-                updatedCharacter.regenerationRate += statGain * statAmounts[stat];
-            } else if (stat === "speed") {
-                updatedCharacter.speed += statGain * statAmounts[stat];
-            } else if (stat === "defense") {
-                updatedCharacter.defense += statGain * statAmounts[stat];
+    useEffect(() => {
+        let currentTotalCost = 0;
+        spendableStats.forEach(stat => {
+            if (pendingIncrements[stat] > 0) {
+                const speciesLevelStats = speciesStatsData[character.species]?.levelStats;
+                const baseCost = speciesLevelStats?.[stat]?.cost || 0;
+                const modifierCost = character.modifiers?.levelStats?.[stat]?.cost || 0;
+                currentTotalCost += (baseCost + modifierCost) * pendingIncrements[stat];
             }
+        });
+        setTotalPendingCost(currentTotalCost);
+    }, [pendingIncrements, character.species, character.modifiers, speciesStatsData, spendableStats]);
+    
+    const handleIncrementChange = (stat: SpendableStat, change: number) => {
+        const currentIncrements = pendingIncrements[stat] || 0;
+        const newIncrements = Math.max(0, currentIncrements + change);
 
-            // Deduct the growth points used
-            updatedCharacter.growth -= totalCost;
+        const speciesLevelStats = speciesStatsData[character.species]?.levelStats;
+        const baseCost = speciesLevelStats?.[stat]?.cost || 0;
+        const modifierCost = character.modifiers?.levelStats?.[stat]?.cost || 0;
+        const costPerIncrement = baseCost + modifierCost;
 
+        if (change > 0) {
+            if (character.growth >= totalPendingCost + costPerIncrement) {
+                setPendingIncrements(prev => ({ ...prev, [stat]: newIncrements }));
+            } else {
+                console.log("Not enough growth for this increase.");
+            }
+        } else {
+            setPendingIncrements(prev => ({ ...prev, [stat]: newIncrements }));
+        }
+    };
+
+    const handleApplyAllChanges = () => {
+        if (character.growth < totalPendingCost) {
+            console.error("Not enough growth points!");
+            return;
+        }
+
+        setCharacter(prevCharacter => {
+            const updatedCharacter = JSON.parse(JSON.stringify(prevCharacter));
+
+            spendableStats.forEach(stat => {
+                if (pendingIncrements[stat] > 0) {
+                    const speciesLevelStats = speciesStatsData[updatedCharacter.species]?.levelStats;
+                    const baseGain = speciesLevelStats?.[stat]?.amount || 0;
+                    const modifierGain = updatedCharacter.modifiers?.levelStats?.[stat]?.amount || 0;
+                    const gainPerIncrement = baseGain + modifierGain;
+                    const totalGainForStat = gainPerIncrement * pendingIncrements[stat];
+
+                    const charPropKey = spendableStatToCharPropMap[stat];
+
+                    if (charPropKey) {
+                        (updatedCharacter[charPropKey] as number) += totalGainForStat;
+                        if (stat === "health") {
+                            updatedCharacter.currentHealth += totalGainForStat;
+                        }
+                        if (stat === "stamina") {
+                            updatedCharacter.currentStamina += totalGainForStat;
+                        }
+                    }
+                }
+            });
+
+            updatedCharacter.growth -= totalPendingCost;
             return updatedCharacter;
         });
 
-        // Reset the stat amount for this stat
-        setStatAmounts(prev => ({
-            ...prev,
-            [stat]: 1,
-        }));
+        setPendingIncrements(initialPendingIncrements);
+        setIsConfirmModalOpen(false);
+        if (onClose) onClose();
+    };
+    
+    const getStatCurrentValue = (stat: SpendableStat): number => {
+        const charPropKey = spendableStatToCharPropMap[stat];
+        return charPropKey ? (character[charPropKey] as number) : 0;
     };
 
-    const renderStatModificationLine = (stat: LevelStatKeys) => {
-        if (stat === "growthGain" || stat === "growth") return null;
-        // Get species-specific stats and modifiers
-        const speciesStats = (speciesData as SpeciesStatsData)[character.species]?.levelStats;
-        const statCost = speciesStats?.[stat]?.cost || 0;
-        const statAmount = speciesStats?.[stat]?.amount || 0;
+    const getProjectedStatValue = (stat: SpendableStat): number => {
+        const currentValue = getStatCurrentValue(stat);
+        const speciesLevelStats = speciesStatsData[character.species]?.levelStats;
+        const baseGain = speciesLevelStats?.[stat]?.amount || 0;
+        const modifierGain = character.modifiers?.levelStats?.[stat]?.amount || 0;
+        const gainPerIncrement = baseGain + modifierGain;
+        return currentValue + (gainPerIncrement * (pendingIncrements[stat] || 0));
+    };
 
-        const statModifier = character.modifiers?.levelStats?.[stat]?.cost || 0;
-        const amountModifier = character.modifiers?.levelStats?.[stat]?.amount || 0;
-
-        // Calculate total cost and gain
-        const totalCost = (statCost + statModifier) * statAmounts[stat];
-        const totalGain = (statAmount + amountModifier) * statAmounts[stat];
-
-        // Check affordability
-        const canAfford = character.growth >= totalCost;
-
-        // Capitalize stat name
-        const capitalizedStat = stat.charAt(0).toUpperCase() + stat.slice(1);
+    const renderStatModificationLine = (stat: SpendableStat) => {
+        const speciesLevelStats = speciesStatsData[character.species]?.levelStats;
+        const baseCost = speciesLevelStats?.[stat]?.cost || 0;
+        const modifierCost = character.modifiers?.levelStats?.[stat]?.cost || 0;
+        const costPerIncrement = baseCost + modifierCost;
+        
+        const displayName = spendableStatToDisplayMap[stat] || stat;
 
         return (
-            <TableRow key={stat} sx={isMobile ? { height: '72px' } : {}}>
-                <TableCell align="center" padding={isMobile ? "none" : "normal"} width={isMobile ? "22%" : "20%"}>
+            <TableRow key={stat} sx={isMobile ? { height: 'auto', py: 1 } : {}}>
+                <TableCell sx={{ fontWeight: 500, py: isMobile ? 1 : 2 }} width={isMobile ? "35%" : "30%"}>
+                    {displayName}
+                </TableCell>
+                <TableCell align="center" sx={{ py: isMobile ? 1 : 2 }} width={isMobile ? "35%" : "40%"}>
+                    <Typography variant="body2" component="span">
+                        {getStatCurrentValue(stat)}
+                    </Typography>
+                    <Typography variant="body2" component="span" sx={{ mx: 0.5 }}>→</Typography>
+                    <Typography variant="body2" component="span" sx={{ fontWeight: (pendingIncrements[stat] || 0) > 0 ? 'bold' : 'normal' }}>
+                        {getProjectedStatValue(stat)}
+                    </Typography>
+                </TableCell>
+                <TableCell align="right" sx={{ py: isMobile ? 1 : 2 }} width={isMobile ? "30%" : "30%"}>
                     <IconButton 
-                        onClick={() => handleDecrease(stat)}
+                        onClick={() => handleIncrementChange(stat, -1)}
                         size={isMobile ? "small" : "medium"}
-                        sx={{ 
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.05)'
-                        }}
+                        disabled={(pendingIncrements[stat] || 0) === 0}
+                        sx={{ mr: 0.5 }}
                     >
                         <FaMinus size={isMobile ? 14 : 16} />
                     </IconButton>
-                </TableCell>
-                <TableCell align="center" padding={isMobile ? "none" : "normal"} width={isMobile ? "28%" : "30%"}>
-                    <Typography variant={isMobile ? "body2" : "body1"} sx={{ fontWeight: 500 }}>
-                        {totalGain} {capitalizedStat}
-                    </Typography>
-                </TableCell>
-                <TableCell align="center" padding={isMobile ? "none" : "normal"} width={isMobile ? "22%" : "20%"}>
                     <IconButton 
-                        onClick={() => handleIncrease(stat)}
+                        onClick={() => handleIncrementChange(stat, 1)}
                         size={isMobile ? "small" : "medium"}
-                        sx={{ 
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.05)'
-                        }}
+                        disabled={character.growth < totalPendingCost + costPerIncrement}
                     >
                         <FaPlus size={isMobile ? 14 : 16} />
                     </IconButton>
-                </TableCell>
-                <TableCell align="center" padding={isMobile ? "none" : "normal"} width={isMobile ? "28%" : "30%"}>
-                    <Button
-                        onClick={() => handleSpend(stat)}
-                        disabled={!canAfford}
-                        variant="contained"
-                        color={canAfford ? "primary" : "inherit"}
-                        size={isMobile ? "small" : "medium"}
-                        sx={{ 
-                            fontSize: isMobile ? '0.85rem' : 'inherit',
-                            py: isMobile ? 0.7 : 1
-                        }}
-                    >
-                        {totalCost} Growth
-                    </Button>
                 </TableCell>
             </TableRow>
         );
@@ -194,45 +219,89 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
             <Typography 
                 variant={isMobile ? "subtitle1" : "h6"} 
                 align="center"
-                sx={{ mb: 2 }}
+                sx={{ mb: 1 }}
             >
-                Current Growth: {character.growth} | Growth Gain: {totalGrowthGain.toString()}
+                Current Growth: {character.growth}
+            </Typography>
+            <Typography variant="body1" align="center" color={totalPendingCost > character.growth ? "error" : "text.secondary"} sx={{ mb: 2, fontWeight: 'bold' }}>
+                Pending Growth Cost: {totalPendingCost}
             </Typography>
             
             <Divider sx={{ mb: 2 }} />
             
-            {isMobile ? (
-                <Table 
-                    size="small"
-                    className="increase-stats-table"
-                    sx={{ tableLayout: 'fixed' }}
-                >
-                    <TableBody>
-                        {stats.map(renderStatModificationLine)}
-                    </TableBody>
-                </Table>
-            ) : (
-                <TableContainer component={Paper}>
-                    <Table 
-                        size="medium"
-                        className="increase-stats-table"
-                        sx={{ tableLayout: 'fixed' }}
-                    >
+            <TableContainer component={isMobile ? Box : Paper} sx={isMobile ? {} : {mb:2}}>
+                <Table size={isMobile ? "small" : "medium"} className="increase-stats-table" sx={{ tableLayout: 'fixed' }}>
+                    {!isMobile && (
                         <TableHead>
                             <TableRow>
-                                <TableCell align="center" width="20%">Decrease</TableCell>
-                                <TableCell align="center" width="30%">Stat</TableCell>
-                                <TableCell align="center" width="20%">Increase</TableCell>
-                                <TableCell align="center" width="30%">Cost</TableCell>
+                                <TableCell width="30%">Stat</TableCell>
+                                <TableCell align="center" width="40%">Value (Current → New)</TableCell>
+                                <TableCell align="right" width="30%">Adjust</TableCell>
                             </TableRow>
                         </TableHead>
-                        <TableBody>
-                            {stats.map(renderStatModificationLine)}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            )}
+                    )}
+                    <TableBody>
+                        {spendableStats.map(renderStatModificationLine)}
+                    </TableBody>
+                </Table>
+            </TableContainer>
             
+            <Box sx={{ textAlign: 'center', mt: 2, mb: 1, px: 2 }}>
+                <Button
+                    onClick={() => setIsConfirmModalOpen(true)}
+                    disabled={totalPendingCost === 0 || totalPendingCost > character.growth}
+                    variant="contained"
+                    fullWidth={isMobile}
+                    size="large"
+                    sx={!isMobile ? {minWidth: '200px', py:1.5, fontSize:'1.1rem'} : {py:1.5, fontSize:'1rem'}}
+                >
+                    Review & Apply Changes
+                </Button>
+            </Box>
+
+            <Modal
+                open={isConfirmModalOpen}
+                onClose={() => setIsConfirmModalOpen(false)}
+                aria-labelledby="confirm-stat-increase-title"
+            >
+                <Box sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: isMobile ? '90vw' : 450,
+                    maxWidth: '500px',
+                    bgcolor: 'background.paper',
+                    border: '2px solid #000',
+                    boxShadow: 24,
+                    p: isMobile ? 2 : 3,
+                    borderRadius: 2
+                }}>
+                    <Typography id="confirm-stat-increase-title" variant="h6" component="h2" gutterBottom>
+                        Confirm Stat Increases
+                    </Typography>
+                    <Typography variant="body1" sx={{mb:1}}>
+                        You are about to spend <strong>{totalPendingCost}</strong> Growth.
+                    </Typography>
+                    <Box sx={{mb:2}}>
+                        {spendableStats.filter(stat => (pendingIncrements[stat] || 0) > 0).map(stat => (
+                            <Typography key={stat} variant="body2">
+                                {spendableStatToDisplayMap[stat] || stat}: {getStatCurrentValue(stat)} → <strong>{getProjectedStatValue(stat)}</strong>
+                            </Typography>
+                        ))}
+                    </Box>
+                    <Divider sx={{my:2}}/>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
+                        <Button variant="outlined" onClick={() => setIsConfirmModalOpen(false)}>
+                            Cancel
+                        </Button>
+                        <Button variant="contained" onClick={handleApplyAllChanges} color="primary">
+                            Confirm & Spend Growth
+                        </Button>
+                    </Box>
+                </Box>
+            </Modal>
+
             {onClose && isMobile && (
                 <Box sx={{ textAlign: 'center', mt: 3, mb: 2 }}>
                     <Button 
