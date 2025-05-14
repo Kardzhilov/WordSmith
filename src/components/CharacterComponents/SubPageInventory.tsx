@@ -251,48 +251,65 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                         </AccordionSummary>
                         <AccordionDetails>
                             <Paper sx={{ display: 'flex', flexDirection: 'column', mb: 2, p: 2 }}>
-                                <TextField
-                                    label="Name"
-                                    value={item.name}
-                                    onChange={(e) => handleChange(index, 'name', e.target.value)}
-                                    sx={{ mb: 2 }}
+                                <TextField 
+                                    label="Name" 
+                                    value={item.name} 
+                                    onChange={(e) => handleChange(index, 'name', e.target.value)} 
+                                    fullWidth 
+                                    margin="dense" 
                                 />
-                                <Box sx={{ display: 'flex', mb: 2 }}>
-                                    <TextField
-                                        label="Count"
-                                        type="number"
-                                        value={item.count || 1}
-                                        onChange={(e) => handleChange(index, 'count', parseInt(e.target.value))}
-                                        sx={{ mr: 2 }}
+                                <TextField 
+                                    label="Description" 
+                                    value={item.description || ''} 
+                                    onChange={(e) => handleChange(index, 'description', e.target.value)} 
+                                    fullWidth 
+                                    margin="dense" 
+                                    multiline 
+                                    rows={2} 
+                                />
+                                <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+                                    <TextField 
+                                        label="Count" 
+                                        type="number" 
+                                        value={item.count} 
+                                        onChange={(e) => handleChange(index, 'count', parseInt(e.target.value) || 1)} 
+                                        InputProps={{ inputProps: { min: 1 } }} 
+                                        margin="dense" 
+                                        sx={{ flex: 1 }}
                                     />
-                                    <TextField
-                                        label="Weight (Kg)"
-                                        type="number"
-                                        value={item.weight || ''}
-                                        onChange={(e) => handleChange(index, 'weight', parseFloat(e.target.value))}
-                                        sx={{ mr: 2 }}
-                                    />
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={item.carrying !== undefined ? item.carrying : false}
-                                                onChange={(e) => handleChange(index, 'carrying', e.target.checked)}
-                                            />
-                                        }
-                                        label="Stored away"
+                                    <TextField 
+                                        label="Weight (Kg)" 
+                                        type="number" // Keep as number for mobile keyboards, but handle parsing carefully
+                                        value={item.weight === undefined || item.weight === null ? '' : String(item.weight)} 
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            if (val === "") {
+                                                handleChange(index, 'weight', 0); // Set to 0 if cleared
+                                            } else {
+                                                const parsedValue = parseFloat(val);
+                                                // Only update if it's a valid number or can become one (e.g. "0.")
+                                                // If parse Fails but it is not empty string then it must be an invalid char, what to do?
+                                                // For now, if it's not empty and not NaN, update. Otherwise, could set to 0 or ignore.
+                                                if (!isNaN(parsedValue)) {
+                                                    handleChange(index, 'weight', parsedValue);
+                                                } else if (val === "-") {
+                                                    // Allow typing negative for a moment, though weight shouldn't be negative
+                                                    // Or handle this by disallowing negative numbers via min attribute if desired
+                                                    // For now, let it be, final validation might be elsewhere or on blur.
+                                                    // If we want to be strict, we could ignore this onChange event.
+                                                }
+                                                // If val is something like "0.d", parseFloat results in 0. This is acceptable.
+                                            }
+                                        }} 
+                                        InputProps={{ inputProps: { step: "any" } }} // Allow any decimal
+                                        margin="dense" 
+                                        sx={{ flex: 1 }}
                                     />
                                 </Box>
-                                <TextField
-                                    label="Description"
-                                    value={item.description || ''}
-                                    onChange={(e) => handleChange(index, 'description', e.target.value)}
-                                    multiline
-                                    rows={4}
-                                    sx={{ mb: 2 }}
+                                <FormControlLabel
+                                    control={<Checkbox checked={item.carrying || false} onChange={(e) => handleChange(index, 'carrying', e.target.checked)} />}
+                                    label="Stored away (doesn\'t count towards weight)"
                                 />
-                                <IconButton onClick={() => handleRemoveItem(index)}>
-                                    <FaTrash />
-                                </IconButton>
                             </Paper>
                         </AccordionDetails>
                     </Accordion>
