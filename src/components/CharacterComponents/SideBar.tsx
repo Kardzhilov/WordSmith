@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect, useCallback, useRef } from 'react';
-import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button, useTheme, useMediaQuery } from "@mui/material";
+import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button, useTheme, useMediaQuery, TextField } from "@mui/material";
 import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight, FaUsers } from 'react-icons/fa';
 import { 
     GiCampfire, 
@@ -17,6 +17,7 @@ import { deleteFile } from '../../logic/utils/gapiUtils';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { UserPreferencesContext } from '../contexts/UserPreferencesContext';
+import { processDelevel } from '../../services/characterService';
 import './SideBar.css';
 
 type SideBarProps = {
@@ -31,6 +32,11 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    // State for De-level feature
+    const [isDelevelModalOpen, setIsDelevelModalOpen] = useState(false);
+    const [levelsToDelevel, setLevelsToDelevel] = useState<string>("1");
+
     const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
     const navigate = useNavigate();
     const { setCharacterToDefault, saveCharacter } = useContext(ActiveCharacterContext);
@@ -217,6 +223,47 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         } catch (error) {
             console.error("Error deleting character:", error);
         }
+    };
+
+    const openDelevelModal = () => {
+        setLevelsToDelevel("1"); // Reset to default when opening
+        setIsDelevelModalOpen(true);
+        // We can keep the main modify modal open or close it.
+        // Let's keep it open for now, user can close it manually if they de-level.
+    };
+
+    const closeDelevelModal = () => {
+        setIsDelevelModalOpen(false);
+    };
+
+    const handleConfirmDelevel = () => {
+        const numLevels = parseInt(levelsToDelevel);
+        if (isNaN(numLevels) || numLevels <= 0 || numLevels >= (character?.level || 1)) {
+            // TODO: Add some user feedback here - e.g., a snackbar or alert inside the modal
+            alert("Invalid number of levels to de-level. Must be at least 1 and less than current level.");
+            return;
+        }
+
+        if (!character) {
+            alert("No active character found.");
+            return;
+        }
+
+        console.log(`Attempting to de-level by ${numLevels} levels.`);
+        const updatedCharacter = processDelevel(character, numLevels);
+        setCharacter(updatedCharacter); // Update character in context
+        
+        // Optionally, trigger a save immediately after de-leveling
+        // Ensure context is updated before saving
+        saveCharacter().then(() => {
+            console.log("Character saved after de-leveling.");
+        }).catch(err => {
+            console.error("Error saving character after de-leveling:", err);
+        });
+
+        closeDelevelModal();
+        // setIsModalOpen(false); // Optionally close the main modify modal as well
+        alert(`Character de-leveled by ${numLevels} levels. Review changes and save if necessary.`);
     };
 
     // Commented out for future use
@@ -443,60 +490,112 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                     onClose={handleModalClose}
                 >
                     <Box sx={{ 
-                        width: 600, 
-                        margin: 'auto', 
-                        mt: '10%', 
-                        p: 2, 
-                        backgroundColor: theme => theme.palette.mode === 'dark' ? '#333' : 'white', 
-                        color: theme => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.87)' : 'inherit',
-                        borderRadius: 1 
+                        position: 'absolute', 
+                        top: '50%', 
+                        left: '50%', 
+                        transform: 'translate(-50%, -50%)', 
+                        width: isMobile ? '90vw' : '60vw', 
+                        maxWidth: '800px',
+                        maxHeight: '90vh',
+                        bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper', 
+                        boxShadow: 24, 
+                        p: isMobile ? 2 : 3,
+                        borderRadius: 2,
+                        display: 'flex',
+                        flexDirection: 'column'
                     }}>
-                        <Accordion sx={AccordionSx}>
-                            <AccordionSummary expandIcon={<FaArrowCircleDown />}>
-                                Modify Base Stats
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <CharacterModifiersBase
-                                    character={character}
-                                    setCharacter={setCharacter}
-                                />
-                            </AccordionDetails>
-                        </Accordion>
-                        <Accordion sx={AccordionSx}>
-                            <AccordionSummary expandIcon={<FaArrowCircleDown />}>
-                                Modify Growth Stats
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <CharacterModifiersGrowth
-                                    character={character}
-                                    setCharacter={setCharacter}
-                                />
-                            </AccordionDetails>
-                        </Accordion>
-                        <Accordion sx={AccordionSx}>
-                            <AccordionSummary expandIcon={<FaArrowCircleDown />}>
-                                Modify Words
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <CharacterModifiersWords
-                                    character={character}
-                                    setCharacter={setCharacter}
-                                />
-                            </AccordionDetails>
-                        </Accordion>
-                        <Accordion sx={AccordionSx}>
-                            <AccordionSummary expandIcon={<FaArrowCircleDown />}>
-                                Modify Other
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <CharacterModifiersOther
-                                    character={character}
-                                    setCharacter={setCharacter}
-                                />
-                            </AccordionDetails>
-                        </Accordion>
+                        <Typography variant="h5" component="h2" gutterBottom sx={{ textAlign: 'center' }}>
+                            Modify Character Values
+                        </Typography>
+                        <Box sx={{ overflowY: 'auto', flexGrow: 1 }}> {/* Scrollable content area */}
+                            <Accordion sx={AccordionSx}>
+                                <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                                    <Typography>Base Stats</Typography>
+                                </AccordionSummary>
+                                <AccordionDetails>
+                                    <CharacterModifiersBase character={character} setCharacter={setCharacter} />
+                                </AccordionDetails>
+                            </Accordion>
+                            <Accordion sx={AccordionSx}>
+                                <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                                    <Typography>Words</Typography>
+                                </AccordionSummary>
+                                <AccordionDetails>
+                                    <CharacterModifiersWords character={character} setCharacter={setCharacter} />
+                                </AccordionDetails>
+                            </Accordion>
+                            <Accordion sx={AccordionSx}>
+                                <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                                    <Typography>Growth Stats</Typography>
+                                </AccordionSummary>
+                                <AccordionDetails>
+                                    <CharacterModifiersGrowth character={character} setCharacter={setCharacter} />
+                                </AccordionDetails>
+                            </Accordion>
+                            <Accordion sx={AccordionSx}>
+                                <AccordionSummary expandIcon={<FaArrowCircleDown />}>
+                                    <Typography>Other Modifiers</Typography>
+                                </AccordionSummary>
+                                <AccordionDetails>
+                                    <CharacterModifiersOther character={character} setCharacter={setCharacter} />
+                                </AccordionDetails>
+                            </Accordion>
+                        </Box>
+                        {/* De-level Button Area */}
+                        <Box sx={{ mt: 2, p: 2, borderTop: '1px solid grey' }}>
+                            <Button 
+                                variant="outlined"
+                                color="warning"
+                                onClick={openDelevelModal} 
+                                fullWidth
+                            >
+                                De-level Character
+                            </Button>
+                        </Box>
+                        <Button onClick={handleModalClose} sx={{ mt: 2 }}>Close</Button>
                     </Box>
                 </Modal>
+
+                {/* De-level Confirmation Modal */}
+                <Modal open={isDelevelModalOpen} onClose={closeDelevelModal}>
+                    <Box sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: isMobile ? '80vw' : '400px',
+                        bgcolor: theme.palette.mode === 'dark' ? '#2c2c2c' : 'background.paper',
+                        boxShadow: 24,
+                        p: 3,
+                        borderRadius: 2,
+                        textAlign: 'center'
+                    }}>
+                        <Typography variant="h6" component="h2" gutterBottom>
+                            Confirm De-level
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                            This is not a mechanic of the system but is instead added in case you accidentally level up too high for example. 
+                            This action may be irreversible or have unintended consequences.
+                        </Typography>
+                        <TextField
+                            label="Levels to De-level by"
+                            type="number"
+                            value={levelsToDelevel}
+                            onChange={(e) => setLevelsToDelevel(e.target.value)}
+                            InputProps={{ inputProps: { min: 1, max: (character?.level || 1) -1 } }} // Prevent de-leveling below 1
+                            variant="outlined"
+                            fullWidth
+                            sx={{ mb: 2 }}
+                        />
+                        <Box sx={{ display: 'flex', justifyContent: 'space-around' }}>
+                            <Button variant="outlined" onClick={closeDelevelModal}>Cancel</Button>
+                            <Button variant="contained" color="error" onClick={handleConfirmDelevel}>
+                                Confirm De-level
+                            </Button>
+                        </Box>
+                    </Box>
+                </Modal>
+
                 <Modal
                     open={isDeleteModalOpen}
                     onClose={handleDeleteModalClose}

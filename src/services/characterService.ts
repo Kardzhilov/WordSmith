@@ -299,3 +299,90 @@ export const increaseStat = (character: Character, stat: LevelStatKeys): Charact
     
     return updatedCharacter;
 };
+
+export const processDelevel = (character: Character, levelsToDecrease: number): Character => {
+    const updatedCharacter = JSON.parse(JSON.stringify(character));
+
+    if (levelsToDecrease <= 0 || levelsToDecrease >= updatedCharacter.level) {
+        console.warn("Invalid number of levels to decrease.");
+        return character; // Return original character if input is invalid
+    }
+
+    const targetLevel = updatedCharacter.level - levelsToDecrease;
+
+    // Iterate downwards for each level being removed
+    for (let levelBeingRemoved = updatedCharacter.level; levelBeingRemoved > targetLevel; levelBeingRemoved--) {
+        const levelThresholds = levelingData.levels;
+        let rewardsForThisLevel: string[] = [];
+
+        // Find rewards that were gained when reaching 'levelBeingRemoved'
+        for (const levelEntry of levelThresholds) {
+            const range = levelEntry.levelRange;
+            if (!range.includes('-') && !range.includes('+')) {
+                if (parseInt(range) === levelBeingRemoved) { rewardsForThisLevel = levelEntry.rewards || []; break; }
+            } else if (range.includes('-')) {
+                const [min, max] = range.split('-').map(n => parseInt(n));
+                if (levelBeingRemoved >= min && levelBeingRemoved <= max) { rewardsForThisLevel = levelEntry.rewards || []; break; }
+            } else if (range.includes('+')) {
+                const minNum = parseInt(range.replace('+', ''));
+                if (levelBeingRemoved >= minNum) { rewardsForThisLevel = levelEntry.rewards || []; break; }
+            }
+        }
+
+        // Reverse rewards for 'levelBeingRemoved'
+        if (updatedCharacter.species) {
+            const baseGrowthGain = updatedCharacter.growthGain || 0;
+            const modifierGrowthGain = updatedCharacter.modifiers?.levelStats?.growthGain?.amount || 0;
+            let growthGainedThisLevel = baseGrowthGain + modifierGrowthGain;
+            if (levelBeingRemoved >= 21 && levelBeingRemoved % 2 === 0) {
+                growthGainedThisLevel = Math.floor(growthGainedThisLevel / 2);
+            }
+            if (rewardsForThisLevel.some(reward => reward.includes("Growth Points"))) {
+                updatedCharacter.growth = Math.max(0, (updatedCharacter.growth || 0) - growthGainedThisLevel);
+            }
+        }
+
+        for (const reward of rewardsForThisLevel) {
+            if (reward.includes("Words")) {
+                const wordMatch = reward.match(/\+(\d+)\s*Words/);
+                if (wordMatch && wordMatch[1]) {
+                    const wordsLost = parseInt(wordMatch[1]);
+                    updatedCharacter.wordsNum = Math.max(0, (updatedCharacter.wordsNum || 0) - wordsLost);
+                    // Trim empty words from the end if array is longer than new wordsNum
+                    if (updatedCharacter.words && updatedCharacter.words.length > updatedCharacter.wordsNum) {
+                        updatedCharacter.words = updatedCharacter.words.slice(0, updatedCharacter.wordsNum);
+                    }
+                }
+            }
+            if (levelBeingRemoved >= 21 && levelBeingRemoved % 2 !== 0 && reward.includes("odd level)")) {
+                 updatedCharacter.wordsNum = Math.max(0, (updatedCharacter.wordsNum || 0) - 1);
+                 if (updatedCharacter.words && updatedCharacter.words.length > updatedCharacter.wordsNum) {
+                    updatedCharacter.words = updatedCharacter.words.slice(0, updatedCharacter.wordsNum);
+                }
+            }
+            if (reward.includes("Favored Ability") && levelBeingRemoved === 5) { // Assuming Favored Ability is only gained at level 5 as per typical data
+                updatedCharacter.favAbility = false;
+            }
+            if (reward.includes("Interjection")) {
+                const interjectionMatch = reward.match(/\+(\d+)\s*Interjection/);
+                const interjectionsLost = interjectionMatch && interjectionMatch[1] ? parseInt(interjectionMatch[1]) : 1;
+                updatedCharacter.interjections = Math.max(0, (updatedCharacter.interjections || 0) - interjectionsLost);
+            }
+        }
+    }
+
+    updatedCharacter.level = targetLevel;
+    
+    // Ensure words array matches wordsNum just in case, filling with empty strings if too short (shouldn't happen in delevel)
+    // or trimming if too long (already handled above).
+    if (updatedCharacter.words && updatedCharacter.words.length < updatedCharacter.wordsNum) {
+        while (updatedCharacter.words.length < updatedCharacter.wordsNum) {
+            updatedCharacter.words.push("");
+        }
+    } else if (updatedCharacter.words && updatedCharacter.words.length > updatedCharacter.wordsNum) {
+         updatedCharacter.words = updatedCharacter.words.slice(0, updatedCharacter.wordsNum);
+    }
+
+    console.log(`De-leveled to ${targetLevel}. Growth: ${updatedCharacter.growth}, WordsNum: ${updatedCharacter.wordsNum}`);
+    return updatedCharacter;
+};
