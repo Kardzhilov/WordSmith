@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TextField, Modal, Box, Button, useTheme, useMediaQuery, Checkbox, FormControlLabel, Typography, Tooltip } from '@mui/material';
+import { TextField, Modal, Box, Button, useTheme, useMediaQuery, Checkbox, FormControlLabel, Typography, Tooltip, LinearProgress } from '@mui/material';
 import { FaTree } from 'react-icons/fa';
 import { GiBoltSpellCast } from 'react-icons/gi';
 import { TbChartRadar } from 'react-icons/tb';
@@ -30,6 +30,11 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     const [showRadarChart, setShowRadarChart] = useState<boolean>(false);
     const [pulseGrowth, setPulseGrowth] = useState<boolean>(false);
     const theme = useTheme();
+
+    // State for XP Modal
+    const [xpModalOpen, setXpModalOpen] = useState<boolean>(false);
+    const [xpToAdd, setXpToAdd] = useState<string>("");
+
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
     // Track interjection usage with state
@@ -72,20 +77,138 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
         setUsedInterjections(newUsedInterjections);
     };
 
+    const xpToNextLevel = () => {
+        if (!character || typeof character.level !== 'number' || typeof character.xp !== 'number') {
+            return 0; // Should not happen with proper character data
+        }
+        const xpNeeded = character.level < 4 ? 3 : 5;
+        return Math.max(0, xpNeeded - character.xp);
+    };
+
+    const handleOpenXpModal = () => {
+        setXpToAdd(""); // Reset input when opening
+        setXpModalOpen(true);
+    };
+
+    const handleCloseXpModal = () => {
+        setXpModalOpen(false);
+    };
+
+    const handleAddXp = () => {
+        if (!xpToAdd || isNaN(parseInt(xpToAdd)) || parseInt(xpToAdd) <= 0) {
+            // Optionally, show an error message for invalid input
+            console.warn("Invalid XP amount entered.");
+            return;
+        }
+        const currentXp = character.xp || 0;
+        const totalNewXp = currentXp + parseInt(xpToAdd);
+
+        // Simulate the event object that handleChange expects
+        const syntheticEvent = {
+            target: {
+                name: 'xp',
+                value: totalNewXp.toString(),
+            },
+        } as React.ChangeEvent<HTMLInputElement>; // Type assertion
+
+        handleChange(syntheticEvent);
+        handleCloseXpModal();
+    };
+
     return (
         <div className="subpage-content">
-            <div className="xp-field-container">
-                <TextField
-                    type="number"
-                    label="XP"
-                    name="xp"
-                    value={character.xp}
-                    onChange={handleChange}
-                    variant="standard"
-                    placeholder="XP"
-                    sx={{ maxWidth: '100px' }}
-                />
+            <div 
+                className="xp-field-container" 
+                onClick={handleOpenXpModal} 
+                style={{ 
+                    cursor: 'pointer', 
+                    textAlign: 'center', 
+                    marginBottom: '24px', // Increased margin
+                    padding: '8px', 
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between', // For spacing level numbers
+                    gap: '8px' // Gap between elements
+                }}
+            >
+                <Typography variant="h6" component="span" sx={{ minWidth: '20px', textAlign: 'right'}}>
+                    lvl {character.level || 1}
+                </Typography>
+                <Box sx={{ flexGrow: 1, position: 'relative' }}>
+                    <LinearProgress 
+                        variant="determinate" 
+                        value={(character.xp / (character.level < 4 ? 3 : 5)) * 100} 
+                        sx={{
+                            height: '24px',
+                            borderRadius: '4px',
+                            backgroundColor: theme.palette.mode === 'dark' ? 'grey.700' : 'grey.300',
+                            '& .MuiLinearProgress-bar': {
+                                backgroundColor: theme.palette.primary.main,
+                            }
+                        }}
+                    />
+                    <Typography 
+                        variant="body2" 
+                        component="div" 
+                        sx={{
+                            position: 'absolute',
+                            width: '100%',
+                            textAlign: 'center',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            color: theme.palette.getContrastText(theme.palette.primary.main),
+                            fontWeight: 'bold'
+                        }}
+                    >
+                        {character.xp} XP
+                    </Typography>
+                </Box>
+                <Typography variant="h6" component="span" sx={{ minWidth: '20px', textAlign: 'left'}}>
+                lvl {(character.level || 1) + 1}
+                </Typography>
             </div>
+
+            {/* XP Add Modal */}
+            <Modal
+                open={xpModalOpen}
+                onClose={handleCloseXpModal}
+                aria-labelledby="xp-add-modal-title"
+                aria-describedby="xp-add-modal-description"
+            >
+                <Box sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: 300,
+                    bgcolor: 'background.paper',
+                    border: '2px solid #000',
+                    boxShadow: 24,
+                    p: 4,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 2
+                }}>
+                    <Typography id="xp-add-modal-title" variant="h6" component="h2">
+                        Add XP
+                    </Typography>
+                    <TextField
+                        type="number"
+                        label="XP to Add"
+                        value={xpToAdd}
+                        onChange={(e) => setXpToAdd(e.target.value)}
+                        variant="outlined"
+                        fullWidth
+                        autoFocus
+                    />
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2 }}>
+                        <Button onClick={handleCloseXpModal} variant="outlined">Cancel</Button>
+                        <Button onClick={handleAddXp} variant="contained">Submit</Button>
+                    </Box>
+                </Box>
+            </Modal>
 
             <div className={`table-centered ${isMobile ? 'mobile-tables' : ''}`}>
                 <CharacterStats character={character} finalStats={finalStats} setCharacter={setCharacter} />
