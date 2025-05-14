@@ -3,220 +3,391 @@
   "name": "Effect Abilities",
   "description": "Options for status effects and conditions in special combat abilities",
   "options": {
-    "effect_type_frightened": {
+    "effect_debuff_frightened": {
       "name": "Frightened",
       "description": "Target becomes frightened and may flee",
       "type": "effect",
-      "subType": "effect_type",
+      "subType": "debuffs",
       "value": "Frightened",
       "cost": 1,
       "exclusive": false
     },
-    "effect_type_knockback": {
-      "name": "Knockback",
-      "description": "Target is pushed back",
+    "effect_buff_inspire": {
+      "name": "Inspiring Presence",
+      "description": "Target becomes inspired and gains advantage on their next attack roll, save, or ability check.",
       "type": "effect",
-      "subType": "effect_type",
+      "subType": "buffs",
+      "value": "Inspired",
+      "cost": 1,
+      "exclusive": false
+    },
+    "effect_debuff_knockback": {
+      "name": "Knockback",
+      "description": "Target is pushed back a short distance.",
+      "type": "effect",
+      "subType": "debuffs",
       "value": "Knockback",
       "cost": 1,
       "exclusive": false
     },
-    "effect_type_slow": {
-      "name": "Slow",
-      "description": "Target's movement is halved",
+    "effect_buff_rally": {
+      "name": "Rally",
+      "description": "Target ally can immediately move up to half their speed towards the user or a designated point without provoking opportunity attacks.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Slow",
+      "subType": "buffs",
+      "value": "Rallied",
       "cost": 1,
       "exclusive": false
     },
-    "effect_type_prone": {
+    "effect_debuff_slow": {
+      "name": "Slow",
+      "description": "Target's movement is halved",
+      "type": "effect",
+      "subType": "debuffs",
+      "value": "Slowed",
+      "cost": 1,
+      "exclusive": false
+    },
+    "effect_buff_haste": {
+      "name": "Haste",
+      "description": "Target's movement is doubled and they gain an extra action (cannot be used to cast spells or activate complex abilities).",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Hasted",
+      "cost": 2,
+      "exclusive": false
+    },
+    "effect_debuff_prone": {
       "name": "Knocked Prone",
       "description": "Target is knocked prone",
       "type": "effect",
-      "subType": "effect_type",
+      "subType": "debuffs",
       "value": "Prone",
       "cost": 1,
       "exclusive": false
     },
-    "effect_type_damage_over_time": {
-      "name": "Damage Over Time",
-      "description": "Target takes damage over time. Add Damage Dice cost from Damage Abilities Table on page 20",
+    "effect_buff_steadfast": {
+      "name": "Steadfast",
+      "description": "Target cannot be knocked prone and has advantage on checks to resist forced movement.",
       "type": "effect",
-      "subType": "effect_type",
+      "subType": "buffs",
+      "value": "Steadfast",
+      "cost": 1,
+      "exclusive": false
+    },
+    "effect_debuff_dot": {
+      "name": "Damage Over Time",
+      "description": "Target takes damage over time. Add Damage Dice cost from Damage Abilities Table.",
+      "type": "effect",
+      "subType": "debuffs",
       "value": "Damage Over Time",
       "cost": 1,
       "exclusive": false
     },
-    "effect_type_blind": {
+    "effect_debuff_blind": {
       "name": "Blind",
       "description": "Target is blinded and cannot see",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Blind",
+      "subType": "debuffs",
+      "value": "Blinded",
       "cost": 2,
       "exclusive": false
     },
-    "effect_type_disarm": {
+    "effect_buff_truesight": {
+      "name": "Truesight",
+      "description": "Target gains truesight for a short duration, seeing through illusions and invisibility within a limited range.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Truesight",
+      "cost": 3,
+      "exclusive": false
+    },
+    "effect_debuff_disarm": {
       "name": "Disarm",
-      "description": "Target drops their weapon",
+      "description": "Target drops one held item of your choice.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Disarm",
+      "subType": "debuffs",
+      "value": "Disarmed",
       "cost": 2,
       "exclusive": false
     },
-    "effect_type_weakness": {
+    "effect_buff_weapon_bond": {
+      "name": "Weapon Bond",
+      "description": "Target cannot be disarmed of one chosen weapon they are holding.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Weapon Bonded",
+      "cost": 1,
+      "exclusive": false
+    },
+    "effect_debuff_weakness": {
       "name": "Weakness",
-      "description": "Target deals half damage",
+      "description": "Target deals half damage with weapon attacks or has disadvantage on attack rolls (choose one).",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Weakness",
+      "subType": "debuffs",
+      "value": "Weakened",
       "cost": 2,
       "exclusive": false
     },
-    "effect_type_confused": {
-      "name": "Confused",
-      "description": "Target is confused and acts unpredictably",
+    "effect_buff_empower": {
+      "name": "Empower",
+      "description": "Target deals bonus damage (e.g., +1 damage die of the weapon/ability type) or has advantage on attack rolls (choose one).",
       "type": "effect",
-      "subType": "effect_type",
+      "subType": "buffs",
+      "value": "Empowered",
+      "cost": 2,
+      "exclusive": false
+    },
+    "effect_debuff_confused": {
+      "name": "Confused",
+      "description": "Target is confused and acts unpredictably (GM determines behavior).",
+      "type": "effect",
+      "subType": "debuffs",
       "value": "Confused",
       "cost": 2,
       "exclusive": false
     },
-    "effect_type_stun": {
+    "effect_buff_focus": {
+      "name": "Focus",
+      "description": "Target is focused, gaining advantage on concentration checks and Wisdom (Perception) checks.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Focused",
+      "cost": 1,
+      "exclusive": false
+    },
+    "effect_debuff_stun": {
       "name": "Stun",
-      "description": "Target is stunned and cannot take actions",
+      "description": "Target is stunned and cannot take actions or reactions.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Stun",
+      "subType": "debuffs",
+      "value": "Stunned",
       "cost": 3,
       "exclusive": false
     },
-    "effect_type_detection": {
+    "effect_buff_action_surge": {
+      "name": "Action Boost",
+      "description": "Target gains an additional action on their next turn (cannot be used to cast spells or activate complex abilities).",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Action Boost",
+      "cost": 3,
+      "exclusive": false
+    },
+    "effect_buff_detection": {
       "name": "Detection",
-      "description": "Detect hidden targets or objects",
+      "description": "Detect hidden targets, objects, or magical auras within a certain range.",
       "type": "effect",
-      "subType": "effect_type",
+      "subType": "buffs",
       "value": "Detection",
+      "cost": 2,
+      "exclusive": false
+    },
+    "effect_debuff_prevent_movement": {
+      "name": "Immobilize",
+      "description": "Target's speed becomes 0 and they cannot benefit from bonuses to speed.",
+      "type": "effect",
+      "subType": "debuffs",
+      "value": "Immobilized",
+      "cost": 4,
+      "exclusive": false
+    },
+    "effect_buff_free_movement": {
+      "name": "Free Movement",
+      "description": "Target ignores difficult terrain and effects that would reduce speed or immobilize them.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Free Movement",
       "cost": 3,
       "exclusive": false
     },
-    "effect_type_prevent_movement": {
-      "name": "Prevent Movement",
-      "description": "Target cannot move",
+    "effect_debuff_remove_sense": {
+      "name": "Sensory Deprivation",
+      "description": "Target loses one sense (sight, hearing, smell, etc.) chosen by the user.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Prevent Movement",
+      "subType": "debuffs",
+      "value": "Sense Deprived",
       "cost": 4,
       "exclusive": false
     },
-    "effect_type_remove_sense": {
-      "name": "Remove 1 Sense",
-      "description": "Target loses one sense (sight, hearing, etc.)",
+    "effect_buff_enhance_sense": {
+      "name": "Heightened Sense",
+      "description": "Target gains advantage on checks related to one sense and its range may be increased (e.g., eagle eyes, keen hearing).",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Remove 1 Sense",
-      "cost": 4,
+      "subType": "buffs",
+      "value": "Sense Enhanced",
+      "cost": 2,
       "exclusive": false
     },
-    "effect_type_lower_defence": {
-      "name": "Lower Defence",
-      "description": "Target's defence is lowered. Add Damage Dice cost from Damage Abilities Table on page 20",
+    "effect_debuff_lower_defense": {
+      "name": "Lower Defense",
+      "description": "Target's defense is lowered by an amount (e.g., -5 to Defense). Specify amount based on cost.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Lower Defence",
-      "cost": 5,
+      "subType": "debuffs",
+      "value": "Defense Lowered",
+      "cost": 3,
       "exclusive": false
     },
-    "effect_type_stat_drain": {
+    "effect_buff_raise_defense": {
+      "name": "Raise Defense",
+      "description": "Target's defense is increased by an amount (e.g., +5 to Defense). Specify amount based on cost.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Defense Raised",
+      "cost": 3,
+      "exclusive": false
+    },
+    "effect_debuff_stat_drain": {
       "name": "Stat Drain",
-      "description": "Temporarily reduces one of target's stats",
+      "description": "Temporarily reduces one of target's stats. Specify stat and amount.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Stat Drain",
+      "subType": "debuffs",
+      "value": "Stat Drained",
+      "cost": 4,
+      "exclusive": false
+    },
+    "effect_buff_stat_boost": {
+      "name": "Stat Boost",
+      "description": "Temporarily increases one of target's stats. Specify stat and amount.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Stat Boosted",
+      "cost": 4,
+      "exclusive": false
+    },
+    "effect_debuff_conditional": {
+      "name": "Conditional Detriment",
+      "description": "Impose a conditional penalty. Examples: double damage from fire if wet, disadvantage on attacks in sunlight. Define with GM.",
+      "type": "effect",
+      "subType": "debuffs",
+      "value": "Conditional Detriment",
+      "cost": 3,
+      "exclusive": false
+    },
+    "effect_buff_conditional": {
+      "name": "Conditional Boon",
+      "description": "Grant a conditional benefit. Examples: advantage on stealth in shadows, resistance to cold in icy terrain. Define with GM.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Conditional Boon",
+      "cost": 3,
+      "exclusive": false
+    },
+    "effect_debuff_charmed": {
+      "name": "Charmed",
+      "description": "Target is charmed and regards the user as a trusted friend, refusing to harm them.",
+      "type": "effect",
+      "subType": "debuffs",
+      "value": "Charmed",
       "cost": 5,
       "exclusive": false
     },
-    "effect_type_conditional_modifiers": {
-      "name": "Conditional Modifiers",
-      "description": "Conditional Modifiers are modifiers you agree on with your GM. It can for example be something like doing double damage to wet targets with your electric attacks. The conditions can effect damage, hit chance, range, or stamina cost depending on what makes sense for the ability.",
+    "effect_buff_unswerving_mind": {
+      "name": "Unswerving Mind",
+      "description": "Target gains advantage or immunity to charm and fear effects for a duration.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Conditional Modifiers",
+      "subType": "buffs",
+      "value": "Unswerving",
+      "cost": 3,
+      "exclusive": false
+    },
+    "effect_debuff_sleep": {
+      "name": "Sleep",
+      "description": "Target falls unconscious. Effect ends if target takes damage or someone uses an action to wake them.",
+      "type": "effect",
+      "subType": "debuffs",
+      "value": "Sleeping",
+      "cost": 5,
+      "exclusive": false
+    },
+    "effect_buff_vigilance": {
+      "name": "Vigilance",
+      "description": "Target cannot be surprised and remains awake and alert.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Vigilant",
+      "cost": 2,
+      "exclusive": false
+    },
+    "effect_buff_repeat_ability": {
+      "name": "Echoing Ability",
+      "description": "The next time this ability is activated this turn or the next, its stamina cost is halved (once per echo).",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Echoing",
+      "cost": 4,
+      "exclusive": false
+    },
+    "effect_debuff_paralysis": {
+      "name": "Paralysis",
+      "description": "Target is paralyzed; incapacitated and can't move or speak.",
+      "type": "effect",
+      "subType": "debuffs",
+      "value": "Paralyzed",
+      "cost": 7,
+      "exclusive": false
+    },
+    "effect_buff_freedom_of_action": {
+      "name": "Freedom of Action",
+      "description": "Target is immune to stun, paralysis, and effects that would involuntarily move them or remove their actions for a duration.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Freedom",
+      "cost": 5,
+      "exclusive": false
+    },
+    "effect_buff_invisibility": {
+      "name": "Invisibility",
+      "description": "User or target becomes invisible. Attacks break invisibility unless specified.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Invisible",
       "cost": 6,
       "exclusive": false
     },
-    "effect_type_charmed": {
-      "name": "Charmed",
-      "description": "Target is charmed and friendly to user",
+    "effect_debuff_env_modification_hostile": {
+      "name": "Hostile Environment",
+      "description": "Modify the surrounding environment to hinder opponents (e.g., difficult terrain, obscuring mist). Define with GM.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Charmed",
-      "cost": 7,
+      "subType": "debuffs",
+      "value": "Hostile Environment",
+      "cost": 5,
       "exclusive": false
     },
-    "effect_type_sleep": {
-      "name": "Sleep",
-      "description": "Target falls asleep",
+    "effect_buff_env_modification_favorable": {
+      "name": "Favorable Environment",
+      "description": "Modify the surrounding environment to aid allies (e.g., create cover, advantageous terrain). Define with GM.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Sleep",
-      "cost": 7,
+      "subType": "buffs",
+      "value": "Favorable Environment",
+      "cost": 5,
       "exclusive": false
     },
-    "effect_type_repeat_damage": {
-      "name": "Repeat Damage Ability",
-      "description": "You can repeat the damage ability for half the cost of the original ability once per turn. You can only have one repeated ability active at a time. If you skip using the ability for a turn the repeated ability goes back to full cost.",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Repeat Damage Ability",
-      "cost": 8,
-      "exclusive": false
-    },
-    "effect_type_paralysis": {
-      "name": "Paralysis",
-      "description": "Target is paralyzed and cannot move or act",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Paralysis",
-      "cost": 10,
-      "exclusive": false
-    },
-    "effect_type_invisibility": {
-      "name": "Invisibility",
-      "description": "User becomes invisible",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Invisibility",
-      "cost": 10,
-      "exclusive": false
-    },
-    "effect_type_environment_modification": {
-      "name": "Environment Modification",
-      "description": "Modify the surrounding environment",
-      "type": "effect",
-      "subType": "effect_type",
-      "value": "Environment Modification",
-      "cost": 12,
-      "exclusive": false
-    },
-    "effect_type_summoning": {
+    "effect_buff_summoning": {
       "name": "Summoning",
-      "description": "Summon a creature or entity to assist",
+      "description": "Summon a creature, object, or phenomenon to assist. Power/utility of summon determines final cost. Define with GM.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Summoning",
-      "cost": 25,
+      "subType": "buffs",
+      "value": "Summon",
+      "cost": 10,
       "exclusive": false
     },
-    "effect_type_time_manipulation": {
-      "name": "Time Acceleration/Deceleration",
-      "description": "Non Damage/Mobility abilities can work as buffs or de-buffs. Time acceleration or deceleration can be used to speed up or slow down time for a target. If you want to use them as buffs imagine they clear the effects in the effect tab or provide the opposite effect.",
+    "effect_debuff_time_deceleration": {
+      "name": "Time Deceleration (Target)",
+      "description": "Target experiences slowed time; e.g., disadvantage on dodging, half speed, one less action. Define with GM.",
       "type": "effect",
-      "subType": "effect_type",
-      "value": "Time Acceleration/Deceleration",
-      "cost": 30,
+      "subType": "debuffs",
+      "value": "Time Decelerated",
+      "cost": 15,
+      "exclusive": false
+    },
+    "effect_buff_time_acceleration": {
+      "name": "Time Acceleration (Self/Ally)",
+      "description": "Target experiences accelerated time; e.g., advantage on dodging, higher speed, bonus action/reaction. Define with GM.",
+      "type": "effect",
+      "subType": "buffs",
+      "value": "Time Accelerated",
+      "cost": 15,
       "exclusive": false
     },
     "effect_target_single": {
@@ -264,45 +435,45 @@
       "cost": 5,
       "exclusive": true
     },
-    "effect_target_15m": {
-      "name": "15m Diameter",
-      "description": "Affects all targets within a 15m diameter area",
+    "effect_target_15m_diameter_area": {
+      "name": "15m Diameter Area",
+      "description": "Affects all chosen targets within a 15m diameter area.",
       "type": "effect",
       "subType": "target",
-      "value": "15m diameter",
+      "value": "15m Diameter Area",
       "cost": 5,
       "exclusive": true
     },
-    "effect_target_30m": {
-      "name": "30m Diameter",
-      "description": "Affects all targets within a 30m diameter area",
+    "effect_target_30m_diameter_area": {
+      "name": "30m Diameter Area",
+      "description": "Affects all chosen targets within a 30m diameter area.",
       "type": "effect",
       "subType": "target",
-      "value": "30m diameter",
+      "value": "30m Diameter Area",
       "cost": 6,
       "exclusive": true
     },
-    "effect_target_100m": {
-      "name": "100m Diameter",
-      "description": "Affects all targets within a 100m diameter area",
+    "effect_target_100m_diameter_area": {
+      "name": "100m Diameter Area",
+      "description": "Affects all chosen targets within a 100m diameter area.",
       "type": "effect",
       "subType": "target",
-      "value": "100m diameter",
+      "value": "100m Diameter Area",
       "cost": 10,
       "exclusive": true
     },
-    "effect_target_large_city": {
-      "name": "Large City",
-      "description": "Affects an entire large city area",
+    "effect_target_large_area_city_block": {
+      "name": "Large Area (e.g., City Block)",
+      "description": "Affects a very large area, like a city block.",
       "type": "effect",
       "subType": "target",
-      "value": "Large City",
+      "value": "Large Area/City Block",
       "cost": 30,
       "exclusive": true
     },
     "effect_duration_1round": {
       "name": "1 Round",
-      "description": "Effect lasts for 1 round",
+      "description": "Effect lasts for 1 round.",
       "type": "effect",
       "subType": "duration",
       "value": "1 Round",
@@ -311,7 +482,7 @@
     },
     "effect_duration_4rounds": {
       "name": "4 Rounds",
-      "description": "Effect lasts for 4 rounds",
+      "description": "Effect lasts for 4 rounds.",
       "type": "effect",
       "subType": "duration",
       "value": "4 Rounds",
@@ -320,7 +491,7 @@
     },
     "effect_duration_6rounds": {
       "name": "6 Rounds",
-      "description": "Effect lasts for 6 rounds",
+      "description": "Effect lasts for 6 rounds.",
       "type": "effect",
       "subType": "duration",
       "value": "6 Rounds",
@@ -329,7 +500,7 @@
     },
     "effect_duration_8rounds": {
       "name": "8 Rounds",
-      "description": "Effect lasts for 8 rounds",
+      "description": "Effect lasts for 8 rounds.",
       "type": "effect",
       "subType": "duration",
       "value": "8 Rounds",
@@ -338,7 +509,7 @@
     },
     "effect_duration_10rounds": {
       "name": "10 Rounds",
-      "description": "Effect lasts for 10 rounds",
+      "description": "Effect lasts for 10 rounds (approx 1 minute).",
       "type": "effect",
       "subType": "duration",
       "value": "10 Rounds",
@@ -347,7 +518,7 @@
     },
     "effect_duration_15rounds": {
       "name": "15 Rounds",
-      "description": "Effect lasts for 15 rounds",
+      "description": "Effect lasts for 15 rounds.",
       "type": "effect",
       "subType": "duration",
       "value": "15 Rounds",
@@ -356,19 +527,19 @@
     },
     "effect_duration_30rounds": {
       "name": "30 Rounds",
-      "description": "Effect lasts for 30 rounds",
+      "description": "Effect lasts for 30 rounds (approx 3 minutes).",
       "type": "effect",
       "subType": "duration",
       "value": "30 Rounds",
       "cost": 20,
       "exclusive": true
     },
-    "effect_duration_2scenes": {
-      "name": "2 Scenes",
-      "description": "Effect lasts for 2 scenes",
+    "effect_duration_10minutes": {
+      "name": "10 Minutes",
+      "description": "Effect lasts for 10 minutes.",
       "type": "effect",
       "subType": "duration",
-      "value": "2 Scenes",
+      "value": "10 Minutes",
       "cost": 25,
       "exclusive": true
     },
