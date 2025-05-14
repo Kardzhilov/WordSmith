@@ -1,4 +1,4 @@
-import React, { createContext, useState, ReactNode, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useState, ReactNode, useContext, useEffect, useRef, useCallback } from 'react';
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
@@ -88,11 +88,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const {isSignedIn} = useContext(AuthContext);
     const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
     const [isSaving, setIsSaving] = useState<boolean>(false);
-    const healthStaminaDebounceRef = useRef<NodeJS.Timeout | null>(null);
-    const prevHealthRef = useRef<number | null>(null);
-    const prevStaminaRef = useRef<number | null>(null);
-    const prevMaxHealthRef = useRef<number | null>(null);
-    const prevMaxStaminaRef = useRef<number | null>(null);
+    const characterDebounceRef = useRef<NodeJS.Timeout | null>(null);
     // Flag to track if character was just loaded
     const wasJustLoadedRef = useRef<boolean>(false);
     // Add a new ref at the top of the component where other refs are defined
@@ -117,12 +113,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     };
     
     // Custom function to safely turn off creation mode without triggering auto-load
-    const finishCreatingCharacter = () => {
+    const finishCreatingCharacter = useCallback(() => {
         console.log("🎉 SUCCESSFULLY CREATED CHARACTER:", character.name, "the", character.species);
         console.log("Finishing character creation - preventing auto-load");
         skipNextAutoLoadRef.current = true; // Set flag to skip next auto-load
         setIsCreatingNewCharacter(false);
-    };
+    }, [character.name, character.species, setIsCreatingNewCharacter]);
     
     // Used for login reset, doesn't prevent auto-loading
     const resetCharacter = () => {
@@ -323,66 +319,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         }
     }, [isSignedIn, selectedFileId, isLoading, isCreatingNewCharacter]);
 
-    // Track health and stamina changes to trigger debounced saves
-    useEffect(() => {
-        // Skip the first render
-        if (prevHealthRef.current === null || prevStaminaRef.current === null || 
-            prevMaxHealthRef.current === null || prevMaxStaminaRef.current === null) {
-            prevHealthRef.current = character.currentHealth;
-            prevStaminaRef.current = character.currentStamina;
-            prevMaxHealthRef.current = character.maxHealth;
-            prevMaxStaminaRef.current = character.maxStamina;
-            return;
-        }
-        
-        // Skip if character was just loaded
-        if (wasJustLoadedRef.current) {
-            console.log("Character was just loaded, skipping auto-save");
-            // Still update refs for next comparison
-            prevHealthRef.current = character.currentHealth;
-            prevStaminaRef.current = character.currentStamina;
-            prevMaxHealthRef.current = character.maxHealth;
-            prevMaxStaminaRef.current = character.maxStamina;
-            return;
-        }
-
-        // Check if health or stamina changed
-        if (
-            character.currentHealth !== prevHealthRef.current || 
-            character.currentStamina !== prevStaminaRef.current ||
-            character.maxHealth !== prevMaxHealthRef.current || 
-            character.maxStamina !== prevMaxStaminaRef.current
-        ) {
-            console.log("Health or stamina values changed, triggering debounced save");
-            
-            // Clear existing timeout
-            if (healthStaminaDebounceRef.current) {
-                clearTimeout(healthStaminaDebounceRef.current);
-            }
-            
-            // Set a new timeout for saving
-            healthStaminaDebounceRef.current = setTimeout(() => {
-                console.log("Debounce timeout completed, saving character");
-                saveCharacter();
-            }, 1500); // 1.5 second debounce for health/stamina changes
-            
-            // Update refs for next comparison
-            prevHealthRef.current = character.currentHealth;
-            prevStaminaRef.current = character.currentStamina;
-            prevMaxHealthRef.current = character.maxHealth;
-            prevMaxStaminaRef.current = character.maxStamina;
-        }
-        
-        // Cleanup function
-        return () => {
-            if (healthStaminaDebounceRef.current) {
-                clearTimeout(healthStaminaDebounceRef.current);
-            }
-        };
-    }, [character.currentHealth, character.currentStamina, character.maxHealth, character.maxStamina]);
-
     // Add a function to get the WordSmith folder ID
-    const getWordsmithFolderId = async (): Promise<string> => {
+    const getWordsmithFolderId = useCallback(async (): Promise<string> => {
         // If we already have the folder ID cached, return it
         if (wordsmithFolderIdRef.current) {
             return wordsmithFolderIdRef.current;
@@ -397,10 +335,10 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             console.error("Error getting WordSmith folder ID:", error);
             throw error;
         }
-    };
+    }, []); // Empty array: wordsmithFolderIdRef is stable, ensureMainFolderExists is imported (stable)
 
     // Save character function
-    const saveCharacter = async () => {
+    const saveCharacter = useCallback(async () => {
         // For new characters being created, don't throw an error if species isn't set yet
         // Just skip the save operation silently
         if (!character.species || character.species === '') {
@@ -459,7 +397,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 // Check if a file with the same name already exists in the WordSmith folder
                 try {
                     if (characterToSave.name) {
-                        const files = await fetchFiles(`name='${characterToSave.name}.txt' and '${wordsmithFolderId}' in parents and trashed=false`);
+                        const files = await fetchFiles(`name=\'${characterToSave.name}.txt\' and \'${wordsmithFolderId}\' in parents and trashed=false`);
                         if (files && files.length > 0) {
                             console.log(`Found existing file with name "${characterToSave.name}" in WordSmith folder, updating instead of creating`);
                             const existingFileId = files[0].id;
@@ -525,7 +463,61 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             clearTimeout(saveTimeout);
             setIsSaving(false);
         }
-    };
+    }, [character, selectedFileId, isCreatingNewCharacter, getWordsmithFolderId, setCharacter, finishCreatingCharacter, setIsSaving, setSelectedFileId]);
+
+    // Global debounced save for any character changes
+    useEffect(() => {
+        if (!isSignedIn) {
+            return;
+        }
+
+        // Skip if character was just loaded to prevent immediate save
+        if (wasJustLoadedRef.current) {
+            // console.log("ActiveCharacterContext: Character was just loaded, skipping auto-save debounce trigger");
+            return;
+        }
+
+        // Clear existing timeout
+        if (characterDebounceRef.current) {
+            clearTimeout(characterDebounceRef.current);
+        }
+
+        const debounceTime = character.id ? 3000 : 5000; // 3s for existing, 5s for new (if no id)
+
+        characterDebounceRef.current = setTimeout(() => {
+            // Skip saving if we're still in the process of creating a new character
+            // and either the name or species is not set yet.
+            // Also check !character.id because new characters might briefly exist in isCreatingNewCharacter=true
+            // state with an ID if a duplicate name was found and it switched to update.
+            if (isCreatingNewCharacter && (!character.species || !character.name)) {
+                console.log("ActiveCharacterContext: Skipping auto-save: still creating new character (name/species missing).");
+                return;
+            }
+            
+            // A more general check for new characters that might not have an ID yet, even if isCreatingNewCharacter is false
+            // (e.g. if app loads and no character files found, it goes into a new character state without explicitly setting isCreatingNewCharacter)
+            if (!character.id && (!character.species || !character.name)) {
+                 console.log("ActiveCharacterContext: Skipping auto-save: new character (no ID) missing name or species.");
+                 return;
+            }
+
+
+            // Only save if character has essential identifying information
+            if (character.species && character.species.length > 0 && character.name && character.name.length > 0) {
+                console.log(`ActiveCharacterContext: Debounced save triggered for character: ${character.name}`);
+                saveCharacter();
+            } else {
+                console.log("ActiveCharacterContext: Skipping auto-save: character missing name or species for general save.");
+            }
+        }, debounceTime);
+
+        // Cleanup function
+        return () => {
+            if (characterDebounceRef.current) {
+                clearTimeout(characterDebounceRef.current);
+            }
+        };
+    }, [JSON.stringify(character), isSignedIn, isCreatingNewCharacter, saveCharacter]);
 
     return (
         <ActiveCharacterContext.Provider value={{ 

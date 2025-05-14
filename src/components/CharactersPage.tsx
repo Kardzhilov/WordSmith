@@ -61,19 +61,11 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const isSmallMobile = useMediaQuery('(max-width:480px)');
 
-    const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-    // Add a ref to track initial loading to prevent auto-saving on load
-    const isInitialLoadRef = useRef<boolean>(true);
-    // Track if component has mounted - helps prevent auto-save on first render
-    const hasLoadedRef = useRef<boolean>(false);
     // Track previous party ID to detect changes
     const prevPartyIdRef = useRef<string | undefined>(undefined);
 
     // Add an extra state to track UI words separately from Character words
     const [uiWords, setUiWords] = useState<string[]>(["", "", ""]);
-
-    // Add dependency tracking for the previous character state
-    const prevCharacterState = useRef<string>('');
 
     // Effect to sync character words to UI words when character changes
     useEffect(() => {
@@ -112,48 +104,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             setCharacter(initializedCharacter);
         }
     }, [character, setCharacter]);
-
-    // Comment out unused function
-    /*
-    const handleSpeciesSelection = (species: string, prevCharacter: Character) => {
-        console.log(`Species selection: ${species}`, { prevCharacter });
-        
-        // Get species stats from the data
-        const speciesStats = (speciesData as SpeciesStatsData)[species];
-        if (!speciesStats) {
-            console.error(`No stats found for species: ${species}`);
-            return prevCharacter;
-        }
-        
-        console.log(`Setting stats for species: ${species}`, speciesStats);
-        
-        // Keep the existing UI words
-        const existingWords = [...uiWords];
-        
-        // Create updated character with species stats and preserved words
-        const updatedCharacter = {
-            ...prevCharacter,
-            species,
-            level: 1, // Always start at level 1
-            xp: 0, // Reset XP
-            growthGain: speciesStats.levelStats.growthGain.amount, // Set growthGain for future level-ups
-            growth: 0, // Start with 0 growth points at level 1
-            currentHealth: speciesStats.baseStats.health,
-            maxHealth: speciesStats.baseStats.health,
-            defense: speciesStats.baseStats.defense,
-            regenerationRate: speciesStats.baseStats.regeneration,
-            currentStamina: speciesStats.baseStats.stamina,
-            maxStamina: speciesStats.baseStats.stamina,
-            speed: speciesStats.baseStats.speed,
-            wordsNum: 3, // Default word count for level 1
-            words: existingWords.length > 0 ? existingWords : ["", "", ""] // Preserve existing words or initialize
-        };
-        
-        console.log("Updated character after species selection:", updatedCharacter);
-        
-        return updatedCharacter;
-    };
-    */
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -263,104 +213,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         // Update the character
         setCharacter(updatedCharacter);
     };
-
-    const debounceSaveCharacter = () => {
-        if (debounceTimeout.current) {
-            clearTimeout(debounceTimeout.current);
-        }
-        
-        // Use a longer debounce period for new characters
-        const debounceTime = character.id ? 3000 : 5000; // 5 seconds for new characters, 3 seconds for existing
-        
-        debounceTimeout.current = setTimeout(() => {
-            // Check if character has been loaded but not modified yet, using our ref
-            if (isInitialLoadRef.current) {
-                console.log("Skipping auto-save immediately after load");
-                isInitialLoadRef.current = false;
-                return;
-            }
-            
-            // Skip saving if we're still in the process of creating a new character
-            // and either the name or species is not set yet
-            if (isCreatingNewCharacter && (!character.species || !character.name)) {
-                console.log("Skipping auto-save: still creating new character");
-                return;
-            }
-            
-            // Only save if character has a species and name
-            if (character.species && character.species.length > 0 && character.name && character.name.length > 0) {
-                console.log(`Auto-saving character${character.id ? ' (update)' : ' (new)'}...`);
-                
-                // Use context's saveCharacter and handle UI states
-                saveCharacter()
-                    .then(() => {
-                        // Success message
-                        const isNew = !character.id;
-                        setSaveMessage({
-                            type: 'success',
-                            text: isNew 
-                                ? `Character ${character.name} created successfully!` 
-                                : 'Character saved successfully!'
-                        });
-                    })
-                    .catch(error => {
-                        console.error("Error in auto-save:", error);
-                        // Error message
-                        setSaveMessage({
-                            type: 'error',
-                            text: 'Error saving character!'
-                        });
-                    });
-            } else {
-                console.log("Skipping auto-save: character missing name or species");
-            }
-        }, debounceTime);
-    };
-
-    // Add a dedicated effect to set hasLoaded after the first render completes
-    useEffect(() => {
-        // If this is the first time component is mounting
-        if (!hasLoadedRef.current) {
-            console.log("CharacterPage initial mount");
-            hasLoadedRef.current = true;
-            // Ensure initial load ref is true
-            isInitialLoadRef.current = true;
-        }
-    }, []);
-
-    useEffect(() => {
-        // Only auto-save if character has necessary properties and we're signed in
-        if (isSignedIn && character.species && character.species.length > 0) {
-            // Skip auto-save on initial load or if component just mounted
-            if (isInitialLoadRef.current || !hasLoadedRef.current) {
-                isInitialLoadRef.current = false;
-                console.log("Initial load detected, skipping auto-save");
-                // Store current character state to detect actual changes later
-                prevCharacterState.current = JSON.stringify(character);
-                return;
-            }
-
-            // Skip if there are no actual changes by comparing with previous state
-            const currentCharacterState = JSON.stringify(character);
-            if (prevCharacterState.current === currentCharacterState) {
-                console.log("No actual changes detected, skipping auto-save");
-                return;
-            }
-
-            // Update the previous state reference
-            prevCharacterState.current = currentCharacterState;
-            
-            console.log("Character changed, triggering auto-save");
-            debounceSaveCharacter();
-        }
-        
-        // Clean up timeout on unmount
-        return () => {
-            if (debounceTimeout.current) {
-                clearTimeout(debounceTimeout.current);
-            }
-        };
-    }, [character.name, character.species, JSON.stringify(uiWords), isSignedIn]);
 
     const getFinalStat = (baseStat: number, modifier?: number) => {
         return (baseStat || 0) + (modifier || 0);
