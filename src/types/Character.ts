@@ -56,10 +56,15 @@ export interface Character {
     vitalityChecks: { passed: boolean }[];
     parties?: CharacterParties; // Add parties to track joined parties
     credits?: number; // Added for currency
+    learnedSkills?: { name: string; description: string; }[]; // Added for learned skills
 }
 
 export type LevelStatKeys = 'growth' | 'growthGain' | 'health' | 'stamina' | 'regeneration' | 'speed' | 'defense';
 
 export interface LevelingChoice {
+    // ... existing code ...
+}
+
+export type CharacterContextType = {
     // ... existing code ...
 }

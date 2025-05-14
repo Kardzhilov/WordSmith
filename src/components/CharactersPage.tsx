@@ -2,14 +2,15 @@ import { useEffect, useState, useRef, useContext, lazy, Suspense } from "react";
 import SideBar from './CharacterComponents/SideBar.tsx';
 import CharacterNameBar from './CharacterComponents/CharacterNameBar.tsx';
 import LazyLoadFallback from './common/LazyLoadFallback';
+import PassTimeModal from './CharacterComponents/PassTimeModal.tsx';
 
 // Lazy load subcomponents
 const SubPageCharacter = lazy(() => import('./CharacterComponents/SubPageCharacter'));
 const SubPageInventory = lazy(() => import('./CharacterComponents/SubPageInventory'));
 const SubPageNotes = lazy(() => import('./CharacterComponents/SubPageNotes'));
 const SubPageCombat = lazy(() => import('./CharacterComponents/SubPageCombat'));
-const SubPageTime = lazy(() => import('./CharacterComponents/SubPageTime'));
 const PartyPage = lazy(() => import('./PartyPage'));
+const SubPageSkills = lazy(() => import('./CharacterComponents/SubPageSkills'));
 
 import { processXpGain } from '../services/characterService';
 // import { forceTokenExpiration } from "../logic/utils/gapiUtils";
@@ -52,7 +53,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
     
     const [activePage, setActivePage] = useState<
-        "character" | "inventory" | "notes" | "combat" | "time" | "party"
+        "character" | "inventory" | "notes" | "combat" | "party" | "skills"
     >(subpage === "party" ? "party" : "character");
 
     const { isSignedIn } = useContext(AuthContext); 
@@ -313,6 +314,8 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         prevPartyIdRef.current = currentPartyId;
     }, [character?.parties?.activePartyId, activePage]);
 
+    const [isPassTimeModalOpen, setIsPassTimeModalOpen] = useState(false);
+
     return (
         <div className={styles.charactersPageWrapper}>
             <div className={styles.content}>
@@ -352,7 +355,8 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                                 finalStats={finalStats}
                                 handleChange={handleChange}
                                 setCharacter={setCharacter}
-                                handleWordChange={handleWordChange} 
+                                handleWordChange={handleWordChange}
+                                onOpenPassTimeModal={() => setIsPassTimeModalOpen(true)}
                             />
                         </Suspense>
                     )}
@@ -381,20 +385,27 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                             />
                         </Suspense>
                     )}
-                    {activePage === "time" && (
-                        <Suspense fallback={<LazyLoadFallback />}>
-                            <SubPageTime
-                                character={character}
-                                setCharacter={setCharacter}
-                            />
-                        </Suspense>
-                    )}
                     {activePage === "party" && (
                         <Suspense fallback={<LazyLoadFallback />}>
                             <PartyPage />
                         </Suspense>
                     )}
+                    {activePage === "skills" && (
+                        <Suspense fallback={<LazyLoadFallback />}>
+                            <SubPageSkills />
+                        </Suspense>
+                    )}
                 </Box>
+                
+                {/* Pass Time Modal */}
+                {character && (
+                    <PassTimeModal 
+                        open={isPassTimeModalOpen}
+                        onClose={() => setIsPassTimeModalOpen(false)}
+                        character={character}
+                        setCharacter={setCharacter}
+                    />
+                )}
                 
                 {/* Small saving indicator (only visible when saving) */}
                 {isSaving && (

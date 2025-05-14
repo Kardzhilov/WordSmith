@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TextField, Modal, Box, Button, useTheme, useMediaQuery, Checkbox, FormControlLabel, Typography, Tooltip, LinearProgress } from '@mui/material';
 import { FaTree } from 'react-icons/fa';
-import { GiBoltSpellCast } from 'react-icons/gi';
+import { GiBoltSpellCast, GiCampfire } from 'react-icons/gi';
 import { TbChartRadar } from 'react-icons/tb';
 import CharacterStats from './CharacterStats.tsx';
 import CharacterWords from './CharacterWords.tsx';
@@ -16,6 +16,7 @@ interface SubPageCharacterProps {
     handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
     handleWordChange: (index: number, value: string) => void;
+    onOpenPassTimeModal: () => void;
 }
 
 const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
@@ -23,7 +24,8 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     finalStats,
     handleChange,
     setCharacter,
-    handleWordChange
+    handleWordChange,
+    onOpenPassTimeModal
 }) => {
     const [showIncreaseStats, setShowIncreaseStats] = useState<boolean>(false);
     const [showRadarChart, setShowRadarChart] = useState<boolean>(false);
@@ -352,6 +354,19 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     }}
                 >
                     Chart
+                </Button>
+                <Button 
+                    variant="contained" 
+                    onClick={onOpenPassTimeModal} 
+                    startIcon={<GiCampfire />}
+                    size={isMobile ? 'small' : 'medium'}
+                    sx={{
+                        fontSize: isMobile ? '0.75rem' : 'inherit',
+                        padding: isMobile ? '6px 10px' : 'auto',
+                        ml: 1
+                    }}
+                >
+                    Pass Time
                 </Button>
             </div>
             

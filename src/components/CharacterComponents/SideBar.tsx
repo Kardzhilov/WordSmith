@@ -7,6 +7,7 @@ import {
     GiScrollQuill, 
     GiBarbute, 
     GiCrossedSwords,
+    GiInspiration
 } from 'react-icons/gi';
 import CharacterModifiersBase from './CharacterModifiersBase.tsx';
 import CharacterModifiersWords from './CharacterModifiersWords.tsx';
@@ -23,8 +24,8 @@ import './SideBar.css';
 type SideBarProps = {
     character: Character;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
-    setActivePage: React.Dispatch<React.SetStateAction<"character" | "inventory" | "notes" | "combat" | "time" | "party">>;
-    activePage: "character" | "inventory" | "notes" | "combat" | "time" | "party";
+    setActivePage: React.Dispatch<React.SetStateAction<"character" | "inventory" | "notes" | "combat" | "skills" | "party">>;
+    activePage: "character" | "inventory" | "notes" | "combat" | "skills" | "party";
     onCollapseChange?: (collapsed: boolean) => void; // Optional callback for collapse state
 };
 
@@ -155,9 +156,9 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         setIsCollapsed(false);
     }, []);
 
-    const handleButtonClick = (buttonName: "character" | "inventory" | "notes" | "combat" | "time" | "party" | 'mods') => {
+    const handleButtonClick = (buttonName: "character" | "inventory" | "notes" | "combat" | "skills" | "party" | 'mods') => {
         if (buttonName !== null && buttonName !== 'mods' && buttonName !== activePage) {
-            setActivePage(buttonName);
+            setActivePage(buttonName as "character" | "inventory" | "notes" | "combat" | "skills" | "party");
         }
         resetCollapseTimer();
     };
@@ -426,13 +427,13 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         <GiCrossedSwords />
                     </IconButton>
                 </Tooltip>
-                <Tooltip title="Time" placement={side === 'right' ? 'left' : 'right'}>
+                <Tooltip title="Skills" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
-                        sx={buttonStyle(activePage === 'time')} 
-                        onClick={() => handleButtonClick('time')}
+                        sx={buttonStyle(activePage === 'skills')} 
+                        onClick={() => handleButtonClick('skills')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiCampfire />
+                        <GiInspiration />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Party" placement={side === 'right' ? 'left' : 'right'}>

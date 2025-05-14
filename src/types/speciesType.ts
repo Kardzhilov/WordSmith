@@ -15,10 +15,26 @@ export interface LevelStats {
     defense: { cost: number; amount: number };
 }
 
+export interface InheritedSkill {
+    name: string;
+    description: string;
+}
+
 export interface SpeciesStats {
     baseStats: BaseStats;
     levelStats: LevelStats;
+    inheritedSkills?: InheritedSkill[];
 }
+
+export type SpeciesName = 
+    | "Human"
+    | "Arcan"
+    | "Beastkin"
+    | "Changeling"
+    | "Dwarf"
+    | "Elf"
+    | "Ivoran"
+    | "Moleman";
 
 export interface SpeciesStatsData {
     [species: string]: SpeciesStats;
