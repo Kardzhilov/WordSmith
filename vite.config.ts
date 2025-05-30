@@ -66,7 +66,7 @@ export default defineConfig(({ mode }) => {
             'mui-core': ['@mui/material'],
             'mui-styles': ['@emotion/react', '@emotion/styled'],
             // Keep charts separate
-            'charts': ['chart.js', 'react-chartjs-2'],
+            'charts': ['chart.js', 'react-chartjs-2', '@mui/x-charts'],
             // Keep Google-related packages together
             'google': ['@react-oauth/google', 'google-auth-library', 'gapi-script'],
             // Split other UI components
