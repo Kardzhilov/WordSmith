@@ -6,7 +6,7 @@ import { TbChartRadar } from 'react-icons/tb';
 import CharacterStats from './CharacterStats.tsx';
 import CharacterWords from './CharacterWords.tsx';
 import IncreaseStatsSection from './IncreaseStatsSection.tsx';
-import { Unstable_RadarChart as RadarChart } from '@mui/x-charts';
+import { Unstable_RadarChart as RadarChart } from '@mui/x-charts/RadarChart';
 import { Character } from '../../types/Character';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
 

@@ -46,13 +46,17 @@ export default defineConfig(({ mode }) => {
       })
     ],
     server: {
-      allowedHosts: [
-        '192.168.50.77.nip.io',
-        'https://www.wordsmithrpg.com/',
-        'http://www.wordsmithrpg.com',
-        'www.wordsmithrpg.com',
-        'wordsmithrpg.com'
-      ]
+      host: '0.0.0.0', // Allow access from any IP
+      cors: {
+        origin: [
+          'https://192.168.50.77.nip.io',
+          'http://192.168.50.77.nip.io',
+          'https://www.wordsmithrpg.com',
+          'http://www.wordsmithrpg.com',
+          'https://wordsmithrpg.com',
+          'http://wordsmithrpg.com'
+        ]
+      }
     },
     build: {
       rollupOptions: {
