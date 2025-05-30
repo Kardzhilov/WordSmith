@@ -19,7 +19,6 @@ import { SpeciesStatsData } from '../types/speciesType';
 import speciesData from '../data/speciesStartStats.json';
 
 import { ActiveCharacterContext } from './contexts/ActiveCharacter.tsx';
-import { AuthContext } from './contexts/AuthContextProvider';
 import styles from './CharactersPage.module.css';
 
 import {
@@ -45,7 +44,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const { 
         character, 
         setCharacter, 
-        saveCharacter, 
         isSaving, 
         isCreatingNewCharacter, 
         finishCreatingCharacter 
@@ -55,8 +53,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const [activePage, setActivePage] = useState<
         "character" | "inventory" | "notes" | "combat" | "party" | "skills"
     >(subpage === "party" ? "party" : "character");
-
-    const { isSignedIn } = useContext(AuthContext); 
 
     // Add state to track sidebar collapse state
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -402,7 +398,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                     <PassTimeModal 
                         open={isPassTimeModalOpen}
                         onClose={() => setIsPassTimeModalOpen(false)}
-                        character={character}
                         setCharacter={setCharacter}
                     />
                 )}

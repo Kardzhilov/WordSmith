@@ -15,11 +15,10 @@ import restingData from '../../data/resting.json';
 interface PassTimeModalProps {
     open: boolean;
     onClose: () => void;
-    character: Character;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
 }
 
-const PassTimeModal: React.FC<PassTimeModalProps> = ({ open, onClose, character, setCharacter }) => {
+const PassTimeModal: React.FC<PassTimeModalProps> = ({ open, onClose, setCharacter }) => {
     const [days, setDays] = useState<number>(1);
     const [restType, setRestType] = useState<string>(restingData.rest[0].name);
     const [medicineType, setMedicineType] = useState<string>(restingData.medicine[0].name);

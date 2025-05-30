@@ -7,10 +7,6 @@ import {
     AccordionSummary,
     AccordionDetails,
     Button,
-    List,
-    ListItem,
-    ListItemText,
-    Divider,
     IconButton,
     Tooltip
 } from '@mui/material';

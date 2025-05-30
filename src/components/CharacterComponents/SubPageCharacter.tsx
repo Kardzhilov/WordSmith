@@ -78,14 +78,6 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
         setUsedInterjections(newUsedInterjections);
     };
 
-    const xpToNextLevel = () => {
-        if (!character || typeof character.level !== 'number' || typeof character.xp !== 'number') {
-            return 0; // Should not happen with proper character data
-        }
-        const xpNeeded = character.level < 4 ? 3 : 5;
-        return Math.max(0, xpNeeded - character.xp);
-    };
-
     const handleOpenXpModal = () => {
         setXpToAdd(""); // Reset input when opening
         setXpModalOpen(true);

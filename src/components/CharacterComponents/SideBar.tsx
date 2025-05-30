@@ -2,7 +2,6 @@ import React, { useState, useContext, useEffect, useCallback, useRef } from 'rea
 import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button, useTheme, useMediaQuery, TextField } from "@mui/material";
 import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight, FaUsers } from 'react-icons/fa';
 import { 
-    GiCampfire, 
     GiKnapsack, 
     GiScrollQuill, 
     GiBarbute, 

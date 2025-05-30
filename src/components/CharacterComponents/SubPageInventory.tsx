@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import { Character } from '../../types/Character';
 import { Item } from '../../types/Item';
-import { Box, TextField, Button, IconButton, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
-import { FaTrash, FaExpandAlt, FaGem } from 'react-icons/fa';
+import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
+import { FaExpandAlt, FaGem } from 'react-icons/fa';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import channelingStones from '../../data/channelingStones.json';
 import currenciesData from '../../data/currencies.json';
@@ -80,11 +80,6 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         setIsModalOpen(false);
         setSelectedItems([]);
         setMultiDeleteMode(false);
-    };
-
-    const handleRemoveItem = (index: number) => {
-        setItemsToDelete([index]);
-        setIsModalOpen(true);
     };
 
     const saveInventory = (updatedInventory: Item[]) => {
