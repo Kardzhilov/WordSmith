@@ -66,15 +66,12 @@ export default defineConfig(({ mode }) => {
             'react-core': ['react', 'react-dom'],
             // Split React Router into its own chunk
             'react-router': ['react-router-dom'],
-            // Split MUI into smaller chunks
-            'mui-core': ['@mui/material'],
-            'mui-styles': ['@emotion/react', '@emotion/styled'],
+            // Bundle all MUI and Emotion packages together
+            'mui-bundle': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled', '@mui/x-charts'],
             // Keep charts separate
-            'charts': ['chart.js', 'react-chartjs-2', '@mui/x-charts'],
+            'charts': ['chart.js', 'react-chartjs-2'],
             // Keep Google-related packages together
             'google': ['@react-oauth/google', 'google-auth-library', 'gapi-script'],
-            // Split other UI components
-            'ui-components': ['@mui/icons-material', 'react-icons'],
             // Split utility libraries
             'utils': ['date-fns', 'uuid']
           }
