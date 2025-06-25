@@ -41,7 +41,12 @@ const App = () => {
       <UserPreferencesProvider>
         <ActiveCharacterProvider>
           <PartyProvider>
-            <Router>
+            <Router
+              future={{
+                v7_startTransition: true,
+                v7_relativeSplatPath: true
+              }}
+            >
               <NavBar />
               <Box className='frame' id='frame' sx={appStyles.frame}>
                 <ErrorBoundary>
