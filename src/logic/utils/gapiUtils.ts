@@ -630,6 +630,7 @@ export const loadApis = async (
             // For silent mode, use 'none' to avoid prompting the user
             // For interactive mode, use '' (empty string) which is the default
             prompt: silentMode ? 'none' : '',
+            // Use popup mode but handle COOP gracefully
             ux_mode: 'popup',
             // Add these properties to handle COOP issues
             state: Math.random().toString(36),
