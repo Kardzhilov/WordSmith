@@ -8,7 +8,7 @@ import {
     AUTH_COOKIE,
     USER_EMAIL_COOKIE
 } from '../../utils/cookieUtils';
-import { loadApis, handleSignoutClick } from '../../logic/utils/gapiUtils';
+import { loadApis, handleSignoutClick } from '../../logic/utils';
 import { triggerAuthError } from '../common/AuthErrorNotification';
 
 interface AuthContextProps {

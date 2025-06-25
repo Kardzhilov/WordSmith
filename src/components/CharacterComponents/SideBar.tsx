@@ -13,7 +13,7 @@ import CharacterModifiersWords from './CharacterModifiersWords.tsx';
 import CharacterModifiersGrowth from './CharacterModifiersGrowth.tsx';
 import CharacterModifiersOther from './CharacterModifiersOther.tsx';
 import { Character } from '../../types/Character.ts';
-import { deleteFile } from '../../logic/utils/gapiUtils';
+import { deleteFile } from '../../logic/utils';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { UserPreferencesContext } from '../contexts/UserPreferencesContext';

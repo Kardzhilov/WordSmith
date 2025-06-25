@@ -1,6 +1,6 @@
 import { Box, Button, MenuItem, Modal, Select, SelectChangeEvent, Typography } from '@mui/material';
 import { useContext, useEffect, useState } from 'react';
-import { fetchFiles, handleFileSelect } from '../../logic/utils/gapiUtils';
+import { fetchFiles, handleFileSelect } from '../../logic/utils';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { useNavigate } from 'react-router-dom';
 import './CharacterFileSelector.css'; // Import the CSS file
