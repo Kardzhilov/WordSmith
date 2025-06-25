@@ -630,6 +630,10 @@ export const loadApis = async (
             // For silent mode, use 'none' to avoid prompting the user
             // For interactive mode, use '' (empty string) which is the default
             prompt: silentMode ? 'none' : '',
+            ux_mode: 'popup',
+            // Add these properties to handle COOP issues
+            state: Math.random().toString(36),
+            // Use callback instead of redirect for better COOP handling
             callback: (tokenResponse: any) => {
                 if (tokenResponse.error !== undefined) {
                     console.error("Error getting token:", tokenResponse);
