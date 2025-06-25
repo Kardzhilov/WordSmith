@@ -77,8 +77,8 @@ export const handleApiRequest = async <T>(requestFunction: () => Promise<T>): Pr
                             setGlobalRefreshHandler(() => {
                                 console.log("Token refresh handler called by user");
                                 
-                                // Request a new token with interactive mode
-                                globalTokenClient.requestAccessToken({ prompt: '' });
+                                // Request a new token with interactive mode and account selection
+                                globalTokenClient.requestAccessToken({ prompt: 'select_account' });
                                 
                                 // We should also reload the current page after token refresh
                                 setTimeout(() => {
@@ -505,16 +505,37 @@ export const handleFileSelect = async (fileId: string, setCharacter: (character:
     return loadCharacterFromFile(fileId, setCharacter);
 };
 
-export const handleSignoutClick = (setIsSignedIn: (isSignedIn: boolean) => void) => {
+export const handleSignoutClick = async (setIsSignedIn: (isSignedIn: boolean) => void) => {
     try {
         console.log("Starting sign out process");
         
-        // Clear client token
+        // Get the current token before clearing it
+        let tokenToRevoke = null;
         if (window.gapi && window.gapi.client) {
             const token = window.gapi.client.getToken();
             if (token && token.access_token) {
+                tokenToRevoke = token.access_token;
                 window.gapi.client.setToken(null);
                 console.log("GAPI client token cleared");
+            }
+        }
+        
+        // Revoke the token to properly sign out from Google
+        if (tokenToRevoke) {
+            try {
+                const response = await fetch(`https://oauth2.googleapis.com/revoke?token=${tokenToRevoke}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                });
+                if (response.ok) {
+                    console.log("Google token revoked successfully");
+                } else {
+                    console.warn("Token revocation returned non-200 status:", response.status);
+                }
+            } catch (revokeError) {
+                console.warn("Could not revoke token:", revokeError);
             }
         }
         
@@ -524,9 +545,8 @@ export const handleSignoutClick = (setIsSignedIn: (isSignedIn: boolean) => void)
                 const authInstance = window.gapi.auth2.getAuthInstance();
                 if (authInstance) {
                     console.log("Signing out from auth2");
-                    authInstance.signOut().then(() => {
-                        console.log("Auth2 sign out complete");
-                    });
+                    await authInstance.signOut();
+                    console.log("Auth2 sign out complete");
                 }
             } catch (authError) {
                 console.error("Error during auth2 signout:", authError);
@@ -628,13 +648,8 @@ export const loadApis = async (
             client_id: clientId,
             scope: scopes,
             // For silent mode, use 'none' to avoid prompting the user
-            // For interactive mode, use '' (empty string) which is the default
-            prompt: silentMode ? 'none' : '',
-            // Use popup mode but handle COOP gracefully
-            ux_mode: 'popup',
-            // Add these properties to handle COOP issues
-            state: Math.random().toString(36),
-            // Use callback instead of redirect for better COOP handling
+            // For interactive mode, force account selection to prevent auto-login
+            prompt: silentMode ? 'none' : 'select_account',
             callback: (tokenResponse: any) => {
                 if (tokenResponse.error !== undefined) {
                     console.error("Error getting token:", tokenResponse);
@@ -654,8 +669,8 @@ export const loadApis = async (
                         setGlobalRefreshHandler(() => {
                             console.log("Token refresh handler called by user");
                             
-                            // Request a new token with interactive mode
-                            tokenClient.requestAccessToken({ prompt: '' });
+                            // Request a new token with interactive mode and account selection
+                            tokenClient.requestAccessToken({ prompt: 'select_account' });
                         });
                         
                         // Display a user-friendly message and dialog with one-click renewal
@@ -770,7 +785,7 @@ export const loadApis = async (
                     if (silentMode) {
                         tokenClient.requestAccessToken({ prompt: 'none' });
                     } else {
-                        tokenClient.requestAccessToken();
+                        tokenClient.requestAccessToken({ prompt: 'select_account' });
                     }
                 }
             } catch (err) {
@@ -779,7 +794,7 @@ export const loadApis = async (
                 if (silentMode) {
                     tokenClient.requestAccessToken({ prompt: 'none' });
                 } else {
-                    tokenClient.requestAccessToken();
+                    tokenClient.requestAccessToken({ prompt: 'select_account' });
                 }
             }
         } else {
@@ -789,8 +804,8 @@ export const loadApis = async (
                 console.log("Silent mode enabled, attempting to get token silently with prompt=none");
                 tokenClient.requestAccessToken({ prompt: 'none' });
             } else {
-                console.log("Interactive mode, will show consent dialog if needed");
-                tokenClient.requestAccessToken();
+                console.log("Interactive mode, will show account selection dialog");
+                tokenClient.requestAccessToken({ prompt: 'select_account' });
             }
         }
     } catch (error) {
