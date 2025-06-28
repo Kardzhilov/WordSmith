@@ -87,3 +87,11 @@ export const updateProficientWeapons = (character: Character): Character => {
         proficientWeapons: [...existingProficientWeapons, ...wornWeapons]
     };
 };
+
+export const getShieldDefenseBonus = (character: Character): number => {
+    const wornShield = (character.inventory || []).find(item => 
+        item.worn && item.isShield && item.shieldStats
+    );
+    
+    return wornShield && wornShield.shieldStats ? wornShield.shieldStats.defense : 0;
+};

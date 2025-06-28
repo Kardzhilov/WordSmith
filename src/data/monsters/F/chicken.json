@@ -1,0 +1,33 @@
+{
+  "name": "Chicken",
+  "description": "A common farm fowl. Mostly harmless, but can be aggressive when protecting eggs or chicks. Known to peck at shiny objects.",
+  "health": 2,
+  "defense": 1,
+  "actions": 1,
+  "speed": 3,
+  "movement_types": ["Land", "Fly"],
+  "attacks": [
+    {
+      "name": "Peck",
+      "toHit": "+0",
+      "damage": "1",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 0
+    }
+  ],
+  "specialAbilities": [
+    "Flight: Can fly short distances to escape danger",
+    "Alarm Call: Loud squawking can alert other creatures"
+  ],
+  "restCheck": 5,
+  "immunities": [],
+  "relations": [
+    "Friendly with other chickens",
+    "Protective of chicks and eggs"
+  ],
+  "size": "Tiny",
+  "type": ["Beast", "Farm Animal"],
+  "rank": "F",
+  "attitude": "Wary"
+}

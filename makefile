@@ -8,3 +8,6 @@ setup:
 
 build:
 	npm run build
+
+beasts:
+	npm run generate-bestiary

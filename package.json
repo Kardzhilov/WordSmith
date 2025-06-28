@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run generate-bestiary && tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate-bestiary": "node scripts/generateBestiary.cjs",
+    "create-sidebars": "node scripts/createSidebars.cjs all"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

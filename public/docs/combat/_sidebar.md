@@ -29,3 +29,15 @@
     - [Magic](/magic.md)
     - [Currency / Costs](/currency.md)
     - [Adventurers Guild](/adventurersGuild.md)
+    - [Bestiary](/bestiary.md)
+        - Rank F
+            - [Chicken](/bestiary/chicken.md)
+            - [Cow](/bestiary/cow.md)
+            - [Goat](/bestiary/goat.md)
+            - [Pig](/bestiary/pig.md)
+            - [Sheep](/bestiary/sheep.md)
+        - Rank E
+            - [Goblin](/bestiary/goblin.md)
+
+- Dev Stuff
+    - [Formatting](/formatting.md)
