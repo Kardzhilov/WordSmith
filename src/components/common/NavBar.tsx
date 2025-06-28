@@ -70,6 +70,15 @@ const NavBar = () => {
         <Box sx={{ flexGrow: 1 }} />
         <Button 
           component={Link} 
+          to="/game-master" 
+          className={`${styles.navButton} ${location.pathname === '/game-master' ? styles.active : ''}`}
+          disableRipple
+          sx={{ marginLeft: 2 }}
+        >
+          Game Master
+        </Button>
+        <Button 
+          component={Link} 
           to="/rules" 
           className={`${styles.navButton} ${location.pathname === '/rules' ? styles.active : ''}`}
           disableRipple

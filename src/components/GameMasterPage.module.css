@@ -1,0 +1,14 @@
+.gameMasterPage {
+  text-align: center;
+  padding: 2rem;
+}
+
+.gameMasterPage h1 {
+  margin-bottom: 1rem;
+}
+
+.gameMasterPage p {
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}

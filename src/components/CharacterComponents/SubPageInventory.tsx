@@ -113,7 +113,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     // Creature management functions
-    const handleCreatureChange = (index: number, field: keyof Creature, value: string | number | boolean | Item[]) => {
+    const handleCreatureChange = (index: number, field: keyof Creature, value: string | number | boolean) => {
         const updatedCreatures = [...creatures];
         updatedCreatures[index] = { ...updatedCreatures[index], [field]: value };
         setCreatures(updatedCreatures);

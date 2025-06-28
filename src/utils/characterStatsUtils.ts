@@ -68,14 +68,6 @@ export const updateCharacterShieldStatus = (character: Character): Character => 
     };
 };
 
-export const getShieldDefenseBonus = (character: Character): number => {
-    const wornShield = (character.inventory || []).find(item => 
-        item.worn && item.isShield && item.shieldStats
-    );
-    
-    return wornShield?.shieldStats?.defense || 0;
-};
-
 export const updateProficientWeapons = (character: Character): Character => {
     const wornWeapons = (character.inventory || [])
         .filter(item => item.worn && item.isWeapon && item.weaponStats)

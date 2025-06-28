@@ -17,6 +17,7 @@ const HomePage = lazy(() => import('./components/HomePage'));
 const LoginPage = lazy(() => import('./components/LoginPage'));
 const RulesPage = lazy(() => import('./components/RulesPage'));
 const CharactersPage = lazy(() => import('./components/CharactersPage'));
+const GameMasterPage = lazy(() => import('./components/GameMasterPage'));
 const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 
@@ -57,6 +58,7 @@ const App = () => {
                       <Route path="/rules/*" element={<RulesPage />} />
                       <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
                       <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
+                      <Route path="/game-master" element={<ProtectedRoute element={<GameMasterPage />} />} />
                       <Route path="/attributions" element={<AttributionsPage />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
