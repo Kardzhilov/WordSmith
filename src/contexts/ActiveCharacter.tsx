@@ -17,6 +17,7 @@ const defaultCharacter: Character = {
     xp: 0,
     growth: 0,
     growthGain: 0,
+    age: 20, // Default starting age
     currentHealth: 0,
     maxHealth: 0,
     defense: 0,
@@ -24,11 +25,13 @@ const defaultCharacter: Character = {
     currentStamina: 0,
     maxStamina: 0,
     speed: 0,
+    shield: false, // Default no shield equipped
     words: [],
     wordsNum: 0,
     favAbility: false,
     interjections: 0,
     inventory: [],
+    creatures: [], // Default empty creatures array
     notes: {
         appearance: '',
         backstory: '',

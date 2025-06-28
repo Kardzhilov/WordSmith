@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import { Character } from '../../types/Character';
 import { Item } from '../../types/Item';
+import { Creature } from '../../types/Creature';
 import { Box } from '@mui/material';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import currenciesData from '../../data/currencies.json';
@@ -16,6 +17,7 @@ interface SubPageInventoryProps {
 
 const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setCharacter }) => {
     const [inventory, setInventory] = useState<Item[]>(character.inventory || []);
+    const [creatures, setCreatures] = useState<Creature[]>(character.creatures || []);
     const [expanded, setExpanded] = useState<number | false>(false);
     const [selectedItems, setSelectedItems] = useState<number[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -27,6 +29,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     // Use refs to store latest values without causing re-renders
     const characterRef = useRef(character);
     const inventoryRef = useRef(inventory);
+    const creaturesRef = useRef(creatures);
     const setCharacterRef = useRef(setCharacter);
     const saveCharacterRef = useRef(saveCharacter);
 
@@ -38,6 +41,10 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     useEffect(() => {
         inventoryRef.current = inventory;
     }, [inventory]);
+
+    useEffect(() => {
+        creaturesRef.current = creatures;
+    }, [creatures]);
 
     useEffect(() => {
         setCharacterRef.current = setCharacter;
@@ -65,7 +72,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
     };
 
-    const handleChange = (index: number, field: keyof Item, value: string | number | boolean) => {
+    const handleChange = (index: number, field: keyof Item, value: any) => {
         const updatedInventory = [...inventory];
         updatedInventory[index] = { ...updatedInventory[index], [field]: value };
         setInventory(updatedInventory);
@@ -77,7 +84,13 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
 
     const addItem = () => {
         const newIndex = 0;
-        const updatedInventory = [{ name: '', count: 1, carrying: false }, ...inventory];
+        const newItem: Item = { 
+            name: '', 
+            count: 1, 
+            carrying: false,
+            ageWhenObtained: character.age || 0 // Set age when obtained
+        };
+        const updatedInventory = [newItem, ...inventory];
         setInventory(updatedInventory);
         setExpanded(newIndex);
         
@@ -97,6 +110,38 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         setIsModalOpen(false);
         setSelectedItems([]);
         setMultiDeleteMode(false);
+    };
+
+    // Creature management functions
+    const handleCreatureChange = (index: number, field: keyof Creature, value: string | number | boolean) => {
+        const updatedCreatures = [...creatures];
+        updatedCreatures[index] = { ...updatedCreatures[index], [field]: value };
+        setCreatures(updatedCreatures);
+        
+        // Prioritize name and description changes for immediate saves
+        const isPriorityField = field === 'name' || field === 'description';
+        debounceSaveCreatures(updatedCreatures, isPriorityField);
+    };
+
+    const addCreature = () => {
+        const newIndex = 0;
+        const newCreature: Creature = { 
+            name: '', 
+            count: 1,
+            ageWhenObtained: character.age || 0 // Set age when obtained
+        };
+        const updatedCreatures = [newCreature, ...creatures];
+        setCreatures(updatedCreatures);
+        setExpanded(newIndex);
+        
+        debounceSaveCreatures(updatedCreatures, true);
+    };
+
+    const removeCreature = (indexes: number | number[]) => {
+        const updatedCreatures = creatures.filter((_, i) => !Array.isArray(indexes) ? i !== indexes : !indexes.includes(i));
+        setCreatures(updatedCreatures);
+        
+        debounceSaveCreatures(updatedCreatures, true);
     };
 
     const saveInventory = (updatedInventory: Item[]) => {
@@ -126,6 +171,47 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                 saveCharacter();
             }
         }
+    };
+
+    const saveCreatures = (updatedCreatures: Creature[]) => {
+        // Only update if the creatures actually changed to prevent infinite loops
+        const currentCreatures = character.creatures || [];
+        
+        // More robust comparison that checks actual content differences
+        const isDifferent = currentCreatures.length !== updatedCreatures.length ||
+            currentCreatures.some((creature, index) => {
+                const updatedCreature = updatedCreatures[index];
+                return !updatedCreature || 
+                    creature.name !== updatedCreature.name ||
+                    creature.description !== updatedCreature.description ||
+                    creature.count !== updatedCreature.count ||
+                    creature.rarity !== updatedCreature.rarity;
+            });
+        
+        if (isDifferent) {
+            // Update the character with the new creatures
+            const updatedCharacter = { ...character, creatures: updatedCreatures };
+            setCharacter(updatedCharacter);
+            
+            // Trigger a save to persist changes
+            if (saveCharacter) {
+                console.log("Saving creatures changes...");
+                saveCharacter();
+            }
+        }
+    };
+
+    const debounceSaveCreatures = (updatedCreatures: Creature[], isPriority: boolean = false) => {
+        if (debounceTimeout.current) {
+            clearTimeout(debounceTimeout.current);
+        }
+        
+        // Use a shorter debounce time for name and description changes
+        const debounceTime = isPriority ? 500 : 1500;
+        
+        debounceTimeout.current = setTimeout(() => {
+            saveCreatures(updatedCreatures);
+        }, debounceTime) as unknown as NodeJS.Timeout;
     };
 
     const debounceSaveInventory = (updatedInventory: Item[], isPriority: boolean = false) => {
@@ -164,17 +250,43 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
     }, [character.inventory]); // Only depend on character.inventory, not the full character object
 
+    useEffect(() => {
+        // Only update creatures when character prop changes from external source
+        // Use a more robust comparison to avoid unnecessary updates
+        const characterCreatures = character.creatures || [];
+        const currentCreatures = creatures;
+        
+        // Only update if the arrays are actually different (not just different references)
+        const isDifferent = characterCreatures.length !== currentCreatures.length ||
+            characterCreatures.some((creature, index) => {
+                const currentCreature = currentCreatures[index];
+                return !currentCreature || 
+                    creature.name !== currentCreature.name ||
+                    creature.description !== currentCreature.description ||
+                    creature.count !== currentCreature.count ||
+                    creature.rarity !== currentCreature.rarity;
+            });
+        
+        if (isDifferent) {
+            setCreatures(characterCreatures);
+        }
+    }, [character.creatures]); // Only depend on character.creatures, not the full character object
+
     // Cleanup effect to save any pending changes when component unmounts
     useEffect(() => {
         return () => {
             // Clear any pending debounce timeout and save immediately if there are changes
             if (debounceTimeout.current) {
                 clearTimeout(debounceTimeout.current);
-                // Save the current inventory state immediately on unmount
-                const updatedCharacter = { ...characterRef.current, inventory: inventoryRef.current };
+                // Save the current inventory and creatures state immediately on unmount
+                const updatedCharacter = { 
+                    ...characterRef.current, 
+                    inventory: inventoryRef.current,
+                    creatures: creaturesRef.current
+                };
                 setCharacterRef.current(updatedCharacter);
                 if (saveCharacterRef.current) {
-                    console.log("Saving inventory changes on unmount...");
+                    console.log("Saving inventory and creatures changes on unmount...");
                     saveCharacterRef.current();
                 }
             }
@@ -187,10 +299,14 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
             if (document.hidden && debounceTimeout.current) {
                 // Page is being hidden, save immediately
                 clearTimeout(debounceTimeout.current);
-                const updatedCharacter = { ...characterRef.current, inventory: inventoryRef.current };
+                const updatedCharacter = { 
+                    ...characterRef.current, 
+                    inventory: inventoryRef.current,
+                    creatures: creaturesRef.current
+                };
                 setCharacterRef.current(updatedCharacter);
                 if (saveCharacterRef.current) {
-                    console.log("Saving inventory changes on visibility change...");
+                    console.log("Saving inventory and creatures changes on visibility change...");
                     saveCharacterRef.current();
                 }
             }
@@ -316,18 +432,23 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
             />
             
             <InventoryList
+                character={character}
                 inventory={inventory}
+                creatures={creatures}
                 expanded={expanded}
                 selectedItems={selectedItems}
                 multiDeleteMode={multiDeleteMode}
                 isModalOpen={isModalOpen}
                 itemsToDelete={itemsToDelete}
                 onAddItem={addItem}
+                onAddCreature={addCreature}
                 onToggleMultiDeleteMode={toggleMultiDeleteMode}
                 onAccordionChange={handleAccordionChange}
                 onSelectItem={handleSelectItem}
                 onItemChange={handleChange}
+                onCreatureChange={handleCreatureChange}
                 onRemoveItem={removeItem}
+                onRemoveCreature={removeCreature}
                 onCloseModal={handleCloseModal}
                 onConfirmRemoveItems={confirmRemoveItems}
                 calculateTotalWeight={calculateTotalWeight}

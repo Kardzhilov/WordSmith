@@ -31,10 +31,12 @@ const PassTimeModal: React.FC<PassTimeModalProps> = ({ open, onClose, setCharact
         setCharacter(prev => {
             const newHealth = Math.min(Math.round(prev.currentHealth + prev.regenerationRate * totalMultiplier * days), prev.maxHealth);
             const newVitalityChecks = prev.vitalityChecks.slice(Math.min(days, prev.vitalityChecks.length));
+            const newAge = (prev.age || 0) + days; // Increment age by the number of days
             return {
                 ...prev,
                 currentHealth: newHealth,
-                vitalityChecks: newVitalityChecks
+                vitalityChecks: newVitalityChecks,
+                age: newAge
             };
         });
         onClose(); // Close modal after passing days

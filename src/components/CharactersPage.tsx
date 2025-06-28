@@ -14,9 +14,9 @@ const SubPageSkills = lazy(() => import('./CharacterComponents/SubPageSkills'));
 
 import { processXpGain } from '../services/characterService';
 // import { forceTokenExpiration } from "../logic/utils/gapiUtils";
-import { Character } from "../types/Character";
 import { SpeciesStatsData } from '../types/speciesType';
 import speciesData from '../data/speciesStartStats.json';
+import { calculateFinalStats, updateCharacterShieldStatus, updateProficientWeapons } from '../utils/characterStatsUtils';
 
 import { ActiveCharacterContext } from './contexts/ActiveCharacter.tsx';
 import styles from './CharactersPage.module.css';
@@ -101,6 +101,21 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             setCharacter(initializedCharacter);
         }
     }, [character, setCharacter]);
+
+    // Update equipment status when inventory changes
+    useEffect(() => {
+        if (character.inventory) {
+            const updatedCharacter = updateCharacterShieldStatus(
+                updateProficientWeapons(character)
+            );
+            
+            // Only update if something actually changed
+            if (updatedCharacter.shield !== character.shield || 
+                JSON.stringify(updatedCharacter.proficientWeapons) !== JSON.stringify(character.proficientWeapons)) {
+                setCharacter(updatedCharacter);
+            }
+        }
+    }, [character.inventory, setCharacter]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -211,33 +226,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         setCharacter(updatedCharacter);
     };
 
-    const getFinalStat = (baseStat: number, modifier?: number) => {
-        return (baseStat || 0) + (modifier || 0);
-    };
-
-    const calculateFinalStats = (character: Character) => {
-        // Handle potentially undefined values
-        const maxHealth = character.maxHealth || 0;
-        const defense = character.defense || 0;
-        const regenerationRate = character.regenerationRate || 0;
-        const maxStamina = character.maxStamina || 0;
-        const speed = character.speed || 0;
-        
-        // Handle potentially undefined modifiers
-        const modifiers = character.modifiers || {
-            maxHealth: 0, defense: 0, regenerationRate: 0, maxStamina: 0, speed: 0
-        };
-        
-        return {
-            maxHealth: getFinalStat(maxHealth, modifiers.maxHealth),
-            defense: getFinalStat(defense, modifiers.defense),
-            regenerationRate: getFinalStat(regenerationRate, modifiers.regenerationRate),
-            maxStamina: getFinalStat(maxStamina, modifiers.maxStamina),
-            speed: getFinalStat(speed, modifiers.speed)
-        };
-    };
-
-    // Calculate the final stats with proper null/undefined handling
+    // Calculate the final stats with proper null/undefined handling and armor/shield effects
     const finalStats = calculateFinalStats(character);
     
     const handleCloseSnackbar = () => {
