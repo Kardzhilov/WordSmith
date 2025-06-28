@@ -2,7 +2,7 @@ import React from 'react';
 import { Character } from '../../types/Character';
 import { TextField, Typography, Box, Tooltip, useTheme, useMediaQuery } from '@mui/material';
 import { FaInfoCircle } from 'react-icons/fa';
-import { StoneColorCircle } from '../common/StoneColorCircle';
+import ChannelingStoneIcon from './ChannelingStoneIcon';
 import './CharacterWords.css';
 
 type CharacterWordsProps = {
@@ -89,9 +89,9 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                 fontWeight: isMobile ? 500 : 'inherit'
             }}>
                 {hasChannelingStone && (
-                    <StoneColorCircle 
-                        color={character.channelingStone || 'None'} 
-                        size={isMobile ? 16 : 20} 
+                    <ChannelingStoneIcon 
+                        stoneColor={character.channelingStone || 'None'} 
+                        size={isMobile ? 16 : 20}
                         style={{ marginRight: '8px' }}
                     />
                 )}

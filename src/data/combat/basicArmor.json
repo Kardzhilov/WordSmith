@@ -1,0 +1,160 @@
+{
+    "Armor": {
+        "Light": [
+            {
+                "name": "Bone Armor",
+                "defense_bonus": 40,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Brigandine",
+                "defense_bonus": 45,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Chain Shirt",
+                "defense_bonus": 28,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Cloth Armor",
+                "defense_bonus": 20,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Hide Armor",
+                "defense_bonus": 30,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Leather Armor",
+                "defense_bonus": 25,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Padded Armor",
+                "defense_bonus": 20,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Quilted Armor",
+                "defense_bonus": 22,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Reinforced Cloak",
+                "defense_bonus": 27,
+                "max_existing_defense": "*"
+            },
+            {
+                "name": "Studded Leather Armor",
+                "defense_bonus": 35,
+                "max_existing_defense": "*"
+            }
+        ],
+        "Medium": [
+            {
+                "name": "Breastplate",
+                "defense_bonus": 60,
+                "max_existing_defense": 55
+            },
+            {
+                "name": "Brigandine Hauberk",
+                "defense_bonus": 50,
+                "max_existing_defense": 45
+            },
+            {
+                "name": "Brigandine Jacket",
+                "defense_bonus": 55,
+                "max_existing_defense": 50
+            },
+            {
+                "name": "Chainmail",
+                "defense_bonus": 45,
+                "max_existing_defense": 30
+            },
+            {
+                "name": "Coat of Plates",
+                "defense_bonus": 50,
+                "max_existing_defense": 40
+            },
+            {
+                "name": "Lamellar Armor",
+                "defense_bonus": 55,
+                "max_existing_defense": 50
+            },
+            {
+                "name": "Partial Plate Armor",
+                "defense_bonus": 80,
+                "max_existing_defense": 35
+            },
+            {
+                "name": "Ring Mail",
+                "defense_bonus": 45,
+                "max_existing_defense": 30
+            },
+            {
+                "name": "Scale Mail",
+                "defense_bonus": 45,
+                "max_existing_defense": 30
+            },
+            {
+                "name": "Splint Armor",
+                "defense_bonus": 50,
+                "max_existing_defense": 40
+            }
+        ],
+        "Heavy": [
+            {
+                "name": "Banded Mail",
+                "defense_bonus": 110,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Cuirass",
+                "defense_bonus": 100,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Field Plate",
+                "defense_bonus": 125,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Full Plate Armor",
+                "defense_bonus": 140,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Gothic Plate",
+                "defense_bonus": 130,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Half Plate",
+                "defense_bonus": 105,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Heavy Lamellar Armor",
+                "defense_bonus": 90,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Lorica Segmentata",
+                "defense_bonus": 115,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Mirror Armor",
+                "defense_bonus": 95,
+                "max_existing_defense": 0
+            },
+            {
+                "name": "Plate Mail",
+                "defense_bonus": 120,
+                "max_existing_defense": 0
+            }
+        ]
+    }
+}

@@ -131,50 +131,70 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           User Preferences
         </Typography>
 
-        <Box className="preferences-section">
-          <FormControl component="fieldset">
-            <FormLabel component="legend">Theme</FormLabel>
-            <RadioGroup
-              name="theme"
-              value={localPreferences.theme}
-              onChange={handleThemeChange}
-            >
-              <FormControlLabel value="light" control={<Radio />} label="Light" />
-              <FormControlLabel value="dark" control={<Radio />} label="Dark" />
-            </RadioGroup>
-          </FormControl>
+        {/* Responsive grid layout for preferences */}
+        <Box sx={{ 
+          display: 'grid', 
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fit, minmax(200px, 1fr))' },
+          gap: 3,
+          mt: 2
+        }}>
+          <Box className="preferences-section">
+            <FormControl component="fieldset">
+              <FormLabel component="legend">Theme</FormLabel>
+              <RadioGroup
+                name="theme"
+                value={localPreferences.theme}
+                onChange={handleThemeChange}
+              >
+                <FormControlLabel value="light" control={<Radio />} label="Light" />
+                <FormControlLabel value="dark" control={<Radio />} label="Dark" />
+              </RadioGroup>
+            </FormControl>
+          </Box>
+
+          <Box className="preferences-section">
+            <FormControl component="fieldset">
+              <FormLabel component="legend">Font Size</FormLabel>
+              <RadioGroup
+                name="fontSize"
+                value={localPreferences.fontSize}
+                onChange={handleFontSizeChange}
+              >
+                <FormControlLabel 
+                  value="small" 
+                  control={<Radio />} 
+                  label={<span style={{ fontSize: '12px' }}>Small</span>}
+                />
+                <FormControlLabel 
+                  value="medium" 
+                  control={<Radio />} 
+                  label={<span style={{ fontSize: '14px' }}>Medium</span>}
+                />
+                <FormControlLabel 
+                  value="large" 
+                  control={<Radio />} 
+                  label={<span style={{ fontSize: '16px' }}>Large</span>}
+                />
+              </RadioGroup>
+            </FormControl>
+          </Box>
+
+          <Box className="preferences-section">
+            <FormControl component="fieldset">
+              <FormLabel component="legend">Sidebar Position</FormLabel>
+              <RadioGroup
+                name="sidebarPosition"
+                value={localPreferences.sidebarPosition}
+                onChange={handleSidebarPositionChange}
+              >
+                <FormControlLabel value="right" control={<Radio />} label="Right Side" />
+                <FormControlLabel value="left" control={<Radio />} label="Left Side" />
+              </RadioGroup>
+            </FormControl>
+          </Box>
         </Box>
 
-        <Box className="preferences-section">
-          <FormControl component="fieldset">
-            <FormLabel component="legend">Font Size</FormLabel>
-            <RadioGroup
-              name="fontSize"
-              value={localPreferences.fontSize}
-              onChange={handleFontSizeChange}
-            >
-              <FormControlLabel value="small" control={<Radio />} label="Small" />
-              <FormControlLabel value="medium" control={<Radio />} label="Medium" />
-              <FormControlLabel value="large" control={<Radio />} label="Large" />
-            </RadioGroup>
-          </FormControl>
-        </Box>
-
-        <Box className="preferences-section">
-          <FormControl component="fieldset">
-            <FormLabel component="legend">Sidebar Position</FormLabel>
-            <RadioGroup
-              name="sidebarPosition"
-              value={localPreferences.sidebarPosition}
-              onChange={handleSidebarPositionChange}
-            >
-              <FormControlLabel value="right" control={<Radio />} label="Right Side" />
-              <FormControlLabel value="left" control={<Radio />} label="Left Side" />
-            </RadioGroup>
-          </FormControl>
-        </Box>
-
-        <Box className="button-container">
+        <Box className="button-container" sx={{ mt: 3 }}>
           <Button onClick={handleResetToDefaults} color="secondary" variant="outlined">
             Reset to Defaults
           </Button>

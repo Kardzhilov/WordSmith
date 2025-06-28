@@ -1,4 +1,5 @@
 import { Item } from './Item';
+import { Creature } from './Creature';
 import { Weapon } from './Weapon';
 import { SpecialCombatAbility } from './SpecialCombatAbility';
 import { CharacterParties } from './Party';
@@ -32,6 +33,7 @@ export interface Character {
     xp: number;
     growth: number;
     growthGain: number;
+    age: number; // Added age property
     currentHealth: number;
     maxHealth: number;
     defense: number;
@@ -39,11 +41,13 @@ export interface Character {
     currentStamina: number;
     maxStamina: number;
     speed: number;
+    shield: boolean; // Added shield property
     words: string[];
     wordsNum: number;
     favAbility: boolean;
     interjections: number;
     inventory?: Item[];
+    creatures?: Creature[]; // Added creatures array
     channelingStone?: string; // The color of the character's channeling stone
     specialCombatAbilities?: SpecialCombatAbility[]; // Add special combat abilities
     notes?: {

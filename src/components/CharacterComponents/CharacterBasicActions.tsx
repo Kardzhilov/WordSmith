@@ -4,13 +4,15 @@ import { FaExpandAlt, FaPlus, FaMinus } from 'react-icons/fa';
 import standardActions from '../../data/combat/standardActions.json';
 import { Character } from '../../types/Character';
 import CharacterProficientWeapon from './CharacterProficientWeapon';
+import { getShieldDefenseBonus } from '../../utils/characterStatsUtils';
 
 interface CharacterBasicActionsProps {
     character: Character;
     actions: number;
     spentActions: number;
     setSpentActions: React.Dispatch<React.SetStateAction<number>>;
-    setTemporaryModifiers: React.Dispatch<React.SetStateAction<{ defense?: number }>>;
+    setPersistentDefenseBonus: React.Dispatch<React.SetStateAction<number>>;
+    setDefenseBonusTurnsLeft: React.Dispatch<React.SetStateAction<number>>;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
     finalStats: {
         maxStamina: number;
@@ -21,7 +23,7 @@ interface CharacterBasicActionsProps {
     setUsedContinuedCatchBreath: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const CharacterBasicActions = ({ character, actions, spentActions, setSpentActions, setTemporaryModifiers, setCharacter, finalStats, usedNonFreeAction, setUsedNonFreeAction, usedContinuedCatchBreath, setUsedContinuedCatchBreath }: CharacterBasicActionsProps) => {
+const CharacterBasicActions = ({ character, actions, spentActions, setSpentActions, setPersistentDefenseBonus, setDefenseBonusTurnsLeft, setCharacter, finalStats, usedNonFreeAction, setUsedNonFreeAction, usedContinuedCatchBreath, setUsedContinuedCatchBreath }: CharacterBasicActionsProps) => {
     const [lastAction, setLastAction] = useState<string | null>(null);
     const [moveDistance, setMoveDistance] = useState<number>(character.speed);
 
@@ -35,7 +37,12 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
         // If not Catch your breath, check if we have actions left
         if (spentActions < actions) {
             if (actionName === "Defend") {
-                setTemporaryModifiers({ defense: 10 });
+                // Use double shield defense if shield is equipped, otherwise use base +10
+                const shieldDefenseBonus = getShieldDefenseBonus(character);
+                const defenseBonus = shieldDefenseBonus > 0 ? shieldDefenseBonus : 10;
+                
+                setPersistentDefenseBonus(defenseBonus);
+                setDefenseBonusTurnsLeft(2); // Lasts until end of next turn (2 turns total: current + next)
                 setCharacter(prevCharacter => ({
                     ...prevCharacter,
                     currentStamina: Math.max(prevCharacter.currentStamina - 1, 0)
@@ -164,7 +171,13 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                                         : (character.currentStamina <= 0 || spentActions >= actions) // All other actions - disabled if no stamina or no actions left
                                             }
                                         >
-                                            Perform {action.name} {action.name === "Moving" ? `(${Math.ceil(moveDistance / character.speed) * 2} stamina)` : action.name === "Defend" ? `(${standardActions.standardStaminaActions.find(a => a.name === "Defend")?.cost} stamina)` : ""}
+                                            Perform {action.name} {
+                                                action.name === "Moving" 
+                                                    ? `(${Math.ceil(moveDistance / character.speed) * 2} stamina)` 
+                                                    : action.name === "Defend" 
+                                                        ? `(${standardActions.standardStaminaActions.find(a => a.name === "Defend")?.cost} stamina${getShieldDefenseBonus(character) > 0 ? `, +${getShieldDefenseBonus(character)} shield bonus` : `, +10 defense`})` 
+                                                        : ""
+                                            }
                                         </Button>
                                     </AccordionDetails>
                                 </Accordion>

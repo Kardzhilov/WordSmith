@@ -16,7 +16,7 @@ import channelingStones from '../../../data/channelingStones.json';
 import damageAbilities from '../../../data/combat/specialAbility/damageAbilities.json';
 import effectAbilities from '../../../data/combat/specialAbility/effectAbilities.json';
 import movementAbilities from '../../../data/combat/specialAbility/movementAbilities.json';
-import { StoneColorCircle } from '../../common/StoneColorCircle';
+import ChannelingStoneIcon from '../ChannelingStoneIcon';
 
 interface CharacterSpecialCombatAbilitiesProps {
   character: Character;
@@ -389,7 +389,7 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
       <AccordionSummary expandIcon={<FaExpandAlt />}>
         <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {character.channelingStone && character.channelingStone !== 'None' ? (
-            <StoneColorCircle color={character.channelingStone} size={24} />
+            <ChannelingStoneIcon stoneColor={character.channelingStone} size={24} />
           ) : (
             <FaGem />
           )}
