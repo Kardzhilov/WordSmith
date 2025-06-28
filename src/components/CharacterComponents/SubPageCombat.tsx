@@ -80,6 +80,15 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
         }
     };
 
+    const handleExitCombat = () => {
+        handleEndTurn();
+        
+        setCharacter(prevCharacter => ({
+            ...prevCharacter,
+            currentStamina: finalStats.maxStamina
+        }));
+    };
+
     const boxSx = { 
         display: 'flex', 
         flexDirection: 'column', 
@@ -145,6 +154,18 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                     setCharacter={setCharacter}
                 />
             )}
+            
+            {/* Exit Combat Button */}
+            <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
+                <Button 
+                    variant="contained" 
+                    color="secondary" 
+                    onClick={handleExitCombat}
+                    sx={{ minWidth: 150 }}
+                >
+                    Exit Combat
+                </Button>
+            </Box>
         </Box>
     );
 };

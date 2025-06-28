@@ -61,8 +61,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     const addItem = () => {
-        const newIndex = inventory.length;
-        const updatedInventory = [...inventory, { name: '', count: 1, carrying: false }];
+        const newIndex = 0;
+        const updatedInventory = [{ name: '', count: 1, carrying: false }, ...inventory];
         setInventory(updatedInventory);
         setExpanded(newIndex);
         debounceSaveInventory(updatedInventory, true);
@@ -378,8 +378,17 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                                 </Box>
                                 <FormControlLabel
                                     control={<Checkbox checked={item.carrying || false} onChange={(e) => handleChange(index, 'carrying', e.target.checked)} />}
-                                    label="Stored away (doesn\'t count towards weight)"
+                                    label="Stored away (does not count towards weight)"
                                 />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                                    <Button 
+                                        onClick={() => removeItem(index)} 
+                                        color="error" 
+                                        variant="outlined"
+                                    >
+                                        Delete Item
+                                    </Button>
+                                </Box>
                             </Paper>
                         </AccordionDetails>
                     </Accordion>
