@@ -2,7 +2,7 @@ import React, { createContext, useState, ReactNode, useContext, useEffect, useRe
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
-import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder, ensureMainFolderExists } from '../../logic/utils/gapiUtils';
+import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder, ensureMainFolderExists } from '../../logic/utils';
 
 const defaultCharacter: Character = {
     id: '',

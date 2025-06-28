@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import AuthType from '../types/authType';
-import { loadApis } from '../logic/utils/gapiUtils';
+import { loadApis } from '../logic/utils';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
 import { Box, Typography, Tooltip, Paper } from '@mui/material';

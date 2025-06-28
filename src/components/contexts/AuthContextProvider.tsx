@@ -8,7 +8,7 @@ import {
     AUTH_COOKIE,
     USER_EMAIL_COOKIE
 } from '../../utils/cookieUtils';
-import { loadApis } from '../../logic/utils/gapiUtils';
+import { loadApis, handleSignoutClick } from '../../logic/utils';
 import { triggerAuthError } from '../common/AuthErrorNotification';
 
 interface AuthContextProps {
@@ -346,22 +346,26 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     };
 
     // Sign out function
-    const signOut = () => {
-        // Clear Google auth if available
-        if (window.gapi?.client) {
-            window.gapi.client.setToken(null);
+    const signOut = async () => {
+        try {
+            // Use the improved signout that revokes tokens
+            await handleSignoutClick(setIsSignedIn);
+            
+            // Clear state
+            setUserEmail(null);
+            setUserProfile(null);
+            
+            // Allow re-initialization of the API
+            apiInitialized.current = false;
+        } catch (error) {
+            console.error('Error during signout:', error);
+            // Fallback: clear local state even if remote signout fails
+            setIsSignedIn(false);
+            setUserEmail(null);
+            setUserProfile(null);
+            clearAuthData();
+            apiInitialized.current = false;
         }
-        
-        // Clear all auth data
-        clearAuthData();
-        
-        // Clear state
-        setIsSignedIn(false);
-        setUserEmail(null);
-        setUserProfile(null);
-        
-        // Allow re-initialization of the API
-        apiInitialized.current = false;
     };
 
     // Listen for the userProfileLoaded event

@@ -9,7 +9,7 @@ import {
     loadUserPreferences,
     ensureMainFolderExists,
     deleteFile
-} from '../../logic/utils/gapiUtils';
+} from '../../logic/utils';
 import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 import { appStyles } from '../../App';
 import '../../ThemeStyles.css';

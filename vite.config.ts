@@ -47,15 +47,30 @@ export default defineConfig(({ mode }) => {
     ],
     server: {
       host: '0.0.0.0', // Allow access from any IP
+      allowedHosts: [
+        '192.168.50.108.nip.io',
+        'www.wordsmithrpg.com',
+        'wordsmithrpg.com',
+        'localhost',
+        '127.0.0.1'
+      ],
       cors: {
         origin: [
-          'https://192.168.50.77.nip.io',
-          'http://192.168.50.77.nip.io',
+          'https://192.168.50.108.nip.io',
+          'http://192.168.50.108.nip.io',
           'https://www.wordsmithrpg.com',
           'http://www.wordsmithrpg.com',
           'https://wordsmithrpg.com',
           'http://wordsmithrpg.com'
-        ]
+        ],
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With']
+      },
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, Origin, X-Requested-With'
       }
     },
     build: {

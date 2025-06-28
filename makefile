@@ -1,4 +1,10 @@
 .PHONY: start
 
 start:
-	npm run dev
+	npm run dev -- --host 0.0.0.0
+
+setup:
+	npm install
+
+build:
+	npm run build

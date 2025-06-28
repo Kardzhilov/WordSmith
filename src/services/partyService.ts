@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { Party, Quest, PartyLoot } from '../types/Party';
 import { Character } from '../types/Character';
-import * as gapiUtils from '../logic/utils/gapiUtils';
+import * as gapiUtils from '../logic/utils';
 
 const WORDSMITH_FOLDER_NAME = 'WordSmith';
 const PARTY_FOLDER_NAME = 'party';
