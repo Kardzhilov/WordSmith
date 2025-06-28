@@ -39,7 +39,7 @@
         },
         {
             "name": "Defend",
-            "description": "+10 to Defence for 1 turn",
+            "description": "Double shield defense if shield equipped, otherwise +10 to Defence for 1 turn",
             "cost": 1
         }
     ],

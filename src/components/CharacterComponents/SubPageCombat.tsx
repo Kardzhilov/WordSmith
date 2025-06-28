@@ -17,6 +17,8 @@ interface SubPageCombatProps {
 
 const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, setCharacter }) => {
     const [temporaryModifiers, setTemporaryModifiers] = useState<{ defense?: number }>({});
+    const [persistentDefenseBonus, setPersistentDefenseBonus] = useState<number>(0); // Defense bonus that lasts until end of next turn
+    const [defenseBonusTurnsLeft, setDefenseBonusTurnsLeft] = useState<number>(0); // How many turns the defense bonus lasts
     const [actions, setActions] = useState<number>(0);
     const [spentActions, setSpentActions] = useState<number>(0);
     const [usedFreeActions, setUsedFreeActions] = useState<Set<string>>(new Set());
@@ -26,8 +28,7 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
         ...finalStats,
-        defense: temporaryModifiers.defense !== undefined ? 
-            temporaryModifiers.defense : finalStats.defense
+        defense: finalStats.defense + (temporaryModifiers.defense || 0) + (defenseBonusTurnsLeft > 0 ? persistentDefenseBonus : 0)
     };
 
     useEffect(() => {
@@ -61,6 +62,11 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     }, [character.currentStamina]);
 
     const handleEndTurn = () => {
+        // Decrease defense bonus turns left
+        if (defenseBonusTurnsLeft > 0) {
+            setDefenseBonusTurnsLeft(prev => prev - 1);
+        }
+        
         // Reset all temporary state
         setTemporaryModifiers({});
         setSpentActions(0);
@@ -132,7 +138,8 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                         actions={actions}
                         spentActions={spentActions}
                         setSpentActions={setSpentActions}
-                        setTemporaryModifiers={setTemporaryModifiers}
+                        setPersistentDefenseBonus={setPersistentDefenseBonus}
+                        setDefenseBonusTurnsLeft={setDefenseBonusTurnsLeft}
                         setCharacter={setCharacter}
                         finalStats={finalStats}
                         usedNonFreeAction={usedNonFreeAction}
