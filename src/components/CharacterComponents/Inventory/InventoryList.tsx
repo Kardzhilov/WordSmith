@@ -25,7 +25,7 @@ interface InventoryListProps {
     onAccordionChange: (index: number) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
     onSelectItem: (index: number) => void;
     onItemChange: (index: number, field: keyof Item, value: any) => void;
-    onCreatureChange: (index: number, field: keyof Creature, value: string | number | boolean) => void;
+    onCreatureChange: (index: number, field: keyof Creature, value: string | number | boolean | Item[]) => void;
     onRemoveItem: (index: number) => void;
     onRemoveCreature: (index: number) => void;
     onCloseModal: () => void;
@@ -421,6 +421,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                     multiDeleteMode={multiDeleteMode}
                     isModalOpen={isModalOpen}
                     creaturesToDelete={itemsToDelete}
+                    character={character}
                     onAddCreature={onAddCreature}
                     onToggleMultiDeleteMode={onToggleMultiDeleteMode}
                     onAccordionChange={onAccordionChange}
