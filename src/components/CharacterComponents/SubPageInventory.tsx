@@ -23,6 +23,29 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     const [multiDeleteMode, setMultiDeleteMode] = useState(false);
     const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
     const { saveCharacter } = useContext(ActiveCharacterContext);
+    
+    // Use refs to store latest values without causing re-renders
+    const characterRef = useRef(character);
+    const inventoryRef = useRef(inventory);
+    const setCharacterRef = useRef(setCharacter);
+    const saveCharacterRef = useRef(saveCharacter);
+
+    // Update refs when values change
+    useEffect(() => {
+        characterRef.current = character;
+    }, [character]);
+
+    useEffect(() => {
+        inventoryRef.current = inventory;
+    }, [inventory]);
+
+    useEffect(() => {
+        setCharacterRef.current = setCharacter;
+    }, [setCharacter]);
+
+    useEffect(() => {
+        saveCharacterRef.current = saveCharacter;
+    }, [saveCharacter]);
 
     // State for currency modal
     const [isCurrencyModalOpen, setIsCurrencyModalOpen] = useState(false);
@@ -57,12 +80,14 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         const updatedInventory = [{ name: '', count: 1, carrying: false }, ...inventory];
         setInventory(updatedInventory);
         setExpanded(newIndex);
+        
         debounceSaveInventory(updatedInventory, true);
     };
 
     const removeItem = (indexes: number | number[]) => {
         const updatedInventory = inventory.filter((_, i) => !Array.isArray(indexes) ? i !== indexes : !indexes.includes(i));
         setInventory(updatedInventory);
+        
         debounceSaveInventory(updatedInventory, true);
     };
 
@@ -75,14 +100,31 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     const saveInventory = (updatedInventory: Item[]) => {
-        // Update the character with the new inventory
-        const updatedCharacter = { ...character, inventory: updatedInventory };
-        setCharacter(updatedCharacter);
+        // Only update if the inventory actually changed to prevent infinite loops
+        const currentInventory = character.inventory || [];
         
-        // Trigger a save to persist changes
-        if (saveCharacter) {
-            console.log("Saving inventory changes...");
-            saveCharacter();
+        // More robust comparison that checks actual content differences
+        const isDifferent = currentInventory.length !== updatedInventory.length ||
+            currentInventory.some((item, index) => {
+                const updatedItem = updatedInventory[index];
+                return !updatedItem || 
+                    item.name !== updatedItem.name ||
+                    item.description !== updatedItem.description ||
+                    item.count !== updatedItem.count ||
+                    item.weight !== updatedItem.weight ||
+                    item.carrying !== updatedItem.carrying;
+            });
+        
+        if (isDifferent) {
+            // Update the character with the new inventory
+            const updatedCharacter = { ...character, inventory: updatedInventory };
+            setCharacter(updatedCharacter);
+            
+            // Trigger a save to persist changes
+            if (saveCharacter) {
+                console.log("Saving inventory changes...");
+                saveCharacter();
+            }
         }
     };
 
@@ -92,7 +134,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
         
         // Use a shorter debounce time for name and description changes
-        const debounceTime = isPriority ? 1000 : 2000;
+        const debounceTime = isPriority ? 500 : 1500; // Reduced from 1000ms to 500ms for priority
         
         debounceTimeout.current = setTimeout(() => {
             saveInventory(updatedInventory);
@@ -100,8 +142,65 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     useEffect(() => {
-        setInventory(character.inventory || []);
-    }, [character]);
+        // Only update inventory when character prop changes from external source
+        // Use a more robust comparison to avoid unnecessary updates
+        const characterInventory = character.inventory || [];
+        const currentInventory = inventory;
+        
+        // Only update if the arrays are actually different (not just different references)
+        const isDifferent = characterInventory.length !== currentInventory.length ||
+            characterInventory.some((item, index) => {
+                const currentItem = currentInventory[index];
+                return !currentItem || 
+                    item.name !== currentItem.name ||
+                    item.description !== currentItem.description ||
+                    item.count !== currentItem.count ||
+                    item.weight !== currentItem.weight ||
+                    item.carrying !== currentItem.carrying;
+            });
+        
+        if (isDifferent) {
+            setInventory(characterInventory);
+        }
+    }, [character.inventory]); // Only depend on character.inventory, not the full character object
+
+    // Cleanup effect to save any pending changes when component unmounts
+    useEffect(() => {
+        return () => {
+            // Clear any pending debounce timeout and save immediately if there are changes
+            if (debounceTimeout.current) {
+                clearTimeout(debounceTimeout.current);
+                // Save the current inventory state immediately on unmount
+                const updatedCharacter = { ...characterRef.current, inventory: inventoryRef.current };
+                setCharacterRef.current(updatedCharacter);
+                if (saveCharacterRef.current) {
+                    console.log("Saving inventory changes on unmount...");
+                    saveCharacterRef.current();
+                }
+            }
+        };
+    }, []); // No dependencies to avoid circular updates
+
+    // Save changes when page visibility changes (tab switch, minimize, etc.)
+    useEffect(() => {
+        const handleVisibilityChange = () => {
+            if (document.hidden && debounceTimeout.current) {
+                // Page is being hidden, save immediately
+                clearTimeout(debounceTimeout.current);
+                const updatedCharacter = { ...characterRef.current, inventory: inventoryRef.current };
+                setCharacterRef.current(updatedCharacter);
+                if (saveCharacterRef.current) {
+                    console.log("Saving inventory changes on visibility change...");
+                    saveCharacterRef.current();
+                }
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, []); // No dependencies to avoid circular updates
 
     const handleAccordionChange = (index: number) => (_: React.SyntheticEvent, isExpanded: boolean) => {
         setExpanded(isExpanded ? index : false);

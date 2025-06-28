@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal } from '@mui/material';
 import { FaExpandAlt } from 'react-icons/fa';
+import { GiKnapsack, GiHorseHead } from 'react-icons/gi';
 import { Item } from '../../../types/Item';
 
 interface InventoryListProps {
@@ -38,6 +39,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
     onConfirmRemoveItems,
     calculateTotalWeight
 }) => {
+    const [activeTab, setActiveTab] = useState<'gear' | 'creatures'>('gear');
+    
     const modalStyle = {
         position: 'absolute' as 'absolute',
         top: '50%',
@@ -52,12 +55,39 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     return (
         <>
-            <Typography variant="h6">Total Weight: {calculateTotalWeight()} Kg</Typography>
-            <Button onClick={onAddItem}>Add Item</Button>
+            {/* Tab Navigation */}
+            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+                <Button
+                    onClick={() => setActiveTab('gear')}
+                    variant={activeTab === 'gear' ? 'contained' : 'text'}
+                    startIcon={<GiKnapsack />}
+                    sx={{ mr: 1, borderRadius: 0, borderBottom: activeTab === 'gear' ? 2 : 0, borderColor: 'primary.main' }}
+                >
+                    Gear
+                </Button>
+                <Button
+                    onClick={() => setActiveTab('creatures')}
+                    variant={activeTab === 'creatures' ? 'contained' : 'text'}
+                    startIcon={<GiHorseHead />}
+                    sx={{ borderRadius: 0, borderBottom: activeTab === 'creatures' ? 2 : 0, borderColor: 'primary.main' }}
+                >
+                    Creatures
+                </Button>
+            </Box>
+
+            {/* Total Weight - only shown for Gear tab */}
+            {activeTab === 'gear' && (
+                <Typography variant="h6" sx={{ mb: 2 }}>
+                    Total Weight: {calculateTotalWeight()} Kg
+                </Typography>
+            )}
+
+            <Button onClick={onAddItem}>Add {activeTab === 'gear' ? 'Item' : 'Creature'}</Button>
             <Button onClick={onToggleMultiDeleteMode} color={multiDeleteMode ? "secondary" : "primary"}>
                 {multiDeleteMode ? (selectedItems.length === 0 ? "Cancel" : "Delete Selected") : "Multi Delete"}
             </Button>
             
+            {/* Inventory Items */}
             {inventory.map((item, index) => (
                 <Box key={index} sx={{ display: 'flex', alignItems: 'center' }}>
                     {multiDeleteMode && (
@@ -69,7 +99,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                     <Accordion expanded={expanded === index} onChange={onAccordionChange(index)} sx={{ flexGrow: 1 }}>
                         <AccordionSummary expandIcon={<FaExpandAlt />}>
                             <Typography sx={{ width: '33%', flexShrink: 0 }}>
-                                {item.name || "Item Name"}
+                                {item.name || `${activeTab === 'gear' ? 'Item' : 'Creature'} Name`}
                             </Typography>
                             <Typography sx={{ color: 'text.secondary' }}>
                                 {item.count !== 1 && `Count: ${item.count}`} {item.carrying ? " (Stored away)" : ""}
@@ -103,39 +133,45 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                         margin="dense" 
                                         sx={{ flex: 1 }}
                                     />
-                                    <TextField 
-                                        label="Weight (Kg)" 
-                                        type="number"
-                                        value={item.weight === undefined || item.weight === null ? '' : String(item.weight)} 
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            if (val === "") {
-                                                onItemChange(index, 'weight', 0);
-                                            } else {
-                                                const parsedValue = parseFloat(val);
-                                                if (!isNaN(parsedValue)) {
-                                                    onItemChange(index, 'weight', parsedValue);
-                                                } else if (val === "-") {
-                                                    // Allow typing negative for a moment, though weight shouldn't be negative
+                                    {/* Weight field - only show for Gear tab */}
+                                    {activeTab === 'gear' && (
+                                        <TextField 
+                                            label="Weight (Kg)" 
+                                            type="number"
+                                            value={item.weight === undefined || item.weight === null ? '' : String(item.weight)} 
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                if (val === "") {
+                                                    onItemChange(index, 'weight', 0);
+                                                } else {
+                                                    const parsedValue = parseFloat(val);
+                                                    if (!isNaN(parsedValue)) {
+                                                        onItemChange(index, 'weight', parsedValue);
+                                                    } else if (val === "-") {
+                                                        // Allow typing negative for a moment, though weight shouldn't be negative
+                                                    }
                                                 }
-                                            }
-                                        }} 
-                                        InputProps={{ inputProps: { step: "any" } }}
-                                        margin="dense" 
-                                        sx={{ flex: 1 }}
-                                    />
+                                            }} 
+                                            InputProps={{ inputProps: { step: "any" } }}
+                                            margin="dense" 
+                                            sx={{ flex: 1 }}
+                                        />
+                                    )}
                                 </Box>
-                                <FormControlLabel
-                                    control={<Checkbox checked={item.carrying || false} onChange={(e) => onItemChange(index, 'carrying', e.target.checked)} />}
-                                    label="Stored away (does not count towards weight)"
-                                />
+                                {/* Carrying checkbox - only show for Gear tab */}
+                                {activeTab === 'gear' && (
+                                    <FormControlLabel
+                                        control={<Checkbox checked={item.carrying || false} onChange={(e) => onItemChange(index, 'carrying', e.target.checked)} />}
+                                        label="Stored away (does not count towards weight)"
+                                    />
+                                )}
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                                     <Button 
                                         onClick={() => onRemoveItem(index)} 
                                         color="error" 
                                         variant="outlined"
                                     >
-                                        Delete Item
+                                        Delete {activeTab === 'gear' ? 'Item' : 'Creature'}
                                     </Button>
                                 </Box>
                             </Paper>
