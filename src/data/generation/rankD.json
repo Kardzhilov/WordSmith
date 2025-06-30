@@ -1,0 +1,117 @@
+{
+  "health": { "min": 20, "max": 40 },
+  "defense": { "min": 12, "max": 18 },
+  "actions": { "min": 2, "max": 4 },
+  "speed": { "min": 4, "max": 10 },
+  "restCheck": { "min": 14, "max": 18 },
+  "sizes": ["Average", "Large"],
+  "movementTypes": [
+    ["Land"],
+    ["Land", "Fly"],
+    ["Land", "Swim"],
+    ["Land", "Burrow"],
+    ["Land", "Climb"],
+    ["Fly"],
+    ["Swim"]
+  ],
+  "types": [
+    ["Beast", "Predator"],
+    ["Elemental"],
+    ["Fey"],
+    ["Humanoid"],
+    ["Undead"],
+    ["Monstrosity"],
+    ["Dragon"],
+    ["Fiend"]
+  ],
+  "attitudes": ["Wary", "Hostile", "Predatory"],
+  "attacks": {
+    "count": { "min": 2, "max": 4 },
+    "templates": [
+      {
+        "name": "Bite",
+        "toHit": "1d20+4",
+        "damage": "1d8+3",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 2
+      },
+      {
+        "name": "Claw",
+        "toHit": "1d20+3",
+        "damage": "1d6+3",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 2
+      },
+      {
+        "name": "Slam",
+        "toHit": "1d20+2",
+        "damage": "1d10+2",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 3
+      },
+      {
+        "name": "Breath Weapon",
+        "toHit": "Auto",
+        "damage": "2d6",
+        "range": "15ft Cone",
+        "target": "Area",
+        "exertion": 4
+      },
+      {
+        "name": "Tail Sweep",
+        "toHit": "1d20+1",
+        "damage": "1d8+2",
+        "range": "Melee",
+        "target": "Adjacent",
+        "exertion": 3
+      }
+    ]
+  },
+  "abilities": {
+    "count": { "min": 2, "max": 3 },
+    "table": "AbilitiesMid"
+  },
+  "immunities": {
+    "count": { "min": 1, "max": 3 },
+    "options": [
+      "Fear",
+      "Charm",
+      "Sleep",
+      "Cold",
+      "Fire",
+      "Poison",
+      "Disease",
+      "Lightning",
+      "Necrotic",
+      "Psychic"
+    ]
+  },
+  "namePatterns": [
+    "{creature}",
+    "Greater {creature}",
+    "Elder {creature}",
+    "Alpha {creature}",
+    "Ancient {creature}"
+  ],
+  "creatureTypes": [
+    "Drake",
+    "Wyvern",
+    "Owlbear",
+    "Griffon",
+    "Manticore",
+    "Chimera",
+    "Hydra",
+    "Basilisk",
+    "Cockatrice",
+    "Bulette"
+  ],
+  "descriptionTemplates": [
+    "A formidable {type} that poses a serious threat to even experienced adventurers.",
+    "This powerful {type} dominates its territory with ruthless efficiency.",
+    "A legendary {type} spoken of in hushed whispers by locals.",
+    "An apex predator among {type}s, feared by all who encounter it."
+  ]
+}

@@ -20,7 +20,8 @@ import {
   Add as AddIcon,
   Delete as DeleteIcon,
   Save as SaveIcon,
-  Cancel as CancelIcon
+  Cancel as CancelIcon,
+  Shuffle as ShuffleIcon
 } from '@mui/icons-material';
 import { Monster, Attack, calculateThreatLevel } from '../../types/Monster';
 import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
@@ -197,14 +198,455 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
     }
   };
 
+  // Generation utility functions
+  const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+  
+  const getRandomElement = <T,>(array: readonly T[]): T => array[Math.floor(Math.random() * array.length)];
+  
+  const getRandomElements = <T,>(array: T[], count: number): T[] => {
+    const shuffled = [...array].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  };
+
+  // Generate random monster based on rank
+  const generateMonster = async () => {
+    try {
+      const currentRank = formData.rank;
+      
+      const generateByRank = async (rank: string) => {
+        try {
+          // Try to load rank-specific parameters
+          const rankParams = await import(`../../data/generation/rank${rank}.json`);
+          return await generateFromParams(rankParams.default);
+        } catch (error) {
+          console.warn(`Could not load parameters for rank ${rank}, using F-rank as fallback`);
+          return generateFRankMonster();
+        }
+      };
+
+      const generateFromParams = async (params: any) => {
+        const health = getRandomInt(params.health.min, params.health.max);
+        const defense = getRandomInt(params.defense.min, params.defense.max);
+        const actions = getRandomInt(params.actions.min, params.actions.max);
+        const speed = getRandomInt(params.speed.min, params.speed.max);
+        const restCheck = getRandomInt(params.restCheck.min, params.restCheck.max);
+
+        const size = getRandomElement(params.sizes);
+        const movementTypes = getRandomElement(params.movementTypes);
+        const types = getRandomElement(params.types);
+        const attitude = getRandomElement(params.attitudes);
+
+        // Generate attacks
+        const attackCount = getRandomInt(params.attacks.count.min, params.attacks.count.max);
+        const attacks = [];
+        for (let i = 0; i < attackCount; i++) {
+          const template = getRandomElement(params.attacks.templates) as any;
+          attacks.push({
+            name: template.name,
+            toHit: template.toHit,
+            damage: template.damage,
+            range: template.range,
+            target: template.target,
+            exertion: template.exertion
+          });
+        }
+
+        // Generate abilities
+        let abilities: string[] = [];
+        if (params.abilities?.table) {
+          try {
+            const abilitiesData = await import(`../../data/generation/${params.abilities.table}.json`);
+            const abilityCount = getRandomInt(params.abilities.count.min, params.abilities.count.max);
+            abilities = getRandomElements(abilitiesData.default, abilityCount);
+          } catch (error) {
+            console.warn(`Could not load abilities table: ${params.abilities.table}`);
+          }
+        }
+
+        // Generate immunities
+        const immunityCount = getRandomInt(params.immunities.count.min, params.immunities.count.max);
+        const immunities = getRandomElements(params.immunities.options, immunityCount);
+
+        // Generate name
+        const namePattern = getRandomElement(params.namePatterns) as string;
+        const creatureType = getRandomElement(params.creatureTypes) as string;
+        const name = namePattern.replace('{creature}', creatureType);
+
+        // Generate description
+        const descTemplate = getRandomElement(params.descriptionTemplates) as string;
+        const typesArray = types as string[];
+        const description = descTemplate.replace('{type}', typesArray.join(' '));
+
+        return {
+          name,
+          size,
+          types: typesArray,
+          attitude,
+          health,
+          defense,
+          actions,
+          speed,
+          restCheck,
+          movementTypes,
+          attacks,
+          abilities,
+          immunities,
+          description
+        };
+      };
+
+      const generateFRankMonster = () => {
+        const health = getRandomInt(5, 15);
+        const defense = getRandomInt(8, 12);
+        const actions = getRandomInt(1, 2);
+        const speed = getRandomInt(2, 6);
+        const restCheck = getRandomInt(10, 14);
+
+        const sizes = ["Tiny", "Small"] as const;
+        const size = getRandomElement(sizes);
+
+        const movementOptions = [
+          ["Land"],
+          ["Land", "Fly"],
+          ["Land", "Swim"],
+          ["Swim"],
+          ["Land", "Climb"]
+        ] as const;
+        const movement_types = getRandomElement(movementOptions);
+
+        const typeOptions = [
+          ["Beast"],
+          ["Beast", "Farm Animal"],
+          ["Elemental"],
+          ["Fey"],
+          ["Humanoid"],
+          ["Plant"]
+        ];
+        const type = getRandomElement(typeOptions);
+
+        const attitudeOptions = ["Friendly", "Neutral", "Wary"] as const;
+        const attitude = getRandomElement(attitudeOptions);
+
+        const attackTemplates = [
+          { name: "Bite", toHit: "1d20+2", damage: "1d4+1", range: "Melee", target: "Single", exertion: 1 },
+          { name: "Claw", toHit: "1d20+1", damage: "1d3+1", range: "Melee", target: "Single", exertion: 1 },
+          { name: "Peck", toHit: "1d20+1", damage: "1d2+1", range: "Melee", target: "Single", exertion: 1 },
+          { name: "Tackle", toHit: "1d20+0", damage: "1d4", range: "Melee", target: "Single", exertion: 2 }
+        ];
+        const attackCount = getRandomInt(1, 2);
+        const attacks = getRandomElements(attackTemplates, attackCount);
+
+        const abilityOptions = [
+          "Keen Senses: +2 bonus to perception rolls",
+          "Fleet Footed: +1 to speed",
+          "Hardy: +2 to health",
+          "Nimble: +1 to defense",
+          "Alert: Cannot be surprised",
+          "Camouflage: +3 to hiding rolls",
+          "Pack Tactics: +1 to hit when ally is adjacent to target"
+        ];
+        const abilityCount = getRandomInt(0, 1);
+        const specialAbilities = abilityCount > 0 ? getRandomElements(abilityOptions, abilityCount) : [];
+
+        const immunityOptions = ["Fear", "Charm", "Sleep", "Cold", "Fire"];
+        const immunityCount = getRandomInt(0, 1);
+        const immunities = immunityCount > 0 ? getRandomElements(immunityOptions, immunityCount) : [];
+
+        const creatureTypes = ["Sprite", "Wisp", "Critter", "Beetle", "Mouse", "Rat", "Frog", "Fish", "Bird", "Rabbit"];
+        const namePatterns = ["Lesser {creature}", "Young {creature}", "Small {creature}", "Tiny {creature}", "{creature} Hatchling"];
+        
+        const creatureType = getRandomElement(creatureTypes);
+        const namePattern = getRandomElement(namePatterns);
+        const name = namePattern.replace('{creature}', creatureType);
+
+        const descriptionTemplates = [
+          "A small and harmless {type} that poses little threat to adventurers.",
+          "This tiny {type} is more curious than dangerous.",
+          "A common {type} found in peaceful areas.",
+          "A gentle {type} that prefers to avoid conflict."
+        ];
+        const descriptionTemplate = getRandomElement(descriptionTemplates);
+        const description = descriptionTemplate.replace('{type}', type.join('/').toLowerCase());
+
+        return {
+          name,
+          description,
+          health,
+          defense,
+          actions,
+          speed,
+          movement_types: [...movement_types] as Monster["movement_types"],
+          attacks,
+          specialAbilities,
+          restCheck,
+          immunities,
+          relations: [],
+          size: size as Monster["size"],
+          type,
+          attitude: attitude as Monster["attitude"],
+          rank: currentRank
+        };
+      };
+
+      // @ts-ignore
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const generateERankMonster = () => {
+        const health = getRandomInt(12, 25);
+        const defense = getRandomInt(10, 14);
+        const actions = getRandomInt(2, 3);
+        const speed = getRandomInt(3, 8);
+        const restCheck = getRandomInt(12, 16);
+
+        const sizes = ["Small", "Average"] as const;
+        const size = getRandomElement(sizes);
+
+        const movementOptions = [
+          ["Land"],
+          ["Land", "Fly"],
+          ["Land", "Swim"],
+          ["Land", "Burrow"],
+          ["Land", "Climb"],
+          ["Fly"]
+        ] as const;
+        const movement_types = getRandomElement(movementOptions);
+
+        const typeOptions = [
+          ["Beast"],
+          ["Beast", "Predator"],
+          ["Elemental"],
+          ["Fey"],
+          ["Humanoid"],
+          ["Undead"],
+          ["Monstrosity"]
+        ];
+        const type = getRandomElement(typeOptions);
+
+        const attitudeOptions = ["Neutral", "Wary", "Hostile"] as const;
+        const attitude = getRandomElement(attitudeOptions);
+
+        const attackTemplates = [
+          { name: "Bite", toHit: "1d20+3", damage: "1d6+2", range: "Melee", target: "Single", exertion: 2 },
+          { name: "Claw", toHit: "1d20+2", damage: "1d4+2", range: "Melee", target: "Single", exertion: 1 },
+          { name: "Slam", toHit: "1d20+1", damage: "1d8+1", range: "Melee", target: "Single", exertion: 3 },
+          { name: "Stinger", toHit: "1d20+3", damage: "1d4+1", range: "Melee", target: "Single", exertion: 2 }
+        ];
+        const attackCount = getRandomInt(1, 3);
+        const attacks = getRandomElements(attackTemplates, attackCount);
+
+        const abilityOptions = [
+          "Keen Senses: +2 bonus to perception rolls",
+          "Fleet Footed: +1 to speed",
+          "Hardy: +2 to health",
+          "Nimble: +1 to defense",
+          "Alert: Cannot be surprised",
+          "Camouflage: +3 to hiding rolls",
+          "Pack Tactics: +1 to hit when ally is adjacent to target",
+          "Poisonous: Attacks inflict poison (2 damage per turn for 3 turns)",
+          "Regeneration: Recover 2 health at start of turn",
+          "Elemental Resistance: Reduce elemental damage by 2"
+        ];
+        const abilityCount = getRandomInt(1, 2);
+        const specialAbilities = getRandomElements(abilityOptions, abilityCount);
+
+        const immunityOptions = ["Fear", "Charm", "Sleep", "Cold", "Fire", "Poison", "Disease"];
+        const immunityCount = getRandomInt(0, 2);
+        const immunities = immunityCount > 0 ? getRandomElements(immunityOptions, immunityCount) : [];
+
+        const creatureTypes = ["Wolf", "Bear", "Eagle", "Serpent", "Spider", "Boar", "Hawk", "Badger", "Panther", "Scorpion"];
+        const namePatterns = ["{creature}", "Wild {creature}", "Feral {creature}", "Common {creature}", "Forest {creature}"];
+        
+        const creatureType = getRandomElement(creatureTypes);
+        const namePattern = getRandomElement(namePatterns);
+        const name = namePattern.replace('{creature}', creatureType);
+
+        const descriptionTemplates = [
+          "A dangerous {type} that actively hunts prey.",
+          "This aggressive {type} poses a real threat to inexperienced adventurers.",
+          "A territorial {type} that defends its domain fiercely.",
+          "An intelligent {type} that uses cunning tactics in combat."
+        ];
+        const descriptionTemplate = getRandomElement(descriptionTemplates);
+        const description = descriptionTemplate.replace('{type}', type.join('/').toLowerCase());
+
+        return {
+          name,
+          description,
+          health,
+          defense,
+          actions,
+          speed,
+          movement_types: [...movement_types] as Monster["movement_types"],
+          attacks,
+          specialAbilities,
+          restCheck,
+          immunities,
+          relations: [],
+          size: size as Monster["size"],
+          type,
+          attitude: attitude as Monster["attitude"],
+          rank: currentRank
+        };
+      };
+
+      // @ts-ignore
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const generateDRankMonster = () => {
+        const health = getRandomInt(20, 40);
+        const defense = getRandomInt(12, 18);
+        const actions = getRandomInt(2, 4);
+        const speed = getRandomInt(4, 10);
+        const restCheck = getRandomInt(14, 18);
+
+        const sizes = ["Average", "Large"] as const;
+        const size = getRandomElement(sizes);
+
+        const movementOptions = [
+          ["Land"],
+          ["Land", "Fly"],
+          ["Land", "Swim"],
+          ["Land", "Burrow"],
+          ["Land", "Climb"],
+          ["Fly"],
+          ["Swim"]
+        ] as const;
+        const movement_types = getRandomElement(movementOptions);
+
+        const typeOptions = [
+          ["Beast", "Predator"],
+          ["Elemental"],
+          ["Fey"],
+          ["Humanoid"],
+          ["Undead"],
+          ["Monstrosity"],
+          ["Dragon"],
+          ["Fiend"]
+        ];
+        const type = getRandomElement(typeOptions);
+
+        const attitudeOptions = ["Wary", "Hostile", "Predatory"] as const;
+        const attitude = getRandomElement(attitudeOptions);
+
+        const attackTemplates = [
+          { name: "Bite", toHit: "1d20+4", damage: "1d8+3", range: "Melee", target: "Single", exertion: 2 },
+          { name: "Claw", toHit: "1d20+3", damage: "1d6+3", range: "Melee", target: "Single", exertion: 2 },
+          { name: "Slam", toHit: "1d20+2", damage: "1d10+2", range: "Melee", target: "Single", exertion: 3 },
+          { name: "Breath Weapon", toHit: "Auto", damage: "2d6", range: "15ft Cone", target: "Area", exertion: 4 },
+          { name: "Tail Sweep", toHit: "1d20+1", damage: "1d8+2", range: "Melee", target: "Adjacent", exertion: 3 }
+        ];
+        const attackCount = getRandomInt(2, 4);
+        const attacks = getRandomElements(attackTemplates, attackCount);
+
+        const abilityOptions = [
+          "Keen Senses: +3 bonus to perception rolls",
+          "Fleet Footed: +2 to speed",
+          "Hardy: +5 to health",
+          "Nimble: +2 to defense",
+          "Alert: Cannot be surprised",
+          "Camouflage: +5 to hiding rolls",
+          "Pack Tactics: +2 to hit when ally is adjacent to target",
+          "Poisonous: Attacks inflict strong poison (3 damage per turn for 4 turns)",
+          "Regeneration: Recover 3 health at start of turn",
+          "Elemental Resistance: Reduce elemental damage by 3",
+          "Frightening Presence: Enemies within 10ft must make fear save",
+          "Multiattack: Can make two attacks in one action"
+        ];
+        const abilityCount = getRandomInt(2, 3);
+        const specialAbilities = getRandomElements(abilityOptions, abilityCount);
+
+        const immunityOptions = ["Fear", "Charm", "Sleep", "Cold", "Fire", "Poison", "Disease", "Lightning", "Necrotic", "Psychic"];
+        const immunityCount = getRandomInt(1, 3);
+        const immunities = getRandomElements(immunityOptions, immunityCount);
+
+        const creatureTypes = ["Drake", "Wyvern", "Owlbear", "Griffon", "Manticore", "Chimera", "Hydra", "Basilisk", "Cockatrice", "Bulette"];
+        const namePatterns = ["{creature}", "Greater {creature}", "Elder {creature}", "Alpha {creature}", "Ancient {creature}"];
+        
+        const creatureType = getRandomElement(creatureTypes);
+        const namePattern = getRandomElement(namePatterns);
+        const name = namePattern.replace('{creature}', creatureType);
+
+        const descriptionTemplates = [
+          "A formidable {type} that poses a serious threat to even experienced adventurers.",
+          "This powerful {type} dominates its territory with ruthless efficiency.",
+          "A legendary {type} spoken of in hushed whispers by locals.",
+          "An apex predator among {type}s, feared by all who encounter it."
+        ];
+        const descriptionTemplate = getRandomElement(descriptionTemplates);
+        const description = descriptionTemplate.replace('{type}', type.join('/').toLowerCase());
+
+        return {
+          name,
+          description,
+          health,
+          defense,
+          actions,
+          speed,
+          movement_types: [...movement_types] as Monster["movement_types"],
+          attacks,
+          specialAbilities,
+          restCheck,
+          immunities,
+          relations: [],
+          size: size as Monster["size"],
+          type,
+          attitude: attitude as Monster["attitude"],
+          rank: currentRank
+        };
+      };
+
+      // Generate based on rank
+      const generatedData = await generateByRank(currentRank);
+
+      // Update form data with proper type mapping
+      const data = generatedData as any;
+      setFormData(prev => ({
+        ...prev,
+        name: data.name || prev.name,
+        description: data.description || prev.description,
+        health: data.health || prev.health,
+        defense: data.defense || prev.defense,
+        actions: data.actions || prev.actions,
+        speed: data.speed || prev.speed,
+        movement_types: (data.movementTypes || data.movement_types || prev.movement_types) as Monster["movement_types"],
+        attacks: data.attacks ? data.attacks.map((attack: any) => ({
+          name: attack.name,
+          toHit: attack.toHit,
+          damage: attack.damage,
+          range: attack.range,
+          target: attack.target,
+          exertion: attack.exertion
+        })) : prev.attacks,
+        specialAbilities: (data.abilities || data.specialAbilities || prev.specialAbilities) as string[],
+        restCheck: data.restCheck || prev.restCheck,
+        immunities: (data.immunities || prev.immunities) as string[],
+        size: (data.size || prev.size) as Monster["size"],
+        type: (data.types || data.type || prev.type) as string[],
+        attitude: (data.attitude || prev.attitude) as Monster["attitude"]
+      }));
+
+      setError(null);
+    } catch (error) {
+      console.error('Failed to generate monster:', error);
+      setError('Failed to generate monster. Please try again.');
+    }
+  };
+
   return (
     <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
         <Typography variant="h4">
-          {isEdit ? 'Edit Monster' : 'Create New Creature'}
+          {isEdit ? 'Edit Creature' : 'Create New Creature'}
         </Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            variant="outlined"
+            startIcon={<ShuffleIcon />}
+            onClick={generateMonster}
+            disabled={loading}
+            sx={{ mr: 1 }}
+          >
+            Generate
+          </Button>
           <Button
             variant="contained"
             startIcon={<SaveIcon />}
