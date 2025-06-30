@@ -1,4 +1,5 @@
 import { Monster } from '../types/Monster';
+import { GoogleDriveMonster, loadMonstersFromDrive } from '../logic/utils/monsterDriveUtils';
 
 // Import all monster JSON files
 const monsterFiles = import.meta.glob('../data/monsters/**/*.json', { eager: true }) as Record<string, { default: any }>;
@@ -8,16 +9,18 @@ export interface MonsterWithSource extends Monster {
   _rank: string;
 }
 
+export type CombinedMonster = MonsterWithSource | GoogleDriveMonster;
+
 class MonsterService {
-  private monsters: MonsterWithSource[] = [];
+  private staticMonsters: MonsterWithSource[] = [];
   private loaded = false;
 
   async loadMonsters(): Promise<MonsterWithSource[]> {
     if (this.loaded) {
-      return this.monsters;
+      return this.staticMonsters;
     }
 
-    this.monsters = [];
+    this.staticMonsters = [];
 
     // Process all imported monster files
     for (const [filePath, module] of Object.entries(monsterFiles)) {
@@ -41,7 +44,7 @@ class MonsterService {
           _rank: rank
         };
 
-        this.monsters.push(monsterWithSource);
+        this.staticMonsters.push(monsterWithSource);
       } catch (error) {
         console.error(`Error loading monster from ${filePath}:`, error);
       }
@@ -49,7 +52,7 @@ class MonsterService {
 
     // Sort monsters by rank (S to F) then alphabetically
     const rankOrder = { 'S': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
-    this.monsters.sort((a, b) => {
+    this.staticMonsters.sort((a, b) => {
       const rankComparison = (rankOrder[a._rank as keyof typeof rankOrder] || 999) - 
                             (rankOrder[b._rank as keyof typeof rankOrder] || 999);
       if (rankComparison !== 0) return rankComparison;
@@ -57,14 +60,47 @@ class MonsterService {
     });
 
     this.loaded = true;
-    return this.monsters;
+    return this.staticMonsters;
+  }
+
+  async loadAllMonsters(): Promise<CombinedMonster[]> {
+    try {
+      // Load static monsters
+      const staticMonsters = await this.loadMonsters();
+      
+      // Load user-created monsters from Google Drive
+      let driveMonsters: GoogleDriveMonster[] = [];
+      try {
+        driveMonsters = await loadMonstersFromDrive();
+      } catch (error) {
+        console.warn('Failed to load monsters from Google Drive:', error);
+        // Continue with just static monsters if Drive loading fails
+      }
+      
+      // Combine and sort all monsters
+      const allMonsters: CombinedMonster[] = [...staticMonsters, ...driveMonsters];
+      const rankOrder = { 'S': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
+      
+      allMonsters.sort((a, b) => {
+        const rankComparison = (rankOrder[a._rank as keyof typeof rankOrder] || 999) - 
+                              (rankOrder[b._rank as keyof typeof rankOrder] || 999);
+        if (rankComparison !== 0) return rankComparison;
+        return a.name.localeCompare(b.name);
+      });
+      
+      return allMonsters;
+    } catch (error) {
+      console.error('Error loading all monsters:', error);
+      // Fall back to just static monsters
+      return this.loadMonsters();
+    }
   }
 
   getFilteredMonsters(searchTerm: string = ''): MonsterWithSource[] {
-    if (!searchTerm) return this.monsters;
+    if (!searchTerm) return this.staticMonsters;
     
     const term = searchTerm.toLowerCase();
-    return this.monsters.filter(monster => 
+    return this.staticMonsters.filter(monster => 
       monster.name.toLowerCase().includes(term) ||
       monster.type.some(type => type.toLowerCase().includes(term)) ||
       monster.description.toLowerCase().includes(term)
@@ -74,7 +110,7 @@ class MonsterService {
   getMonstersByRank(): Record<string, MonsterWithSource[]> {
     const byRank: Record<string, MonsterWithSource[]> = {};
     
-    for (const monster of this.monsters) {
+    for (const monster of this.staticMonsters) {
       if (!byRank[monster._rank]) {
         byRank[monster._rank] = [];
       }

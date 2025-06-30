@@ -12,24 +12,29 @@ import {
   AccordionDetails,
   InputAdornment,
   Chip,
-  Badge
+  Badge,
+  Button
 } from '@mui/material';
 import {
   Search as SearchIcon,
-  ExpandMore as ExpandMoreIcon
+  ExpandMore as ExpandMoreIcon,
+  Add as AddIcon
 } from '@mui/icons-material';
 import { MonsterWithSource } from '../../services/monsterService';
+import { GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
 
 interface MonsterSidebarProps {
-  monsters: MonsterWithSource[];
+  monsters: (MonsterWithSource | GoogleDriveMonster)[];
   selectedMonsterId: string | null;
-  onMonsterSelect: (monster: MonsterWithSource) => void;
+  onMonsterSelect: (monster: MonsterWithSource | GoogleDriveMonster) => void;
+  onCreateMonster: () => void;
 }
 
 const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
   monsters,
   selectedMonsterId,
-  onMonsterSelect
+  onMonsterSelect,
+  onCreateMonster
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedRanks, setExpandedRanks] = useState<string[]>(['F', 'E', 'D']);
@@ -42,7 +47,7 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
   );
 
   // Group filtered monsters by rank
-  const monstersByRank: Record<string, MonsterWithSource[]> = {};
+  const monstersByRank: Record<string, (MonsterWithSource | GoogleDriveMonster)[]> = {};
   filteredMonsters.forEach(monster => {
     if (!monstersByRank[monster._rank]) {
       monstersByRank[monster._rank] = [];
@@ -112,6 +117,14 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
                             variant="outlined"
                             sx={{ minWidth: 'auto', height: 20 }}
                           />
+                          {'_isUserCreated' in monster && monster._isUserCreated && (
+                            <Chip 
+                              label="Custom" 
+                              size="small" 
+                              color="secondary"
+                              sx={{ minWidth: 'auto', height: 20 }}
+                            />
+                          )}
                         </Box>
                       }
                       secondary={monster.type.join(', ')}
@@ -164,7 +177,19 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
                           sx={{ pl: 4 }}
                         >
                           <ListItemText
-                            primary={monster.name}
+                            primary={
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <span>{monster.name}</span>
+                                {'_isUserCreated' in monster && monster._isUserCreated && (
+                                  <Chip 
+                                    label="Custom" 
+                                    size="small" 
+                                    color="secondary"
+                                    sx={{ minWidth: 'auto', height: 20 }}
+                                  />
+                                )}
+                              </Box>
+                            }
                             secondary={monster.type.join(', ')}
                           />
                         </ListItemButton>
@@ -178,12 +203,25 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
         )}
       </Box>
 
-      {/* Footer with total count */}
-      <Box sx={{ p: 1, borderTop: 1, borderColor: 'divider', textAlign: 'center' }}>
-        <Typography variant="caption" color="text.secondary">
-          {filteredMonsters.length} monster{filteredMonsters.length !== 1 ? 's' : ''} 
-          {searchTerm && ` matching "${searchTerm}"`}
-        </Typography>
+      {/* Footer with total count and Create button */}
+      <Box sx={{ borderTop: 1, borderColor: 'divider' }}>
+        <Box sx={{ p: 1, textAlign: 'center' }}>
+          <Typography variant="caption" color="text.secondary">
+            {filteredMonsters.length} monster{filteredMonsters.length !== 1 ? 's' : ''} 
+            {searchTerm && ` matching "${searchTerm}"`}
+          </Typography>
+        </Box>
+        <Box sx={{ p: 2 }}>
+          <Button
+            fullWidth
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={onCreateMonster}
+            sx={{ mb: 1 }}
+          >
+            Create Creature
+          </Button>
+        </Box>
       </Box>
     </Box>
   );

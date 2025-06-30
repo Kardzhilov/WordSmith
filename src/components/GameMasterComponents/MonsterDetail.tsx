@@ -12,16 +12,24 @@ import {
   TableRow, 
   Paper,
   Chip,
-  Divider
+  Divider,
+  Button
 } from '@mui/material';
+import {
+  Edit as EditIcon,
+  ContentCopy as CopyIcon
+} from '@mui/icons-material';
 import { MonsterWithSource } from '../../services/monsterService';
+import { GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
 import { calculateThreatLevel } from '../../types/Monster';
 
 interface MonsterDetailProps {
-  monster: MonsterWithSource | null;
+  monster: MonsterWithSource | GoogleDriveMonster | null;
+  onEdit?: (monster: GoogleDriveMonster) => void;
+  onCopy?: (monster: MonsterWithSource | GoogleDriveMonster) => void;
 }
 
-const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster }) => {
+const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy }) => {
   if (!monster) {
     return (
       <Box 
@@ -39,14 +47,49 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster }) => {
   }
 
   const threatLevel = calculateThreatLevel(monster);
+  const isUserCreated = '_isUserCreated' in monster && monster._isUserCreated;
+
+  const handleEdit = () => {
+    if (isUserCreated && onEdit) {
+      onEdit(monster as GoogleDriveMonster);
+    }
+  };
+
+  const handleCopy = () => {
+    if (onCopy) {
+      onCopy(monster);
+    }
+  };
 
   return (
     <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
       {/* Header */}
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          {monster.name}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+          <Typography variant="h4" component="h1">
+            {monster.name}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            {isUserCreated && (
+              <Button
+                variant="outlined"
+                startIcon={<EditIcon />}
+                onClick={handleEdit}
+                size="small"
+              >
+                Edit
+              </Button>
+            )}
+            <Button
+              variant="outlined"
+              startIcon={<CopyIcon />}
+              onClick={handleCopy}
+              size="small"
+            >
+              Copy
+            </Button>
+          </Box>
+        </Box>
         <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
           <Chip label={`Rank ${monster._rank}`} color="primary" size="small" />
           <Chip label={`Threat ${threatLevel}`} color="warning" size="small" />

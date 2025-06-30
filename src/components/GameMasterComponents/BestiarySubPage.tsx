@@ -1,45 +1,141 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Paper, CircularProgress, Typography } from '@mui/material';
-import { monsterService, MonsterWithSource } from '../../services/monsterService';
+import { monsterService, CombinedMonster } from '../../services/monsterService';
+import { GoogleDriveMonster, saveMonsterToDrive } from '../../logic/utils/monsterDriveUtils';
+import { Monster } from '../../types/Monster';
 import MonsterSidebar from './MonsterSidebar';
 import MonsterDetail from './MonsterDetail';
+import MonsterForm from './MonsterForm';
+
+type ViewMode = 'detail' | 'create' | 'edit';
 
 const BestiarySubPage: React.FC = () => {
-  const [monsters, setMonsters] = useState<MonsterWithSource[]>([]);
-  const [selectedMonster, setSelectedMonster] = useState<MonsterWithSource | null>(null);
+  const [monsters, setMonsters] = useState<CombinedMonster[]>([]);
+  const [selectedMonster, setSelectedMonster] = useState<CombinedMonster | null>(null);
   const [selectedMonsterId, setSelectedMonsterId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('detail');
+  const [editingMonster, setEditingMonster] = useState<GoogleDriveMonster | null>(null);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const loadedMonsters = await monsterService.loadAllMonsters();
+      setMonsters(loadedMonsters);
+      
+      // Auto-select the first monster if available and no monster is currently selected
+      if (loadedMonsters.length > 0 && !selectedMonster) {
+        const firstMonster = loadedMonsters[0];
+        const firstId = `${firstMonster._rank}-${firstMonster.name}`;
+        setSelectedMonster(firstMonster);
+        setSelectedMonsterId(firstId);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load monsters');
+      console.error('Error loading monsters:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        const loadedMonsters = await monsterService.loadMonsters();
-        setMonsters(loadedMonsters);
-        
-        // Auto-select the first monster if available
-        if (loadedMonsters.length > 0) {
-          const firstMonster = loadedMonsters[0];
-          const firstId = `${firstMonster._rank}-${firstMonster.name}`;
-          setSelectedMonster(firstMonster);
-          setSelectedMonsterId(firstId);
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load monsters');
-        console.error('Error loading monsters:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     loadData();
   }, []);
 
-  const handleMonsterSelect = (monster: MonsterWithSource) => {
+  const handleMonsterSelect = (monster: CombinedMonster) => {
     const monsterId = `${monster._rank}-${monster.name}`;
     setSelectedMonster(monster);
     setSelectedMonsterId(monsterId);
+    setViewMode('detail');
+    setEditingMonster(null);
+  };
+
+  const handleCreateMonster = () => {
+    setViewMode('create');
+    setEditingMonster(null);
+    setSelectedMonster(null);
+    setSelectedMonsterId(null);
+  };
+
+  const handleEditMonster = (monster: GoogleDriveMonster) => {
+    setEditingMonster(monster);
+    setViewMode('edit');
+  };
+
+  const handleCopyMonster = async (monster: CombinedMonster) => {
+    try {
+      const copyName = `${monster.name} - Copy`;
+      
+      // Create a new monster object from the source monster
+      const monsterToCopy: Monster = {
+        name: copyName,
+        description: monster.description,
+        health: monster.health,
+        defense: monster.defense,
+        actions: monster.actions,
+        speed: monster.speed,
+        movement_types: monster.movement_types,
+        attacks: monster.attacks,
+        specialAbilities: monster.specialAbilities,
+        restCheck: monster.restCheck,
+        immunities: monster.immunities,
+        relations: monster.relations,
+        size: monster.size,
+        type: monster.type,
+        rank: monster.rank,
+        attitude: monster.attitude
+      };
+      
+      // Save the copy to Google Drive
+      await saveMonsterToDrive(monsterToCopy);
+      
+      // Reload the monsters to show the new copy
+      await loadData();
+      
+      // Select the new copy
+      const copiedMonster = monsters.find(m => m.name === copyName && m._rank === monster._rank);
+      if (copiedMonster) {
+        handleMonsterSelect(copiedMonster);
+      }
+    } catch (error) {
+      console.error('Failed to copy monster:', error);
+      setError(error instanceof Error ? error.message : 'Failed to copy monster');
+    }
+  };
+
+  const handleSaveMonster = async (monster: Monster) => {
+    try {
+      // Reload the monsters to include the new/updated monster
+      await loadData();
+      
+      // Find and select the saved monster
+      const savedMonster = monsters.find(m => 
+        m.name === monster.name && m._rank === monster.rank
+      );
+      
+      if (savedMonster) {
+        handleMonsterSelect(savedMonster);
+      }
+      
+      setViewMode('detail');
+      setEditingMonster(null);
+    } catch (error) {
+      console.error('Error after saving monster:', error);
+    }
+  };
+
+  const handleCancelForm = () => {
+    setViewMode('detail');
+    setEditingMonster(null);
+    
+    // If we were creating a new monster, select the first available monster
+    if (!selectedMonster && monsters.length > 0) {
+      const firstMonster = monsters[0];
+      const firstId = `${firstMonster._rank}-${firstMonster.name}`;
+      setSelectedMonster(firstMonster);
+      setSelectedMonsterId(firstId);
+    }
   };
 
   if (loading) {
@@ -88,6 +184,7 @@ const BestiarySubPage: React.FC = () => {
           monsters={monsters}
           selectedMonsterId={selectedMonsterId}
           onMonsterSelect={handleMonsterSelect}
+          onCreateMonster={handleCreateMonster}
         />
       </Paper>
 
@@ -101,7 +198,20 @@ const BestiarySubPage: React.FC = () => {
           borderLeft: 0
         }}
       >
-        <MonsterDetail monster={selectedMonster} />
+        {viewMode === 'detail' ? (
+          <MonsterDetail 
+            monster={selectedMonster} 
+            onEdit={handleEditMonster}
+            onCopy={handleCopyMonster}
+          />
+        ) : (
+          <MonsterForm
+            monster={viewMode === 'edit' ? editingMonster : null}
+            onSave={handleSaveMonster}
+            onCancel={handleCancelForm}
+            isEdit={viewMode === 'edit'}
+          />
+        )}
       </Paper>
     </Box>
   );
