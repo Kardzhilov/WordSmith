@@ -4,7 +4,7 @@ import { ensureGameMasterFolderExists } from "./driveFolderUtils";
 import { getAccessToken } from "./authTokenUtils";
 
 // Find or create the GameMaster folder
-const getGameMasterFolderId = async (): Promise<string> => {
+export const getGameMasterFolderId = async (): Promise<string> => {
   return await ensureGameMasterFolderExists();
 };
 
