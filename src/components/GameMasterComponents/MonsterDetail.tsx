@@ -1,0 +1,206 @@
+import React from 'react';
+import { 
+  Box, 
+  Typography, 
+  Card, 
+  CardContent, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow, 
+  Paper,
+  Chip,
+  Divider
+} from '@mui/material';
+import { MonsterWithSource } from '../../services/monsterService';
+import { calculateThreatLevel } from '../../types/Monster';
+
+interface MonsterDetailProps {
+  monster: MonsterWithSource | null;
+}
+
+const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster }) => {
+  if (!monster) {
+    return (
+      <Box 
+        display="flex" 
+        alignItems="center" 
+        justifyContent="center" 
+        height="100%"
+        sx={{ color: 'text.secondary' }}
+      >
+        <Typography variant="h6">
+          Select a monster from the sidebar to view details
+        </Typography>
+      </Box>
+    );
+  }
+
+  const threatLevel = calculateThreatLevel(monster);
+
+  return (
+    <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
+      {/* Header */}
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h4" component="h1" gutterBottom>
+          {monster.name}
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <Chip label={`Rank ${monster._rank}`} color="primary" size="small" />
+          <Chip label={`Threat ${threatLevel}`} color="warning" size="small" />
+          <Chip label={monster.size} variant="outlined" size="small" />
+          {monster.type.map((type, index) => (
+            <Chip key={index} label={type} variant="outlined" size="small" />
+          ))}
+        </Box>
+        <Typography variant="body1" sx={{ mb: 2 }}>
+          {monster.description}
+        </Typography>
+      </Box>
+
+      {/* Basic Stats */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom>Statistics</Typography>
+          <TableContainer>
+            <Table size="small">
+              <TableBody>
+                <TableRow>
+                  <TableCell><strong>Health</strong></TableCell>
+                  <TableCell>{monster.health}</TableCell>
+                  <TableCell><strong>Defense</strong></TableCell>
+                  <TableCell>{monster.defense}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell><strong>Actions</strong></TableCell>
+                  <TableCell>{monster.actions}</TableCell>
+                  <TableCell><strong>Speed</strong></TableCell>
+                  <TableCell>{monster.speed}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell><strong>Rest Check</strong></TableCell>
+                  <TableCell>{monster.restCheck}</TableCell>
+                  <TableCell><strong>Attitude</strong></TableCell>
+                  <TableCell>{monster.attitude}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+          {monster.movement_types && monster.movement_types.length > 0 && (
+            <Box sx={{ mt: 2 }}>
+              <Typography variant="subtitle2" gutterBottom>Movement Types</Typography>
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                {monster.movement_types.map((type, index) => (
+                  <Chip key={index} label={type} size="small" variant="outlined" />
+                ))}
+              </Box>
+            </Box>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Attacks */}
+      {monster.attacks && monster.attacks.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Attacks</Typography>
+            {monster.attacks.map((attack, index) => (
+              <Box key={index} sx={{ mb: index < monster.attacks.length - 1 ? 2 : 0 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>
+                  {attack.name}
+                </Typography>
+                <TableContainer component={Paper} variant="outlined">
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>To Hit</TableCell>
+                        <TableCell>Damage</TableCell>
+                        <TableCell>Range</TableCell>
+                        <TableCell>Target</TableCell>
+                        <TableCell>Exertion</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell>{attack.toHit}</TableCell>
+                        <TableCell>{attack.damage}</TableCell>
+                        <TableCell>{attack.range}</TableCell>
+                        <TableCell>{attack.target}</TableCell>
+                        <TableCell>{attack.exertion}</TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+                {index < monster.attacks.length - 1 && <Divider sx={{ mt: 2 }} />}
+              </Box>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Special Abilities */}
+      {monster.specialAbilities && monster.specialAbilities.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Special Abilities</Typography>
+            <Box component="ul" sx={{ m: 0, pl: 2 }}>
+              {monster.specialAbilities.map((ability, index) => (
+                <Typography key={index} component="li" variant="body2" sx={{ mb: 0.5 }}>
+                  {ability.includes(':') ? (
+                    <>
+                      <strong>{ability.split(':')[0]}:</strong>
+                      {ability.split(':').slice(1).join(':').trim()}
+                    </>
+                  ) : (
+                    ability
+                  )}
+                </Typography>
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Immunities */}
+      {monster.immunities && monster.immunities.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Immunities</Typography>
+            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+              {monster.immunities.map((immunity, index) => (
+                <Chip key={index} label={immunity} size="small" color="error" variant="outlined" />
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Relations */}
+      {monster.relations && monster.relations.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Relations</Typography>
+            <Box component="ul" sx={{ m: 0, pl: 2 }}>
+              {monster.relations.map((relation, index) => (
+                <Typography key={index} component="li" variant="body2" sx={{ mb: 0.5 }}>
+                  {relation}
+                </Typography>
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Source Info */}
+      <Box sx={{ mt: 4, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+        <Typography variant="caption" color="text.secondary">
+          Source: {monster._sourceFile}
+        </Typography>
+      </Box>
+    </Box>
+  );
+};
+
+export default MonsterDetail;
