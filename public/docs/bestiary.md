@@ -10,13 +10,13 @@ Welcome to the WordSmith Bestiary! This section contains information about all c
 
 ## Rank F
 
-- [Chicken](bestiary/chicken.md) *(Tiny Beast/Farm Animal, Threat: 1)*
-- [Cow](bestiary/cow.md) *(Large Beast/Farm Animal, Threat: 4)*
-- [Goat](bestiary/goat.md) *(Small Beast/Farm Animal, Threat: 2)*
-- [Pig](bestiary/pig.md) *(Small Beast/Farm Animal, Threat: 2)*
-- [Sheep](bestiary/sheep.md) *(Small Beast/Farm Animal, Threat: 1)*
+- [Chicken](bestiary/chicken.md) *(Tiny Beast/Farm Animal, Threat Level: 1)*
+- [Cow](bestiary/cow.md) *(Large Beast/Farm Animal, Threat Level: 4)*
+- [Goat](bestiary/goat.md) *(Small Beast/Farm Animal, Threat Level: 2)*
+- [Pig](bestiary/pig.md) *(Small Beast/Farm Animal, Threat Level: 2)*
+- [Sheep](bestiary/sheep.md) *(Small Beast/Farm Animal, Threat Level: 1)*
 
 ## Rank E
 
-- [Goblin](bestiary/goblin.md) *(Small Humanoid/Goblinoid, Threat: 6)*
+- [Goblin](bestiary/goblin.md) *(Small Humanoid/Goblinoid, Threat Level: 6)*
 

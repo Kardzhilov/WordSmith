@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Paper, CircularProgress, Typography } from '@mui/material';
 import { monsterService, CombinedMonster } from '../../services/monsterService';
-import { GoogleDriveMonster, saveMonsterToDrive } from '../../logic/utils/monsterDriveUtils';
+import { GoogleDriveMonster, saveMonsterToDrive, deleteMonsterFromDrive } from '../../logic/utils/monsterDriveUtils';
 import { Monster } from '../../types/Monster';
 import MonsterSidebar from './MonsterSidebar';
 import MonsterDetail from './MonsterDetail';
@@ -138,6 +138,25 @@ const BestiarySubPage: React.FC = () => {
     }
   };
 
+  const handleDeleteMonster = async (monster: GoogleDriveMonster) => {
+    try {
+      // Delete the monster from Google Drive
+      await deleteMonsterFromDrive(monster._driveFileId);
+      
+      // Reload the monsters to remove the deleted one from the list
+      await loadData();
+      
+      // Clear the selection if the deleted monster was selected
+      if (selectedMonster && selectedMonster.name === monster.name && selectedMonster._rank === monster._rank) {
+        setSelectedMonster(null);
+        setSelectedMonsterId(null);
+      }
+    } catch (error) {
+      console.error('Failed to delete monster:', error);
+      setError(error instanceof Error ? error.message : 'Failed to delete monster');
+    }
+  };
+
   if (loading) {
     return (
       <Box 
@@ -203,6 +222,7 @@ const BestiarySubPage: React.FC = () => {
             monster={selectedMonster} 
             onEdit={handleEditMonster}
             onCopy={handleCopyMonster}
+            onDelete={handleDeleteMonster}
           />
         ) : (
           <MonsterForm

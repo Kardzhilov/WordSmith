@@ -209,3 +209,77 @@ export const deleteMonsterFromDrive = async (fileId: string): Promise<void> => {
     }
   });
 };
+
+export const renameMonsterFile = async (fileId: string, newName: string): Promise<void> => {
+  return handleApiRequest(async () => {
+    try {
+      const fileName = `${newName}.json`;
+      
+      await window.gapi.client.drive.files.update({
+        fileId: fileId,
+        resource: {
+          name: fileName
+        }
+      });
+      
+      console.log(`Monster file renamed to "${fileName}" successfully`);
+    } catch (error) {
+      console.error(`Error renaming monster file:`, error);
+      throw error;
+    }
+  });
+};
+
+export const moveMonsterToRankFolder = async (fileId: string, newRank: string): Promise<void> => {
+  return handleApiRequest(async () => {
+    try {
+      // Ensure GameMaster folder exists
+      const gameMasterFolderId = await ensureGameMasterFolderExists();
+      
+      // Get current file info to check its current parent
+      const currentFile = await window.gapi.client.drive.files.get({
+        fileId: fileId,
+        fields: 'parents'
+      });
+      
+      // Ensure new rank folder exists
+      const rankFolderResponse = await window.gapi.client.drive.files.list({
+        q: `name='${newRank}' and mimeType='application/vnd.google-apps.folder' and '${gameMasterFolderId}' in parents and trashed=false`,
+        fields: "files(id, name)",
+        spaces: "drive",
+      });
+      
+      let newRankFolderId: string;
+      
+      if (rankFolderResponse.result.files && rankFolderResponse.result.files.length > 0) {
+        newRankFolderId = rankFolderResponse.result.files[0].id!;
+      } else {
+        // Create rank folder
+        const rankFolderCreateResponse = await window.gapi.client.drive.files.create({
+          resource: {
+            name: newRank,
+            mimeType: "application/vnd.google-apps.folder",
+            parents: [gameMasterFolderId]
+          },
+          fields: "id",
+        });
+        newRankFolderId = rankFolderCreateResponse.result.id!;
+      }
+      
+      // Move the file to the new rank folder
+      const previousParents = currentFile.result.parents?.join(',');
+      
+      await window.gapi.client.drive.files.update({
+        fileId: fileId,
+        addParents: newRankFolderId,
+        removeParents: previousParents,
+        fields: 'id, parents'
+      });
+      
+      console.log(`Monster file moved to rank "${newRank}" folder successfully`);
+    } catch (error) {
+      console.error(`Error moving monster file to rank folder:`, error);
+      throw error;
+    }
+  });
+};

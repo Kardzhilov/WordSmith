@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Box, 
   Typography, 
@@ -13,11 +13,17 @@ import {
   Paper,
   Chip,
   Divider,
-  Button
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import {
   Edit as EditIcon,
-  ContentCopy as CopyIcon
+  ContentCopy as CopyIcon,
+  Delete as DeleteIcon
 } from '@mui/icons-material';
 import { MonsterWithSource } from '../../services/monsterService';
 import { GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
@@ -26,10 +32,14 @@ import { calculateThreatLevel } from '../../types/Monster';
 interface MonsterDetailProps {
   monster: MonsterWithSource | GoogleDriveMonster | null;
   onEdit?: (monster: GoogleDriveMonster) => void;
-  onCopy?: (monster: MonsterWithSource | GoogleDriveMonster) => void;
+  onCopy?: (monster: MonsterWithSource | GoogleDriveMonster) => Promise<void>;
+  onDelete?: (monster: GoogleDriveMonster) => void;
 }
 
-const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy }) => {
+const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, onDelete }) => {
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
+
   if (!monster) {
     return (
       <Box 
@@ -55,10 +65,30 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy }
     }
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (onCopy) {
-      onCopy(monster);
+      setIsCopying(true);
+      try {
+        await onCopy(monster);
+      } finally {
+        setIsCopying(false);
+      }
     }
+  };
+
+  const handleDeleteClick = () => {
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (isUserCreated && onDelete) {
+      onDelete(monster as GoogleDriveMonster);
+    }
+    setDeleteDialogOpen(false);
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false);
   };
 
   return (
@@ -71,28 +101,40 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy }
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
             {isUserCreated && (
-              <Button
-                variant="outlined"
-                startIcon={<EditIcon />}
-                onClick={handleEdit}
-                size="small"
-              >
-                Edit
-              </Button>
+              <>
+                <Button
+                  variant="outlined"
+                  startIcon={<EditIcon />}
+                  onClick={handleEdit}
+                  size="small"
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  startIcon={<DeleteIcon />}
+                  onClick={handleDeleteClick}
+                  size="small"
+                >
+                  Delete
+                </Button>
+              </>
             )}
             <Button
               variant="outlined"
               startIcon={<CopyIcon />}
               onClick={handleCopy}
+              disabled={isCopying}
               size="small"
             >
-              Copy
+              {isCopying ? 'Copying...' : 'Copy'}
             </Button>
           </Box>
         </Box>
         <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
           <Chip label={`Rank ${monster._rank}`} color="primary" size="small" />
-          <Chip label={`Threat ${threatLevel}`} color="warning" size="small" />
+          <Chip label={`Threat Level ${threatLevel}`} color="warning" size="small" />
           <Chip label={monster.size} variant="outlined" size="small" />
           {monster.type.map((type, index) => (
             <Chip key={index} label={type} variant="outlined" size="small" />
@@ -242,6 +284,30 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy }
           Source: {monster._sourceFile}
         </Typography>
       </Box>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={handleDeleteCancel}
+        aria-labelledby="delete-dialog-title"
+        aria-describedby="delete-dialog-description"
+      >
+        <DialogTitle id="delete-dialog-title">
+          Delete Monster
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="delete-dialog-description">
+            Are you sure you want to delete "{monster.name}"? This action cannot be undone.
+            The monster will be permanently removed from your Google Drive.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDeleteCancel}>Cancel</Button>
+          <Button onClick={handleDeleteConfirm} color="error" variant="contained">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

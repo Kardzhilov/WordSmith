@@ -370,7 +370,7 @@ function generateBestiary() {
             rankGroupedMonsters[rank].forEach(monster => {
                 const filename = `${monster.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.md`;
                 const threatLevel = calculateThreatLevel(monster);
-                indexMarkdown += `- [${monster.name}](bestiary/${filename}) *(${monster.size} ${monster.type.join('/')}, Threat: ${threatLevel})*\n`;
+                indexMarkdown += `- [${monster.name}](bestiary/${filename}) *(${monster.size} ${monster.type.join('/')}, Threat Level: ${threatLevel})*\n`;
             });
             indexMarkdown += `\n`;
         }

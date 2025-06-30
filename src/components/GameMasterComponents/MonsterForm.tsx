@@ -22,8 +22,8 @@ import {
   Save as SaveIcon,
   Cancel as CancelIcon
 } from '@mui/icons-material';
-import { Monster, Attack } from '../../types/Monster';
-import { saveMonsterToDrive, updateMonsterInDrive, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
+import { Monster, Attack, calculateThreatLevel } from '../../types/Monster';
+import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
 
 interface MonsterFormProps {
   monster?: Monster | GoogleDriveMonster | null;
@@ -163,7 +163,27 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
 
       if (isEdit && monster && '_driveFileId' in monster) {
         // Update existing monster
+        const originalName = monster.name;
+        const originalRank = monster.rank;
+        const newName = formData.name;
+        const newRank = formData.rank;
+        
+        // First update the monster content
         await updateMonsterInDrive(monster._driveFileId, formData);
+        
+        // Handle file operations if name or rank changed
+        const nameChanged = originalName !== newName;
+        const rankChanged = originalRank !== newRank;
+        
+        if (rankChanged) {
+          // If rank changed, move to the appropriate folder
+          await moveMonsterToRankFolder(monster._driveFileId, newRank);
+        }
+        
+        if (nameChanged) {
+          // If name changed, rename the file
+          await renameMonsterFile(monster._driveFileId, newName);
+        }
       } else {
         // Create new monster
         await saveMonsterToDrive(formData);
@@ -261,6 +281,18 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 value={formData.description}
                 onChange={(e) => handleInputChange('description', e.target.value)}
               />
+            </Grid>
+            <Grid item xs={12}>
+              <Box sx={{ mt: 2, p: 2, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                  Preview
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Chip label={`Rank ${formData.rank}`} color="primary" size="small" />
+                  <Chip label={`Threat Level ${calculateThreatLevel(formData)}`} color="warning" size="small" />
+                  <Chip label={formData.size} variant="outlined" size="small" />
+                </Box>
+              </Box>
             </Grid>
           </Grid>
         </CardContent>
