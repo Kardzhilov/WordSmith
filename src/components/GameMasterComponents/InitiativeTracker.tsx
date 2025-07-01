@@ -4,8 +4,6 @@ import {
   Paper,
   Typography,
   Button,
-  TextField,
-  List,
   ListItemButton,
   IconButton,
   Chip,
@@ -21,7 +19,9 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Grid
+  Grid,
+  List,
+  TextField
 } from '@mui/material';
 import {
   PlayArrow as PlayIcon,
@@ -38,6 +38,7 @@ import {
 import { InitiativeEntry, CombatSession, InitiativeSort, InitiativeRollOptions } from '../../types/Combat';
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
+import * as combatService from '../../services/combatService';
 
 interface InitiativeTrackerProps {
   onAddCharacters: () => void;
@@ -49,7 +50,8 @@ interface InitiativeTrackerProps {
   onParticipantSelect?: (participant: InitiativeEntry) => void;
   onParticipantUpdate?: (participant: InitiativeEntry) => void;
   onCurrentTurnChange?: (participant: InitiativeEntry | null) => void;
-  onTurnAdvance?: () => void; // New prop to signal when turn actually advances
+  onTurnAdvance?: () => void;
+  externalParticipantUpdate?: InitiativeEntry | null;
 }
 
 const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
@@ -62,7 +64,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   onParticipantSelect,
   onParticipantUpdate,
   onCurrentTurnChange,
-  onTurnAdvance
+  onTurnAdvance,
+  externalParticipantUpdate
 }) => {
   const [session, setSession] = useState<CombatSession | null>(null);
   const [sortOrder, setSortOrder] = useState<InitiativeSort>('descending');
@@ -73,6 +76,78 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     diceType: 'd100',
     bonus: 0
   });
+  
+  // Handle external participant updates
+  React.useEffect(() => {
+    if (externalParticipantUpdate && session) {
+      setSession(prev => {
+        if (!prev) return prev;
+        const updatedParticipants = prev.participants.map(p =>
+          p.id === externalParticipantUpdate.id ? externalParticipantUpdate : p
+        );
+        
+        return {
+          ...prev,
+          participants: updatedParticipants,
+          updatedAt: new Date().toISOString()
+        };
+      });
+    }
+  }, [externalParticipantUpdate, session]);
+
+  // Load combat session on mount
+  React.useEffect(() => {
+    const loadSession = async () => {
+      try {
+        const savedSession = await combatService.loadCombatSession();
+        if (savedSession) {
+          setSession(savedSession);
+          console.log('Loaded combat session:', savedSession);
+        }
+      } catch (error) {
+        console.error('Failed to load combat session:', error);
+      }
+    };
+    
+    loadSession();
+  }, []);
+
+  // Save combat session whenever it changes
+  React.useEffect(() => {
+    const saveSession = async () => {
+      if (session) {
+        try {
+          console.log('💾 Attempting to save combat session:', {
+            id: session.id,
+            round: session.round,
+            currentTurnIndex: session.currentTurnIndex,
+            participantCount: session.participants.length,
+            isActive: session.isActive
+          });
+          await combatService.saveCombatSession(session);
+          console.log('✅ Combat session saved successfully');
+        } catch (error) {
+          console.error('❌ Failed to save combat session:', error);
+        }
+      }
+    };
+
+    // Only save if session exists and has participants and is active (avoid saving empty/ended sessions)
+    if (session && session.participants.length > 0 && session.isActive !== false) {
+      console.log('⏰ Scheduling save for session in 200ms');
+      const timeoutId = setTimeout(saveSession, 200); // Reduced debounce time
+      return () => {
+        console.log('🚫 Save cancelled (new change detected)');
+        clearTimeout(timeoutId);
+      };
+    } else {
+      console.log('⏸️ Save skipped:', {
+        hasSession: !!session,
+        hasParticipants: session ? session.participants.length > 0 : false,
+        isActive: session?.isActive
+      });
+    }
+  }, [session]);
 
   // Effect to process added monsters
   React.useEffect(() => {
@@ -140,22 +215,35 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
   // Create a new combat session
   const startCombat = useCallback(() => {
-    const newSession: CombatSession = {
-      id: `combat-${Date.now()}`,
-      round: 1,
-      currentTurnIndex: 0,
-      participants: [],
-      isActive: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
+    const newSession = combatService.createCombatSession();
     setSession(newSession);
   }, []);
 
   // End the current combat session
-  const endCombat = useCallback(() => {
+  const endCombat = useCallback(async () => {
+    console.log('🔴 [endCombat] End Combat button clicked');
+    console.log('🔴 [endCombat] Current session state:', {
+      sessionExists: !!session,
+      sessionId: session?.id,
+      isActive: session?.isActive,
+      participantCount: session?.participants.length
+    });
+    
+    if (session) {
+      try {
+        console.log('🗑️ [endCombat] Deleting combat session from Drive...');
+        await combatService.deleteCombatSession();
+        console.log('✅ [endCombat] Combat session ended and deleted from Drive');
+      } catch (error) {
+        console.error('❌ [endCombat] Failed to end combat session:', error);
+      }
+    } else {
+      console.log('⚠️ [endCombat] No session to end');
+    }
+    console.log('🔄 [endCombat] Setting session to null...');
     setSession(null);
-  }, []);
+    console.log('✅ [endCombat] Combat session ended locally');
+  }, [session]);
 
   // Remove a participant from the initiative
   const removeParticipant = useCallback((participantId: string) => {
@@ -226,27 +314,99 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     });
   }, [session, onParticipantUpdate]);
 
+  // The actual participant updates will be handled through the state management 
+  // in CombatSubPage which maintains a reference to the participants
+
   // Move to the next turn
   const nextTurn = useCallback(() => {
-    if (!session) return;
+    console.log('🔄 nextTurn called');
+    if (!session) {
+      console.log('❌ No session available');
+      return;
+    }
 
     setSession(prev => {
-      if (!prev) return prev;
+      if (!prev) {
+        console.log('❌ No previous session');
+        return prev;
+      }
       
-      const activeParticipants = prev.participants.filter(p => !p.isDown);
-      if (activeParticipants.length === 0) return prev;
+      console.log('📊 Current session before turn:', {
+        round: prev.round,
+        currentTurnIndex: prev.currentTurnIndex,
+        participantCount: prev.participants.length
+      });
+      
+      // Work with sorted participants since that's what's displayed
+      const sortedParticipants = [...prev.participants].sort((a, b) => {
+        if (sortOrder === 'descending') {
+          return b.initiative - a.initiative;
+        } else {
+          return a.initiative - b.initiative;
+        }
+      });
+      
+      console.log('🔢 Sorted participants:', sortedParticipants.map(p => `${p.name}(${p.initiative})`));
+      
+      const activeParticipants = sortedParticipants.filter(p => !p.isDown);
+      console.log('✅ Active participants:', activeParticipants.map(p => `${p.name}(${p.initiative})`));
+      
+      if (activeParticipants.length === 0) {
+        console.log('❌ No active participants');
+        return prev;
+      }
 
-      let nextIndex = prev.currentTurnIndex + 1;
+      // Get the current participant who is ending their turn
+      const currentParticipant = activeParticipants[prev.currentTurnIndex];
+      if (!currentParticipant) {
+        console.log('❌ No current participant found at index:', prev.currentTurnIndex);
+        return prev;
+      }
+      
+      console.log('🎯 Current participant ending turn:', currentParticipant.name);
+
+      // Key insight: We need to modify the initiative values to move the current participant to the end
+      // Find the lowest initiative among all participants
+      const lowestInitiative = Math.min(...prev.participants.map(p => p.initiative));
+      
+      // Create new participants array with current participant's initiative lowered
+      const updatedParticipants = prev.participants.map(participant => {
+        if (participant.id === currentParticipant.id) {
+          return {
+            ...participant,
+            initiative: lowestInitiative - 1 // Move to the very end
+          };
+        }
+        return participant;
+      });
+
+      console.log('📋 Updated participants with new initiative:', 
+        updatedParticipants.map(p => `${p.name}(${p.initiative})`));
+
+      // Resort to see the new order
+      const newSortedParticipants = [...updatedParticipants].sort((a, b) => {
+        if (sortOrder === 'descending') {
+          return b.initiative - a.initiative;
+        } else {
+          return a.initiative - b.initiative;
+        }
+      });
+      
+      const newActiveParticipants = newSortedParticipants.filter(p => !p.isDown);
+      console.log('🆕 New active participants order:', newActiveParticipants.map(p => `${p.name}(${p.initiative})`));
+
       let newRound = prev.round;
-      let updatedParticipants = prev.participants;
+      let nextIndex = 0; // Always start with the first participant in the new order
 
-      // If we've gone through all active participants, start a new round
-      if (nextIndex >= activeParticipants.length) {
-        nextIndex = 0;
-        newRound += 1;
+      // Check if this completes a round (all participants have acted)
+      // For simplicity, we'll increment round after each full cycle through all participants
+      const roundsCompleted = Math.floor((prev.currentTurnIndex + 1) / activeParticipants.length);
+      if (roundsCompleted > 0) {
+        newRound += roundsCompleted;
+        console.log('🔄 Round incremented to:', newRound);
         
         // Reduce status effect durations at the end of each round
-        updatedParticipants = prev.participants.map(participant => ({
+        const finalParticipants = updatedParticipants.map(participant => ({
           ...participant,
           statusEffects: (participant.statusEffects || [])
             .map(effect => ({
@@ -255,20 +415,42 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             }))
             .filter(effect => effect.duration !== 0) // Remove effects that reach 0
         }));
+
+        console.log('📈 Final result (new round):', {
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          nextParticipant: newActiveParticipants[nextIndex]?.name || 'None'
+        });
+
+        // Notify parent that turn has advanced
+        onTurnAdvance?.();
+
+        return {
+          ...prev,
+          participants: finalParticipants,
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          updatedAt: new Date().toISOString()
+        };
+      } else {
+        console.log('📈 Final result (same round):', {
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          nextParticipant: newActiveParticipants[nextIndex]?.name || 'None'
+        });
+        
+        onTurnAdvance?.();
+
+        return {
+          ...prev,
+          participants: updatedParticipants,
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          updatedAt: new Date().toISOString()
+        };
       }
-
-      // Notify parent that turn has advanced
-      onTurnAdvance?.();
-
-      return {
-        ...prev,
-        participants: updatedParticipants,
-        round: newRound,
-        currentTurnIndex: nextIndex,
-        updatedAt: new Date().toISOString()
-      };
     });
-  }, [session, onTurnAdvance]);
+  }, [session, onTurnAdvance, sortOrder]);
 
   // Roll initiative for selected participants
   const rollInitiative = useCallback(() => {
@@ -385,7 +567,18 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             <Button
               variant="contained"
               startIcon={<NextTurnIcon />}
-              onClick={nextTurn}
+              onClick={() => {
+                console.log('🔘 [UI] End Turn button clicked');
+                console.log('🔘 [UI] Current session state:', {
+                  sessionExists: !!session,
+                  round: session?.round,
+                  currentTurnIndex: session?.currentTurnIndex,
+                  participantCount: session?.participants.length,
+                  activeParticipants: session?.participants.filter(p => !p.isDown).length
+                });
+                nextTurn();
+                console.log('🔘 [UI] nextTurn() called, waiting for state update...');
+              }}
               disabled={sortedParticipants.filter(p => !p.isDown).length === 0}
             >
               End Turn

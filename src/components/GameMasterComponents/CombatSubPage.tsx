@@ -16,6 +16,18 @@ const CombatSubPage: React.FC = () => {
   const [membersToAdd, setMembersToAdd] = useState<PartyMember[] | null>(null);
   const [selectedParticipant, setSelectedParticipant] = useState<InitiativeEntry | null>(null);
   const [isManualSelection, setIsManualSelection] = useState(false);
+  const [externalParticipantUpdate, setExternalParticipantUpdate] = useState<InitiativeEntry | null>(null);
+
+  const handleParticipantDetailUpdate = React.useCallback((updatedParticipant: InitiativeEntry) => {
+    // Update the selected participant to reflect changes
+    setSelectedParticipant(updatedParticipant);
+    // Trigger update in the InitiativeTracker
+    setExternalParticipantUpdate(updatedParticipant);
+    // Clear the update after a short delay to allow for the update to be processed
+    setTimeout(() => setExternalParticipantUpdate(null), 100);
+    // Call the original update handler to update the tracker
+    handleParticipantUpdate(updatedParticipant);
+  }, []);
 
   // Use party context to ensure party data is loaded and refreshed when this page is active
   const { refreshParty } = useParty();
@@ -107,6 +119,7 @@ const CombatSubPage: React.FC = () => {
     if (selectedParticipant?.id === participant.id) {
       setSelectedParticipant(participant);
     }
+    // The InitiativeTracker will handle updating the session internally
   };
 
   const handleCloseParticipantDetail = () => {
@@ -153,6 +166,7 @@ const CombatSubPage: React.FC = () => {
           onParticipantUpdate={handleParticipantUpdate}
           onCurrentTurnChange={handleCurrentTurnChange}
           onTurnAdvance={handleTurnAdvance}
+          externalParticipantUpdate={externalParticipantUpdate}
         />
       </Paper>
 
@@ -174,7 +188,7 @@ const CombatSubPage: React.FC = () => {
         {/* This area shows the detailed participant view */}
         <ParticipantDetailView
           participant={selectedParticipant}
-          onUpdateParticipant={handleParticipantUpdate}
+          onUpdateParticipant={handleParticipantDetailUpdate}
           onClose={handleCloseParticipantDetail}
         />
       </Paper>
