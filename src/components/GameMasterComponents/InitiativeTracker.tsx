@@ -6,7 +6,7 @@ import {
   Button,
   TextField,
   List,
-  ListItem,
+  ListItemButton,
   IconButton,
   Chip,
   Dialog,
@@ -46,6 +46,10 @@ interface InitiativeTrackerProps {
   membersToAdd?: PartyMember[] | null;
   onMonstersAdded?: () => void;
   onMembersAdded?: () => void;
+  onParticipantSelect?: (participant: InitiativeEntry) => void;
+  onParticipantUpdate?: (participant: InitiativeEntry) => void;
+  onCurrentTurnChange?: (participant: InitiativeEntry | null) => void;
+  onTurnAdvance?: () => void; // New prop to signal when turn actually advances
 }
 
 const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
@@ -54,7 +58,11 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   monstersToAdd,
   membersToAdd,
   onMonstersAdded,
-  onMembersAdded
+  onMembersAdded,
+  onParticipantSelect,
+  onParticipantUpdate,
+  onCurrentTurnChange,
+  onTurnAdvance
 }) => {
   const [session, setSession] = useState<CombatSession | null>(null);
   const [sortOrder, setSortOrder] = useState<InitiativeSort>('descending');
@@ -165,21 +173,34 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     });
   }, [session]);
 
+  // Open participant detail - now calls parent callback instead of modal
+  const openParticipantDetail = useCallback((participant: InitiativeEntry) => {
+    onParticipantSelect?.(participant);
+  }, [onParticipantSelect]);
+
   // Update initiative for a participant
   const updateInitiative = useCallback((participantId: string, initiative: number) => {
     if (!session) return;
 
     setSession(prev => {
       if (!prev) return prev;
+      const updatedParticipants = prev.participants.map(p =>
+        p.id === participantId ? { ...p, initiative } : p
+      );
+      
+      // Find the updated participant and notify parent
+      const updatedParticipant = updatedParticipants.find(p => p.id === participantId);
+      if (updatedParticipant) {
+        onParticipantUpdate?.(updatedParticipant);
+      }
+      
       return {
         ...prev,
-        participants: prev.participants.map(p =>
-          p.id === participantId ? { ...p, initiative } : p
-        ),
+        participants: updatedParticipants,
         updatedAt: new Date().toISOString()
       };
     });
-  }, [session]);
+  }, [session, onParticipantUpdate]);
 
   // Toggle the "down" status of a participant
   const toggleDown = useCallback((participantId: string) => {
@@ -187,15 +208,23 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
     setSession(prev => {
       if (!prev) return prev;
+      const updatedParticipants = prev.participants.map(p =>
+        p.id === participantId ? { ...p, isDown: !p.isDown } : p
+      );
+      
+      // Find the updated participant and notify parent
+      const updatedParticipant = updatedParticipants.find(p => p.id === participantId);
+      if (updatedParticipant) {
+        onParticipantUpdate?.(updatedParticipant);
+      }
+      
       return {
         ...prev,
-        participants: prev.participants.map(p =>
-          p.id === participantId ? { ...p, isDown: !p.isDown } : p
-        ),
+        participants: updatedParticipants,
         updatedAt: new Date().toISOString()
       };
     });
-  }, [session]);
+  }, [session, onParticipantUpdate]);
 
   // Move to the next turn
   const nextTurn = useCallback(() => {
@@ -209,21 +238,37 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       let nextIndex = prev.currentTurnIndex + 1;
       let newRound = prev.round;
+      let updatedParticipants = prev.participants;
 
-      // If we've reached the end of the initiative order, go to next round
+      // If we've gone through all active participants, start a new round
       if (nextIndex >= activeParticipants.length) {
         nextIndex = 0;
         newRound += 1;
+        
+        // Reduce status effect durations at the end of each round
+        updatedParticipants = prev.participants.map(participant => ({
+          ...participant,
+          statusEffects: (participant.statusEffects || [])
+            .map(effect => ({
+              ...effect,
+              duration: effect.duration > 0 ? effect.duration - 1 : effect.duration
+            }))
+            .filter(effect => effect.duration !== 0) // Remove effects that reach 0
+        }));
       }
+
+      // Notify parent that turn has advanced
+      onTurnAdvance?.();
 
       return {
         ...prev,
+        participants: updatedParticipants,
         round: newRound,
         currentTurnIndex: nextIndex,
         updatedAt: new Date().toISOString()
       };
     });
-  }, [session]);
+  }, [session, onTurnAdvance]);
 
   // Roll initiative for selected participants
   const rollInitiative = useCallback(() => {
@@ -282,6 +327,11 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     const activeParticipants = sortedParticipants.filter(p => !p.isDown);
     return activeParticipants[session.currentTurnIndex] || null;
   }, [session, sortedParticipants]);
+
+  // Notify parent when current turn participant changes
+  React.useEffect(() => {
+    onCurrentTurnChange?.(currentTurnParticipant);
+  }, [currentTurnParticipant, onCurrentTurnChange]);
 
   if (!session) {
     return (
@@ -388,7 +438,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
               
               return (
                 <React.Fragment key={participant.id}>
-                  <ListItem
+                  <ListItemButton
+                    onClick={() => openParticipantDetail(participant)}
                     sx={{
                       backgroundColor: isCurrentTurn ? 'action.selected' : 'transparent',
                       opacity: isActive ? 1 : 0.6,
@@ -400,7 +451,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'stretch',
-                      gap: 1
+                      gap: 1,
+                      p: 2
                     }}
                   >
                     {/* Primary Content */}
@@ -425,7 +477,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                       <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Tooltip title={participant.isDown ? "Mark as Up" : "Mark as Down"}>
                           <IconButton
-                            onClick={() => toggleDown(participant.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleDown(participant.id);
+                            }}
                             color={participant.isDown ? "success" : "warning"}
                           >
                             {participant.isDown ? <VisibilityIcon /> : <VisibilityOffIcon />}
@@ -433,7 +488,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                         </Tooltip>
                         <Tooltip title="Remove from Initiative">
                           <IconButton
-                            onClick={() => removeParticipant(participant.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeParticipant(participant.id);
+                            }}
                             color="error"
                           >
                             <DeleteIcon />
@@ -441,6 +499,21 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                         </Tooltip>
                       </Box>
                     </Box>
+
+                    {/* Status Effects Row */}
+                    {participant.statusEffects && participant.statusEffects.length > 0 && (
+                      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', pl: 1 }}>
+                        {participant.statusEffects.map((effect) => (
+                          <Chip
+                            key={effect.id}
+                            label={`${effect.name} (${effect.duration === -1 ? '∞' : effect.duration})`}
+                            size="small"
+                            color={effect.duration <= 1 && effect.duration !== -1 ? 'warning' : 'info'}
+                            variant="outlined"
+                          />
+                        ))}
+                      </Box>
+                    )}
                     
                     {/* Secondary Content - Initiative and Stats */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pl: 1 }}>
@@ -448,16 +521,21 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                         size="small"
                         type="number"
                         value={participant.initiative}
-                        onChange={(e) => updateInitiative(participant.id, parseInt(e.target.value) || 0)}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          updateInitiative(participant.id, parseInt(e.target.value) || 0);
+                        }}
+                        onClick={(e) => e.stopPropagation()}
                         label="Initiative"
                         sx={{ width: 100 }}
                       />
                       {participant.type === 'monster' && participant.monsterData && (
                         <Box sx={{ display: 'flex', gap: 1 }}>
                           <Chip
-                            label={`HP: ${participant.monsterData.currentHealth || participant.monsterData.health}`}
+                            label={`HP: ${participant.monsterData.currentHealth ?? participant.monsterData.health}/${participant.monsterData.maxHealth ?? participant.monsterData.health}`}
                             size="small"
                             variant="outlined"
+                            color={participant.monsterData.currentHealth !== undefined && participant.monsterData.currentHealth < (participant.monsterData.maxHealth ?? participant.monsterData.health) ? 'warning' : 'default'}
                           />
                           <Chip
                             label={`DEF: ${participant.monsterData.defense}`}
@@ -467,7 +545,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                         </Box>
                       )}
                     </Box>
-                  </ListItem>
+                  </ListItemButton>
                   {index < sortedParticipants.length - 1 && <Divider />}
                 </React.Fragment>
               );

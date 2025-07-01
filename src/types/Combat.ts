@@ -1,11 +1,20 @@
 // Combat-related types for the initiative tracker and combat management
 
+export interface StatusEffect {
+  id: string;
+  name: string;
+  description: string;
+  duration: number; // rounds remaining, -1 for indefinite
+  appliedAt: string; // timestamp
+}
+
 export interface InitiativeEntry {
   id: string;
   name: string;
   type: 'character' | 'monster';
   initiative: number;
   isDown: boolean;
+  statusEffects?: StatusEffect[];
   
   // For characters
   characterId?: string;

@@ -3,15 +3,19 @@ import { Box, Paper } from '@mui/material';
 import InitiativeTracker from './InitiativeTracker';
 import MonsterSelectionDialog from './MonsterSelectionDialog';
 import PartyMemberSelectionDialog from './PartyMemberSelectionDialog';
+import ParticipantDetailView from './ParticipantDetailView';
 import { useParty } from '../contexts/PartyContext';
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
+import { InitiativeEntry } from '../../types/Combat';
 
 const CombatSubPage: React.FC = () => {
   const [monsterDialogOpen, setMonsterDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [monstersToAdd, setMonstersToAdd] = useState<{ monster: CombinedMonster; quantity: number } | null>(null);
   const [membersToAdd, setMembersToAdd] = useState<PartyMember[] | null>(null);
+  const [selectedParticipant, setSelectedParticipant] = useState<InitiativeEntry | null>(null);
+  const [isManualSelection, setIsManualSelection] = useState(false);
 
   // Use party context to ensure party data is loaded and refreshed when this page is active
   const { refreshParty } = useParty();
@@ -93,6 +97,37 @@ const CombatSubPage: React.FC = () => {
     setMembersToAdd(null);
   };
 
+  const handleParticipantSelect = (participant: InitiativeEntry) => {
+    setSelectedParticipant(participant);
+    setIsManualSelection(true); // Mark as manual selection
+  };
+
+  const handleParticipantUpdate = (participant: InitiativeEntry) => {
+    // Update the selected participant if it's the same one being updated
+    if (selectedParticipant?.id === participant.id) {
+      setSelectedParticipant(participant);
+    }
+  };
+
+  const handleCloseParticipantDetail = () => {
+    setSelectedParticipant(null);
+    setIsManualSelection(false);
+  };
+
+  const handleCurrentTurnChange = (participant: InitiativeEntry | null) => {
+    // Only automatically set the detailed view if there's no manual selection
+    // or if no participant is currently selected
+    if (!isManualSelection || !selectedParticipant) {
+      setSelectedParticipant(participant);
+      setIsManualSelection(false); // Reset manual selection flag for auto-focus
+    }
+  };
+
+  const handleTurnAdvance = () => {
+    // When the turn advances, reset manual selection to allow auto-focus
+    setIsManualSelection(false);
+  };
+
   return (
     <Box sx={{ height: 'calc(100vh - 200px)', display: 'flex', p: 2 }}>
       {/* Initiative Tracker - Left Column */}
@@ -114,6 +149,10 @@ const CombatSubPage: React.FC = () => {
           membersToAdd={membersToAdd}
           onMonstersAdded={handleMonstersAdded}
           onMembersAdded={handleMembersAdded}
+          onParticipantSelect={handleParticipantSelect}
+          onParticipantUpdate={handleParticipantUpdate}
+          onCurrentTurnChange={handleCurrentTurnChange}
+          onTurnAdvance={handleTurnAdvance}
         />
       </Paper>
 
@@ -132,11 +171,12 @@ const CombatSubPage: React.FC = () => {
           bgcolor: 'background.default'
         }}
       >
-        {/* This area can be used for additional combat tools, notes, or battle map in the future */}
-        <Box sx={{ textAlign: 'center', color: 'text.secondary' }}>
-          <p>Combat Tools</p>
-          <p>Additional features like damage tracking, condition management, or battle maps can be added here.</p>
-        </Box>
+        {/* This area shows the detailed participant view */}
+        <ParticipantDetailView
+          participant={selectedParticipant}
+          onUpdateParticipant={handleParticipantUpdate}
+          onClose={handleCloseParticipantDetail}
+        />
       </Paper>
 
       {/* Dialogs */}

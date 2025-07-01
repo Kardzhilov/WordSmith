@@ -1,0 +1,551 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  Typography,
+  TextField,
+  Chip,
+  Grid,
+  IconButton,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemSecondaryAction,
+  Divider,
+  Paper,
+  FormControl,
+  InputLabel,
+  OutlinedInput,
+  InputAdornment,
+  Button,
+  CircularProgress,
+  Alert
+} from '@mui/material';
+import {
+  Delete as DeleteIcon,
+  Add as AddIcon,
+  LocalHospital as HealIcon,
+  Security as ShieldIcon,
+  Close as CloseIcon
+} from '@mui/icons-material';
+import { InitiativeEntry, StatusEffect } from '../../types/Combat';
+import { useCachedData } from '../../hooks/useCachedData';
+import { monsterService, CombinedMonster } from '../../services/monsterService';
+
+interface ParticipantDetailViewProps {
+  participant: InitiativeEntry | null;
+  onUpdateParticipant: (participant: InitiativeEntry) => void;
+  onClose: () => void;
+}
+
+const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
+  participant,
+  onUpdateParticipant,
+  onClose
+}) => {
+  const [damageAmount, setDamageAmount] = useState('');
+  const [healAmount, setHealAmount] = useState('');
+  const [newEffectName, setNewEffectName] = useState('');
+  const [newEffectDescription, setNewEffectDescription] = useState('');
+  const [newEffectDuration, setNewEffectDuration] = useState('');
+  const [currentParticipant, setCurrentParticipant] = useState<InitiativeEntry | null>(null);
+
+  // Load monster data for bestiary display
+  const {
+    data: monsters,
+    loading: monstersLoading,
+    error: monstersError
+  } = useCachedData<CombinedMonster[]>(
+    () => monsterService.loadAllMonsters(),
+    {
+      cacheKey: 'monsters',
+      cacheDuration: 10 * 60 * 1000, // 10 minutes cache
+      loadImmediately: true
+    }
+  );
+
+  // Update local state when participant prop changes
+  useEffect(() => {
+    setCurrentParticipant(participant ? { ...participant } : null);
+  }, [participant]);
+
+  // Reset form when participant changes
+  useEffect(() => {
+    if (!participant) {
+      setDamageAmount('');
+      setHealAmount('');
+      setNewEffectName('');
+      setNewEffectDescription('');
+      setNewEffectDuration('');
+    }
+  }, [participant]);
+
+  if (!currentParticipant) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary' }}>
+        <Typography variant="h5" gutterBottom>
+          Combat Management
+        </Typography>
+        <Typography variant="body1" paragraph>
+          Click on any participant in the initiative tracker to view their details.
+        </Typography>
+        <Typography variant="body2" paragraph>
+          From here you can:
+        </Typography>
+        <Box component="ul" sx={{ textAlign: 'left', pl: 4 }}>
+          <li>Damage or heal monsters</li>
+          <li>Apply status effects with custom durations</li>
+          <li>View and manage current conditions</li>
+          <li>View creature details from the bestiary</li>
+        </Box>
+        <Typography variant="body2" sx={{ mt: 2, fontStyle: 'italic' }}>
+          Status effects automatically reduce in duration at the end of each round.
+        </Typography>
+      </Box>
+    );
+  }
+
+  const currentHealth = currentParticipant.type === 'monster' && currentParticipant.monsterData
+    ? currentParticipant.monsterData.currentHealth ?? currentParticipant.monsterData.health
+    : undefined;
+
+  const maxHealth = currentParticipant.type === 'monster' && currentParticipant.monsterData
+    ? currentParticipant.monsterData.maxHealth ?? currentParticipant.monsterData.health
+    : undefined;
+
+  // Find the monster data from bestiary
+  const monsterData = currentParticipant.type === 'monster' && currentParticipant.monsterId && monsters
+    ? monsters.find(m => `${m._rank}-${m.name}` === currentParticipant.monsterId)
+    : null;
+
+  const handleDamage = () => {
+    const damage = parseInt(damageAmount, 10);
+    if (isNaN(damage) || damage <= 0) return;
+
+    if (currentParticipant.type === 'monster' && currentParticipant.monsterData && currentHealth !== undefined) {
+      const newHealth = Math.max(0, currentHealth - damage);
+      const updatedParticipant = {
+        ...currentParticipant,
+        monsterData: {
+          ...currentParticipant.monsterData,
+          currentHealth: newHealth
+        },
+        isDown: newHealth === 0 ? true : currentParticipant.isDown
+      };
+      setCurrentParticipant(updatedParticipant);
+      onUpdateParticipant(updatedParticipant);
+    }
+    setDamageAmount('');
+  };
+
+  const handleHeal = () => {
+    const heal = parseInt(healAmount, 10);
+    if (isNaN(heal) || heal <= 0) return;
+
+    if (currentParticipant.type === 'monster' && currentParticipant.monsterData && currentHealth !== undefined && maxHealth !== undefined) {
+      const newHealth = Math.min(maxHealth, currentHealth + heal);
+      const updatedParticipant = {
+        ...currentParticipant,
+        monsterData: {
+          ...currentParticipant.monsterData,
+          currentHealth: newHealth
+        },
+        isDown: newHealth > 0 ? false : currentParticipant.isDown
+      };
+      setCurrentParticipant(updatedParticipant);
+      onUpdateParticipant(updatedParticipant);
+    }
+    setHealAmount('');
+  };
+
+  const handleAddStatusEffect = () => {
+    if (!newEffectName.trim()) return;
+
+    const duration = parseInt(newEffectDuration, 10);
+    const effectDuration = isNaN(duration) ? -1 : duration; // -1 for indefinite if not a number
+
+    const newEffect: StatusEffect = {
+      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      name: newEffectName.trim(),
+      description: newEffectDescription.trim(),
+      duration: effectDuration,
+      appliedAt: new Date().toISOString()
+    };
+
+    const updatedParticipant = {
+      ...currentParticipant,
+      statusEffects: [...(currentParticipant.statusEffects || []), newEffect]
+    };
+
+    setCurrentParticipant(updatedParticipant);
+    onUpdateParticipant(updatedParticipant);
+    
+    // Reset form
+    setNewEffectName('');
+    setNewEffectDescription('');
+    setNewEffectDuration('');
+  };
+
+  const handleRemoveStatusEffect = (effectId: string) => {
+    const updatedParticipant = {
+      ...currentParticipant,
+      statusEffects: (currentParticipant.statusEffects || []).filter(effect => effect.id !== effectId)
+    };
+
+    setCurrentParticipant(updatedParticipant);
+    onUpdateParticipant(updatedParticipant);
+  };
+
+  const handleReduceEffectDuration = (effectId: string) => {
+    const updatedEffects = (currentParticipant.statusEffects || []).map(effect => {
+      if (effect.id === effectId && effect.duration > 0) {
+        return { ...effect, duration: effect.duration - 1 };
+      }
+      return effect;
+    }).filter(effect => effect.duration !== 0); // Remove effects that reach 0 duration
+
+    const updatedParticipant = {
+      ...currentParticipant,
+      statusEffects: updatedEffects
+    };
+
+    setCurrentParticipant(updatedParticipant);
+    onUpdateParticipant(updatedParticipant);
+  };
+
+  return (
+    <Box sx={{ height: '100%', overflow: 'auto', p: 3 }}>
+      {/* Header with close button */}
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+        <Typography variant="h5">
+          {currentParticipant.name}
+          {currentParticipant.instanceNumber && ` #${currentParticipant.instanceNumber}`}
+        </Typography>
+        <IconButton onClick={onClose} size="small">
+          <CloseIcon />
+        </IconButton>
+      </Box>
+
+      {/* Basic Info */}
+      <Paper sx={{ p: 2, mb: 3 }}>
+        <Typography variant="h6" gutterBottom>
+          Basic Information
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          {currentParticipant.isDown && (
+            <Chip label="Down" color="error" />
+          )}
+        </Box>
+        
+        {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <Chip icon={<HealIcon />} label={`HP: ${currentHealth}/${maxHealth}`} variant="outlined" />
+            <Chip icon={<ShieldIcon />} label={`DEF: ${currentParticipant.monsterData.defense}`} variant="outlined" />
+            <Chip label={`Rank ${currentParticipant.monsterData.rank}`} variant="outlined" />
+          </Box>
+        )}
+      </Paper>
+
+      {/* Health Management - Only for monsters */}
+      {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
+        <Paper sx={{ p: 2, mb: 3 }}>
+          <Typography variant="h6" gutterBottom>
+            Health Management
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <FormControl variant="outlined" size="small">
+              <InputLabel>Damage</InputLabel>
+              <OutlinedInput
+                value={damageAmount}
+                onChange={(e) => setDamageAmount(e.target.value)}
+                type="number"
+                inputProps={{ min: 0 }}
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={handleDamage}
+                      disabled={!damageAmount || parseInt(damageAmount) <= 0}
+                      edge="end"
+                      color="error"
+                    >
+                      Apply
+                    </IconButton>
+                  </InputAdornment>
+                }
+                label="Damage"
+              />
+            </FormControl>
+
+            <FormControl variant="outlined" size="small">
+              <InputLabel>Heal</InputLabel>
+              <OutlinedInput
+                value={healAmount}
+                onChange={(e) => setHealAmount(e.target.value)}
+                type="number"
+                inputProps={{ min: 0 }}
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={handleHeal}
+                      disabled={!healAmount || parseInt(healAmount) <= 0}
+                      edge="end"
+                      color="success"
+                    >
+                      Apply
+                    </IconButton>
+                  </InputAdornment>
+                }
+                label="Heal"
+              />
+            </FormControl>
+          </Box>
+        </Paper>
+      )}
+
+      {/* Status Effects */}
+      <Paper sx={{ p: 2, mb: 3 }}>
+        <Typography variant="h6" gutterBottom>
+          Status Effects
+        </Typography>
+        
+        {/* Current Effects */}
+        {currentParticipant.statusEffects && currentParticipant.statusEffects.length > 0 ? (
+          <List dense>
+            {currentParticipant.statusEffects.map((effect) => (
+              <React.Fragment key={effect.id}>
+                <ListItem>
+                  <ListItemText
+                    primary={
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="body2" fontWeight="bold">
+                          {effect.name}
+                        </Typography>
+                        <Chip
+                          label={effect.duration === -1 ? 'Permanent' : `${effect.duration} rounds`}
+                          size="small"
+                          variant="outlined"
+                          color={effect.duration <= 1 && effect.duration !== -1 ? 'warning' : 'default'}
+                        />
+                      </Box>
+                    }
+                    secondary={effect.description || 'No description'}
+                  />
+                  <ListItemSecondaryAction>
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                      {effect.duration > 0 && (
+                        <IconButton
+                          size="small"
+                          onClick={() => handleReduceEffectDuration(effect.id)}
+                          title="Reduce duration by 1"
+                        >
+                          -1
+                        </IconButton>
+                      )}
+                      <IconButton
+                        size="small"
+                        onClick={() => handleRemoveStatusEffect(effect.id)}
+                        color="error"
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </Box>
+                  </ListItemSecondaryAction>
+                </ListItem>
+                <Divider />
+              </React.Fragment>
+            ))}
+          </List>
+        ) : (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            No active status effects
+          </Typography>
+        )}
+
+        {/* Add New Effect */}
+        <Box sx={{ mt: 2 }}>
+          <Typography variant="body2" gutterBottom>
+            Add Status Effect:
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <TextField
+              label="Effect Name"
+              value={newEffectName}
+              onChange={(e) => setNewEffectName(e.target.value)}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Description (optional)"
+              value={newEffectDescription}
+              onChange={(e) => setNewEffectDescription(e.target.value)}
+              size="small"
+              fullWidth
+              multiline
+              rows={2}
+            />
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <TextField
+                label="Duration (rounds)"
+                value={newEffectDuration}
+                onChange={(e) => setNewEffectDuration(e.target.value)}
+                size="small"
+                type="number"
+                inputProps={{ min: -1 }}
+                helperText="Leave empty or -1 for permanent"
+                sx={{ flex: 1 }}
+              />
+              <Button
+                onClick={handleAddStatusEffect}
+                disabled={!newEffectName.trim()}
+                variant="contained"
+                startIcon={<AddIcon />}
+              >
+                Add Effect
+              </Button>
+            </Box>
+          </Box>
+        </Box>
+      </Paper>
+
+      {/* Bestiary Information - Only for monsters */}
+      {currentParticipant.type === 'monster' && (
+        <Paper sx={{ p: 2, mb: 3 }}>
+          <Typography variant="h6" gutterBottom>
+            Bestiary Information
+          </Typography>
+          
+          {monstersLoading && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+              <CircularProgress />
+            </Box>
+          )}
+          
+          {monstersError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              Failed to load monster data: {String(monstersError)}
+            </Alert>
+          )}
+          
+          {monsterData ? (
+            <Box>
+              <Typography variant="subtitle1" gutterBottom fontWeight="bold">
+                {monsterData.name}
+              </Typography>
+              <Typography variant="body2" paragraph>
+                {monsterData.description}
+              </Typography>
+              
+              <Grid container spacing={2} sx={{ mb: 2 }}>
+                <Grid item xs={6} sm={3}>
+                  <Chip label={`Rank ${monsterData._rank}`} variant="outlined" color="primary" />
+                </Grid>
+                <Grid item xs={6} sm={3}>
+                  <Chip label={`HP: ${monsterData.health}`} variant="outlined" />
+                </Grid>
+                <Grid item xs={6} sm={3}>
+                  <Chip label={`DEF: ${monsterData.defense}`} variant="outlined" />
+                </Grid>
+                <Grid item xs={6} sm={3}>
+                  <Chip label={`Speed: ${monsterData.speed}`} variant="outlined" />
+                </Grid>
+              </Grid>
+
+              {monsterData.type && monsterData.type.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Type:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {monsterData.type.map((t, index) => (
+                      <Chip key={index} label={t} size="small" variant="outlined" />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              <Grid container spacing={2} sx={{ mb: 2 }}>
+                <Grid item xs={6} sm={4}>
+                  <Typography variant="body2"><strong>Actions:</strong> {monsterData.actions}</Typography>
+                </Grid>
+                <Grid item xs={6} sm={4}>
+                  <Typography variant="body2"><strong>Rest Check:</strong> {monsterData.restCheck}</Typography>
+                </Grid>
+                <Grid item xs={6} sm={4}>
+                  <Typography variant="body2"><strong>Size:</strong> {monsterData.size}</Typography>
+                </Grid>
+                <Grid item xs={6} sm={4}>
+                  <Typography variant="body2"><strong>Attitude:</strong> {monsterData.attitude}</Typography>
+                </Grid>
+              </Grid>
+
+              {monsterData.movement_types && monsterData.movement_types.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Movement Types:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {monsterData.movement_types.map((movement, index) => (
+                      <Chip key={index} label={movement} size="small" variant="outlined" />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              {monsterData.immunities && monsterData.immunities.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Immunities:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {monsterData.immunities.map((immunity, index) => (
+                      <Chip key={index} label={immunity} size="small" variant="outlined" color="warning" />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              {monsterData.attacks && monsterData.attacks.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Attacks:
+                  </Typography>
+                  {monsterData.attacks.map((attack, index) => (
+                    <Paper key={index} variant="outlined" sx={{ p: 1, mb: 1 }}>
+                      <Typography variant="body2" fontWeight="bold">{attack.name}</Typography>
+                      <Typography variant="body2">
+                        <strong>To Hit:</strong> {attack.toHit} | <strong>Damage:</strong> {attack.damage}
+                      </Typography>
+                      <Typography variant="body2">
+                        <strong>Range:</strong> {attack.range} | <strong>Target:</strong> {attack.target} | <strong>Exertion:</strong> {attack.exertion}
+                      </Typography>
+                    </Paper>
+                  ))}
+                </Box>
+              )}
+
+              {monsterData.specialAbilities && monsterData.specialAbilities.length > 0 && (
+                <Box>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Special Abilities:
+                  </Typography>
+                  <Box>
+                    {monsterData.specialAbilities.map((ability, index) => (
+                      <Typography key={index} variant="body2" sx={{ ml: 1, mb: 1 }}>
+                        • {ability}
+                      </Typography>
+                    ))}
+                  </Box>
+                </Box>
+              )}
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              Monster data not found in bestiary.
+            </Typography>
+          )}
+        </Paper>
+      )}
+    </Box>
+  );
+};
+
+export default ParticipantDetailView;
