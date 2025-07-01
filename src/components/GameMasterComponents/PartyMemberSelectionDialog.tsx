@@ -1,0 +1,370 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Typography,
+  Checkbox,
+  Alert,
+  Tooltip,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Divider,
+  IconButton,
+  Box
+} from '@mui/material';
+import { Add as AddIcon, Refresh as RefreshIcon } from '@mui/icons-material';
+import { useParty } from '../contexts/PartyContext';
+import { PartyMember } from '../../types/Party';
+import { useCachedData } from '../../hooks/useCachedData';
+import { loadPeopleFromDrive } from '../../logic/utils/peopleUtils';
+import { PeopleData } from '../../types/People';
+
+interface PartyMemberSelectionDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onAddMembers: (members: PartyMember[]) => void;
+}
+
+const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
+  open,
+  onClose,
+  onAddMembers
+}) => {
+  const { party, refreshParty } = useParty();
+  const [selectedMembers, setSelectedMembers] = useState<PartyMember[]>([]);
+  const [selectedPeopleParty, setSelectedPeopleParty] = useState<string>('');
+  const [selectedPeopleMembers, setSelectedPeopleMembers] = useState<string[]>([]);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Load People data to check for GM-created parties
+  const {
+    data: peopleData,
+    loading: peopleLoading,
+    refresh: refreshPeopleData
+  } = useCachedData(loadPeopleFromDrive, { 
+    cacheKey: 'people-data',
+    cacheDuration: 5 * 60 * 1000
+  });
+
+  const peoples = (peopleData as PeopleData) || { npcs: [], parties: [] };
+
+  // Manual refresh function
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      console.log('Manual refresh started');
+      
+      // Refresh both party data and people data in parallel
+      const refreshPromises = [];
+      
+      // Try to refresh party data if we have a party loaded
+      if (party?.id) {
+        console.log('Refreshing party with ID:', party.id);
+        refreshPromises.push(refreshParty(party.id));
+      } else {
+        console.log('No party loaded, attempting general refresh');
+        refreshPromises.push(refreshParty());
+      }
+      
+      // Refresh people data to get latest GM-created parties
+      console.log('Refreshing people data');
+      refreshPromises.push(refreshPeopleData());
+      
+      await Promise.allSettled(refreshPromises);
+      
+      console.log('Manual refresh completed');
+    } catch (error) {
+      console.error('Manual refresh failed:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Debug logging and refresh party data when dialog opens
+  useEffect(() => {
+    if (open) {
+      console.log('PartyMemberSelectionDialog opened');
+      console.log('Dialog debug data:', {
+        hasParty: !!party,
+        partyId: party?.id,
+        partyName: party?.name,
+        membersCount: party?.members?.length || 0,
+        partyMembers: party?.members?.map(m => ({ id: m.id, name: m.name })) || []
+      });
+      
+      // Refresh party data to ensure we have the latest members
+      refreshParty().then(() => {
+        console.log('Party refreshed for dialog');
+      }).catch((error) => {
+        console.log('Party refresh failed in dialog:', error);
+      });
+      
+      console.log('Party data:', party);
+      console.log('Party members:', party?.members);
+      console.log('Members count:', party?.members?.length || 0);
+      console.log('People data:', peoples);
+      console.log('People parties count:', peoples.parties?.length || 0);
+      console.log('People parties:', peoples.parties);
+    }
+  }, [open, party, peoples, refreshParty]);
+
+  const handleMemberToggle = (member: PartyMember) => {
+    setSelectedMembers(prev => {
+      const isSelected = prev.some(m => m.id === member.id);
+      if (isSelected) {
+        return prev.filter(m => m.id !== member.id);
+      } else {
+        return [...prev, member];
+      }
+    });
+  };
+
+  const handlePeopleMemberToggle = (memberId: string) => {
+    setSelectedPeopleMembers(prev => {
+      const isSelected = prev.includes(memberId);
+      if (isSelected) {
+        return prev.filter(id => id !== memberId);
+      } else {
+        return [...prev, memberId];
+      }
+    });
+  };
+
+  const handleAddMembers = () => {
+    let membersToAdd: PartyMember[] = [...selectedMembers];
+    
+    // Convert selected people party members to PartyMember format
+    if (selectedPeopleParty && selectedPeopleMembers.length > 0) {
+      const peopleParty = peoples.parties.find(p => p.id === selectedPeopleParty);
+      if (peopleParty) {
+        const convertedMembers: PartyMember[] = selectedPeopleMembers.map(memberId => {
+          const member = peopleParty.members.find(m => m.id === memberId);
+          if (member) {
+            return {
+              id: member.characterId || member.id,
+              name: member.characterName,
+              owner: member.playerName,
+              joinedAt: new Date().toISOString()
+            };
+          }
+          return null;
+        }).filter(Boolean) as PartyMember[];
+        
+        membersToAdd = [...membersToAdd, ...convertedMembers];
+      }
+    }
+    
+    onAddMembers(membersToAdd);
+    setSelectedMembers([]);
+    setSelectedPeopleMembers([]);
+    setSelectedPeopleParty('');
+    onClose();
+  };
+
+  const handleClose = () => {
+    setSelectedMembers([]);
+    setSelectedPeopleMembers([]);
+    setSelectedPeopleParty('');
+    onClose();
+  };
+
+  const hasCharacterPartyMembers = party && party.members.length > 0;
+  const hasPeopleParties = peoples.parties && peoples.parties.length > 0;
+  const selectedPeoplePartyData = peoples.parties?.find(p => p.id === selectedPeopleParty);
+  const totalSelectedCount = selectedMembers.length + selectedPeopleMembers.length;
+
+  if (peopleLoading) {
+    return (
+      <Dialog open={open} onClose={handleClose}>
+        <DialogTitle>Add Party Members</DialogTitle>
+        <DialogContent>
+          <Typography>Loading party data...</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
+
+  if (!hasCharacterPartyMembers && !hasPeopleParties) {
+    return (
+      <Dialog open={open} onClose={handleClose}>
+        <DialogTitle>Add Party Members</DialogTitle>
+        <DialogContent>
+          <Alert severity="info">
+            No party members available. You can either:
+            <br />• Join a character party in the Party tab
+            <br />• Create a party with members in Game Master → People → Parties
+          </Alert>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+      <DialogTitle>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          Add Party Members to Initiative
+          <Tooltip title="Refresh party data">
+            <IconButton 
+              onClick={handleManualRefresh} 
+              disabled={isRefreshing}
+              size="small"
+            >
+              <RefreshIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </DialogTitle>
+      
+      <DialogContent>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Select party members to add to the initiative tracker:
+        </Typography>
+        
+        {/* Character Party Members */}
+        {hasCharacterPartyMembers && (
+          <>
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              Character Party Members
+            </Typography>
+            <List>
+              {party!.members.map((member) => {
+                const isSelected = selectedMembers.some(m => m.id === member.id);
+                
+                return (
+                  <ListItem key={member.id} disablePadding>
+                    <ListItemButton onClick={() => handleMemberToggle(member)}>
+                      <Checkbox
+                        checked={isSelected}
+                        tabIndex={-1}
+                        disableRipple
+                        sx={{ mr: 1 }}
+                      />
+                      <ListItemText
+                        primary={member.name}
+                        secondary={
+                          <>
+                            <span style={{ display: 'block', fontSize: '0.875rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                              Joined: {new Date(member.joinedAt).toLocaleDateString()}
+                            </span>
+                            {member.owner && (
+                              <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                Player: {member.owner}
+                              </span>
+                            )}
+                          </>
+                        }
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </>
+        )}
+
+        {/* People Party Members */}
+        {hasPeopleParties && (
+          <>
+            {hasCharacterPartyMembers && <Divider sx={{ my: 2 }} />}
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              GM Party Members
+            </Typography>
+            
+            <FormControl fullWidth sx={{ mb: 2 }}>
+              <InputLabel>Select Party</InputLabel>
+              <Select
+                value={selectedPeopleParty}
+                label="Select Party"
+                onChange={(e) => {
+                  setSelectedPeopleParty(e.target.value);
+                  setSelectedPeopleMembers([]); // Clear member selection when party changes
+                }}
+              >
+                {peoples.parties.map((party) => (
+                  <MenuItem key={party.id} value={party.id}>
+                    {party.name} ({party.members.length} members)
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            {selectedPeopleParty && selectedPeoplePartyData && (
+              <List>
+                {selectedPeoplePartyData.members.map((member) => {
+                  const isSelected = selectedPeopleMembers.includes(member.id);
+                  
+                  return (
+                    <ListItem key={member.id} disablePadding>
+                      <ListItemButton onClick={() => handlePeopleMemberToggle(member.id)}>
+                        <Checkbox
+                          checked={isSelected}
+                          tabIndex={-1}
+                          disableRipple
+                          sx={{ mr: 1 }}
+                        />
+                        <ListItemText
+                          primary={member.characterName}
+                          secondary={
+                            <>
+                              <span style={{ display: 'block', fontSize: '0.875rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                {member.species}, Level {member.level}
+                              </span>
+                              {member.playerName && (
+                                <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                  Player: {member.playerName}
+                                </span>
+                              )}
+                              {member.role && (
+                                <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                  • Role: {member.role}
+                                </span>
+                              )}
+                            </>
+                          }
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                  );
+                })}
+              </List>
+            )}
+          </>
+        )}
+      </DialogContent>
+
+      <DialogActions>
+        <Button onClick={handleClose}>Cancel</Button>
+        <Tooltip title={totalSelectedCount === 0 ? "Please select at least one party member" : ""}>
+          <span>
+            <Button 
+              onClick={handleAddMembers}
+              variant="contained"
+              disabled={totalSelectedCount === 0}
+              startIcon={<AddIcon />}
+            >
+              Add {totalSelectedCount > 1 ? `${totalSelectedCount} Members` : 'Member'}
+            </Button>
+          </span>
+        </Tooltip>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+export default PartyMemberSelectionDialog;

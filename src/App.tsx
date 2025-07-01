@@ -7,6 +7,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
 import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
 import { PartyProvider } from './components/contexts/PartyContext';
+import { CacheProvider } from './contexts/CacheContext';
 import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
 import ErrorBoundary from './components/common/ErrorBoundary';
@@ -42,12 +43,13 @@ const App = () => {
       <UserPreferencesProvider>
         <ActiveCharacterProvider>
           <PartyProvider>
-            <Router
-              future={{
-                v7_startTransition: true,
-                v7_relativeSplatPath: true
-              }}
-            >
+            <CacheProvider>
+              <Router
+                future={{
+                  v7_startTransition: true,
+                  v7_relativeSplatPath: true
+                }}
+              >
               <NavBar />
               <Box className='frame' id='frame' sx={appStyles.frame}>
                 <ErrorBoundary>
@@ -68,6 +70,7 @@ const App = () => {
               </Box>  
               <AuthErrorNotification />
             </Router>
+            </CacheProvider>
           </PartyProvider>
         </ActiveCharacterProvider>
       </UserPreferencesProvider>

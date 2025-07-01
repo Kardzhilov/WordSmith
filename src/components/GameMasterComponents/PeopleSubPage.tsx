@@ -48,6 +48,7 @@ import {
   deleteParty,
   generateRandomNPC,
 } from '../../logic/utils/peopleUtils';
+import { useCachedData } from '../../hooks/useCachedData';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -74,7 +75,6 @@ function TabPanel(props: TabPanelProps) {
 const PeopleSubPage: React.FC = () => {
   const [tabValue, setTabValue] = useState(0);
   const [peopleData, setPeopleData] = useState<PeopleData>({ npcs: [], parties: [] });
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -101,32 +101,33 @@ const PeopleSubPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortBy, setSortBy] = useState<'alphabetical' | 'country' | 'lastCreated'>('lastCreated');
 
-  // Load people data on component mount
-  useEffect(() => {
-    let isMounted = true;
-    
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        const data = await loadPeopleFromDrive();
-        if (isMounted) {
-          setPeopleData(data);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err instanceof Error ? err.message : 'Failed to load people data');
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
+  // Use cached data for people
+  const {
+    data: cachedPeopleData,
+    loading,
+    error: cacheError
+  } = useCachedData(loadPeopleFromDrive, { 
+    cacheKey: 'people-data',
+    cacheDuration: 5 * 60 * 1000 // 5 minutes
+  });
 
-    loadData();
-    
+  // Update local state when cached data changes
+  useEffect(() => {
+    if (cachedPeopleData) {
+      setPeopleData(cachedPeopleData as PeopleData);
+    }
+  }, [cachedPeopleData]);
+
+  // Update error state if cache error occurs
+  useEffect(() => {
+    if (cacheError) {
+      setError(cacheError);
+    }
+  }, [cacheError]);
+
+  // Cleanup function for save timeout
+  useEffect(() => {
     return () => {
-      isMounted = false;
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }

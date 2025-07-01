@@ -17,7 +17,7 @@ interface PartyContextType {
   updatePartyQuest: (questId: string, updates: Partial<Quest>) => Promise<void>;
   addPartyLoot: (name: string, description: string, quantity: number) => Promise<void>;
   updatePartyNotes: (notes: string) => Promise<void>;
-  refreshParty: () => Promise<Party | undefined>;
+  refreshParty: (forcePartyId?: string) => Promise<Party | undefined>;
   partySaveInProgress: boolean;
   setIsPartyPageActive: (isActive: boolean) => void;
   updateParty: (updates: { name?: string; description?: string; rank?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' }) => Promise<void>;
@@ -132,10 +132,14 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // Load party data by ID
   const loadParty = async (partyId: string) => {
     try {
+      console.log('Loading party with ID:', partyId);
       setIsLoadingParty(true);
       setError(null);
       
       const partyData = await partyService.getPartyData(partyId);
+      console.log('Loaded party data:', partyData);
+      console.log('Party members count:', partyData.members?.length || 0);
+      console.log('Party members:', partyData.members);
       setParty(partyData);
     } catch (err) {
       console.error('Error loading party:', err);
@@ -454,14 +458,35 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
   
   // Refresh party data
-  const refreshParty = async () => {
-    if (!party || partySaveInProgress) {
+  const refreshParty = async (forcePartyId?: string) => {
+    if (partySaveInProgress) {
+      console.log('RefreshParty skipped - save in progress', { partySaveInProgress });
+      return;
+    }
+
+    // Check if character has a party to refresh
+    const activePartyId = character?.parties?.activePartyId;
+    console.log('RefreshParty debug:', {
+      hasCharacter: !!character,
+      characterId: character?.id,
+      hasParties: !!character?.parties,
+      activePartyId: activePartyId,
+      hasExistingParty: !!party,
+      existingPartyId: party?.id,
+      forcePartyId: forcePartyId
+    });
+
+    // Use forced party ID, existing party ID, or character's active party ID
+    const partyIdToRefresh = forcePartyId || party?.id || activePartyId;
+    if (!partyIdToRefresh) {
+      console.log('RefreshParty skipped - no party ID available (activePartyId:', activePartyId, ', partyId:', party?.id, ', forcePartyId:', forcePartyId, ')');
       return;
     }
     
     try {
+      console.log('Refreshing party data for party:', partyIdToRefresh);
       // Use a timeout to prevent hanging forever
-      const refreshPromise = partyService.getPartyData(party.id);
+      const refreshPromise = partyService.getPartyData(partyIdToRefresh);
       const refreshedParty = await Promise.race([
         refreshPromise,
         new Promise((_, reject) => 
@@ -469,10 +494,15 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         )
       ]) as Party;
       
-      // Only update if there are actual changes
-      if (JSON.stringify(refreshedParty) !== JSON.stringify(party)) {
-        console.log('Party data changed, updating...');
+      console.log('Refreshed party data:', refreshedParty);
+      console.log('Party members count:', refreshedParty.members?.length || 0);
+      
+      // Only update if there are actual changes or if we didn't have party data before
+      if (!party || JSON.stringify(refreshedParty) !== JSON.stringify(party)) {
+        console.log('Party data changed or newly loaded, updating...');
         setParty(refreshedParty);
+      } else {
+        console.log('Party data unchanged');
       }
       
       return refreshedParty;

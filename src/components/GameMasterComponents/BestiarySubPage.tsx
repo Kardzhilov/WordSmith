@@ -6,42 +6,40 @@ import { Monster } from '../../types/Monster';
 import MonsterSidebar from './MonsterSidebar';
 import MonsterDetail from './MonsterDetail';
 import MonsterForm from './MonsterForm';
+import useCachedData from '../../hooks/useCachedData';
 
 type ViewMode = 'detail' | 'create' | 'edit';
 
 const BestiarySubPage: React.FC = () => {
-  const [monsters, setMonsters] = useState<CombinedMonster[]>([]);
   const [selectedMonster, setSelectedMonster] = useState<CombinedMonster | null>(null);
   const [selectedMonsterId, setSelectedMonsterId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('detail');
   const [editingMonster, setEditingMonster] = useState<GoogleDriveMonster | null>(null);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const loadedMonsters = await monsterService.loadAllMonsters();
-      setMonsters(loadedMonsters);
-      
-      // Auto-select the first monster if available and no monster is currently selected
-      if (loadedMonsters.length > 0 && !selectedMonster) {
-        const firstMonster = loadedMonsters[0];
-        const firstId = `${firstMonster._rank}-${firstMonster.name}`;
-        setSelectedMonster(firstMonster);
-        setSelectedMonsterId(firstId);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load monsters');
-      console.error('Error loading monsters:', err);
-    } finally {
-      setLoading(false);
+  // Use cached data for monsters
+  const {
+    data: monsters,
+    loading,
+    error,
+    refresh: refreshMonsters
+  } = useCachedData(
+    () => monsterService.loadAllMonsters(),
+    {
+      cacheKey: 'bestiary-monsters',
+      cacheDuration: 10 * 60 * 1000, // 10 minutes
+      loadImmediately: true
     }
-  };
+  );
 
+  // Auto-select first monster when monsters load
   useEffect(() => {
-    loadData();
-  }, []);
+    if (monsters && monsters.length > 0 && !selectedMonster) {
+      const firstMonster = monsters[0];
+      const firstId = `${firstMonster._rank}-${firstMonster.name}`;
+      setSelectedMonster(firstMonster);
+      setSelectedMonsterId(firstId);
+    }
+  }, [monsters, selectedMonster]);
 
   const handleMonsterSelect = (monster: CombinedMonster) => {
     const monsterId = `${monster._rank}-${monster.name}`;
@@ -90,27 +88,28 @@ const BestiarySubPage: React.FC = () => {
       // Save the copy to Google Drive
       await saveMonsterToDrive(monsterToCopy);
       
-      // Reload the monsters to show the new copy
-      await loadData();
+      // Refresh cached data to show the new copy
+      await refreshMonsters();
       
       // Select the new copy
-      const copiedMonster = monsters.find(m => m.name === copyName && m._rank === monster._rank);
+      const updatedMonsters = await monsterService.loadAllMonsters();
+      const copiedMonster = updatedMonsters.find(m => m.name === copyName && m._rank === monster._rank);
       if (copiedMonster) {
         handleMonsterSelect(copiedMonster);
       }
     } catch (error) {
       console.error('Failed to copy monster:', error);
-      setError(error instanceof Error ? error.message : 'Failed to copy monster');
     }
   };
 
   const handleSaveMonster = async (monster: Monster) => {
     try {
-      // Reload the monsters to include the new/updated monster
-      await loadData();
+      // Refresh cached data to include the new/updated monster
+      await refreshMonsters();
       
       // Find and select the saved monster
-      const savedMonster = monsters.find(m => 
+      const updatedMonsters = await monsterService.loadAllMonsters();
+      const savedMonster = updatedMonsters.find(m => 
         m.name === monster.name && m._rank === monster.rank
       );
       
@@ -130,7 +129,7 @@ const BestiarySubPage: React.FC = () => {
     setEditingMonster(null);
     
     // If we were creating a new monster, select the first available monster
-    if (!selectedMonster && monsters.length > 0) {
+    if (!selectedMonster && monsters && monsters.length > 0) {
       const firstMonster = monsters[0];
       const firstId = `${firstMonster._rank}-${firstMonster.name}`;
       setSelectedMonster(firstMonster);
@@ -143,8 +142,8 @@ const BestiarySubPage: React.FC = () => {
       // Delete the monster from Google Drive
       await deleteMonsterFromDrive(monster._driveFileId);
       
-      // Reload the monsters to remove the deleted one from the list
-      await loadData();
+      // Refresh cached data to remove the deleted one from the list
+      await refreshMonsters();
       
       // Clear the selection if the deleted monster was selected
       if (selectedMonster && selectedMonster.name === monster.name && selectedMonster._rank === monster._rank) {
@@ -153,7 +152,6 @@ const BestiarySubPage: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to delete monster:', error);
-      setError(error instanceof Error ? error.message : 'Failed to delete monster');
     }
   };
 
@@ -200,7 +198,7 @@ const BestiarySubPage: React.FC = () => {
         }}
       >
         <MonsterSidebar
-          monsters={monsters}
+          monsters={monsters || []}
           selectedMonsterId={selectedMonsterId}
           onMonsterSelect={handleMonsterSelect}
           onCreateMonster={handleCreateMonster}

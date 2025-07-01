@@ -12,7 +12,7 @@ A domesticated swine with surprising intelligence. Can become aggressive when co
 | **Type** | Beast, Farm Animal |
 | **Rank** | F |
 | **Attitude** | Neutral |
-| **Threat Level** | 13 *(calculated)* |
+| **Threat Level** | 12 *(calculated)* |
 
 #### **Statistics**
 

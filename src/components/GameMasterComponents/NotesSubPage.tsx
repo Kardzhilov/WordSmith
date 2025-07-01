@@ -41,11 +41,11 @@ import {
   updateCurrentSessionNotes,
   getLastAccessedCampaign,
 } from '../../logic/utils/campaignUtils';
+import { useCachedData } from '../../hooks/useCachedData';
 
 const NotesSubPage: React.FC = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [currentCampaignId, setCurrentCampaignId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNewCampaignDialog, setShowNewCampaignDialog] = useState(false);
@@ -55,48 +55,47 @@ const NotesSubPage: React.FC = () => {
   
   // Local state for current session notes to avoid UI lag
   const [currentSessionNotes, setCurrentSessionNotes] = useState('');
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   
   // Ref to track debounce timeout
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Use cached data for campaigns
+  const {
+    data: cachedCampaigns,
+    loading,
+    error: cacheError
+  } = useCachedData(loadCampaignsFromDrive, { 
+    cacheKey: 'campaigns',
+    cacheDuration: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // Update local state when cached data changes
+  useEffect(() => {
+    if (cachedCampaigns) {
+      setCampaigns(cachedCampaigns as Campaign[]);
+    }
+  }, [cachedCampaigns]);
+
+  // Update error state if cache error occurs
+  useEffect(() => {
+    if (cacheError) {
+      setError(cacheError);
+    }
+  }, [cacheError]);
+
   const currentCampaign = campaigns.find(c => c.id === currentCampaignId);
 
-  // Load campaigns on component mount
+  // Set current campaign to last accessed one when campaigns load
   useEffect(() => {
-    if (hasLoadedOnce) {
-      console.log('Campaigns already loaded, skipping...');
-      return;
-    }
-
-    const loadData = async () => {
-      try {
-        console.log('Starting to load campaigns...');
-        setLoading(true);
-        const loadedCampaigns = await loadCampaignsFromDrive();
-        console.log('Loaded campaigns:', loadedCampaigns);
-        setCampaigns(loadedCampaigns);
-        
-        // Set current campaign to last accessed one
-        const lastAccessed = getLastAccessedCampaign(loadedCampaigns);
-        if (lastAccessed) {
-          setCurrentCampaignId(lastAccessed.id);
-        } else if (loadedCampaigns.length > 0) {
-          setCurrentCampaignId(loadedCampaigns[0].id);
-        }
-        
-        setHasLoadedOnce(true);
-        console.log('Campaign loading completed successfully');
-      } catch (err) {
-        console.error('Error loading campaigns:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load campaigns');
-      } finally {
-        setLoading(false);
+    if (campaigns.length > 0 && !currentCampaignId) {
+      const lastAccessed = getLastAccessedCampaign(campaigns);
+      if (lastAccessed) {
+        setCurrentCampaignId(lastAccessed.id);
+      } else {
+        setCurrentCampaignId(campaigns[0].id);
       }
-    };
-
-    loadData();
-  }, [hasLoadedOnce]);
+    }
+  }, [campaigns, currentCampaignId]);
 
   // Sync local currentSessionNotes with campaign data when campaign changes
   useEffect(() => {
