@@ -41,6 +41,7 @@ export interface CombatSession {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  participantsActedThisRound?: string[]; // Track participant IDs who have acted this round
 }
 
 export type InitiativeSort = 'ascending' | 'descending';

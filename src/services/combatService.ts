@@ -153,6 +153,12 @@ export const loadCombatSession = async (): Promise<CombatSession | null> => {
     }
     
     const session = JSON.parse(fileContent) as CombatSession;
+    
+    // Ensure backward compatibility - add missing fields
+    if (!session.participantsActedThisRound) {
+      session.participantsActedThisRound = [];
+    }
+    
     console.log('Combat session loaded successfully');
     return session;
   } catch (error) {
@@ -171,7 +177,8 @@ export const createCombatSession = (): CombatSession => {
     participants: [],
     isActive: true,
     createdAt: currentDate,
-    updatedAt: currentDate
+    updatedAt: currentDate,
+    participantsActedThisRound: [] // Initialize empty array for tracking
   };
 };
 
