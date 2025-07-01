@@ -27,7 +27,7 @@ import {
 } from '@mui/icons-material';
 import { MonsterWithSource } from '../../services/monsterService';
 import { GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
-import { calculateThreatLevel } from '../../types/Monster';
+import { getMonsterThreatLevel } from '../../types/Monster';
 
 interface MonsterDetailProps {
   monster: MonsterWithSource | GoogleDriveMonster | null;
@@ -56,7 +56,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
     );
   }
 
-  const threatLevel = calculateThreatLevel(monster);
+  const threatLevel = getMonsterThreatLevel(monster);
   const isUserCreated = '_isUserCreated' in monster && monster._isUserCreated;
 
   const handleEdit = () => {

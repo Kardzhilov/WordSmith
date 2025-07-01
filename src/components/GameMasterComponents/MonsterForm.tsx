@@ -23,7 +23,7 @@ import {
   Cancel as CancelIcon,
   Shuffle as ShuffleIcon
 } from '@mui/icons-material';
-import { Monster, Attack, calculateThreatLevel } from '../../types/Monster';
+import { Monster, Attack, getMonsterThreatLevel } from '../../types/Monster';
 import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
 
 interface MonsterFormProps {
@@ -731,7 +731,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1 }}>
                   <Chip label={`Rank ${formData.rank}`} color="primary" size="small" />
-                  <Chip label={`Threat Level ${calculateThreatLevel(formData)}`} color="warning" size="small" />
+                  <Chip label={`Threat Level ${getMonsterThreatLevel(formData)}`} color="warning" size="small" />
                   <Chip label={formData.size} variant="outlined" size="small" />
                 </Box>
               </Box>

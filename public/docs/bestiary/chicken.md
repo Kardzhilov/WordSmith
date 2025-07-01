@@ -12,7 +12,7 @@ A common farm fowl. Mostly harmless, but can be aggressive when protecting eggs 
 | **Type** | Beast, Farm Animal |
 | **Rank** | F |
 | **Attitude** | Wary |
-| **Threat Level** | 1 *(calculated)* |
+| **Threat Level** | 5 *(calculated)* |
 
 #### **Statistics**
 

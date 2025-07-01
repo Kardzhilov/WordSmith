@@ -12,7 +12,7 @@ A large, docile farm animal raised for milk and meat. Generally peaceful but can
 | **Type** | Beast, Farm Animal |
 | **Rank** | F |
 | **Attitude** | Friendly |
-| **Threat Level** | 4 *(calculated)* |
+| **Threat Level** | 19 *(calculated)* |
 
 #### **Statistics**
 

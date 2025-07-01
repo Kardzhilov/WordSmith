@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { calculateThreatLevel } = require('../src/logic/utils/threatCalculation.cjs');
 
 // Paths
 const MONSTERS_DIR = path.join(process.cwd(), 'src', 'data', 'monsters');
@@ -27,53 +28,6 @@ const MONSTER_SOURCES = [
 // Create bestiary directory if it doesn't exist
 if (!fs.existsSync(BESTIARY_DIR)) {
     fs.mkdirSync(BESTIARY_DIR, { recursive: true });
-}
-
-// Function to calculate threat level (copied from Monster.ts)
-function calculateThreatLevel(monster) {
-    const healthWeight = 0.3;
-    const defenseWeight = 0.2;
-    const actionsWeight = 0.15;
-    const speedWeight = 0.1;
-    const attacksWeight = 0.15;
-    const specialAbilitiesWeight = 0.1;
-    
-    let baseThreat = 
-        (monster.health * healthWeight) +
-        (monster.defense * defenseWeight) +
-        (monster.actions * actionsWeight) +
-        (monster.speed * speedWeight * 0.1);
-    
-    const attackThreat = monster.attacks.reduce((total, attack) => {
-        return total + (attack.exertion * 2);
-    }, 0);
-    baseThreat += attackThreat * attacksWeight;
-    
-    const specialAbilitiesThreat = (monster.specialAbilities?.length || 0) * 2;
-    baseThreat += specialAbilitiesThreat * specialAbilitiesWeight;
-    
-    const sizeModifiers = {
-        "Tiny": 0.5,
-        "Small": 0.8,
-        "Average": 1.0,
-        "Large": 1.3,
-        "Huge": 1.6,
-        "Colossal": 2.0
-    };
-    baseThreat *= sizeModifiers[monster.size];
-    
-    const rankModifiers = {
-        "F": 0.5,
-        "E": 1.0,
-        "D": 1.5,
-        "C": 2.0,
-        "B": 3.0,
-        "A": 4.0,
-        "S": 5.0
-    };
-    baseThreat *= rankModifiers[monster.rank];
-    
-    return Math.max(1, Math.round(baseThreat));
 }
 
 // Function to convert monster JSON to markdown

@@ -12,7 +12,7 @@ A fluffy farm animal prized for its wool. Extremely docile and tends to follow t
 | **Type** | Beast, Farm Animal |
 | **Rank** | F |
 | **Attitude** | Friendly |
-| **Threat Level** | 1 *(calculated)* |
+| **Threat Level** | 9 *(calculated)* |
 
 #### **Statistics**
 

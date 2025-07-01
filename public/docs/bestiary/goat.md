@@ -12,7 +12,7 @@ A hardy farm animal known for eating almost anything and climbing steep terrain.
 | **Type** | Beast, Farm Animal |
 | **Rank** | F |
 | **Attitude** | Wary |
-| **Threat Level** | 2 *(calculated)* |
+| **Threat Level** | 16 *(calculated)* |
 
 #### **Statistics**
 

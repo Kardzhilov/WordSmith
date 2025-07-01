@@ -1,3 +1,5 @@
+import { calculateThreatLevel } from '../logic/utils/threatCalculation';
+
 export interface Attack {
     name: string;
     toHit: string;
@@ -47,65 +49,9 @@ export interface MonsterTemplate extends Monster {
     source?: string; // Source book or creation info
 }
 
-// Function to calculate threat level based on monster stats
-export const calculateThreatLevel = (monster: Omit<Monster, 'threatLevel'>): number => {
-    // Base stats weights
-    const healthWeight = 0.3;
-    const defenseWeight = 0.2;
-    const actionsWeight = 3;
-    const speedWeight = 0.4;
-    
-    // Combat weights
-    const attacksWeight = 1;
-    const specialAbilitiesWeight = 4;
-    
-    // Calculate base threat from core stats
-    let baseThreat = 
-        (monster.health * healthWeight) +
-        (monster.defense * defenseWeight) +
-        (monster.actions * actionsWeight) +
-        (monster.speed * speedWeight * 0.1); // Speed contributes less
-    
-    // Add threat from attacks
-    const attackThreat = monster.attacks.reduce((total, attack) => {
-        // Simple heuristic: higher exertion usually means more powerful attacks
-        return total + (attack.exertion * 2);
-    }, 0);
-    baseThreat += attackThreat * attacksWeight;
-
-    // Add immunities threat
-    const immunitiesThreat = monster.immunities.length * 10; // Each
-    baseThreat += immunitiesThreat;
-    
-    // Add threat from special abilities
-    const specialAbilitiesThreat = (monster.specialAbilities?.length || 0) * 2;
-    baseThreat += specialAbilitiesThreat * specialAbilitiesWeight;
-    
-    // Size modifier
-    const sizeModifiers = {
-        "Tiny": 0.5,
-        "Small": 0.8,
-        "Average": 1.0,
-        "Large": 1.3,
-        "Huge": 1.6,
-        "Colossal": 2.0
-    };
-    baseThreat *= sizeModifiers[monster.size];
-    
-    // Rank modifier (affects the scaling)
-    const rankModifiers = {
-        "F": 0.5,
-        "E": 1.0,
-        "D": 1.5,
-        "C": 2.0,
-        "B": 3.0,
-        "A": 4.0,
-        "S": 5.0
-    };
-    baseThreat *= rankModifiers[monster.rank];
-    
-    // Round to nearest integer, minimum 1
-    return Math.max(1, Math.round(baseThreat));
+// Helper function to calculate threat level for Monster interface
+export const getMonsterThreatLevel = (monster: Omit<Monster, 'threatLevel'>): number => {
+  return calculateThreatLevel(monster);
 };
 
 // Updated Monster interface with calculated threat level

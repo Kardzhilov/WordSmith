@@ -12,7 +12,7 @@ A small, cunning humanoid creature with green skin and sharp teeth. Known for th
 | **Type** | Humanoid, Goblinoid |
 | **Rank** | E |
 | **Attitude** | Hostile |
-| **Threat Level** | 6 *(calculated)* |
+| **Threat Level** | 44 *(calculated)* |
 
 #### **Statistics**
 
