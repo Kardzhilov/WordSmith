@@ -51,6 +51,75 @@ const LoginPage = () => {
     setCookiesAccepted(hasAcceptedCookies());
   }, []);
 
+  // Auto-handle OAuth redirect on page load
+  useEffect(() => {
+    const checkForOAuthRedirect = async () => {
+      // Check if we have OAuth parameters in the URL (access_token or error)
+      const hash = window.location.hash.substring(1);
+      const params = new URLSearchParams(hash);
+      const hasOAuthParams = params.has('access_token') || params.has('error');
+      
+      console.log("Checking for OAuth redirect:", { 
+        hasOAuthParams, 
+        cookiesAccepted, 
+        isSignedIn, 
+        isRedirecting,
+        hash: hash.substring(0, 50) + "..." 
+      });
+      
+      if (hasOAuthParams && cookiesAccepted && !isSignedIn && !isRedirecting) {
+        console.log("Detected OAuth redirect, processing automatically...");
+        setIsRedirecting(true);
+        
+        try {
+          // Wait for Google API to load with longer timeout and more robust checking
+          await new Promise<void>((resolve, reject) => {
+            let attempts = 0;
+            const maxAttempts = 100; // 10 seconds max wait
+            
+            const checkGapi = () => {
+              attempts++;
+              console.log(`Checking for gapi availability, attempt ${attempts}`);
+              
+              if (window.gapi) {
+                console.log("Google API is available, proceeding with auth");
+                resolve();
+              } else if (attempts >= maxAttempts) {
+                console.error("Timeout waiting for Google API to load");
+                reject(new Error("Google API load timeout"));
+              } else {
+                setTimeout(checkGapi, 100);
+              }
+            };
+            
+            checkGapi();
+          });
+          
+          // Process the OAuth redirect
+          console.log("Starting OAuth redirect processing...");
+          loadApis(API_KEY, DISCOVERY_DOC, CLIENT_ID, SCOPES, (isSignedIn) => {
+            console.log("OAuth redirect processing completed, signed in:", isSignedIn);
+            setIsSignedIn(isSignedIn);
+            if (!isSignedIn) {
+              setIsRedirecting(false);
+            }
+          }, () => {
+            // This callback is called if auth is cancelled or fails
+            console.log("OAuth redirect processing failed or cancelled");
+            setIsRedirecting(false);
+          }, false); // Not silent mode since we're processing a redirect
+        } catch (error) {
+          console.error('Error processing OAuth redirect:', error);
+          setIsRedirecting(false);
+        }
+      }
+    };
+
+    // Add a small delay to ensure the component is fully mounted
+    const timer = setTimeout(checkForOAuthRedirect, 100);
+    return () => clearTimeout(timer);
+  }, [cookiesAccepted, isSignedIn, isRedirecting, setIsSignedIn]);
+
   // Check for authentication cancellation
   useEffect(() => {
     if (isRedirecting && !isSignedIn) {
@@ -82,31 +151,18 @@ const LoginPage = () => {
           localStorage.removeItem('token_expiry');
         }
         
-        // Wait for both APIs to load
-        await Promise.all([
-          new Promise<void>((resolve) => {
-            if (window.gapi) resolve();
-            else {
-              const checkGapi = setInterval(() => {
-                if (window.gapi) {
-                  clearInterval(checkGapi);
-                  resolve();
-                }
-              }, 100);
-            }
-          }),
-          new Promise<void>((resolve) => {
-            if (window.google) resolve();
-            else {
-              const checkGoogle = setInterval(() => {
-                if (window.google) {
-                  clearInterval(checkGoogle);
-                  resolve();
-                }
-              }, 100);
-            }
-          })
-        ]);
+        // Wait for Google API to load
+        await new Promise<void>((resolve) => {
+          if (window.gapi) resolve();
+          else {
+            const checkGapi = setInterval(() => {
+              if (window.gapi) {
+                clearInterval(checkGapi);
+                resolve();
+              }
+            }, 100);
+          }
+        });
         
         // Now we can safely call loadApis
         loginGoogle();

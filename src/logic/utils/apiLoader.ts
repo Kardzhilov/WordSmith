@@ -1,6 +1,31 @@
 import { storeUserSession } from '../../utils/cookieUtils';
-import { triggerAuthError, setGlobalRefreshHandler } from "../../components/common/AuthErrorNotification";
 import { setGlobalTokenClient } from "./types";
+
+// Function to build the Google OAuth2 authorization URL
+const buildAuthUrl = (clientId: string, scopes: string, redirectUri: string) => {
+    const baseUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
+    const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: 'token', // Use implicit flow instead of authorization code
+        scope: scopes,
+        prompt: 'select_account',
+        include_granted_scopes: 'true'
+    });
+    
+    return `${baseUrl}?${params.toString()}`;
+};
+
+// Function to parse access token from URL fragment (for implicit flow)
+const parseTokenFromFragment = (): { access_token?: string; error?: string } => {
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+    
+    return {
+        access_token: params.get('access_token') || undefined,
+        error: params.get('error') || undefined
+    };
+};
 
 export const loadApis = async (
     apiKey: string, 
@@ -13,6 +38,24 @@ export const loadApis = async (
 ) => {
     try {
         console.log("Loading Google APIs with scopes:", scopes);
+        console.log("Current URL:", window.location.href);
+
+        // Check if we're handling a redirect from Google OAuth (implicit flow)
+        const { access_token, error } = parseTokenFromFragment();
+        
+        console.log("OAuth redirect check:", { 
+            hasAccessToken: !!access_token, 
+            hasError: !!error,
+            fragmentLength: window.location.hash.length
+        });
+
+        if (error) {
+            console.error('OAuth error:', error);
+            // Clean up URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+            if (onCancelled) onCancelled();
+            return;
+        }
 
         // Load the Google API client library
         const gapiLoadPromise = new Promise<void>((resolve, reject) => {
@@ -56,98 +99,80 @@ export const loadApis = async (
             throw error;
         }
 
-        // Make sure Google Identity Services is available
-        if (!window.google?.accounts?.oauth2) {
-            console.error("Google Identity Services not available");
-            if (onCancelled) onCancelled();
-            throw new Error("Google Identity Services not available");
+        // If we have an access token from the redirect, use it
+        if (access_token) {
+            console.log("Handling OAuth redirect with access token");
+            console.log("Access token length:", access_token.length);
+            
+            // Clean up URL first
+            window.history.replaceState({}, document.title, window.location.pathname);
+            
+            try {
+                // Store the access token in gapi client
+                window.gapi.client.setToken({
+                    access_token: access_token
+                });
+                
+                console.log("Successfully set access token in gapi client");
+                
+                // Fetch user info
+                console.log("Fetching user info from Google API...");
+                const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: {
+                        'Authorization': `Bearer ${access_token}`
+                    }
+                });
+                
+                console.log("User info response status:", userInfoResponse.status);
+                
+                if (userInfoResponse.ok) {
+                    const userInfo = await userInfoResponse.json();
+                    console.log("Got user info:", { email: userInfo.email, name: userInfo.name });
+                    
+                    // Store complete session data
+                    storeUserSession({
+                        access_token: access_token,
+                        email: userInfo.email
+                    });
+                    
+                    console.log("Stored user session data");
+                    
+                    // Dispatch an event with the user info
+                    const event = new CustomEvent('userProfileLoaded', { 
+                        detail: { 
+                            email: userInfo.email,
+                            name: userInfo.name,
+                            picture: userInfo.picture 
+                        } 
+                    });
+                    window.dispatchEvent(event);
+                    
+                    console.log("Dispatched userProfileLoaded event");
+                    
+                    setIsSignedIn(true);
+                    console.log("OAuth redirect processing completed successfully");
+                    return;
+                } else {
+                    console.error("Failed to fetch user info:", userInfoResponse.statusText);
+                }
+            } catch (error) {
+                console.error("Error handling OAuth redirect:", error);
+                if (onCancelled) onCancelled();
+                return;
+            }
         }
 
-        // Create Google Identity Services client
-        const tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
-            scope: scopes,
-            // For silent mode, use 'none' to avoid prompting the user
-            // For interactive mode, force account selection to prevent auto-login
-            prompt: silentMode ? 'none' : 'select_account',
-            callback: (tokenResponse: any) => {
-                if (tokenResponse.error !== undefined) {
-                    console.error("Error getting token:", tokenResponse);
-                    
-                    // Handle specific error case for silent mode
-                    if (silentMode && tokenResponse.error === "interaction_required") {
-                        console.log("Silent token refresh not possible, interaction required");
-                        
-                        // We don't need to clear cookies or sign out here
-                        // Just notify the auth context that initialization failed but session might be recoverable
-                        if (onCancelled) {
-                            console.log("Triggering callback for interaction required");
-                            onCancelled();
-                        }
-                        
-                        // Set up the refresh handler that will refresh the token when called
-                        setGlobalRefreshHandler(() => {
-                            console.log("Token refresh handler called by user");
-                            
-                            // Request a new token with interactive mode and account selection
-                            tokenClient.requestAccessToken({ prompt: 'select_account' });
-                        });
-                        
-                        // Display a user-friendly message and dialog with one-click renewal
-                        triggerAuthError(
-                            "Your session has expired. Click 'Refresh Session' to continue without losing your work.", 
-                            true // This tells our component to show the dialog instead of snackbar
-                        );
-                        
-                        return;
-                    }
-                    
-                    if (onCancelled) onCancelled();
-                    return;
-                }
-                
-                // Store access token
-                window.gapi.client.setToken(tokenResponse);
-                console.log("User has signed in with token:", tokenResponse);
-                
-                // Try to get user profile info
-                try {
-                    // Use the token to fetch user info from Google's userinfo endpoint
-                    fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                        headers: {
-                            'Authorization': `Bearer ${tokenResponse.access_token}`
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(userInfo => {
-                        console.log("Got user info:", userInfo);
-                        
-                        // Store complete session data
-                        storeUserSession({
-                            ...tokenResponse,
-                            email: userInfo.email
-                        });
-                        
-                        // Dispatch an event with the user info
-                        const event = new CustomEvent('userProfileLoaded', { 
-                            detail: { 
-                                email: userInfo.email,
-                                name: userInfo.name,
-                                picture: userInfo.picture 
-                            } 
-                        });
-                        window.dispatchEvent(event);
-                    })
-                    .catch(error => {
-                        console.error("Error fetching user info:", error);
-                    });
-                } catch (err) {
-                    console.error("Error while trying to fetch user profile:", err);
-                }
-                
-                setIsSignedIn(true);
+        // For redirect flow, create a token client that redirects to Google
+        const tokenClient = {
+            requestAccessToken: () => {
+                // For redirect flow, redirect to Google using implicit flow
+                // Use the current page as redirect URI - this should match your Google Cloud Console config
+                const redirectUri = window.location.origin + '/login';
+                const authUrl = buildAuthUrl(clientId, scopes, redirectUri);
+                console.log("Redirecting to Google OAuth:", authUrl);
+                window.location.href = authUrl;
             }
-        });
+        };
 
         // Store token client globally for token refreshing
         setGlobalTokenClient(tokenClient);
@@ -160,28 +185,21 @@ export const loadApis = async (
             
             // Validate the token to make sure it's still good
             try {
-                const response = await fetch('https://www.googleapis.com/oauth2/v3/tokeninfo', {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ 
-                        access_token: token.access_token 
-                    })
-                });
+                const response = await fetch(`https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=${token.access_token}`);
                 
                 if (response.ok) {
                     setIsSignedIn(true);
                     
                     // Also fetch user info when using existing token
                     try {
-                        fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                        const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
                             headers: {
                                 'Authorization': `Bearer ${token.access_token}`
                             }
-                        })
-                        .then(response => response.json())
-                        .then(userInfo => {
+                        });
+                        
+                        if (userInfoResponse.ok) {
+                            const userInfo = await userInfoResponse.json();
                             console.log("Got user info from existing token:", userInfo);
                             // Dispatch an event with the user info
                             const event = new CustomEvent('userProfileLoaded', { 
@@ -192,40 +210,30 @@ export const loadApis = async (
                                 } 
                             });
                             window.dispatchEvent(event);
-                        })
-                        .catch(error => {
-                            console.error("Error fetching user info from existing token:", error);
-                        });
+                        }
                     } catch (err) {
                         console.error("Error fetching user profile from existing token:", err);
                     }
                 } else {
                     console.warn("Token validation failed, requesting new token");
                     // The token is no longer valid, request a new one
-                    if (silentMode) {
-                        tokenClient.requestAccessToken({ prompt: 'none' });
-                    } else {
-                        tokenClient.requestAccessToken({ prompt: 'select_account' });
+                    if (!silentMode) {
+                        tokenClient.requestAccessToken();
                     }
                 }
             } catch (err) {
                 console.error("Error validating token:", err);
                 // Handle the error by requesting a new token
-                if (silentMode) {
-                    tokenClient.requestAccessToken({ prompt: 'none' });
-                } else {
-                    tokenClient.requestAccessToken({ prompt: 'select_account' });
+                if (!silentMode) {
+                    tokenClient.requestAccessToken();
                 }
             }
         } else {
-            console.log("Requesting new token");
-            // If silentMode and token refresh mechanism not available
-            if (silentMode) {
-                console.log("Silent mode enabled, attempting to get token silently with prompt=none");
-                tokenClient.requestAccessToken({ prompt: 'none' });
-            } else {
-                console.log("Interactive mode, will show account selection dialog");
-                tokenClient.requestAccessToken({ prompt: 'select_account' });
+            console.log("No existing token found");
+            // If not in silent mode, start the auth flow
+            if (!silentMode) {
+                console.log("Starting redirect-based auth flow");
+                tokenClient.requestAccessToken();
             }
         }
     } catch (error) {
