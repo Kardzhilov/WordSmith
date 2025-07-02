@@ -1,0 +1,33 @@
+{
+  "name": "Sheep",
+  "description": "A fluffy farm animal prized for its wool. Extremely docile and tends to follow the herd. Easily frightened but harmless unless cornered.",
+  "health": 4,
+  "defense": 1,
+  "actions": 1,
+  "speed": 4,
+  "movement_types": ["Land"],
+  "attacks": [
+    {
+      "name": "Headbutt",
+      "toHit": "+0",
+      "damage": "1d3",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 1
+    }
+  ],
+  "specialAbilities": [
+    "Flock Mentality: Will follow other sheep and panic together",
+    "Wool Cushion: Reduces bludgeoning damage by 1"
+  ],
+  "restCheck": 5,
+  "immunities": [],
+  "relations": [
+    "Strong herd instinct",
+    "Easily led by shepherds"
+  ],
+  "size": "Small",
+  "type": ["Beast", "Farm Animal"],
+  "rank": "F",
+  "attitude": "Friendly"
+}

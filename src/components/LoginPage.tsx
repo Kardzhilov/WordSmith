@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import AuthType from '../types/authType';
 import { loadApis } from '../logic/utils';
 import { useContext, useEffect, useState } from 'react';
@@ -12,6 +12,13 @@ import { hasAcceptedCookies } from '../utils/cookieUtils';
 // Import the styles for the buttons
 import './styles/GoogleButton.css';
 
+// Interface for the location state
+interface LocationState {
+  from?: {
+    pathname: string;
+  };
+}
+
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const API_KEY = import.meta.env.VITE_GOOGLE_API_KEY;
 const SCOPES = import.meta.env.VITE_GOOGLE_SCOPES;
@@ -22,18 +29,22 @@ const LoginPage = () => {
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [cookiesAccepted, setCookiesAccepted] = useState(hasAcceptedCookies());
   const navigate = useNavigate();
+  const location = useLocation();
   
   useEffect(() => {
     if(isSignedIn) {
       setIsRedirecting(true);
       // Short delay to show the loading screen before redirect
       const redirectTimer = setTimeout(() => {
-        navigate("/characters");
+        // Get the intended destination from navigation state, default to characters
+        const state = location.state as LocationState;
+        const from = state?.from?.pathname || "/characters";
+        navigate(from, { replace: true });
       }, 800);
       
       return () => clearTimeout(redirectTimer);
     }
-  }, [isSignedIn, navigate]);
+  }, [isSignedIn, navigate, location.state]);
 
   // Check cookie consent on initial load
   useEffect(() => {

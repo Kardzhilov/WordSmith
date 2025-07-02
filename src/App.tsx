@@ -7,6 +7,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
 import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
 import { PartyProvider } from './components/contexts/PartyContext';
+import { CacheProvider } from './contexts/CacheContext';
 import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
 import ErrorBoundary from './components/common/ErrorBoundary';
@@ -17,6 +18,7 @@ const HomePage = lazy(() => import('./components/HomePage'));
 const LoginPage = lazy(() => import('./components/LoginPage'));
 const RulesPage = lazy(() => import('./components/RulesPage'));
 const CharactersPage = lazy(() => import('./components/CharactersPage'));
+const GameMasterPage = lazy(() => import('./components/GameMasterPage'));
 const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 
@@ -41,12 +43,13 @@ const App = () => {
       <UserPreferencesProvider>
         <ActiveCharacterProvider>
           <PartyProvider>
-            <Router
-              future={{
-                v7_startTransition: true,
-                v7_relativeSplatPath: true
-              }}
-            >
+            <CacheProvider>
+              <Router
+                future={{
+                  v7_startTransition: true,
+                  v7_relativeSplatPath: true
+                }}
+              >
               <NavBar />
               <Box className='frame' id='frame' sx={appStyles.frame}>
                 <ErrorBoundary>
@@ -57,6 +60,7 @@ const App = () => {
                       <Route path="/rules/*" element={<RulesPage />} />
                       <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
                       <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
+                      <Route path="/game-master" element={<ProtectedRoute element={<GameMasterPage />} />} />
                       <Route path="/attributions" element={<AttributionsPage />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
@@ -66,6 +70,7 @@ const App = () => {
               </Box>  
               <AuthErrorNotification />
             </Router>
+            </CacheProvider>
           </PartyProvider>
         </ActiveCharacterProvider>
       </UserPreferencesProvider>

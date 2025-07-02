@@ -201,3 +201,124 @@ export const fetchFiles = async (query?: string) => {
         }
     });
 };
+
+// Store active promises to prevent concurrent calls
+let gameMasterFolderPromise: Promise<string> | null = null;
+
+export const ensureGameMasterFolderExists = async (): Promise<string> => {
+    // If there's already a promise in progress, return it
+    if (gameMasterFolderPromise) {
+        console.log('GameMaster folder creation already in progress, reusing promise');
+        return gameMasterFolderPromise;
+    }
+
+    // Create cache and lock keys for GameMaster folder
+    const GAMEMASTER_FOLDER_ID_CACHE_KEY = 'wordsmith_gamemaster_folder_id';
+    const GAMEMASTER_FOLDER_CREATION_LOCK_KEY = 'wordsmith_gamemaster_folder_creation_lock';
+    
+    // Create and store the promise
+    gameMasterFolderPromise = handleApiRequest(async () => {
+        try {
+            // First check if we have a cached GameMaster folder ID
+            const cachedGameMasterFolderId = localStorage.getItem(GAMEMASTER_FOLDER_ID_CACHE_KEY);
+            
+            // If we have a cached ID, verify it still exists and is valid
+            if (cachedGameMasterFolderId) {
+                try {
+                    const folderInfo = await getFolderInfo(cachedGameMasterFolderId);
+                    
+                    if (folderInfo && folderInfo.name === 'GameMaster') {
+                        console.log(`Using cached GameMaster folder ID`);
+                        return cachedGameMasterFolderId;
+                    } else {
+                        console.log(`Cached GameMaster folder ID is invalid, fetching again`);
+                        localStorage.removeItem(GAMEMASTER_FOLDER_ID_CACHE_KEY);
+                    }
+                } catch (error) {
+                    console.warn(`Cached GameMaster folder ID is no longer valid, fetching again`, error);
+                    localStorage.removeItem(GAMEMASTER_FOLDER_ID_CACHE_KEY);
+                }
+            }
+            
+            // Check if another request set a lock (from another browser session/tab)
+            const gameMasterFolderLock = localStorage.getItem(GAMEMASTER_FOLDER_CREATION_LOCK_KEY);
+            if (gameMasterFolderLock) {
+                const lockTime = parseInt(gameMasterFolderLock, 10);
+                const now = Date.now();
+                if (now - lockTime < 30000) {
+                    console.log('Found external lock for GameMaster folder, waiting...');
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    // Clear our promise and try again
+                    gameMasterFolderPromise = null;
+                    return ensureGameMasterFolderExists();
+                } else {
+                    console.log('Found stale GameMaster folder lock, clearing it');
+                    localStorage.removeItem(GAMEMASTER_FOLDER_CREATION_LOCK_KEY);
+                }
+            }
+            
+            // First ensure the main WordSmith folder exists
+            const mainFolderId = await ensureMainFolderExists();
+            
+            // Set lock to prevent concurrent creation from other tabs/sessions
+            localStorage.setItem(GAMEMASTER_FOLDER_CREATION_LOCK_KEY, Date.now().toString());
+            
+            try {
+                // Check if GameMaster folder already exists in the main folder
+                const response = await window.gapi.client.drive.files.list({
+                    q: `name='GameMaster' and mimeType='application/vnd.google-apps.folder' and '${mainFolderId}' in parents and trashed=false`,
+                    fields: "files(id, name)",
+                    spaces: "drive",
+                });
+                
+                const gameMasterFolders = response.result.files;
+                
+                if (gameMasterFolders && gameMasterFolders.length > 0) {
+                    const gameMasterFolderId = gameMasterFolders[0].id!;
+                    console.log("GameMaster folder already exists.");
+                    
+                    // Cache the folder ID
+                    localStorage.setItem(GAMEMASTER_FOLDER_ID_CACHE_KEY, gameMasterFolderId);
+                    
+                    return gameMasterFolderId;
+                } else {
+                    // Create the GameMaster folder
+                    const fileMetadata = {
+                        name: "GameMaster",
+                        mimeType: "application/vnd.google-apps.folder",
+                        parents: [mainFolderId]
+                    };
+                    
+                    const folderResponse = await window.gapi.client.drive.files.create({
+                        resource: fileMetadata,
+                        fields: "id",
+                    });
+                    
+                    const gameMasterFolderId = folderResponse.result.id!;
+                    console.log("GameMaster folder created successfully.");
+                    
+                    // Cache the folder ID
+                    localStorage.setItem(GAMEMASTER_FOLDER_ID_CACHE_KEY, gameMasterFolderId);
+                    
+                    return gameMasterFolderId;
+                }
+            } finally {
+                // Clear the lock
+                localStorage.removeItem(GAMEMASTER_FOLDER_CREATION_LOCK_KEY);
+            }
+        } catch (error) {
+            console.error("Error ensuring GameMaster folder exists:", error);
+            // Clear the lock in case of error
+            localStorage.removeItem(GAMEMASTER_FOLDER_CREATION_LOCK_KEY);
+            throw error;
+        }
+    });
+
+    try {
+        const result = await gameMasterFolderPromise;
+        return result;
+    } finally {
+        // Clear the promise once it's done (success or failure)
+        gameMasterFolderPromise = null;
+    }
+};

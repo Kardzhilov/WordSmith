@@ -1,5 +1,5 @@
 import React, {useContext} from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import LoadingScreen from './LoadingScreen';
@@ -11,10 +11,11 @@ interface ProtectedRouteProps {
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ element }) => {
   const { isSignedIn } = useContext(AuthContext);
   const { isLoading } = useContext(ActiveCharacterContext);
+  const location = useLocation();
 
-  // If not signed in, redirect to login
+  // If not signed in, redirect to login with the current location
   if (!isSignedIn) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
   
   // If signed in but still loading character data, show loading screen

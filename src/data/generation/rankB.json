@@ -1,0 +1,123 @@
+{
+  "health": { "min": 55, "max": 90 },
+  "defense": { "min": 18, "max": 26 },
+  "actions": { "min": 4, "max": 6 },
+  "speed": { "min": 6, "max": 15 },
+  "restCheck": { "min": 18, "max": 22 },
+  "sizes": ["Large", "Huge", "Colossal"],
+  "movementTypes": [
+    ["Land", "Fly"],
+    ["Land", "Swim", "Fly"],
+    ["Land", "Teleport"],
+    ["Fly", "Teleport"],
+    ["Land", "Burrow", "Climb"],
+    ["Swim", "Fly"],
+    ["Land", "Hover"]
+  ],
+  "types": [
+    ["Dragon", "Ancient"],
+    ["Fiend", "Archfiend"],
+    ["Celestial", "Archangel"],
+    ["Elemental", "Primordial"],
+    ["Aberration", "Elder"],
+    ["Undead", "Archlich"],
+    ["Construct", "Artifact"],
+    ["Fey", "Archfey"]
+  ],
+  "attitudes": ["Hostile", "Predatory"],
+  "attacks": {
+    "count": { "min": 4, "max": 6 },
+    "templates": [
+      {
+        "name": "Legendary Multiattack",
+        "toHit": "1d20+8",
+        "damage": "3d8+6",
+        "range": "Melee",
+        "target": "Multiple",
+        "exertion": 4
+      },
+      {
+        "name": "Devastating Breath",
+        "toHit": "Auto",
+        "damage": "4d10",
+        "range": "60ft Cone",
+        "target": "Area",
+        "exertion": 6
+      },
+      {
+        "name": "Reality Rend",
+        "toHit": "1d20+7",
+        "damage": "3d12+8",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 5
+      },
+      {
+        "name": "Annihilation Ray",
+        "toHit": "1d20+6",
+        "damage": "3d8+5",
+        "range": "120ft Line",
+        "target": "Line",
+        "exertion": 4
+      },
+      {
+        "name": "Cataclysmic Slam",
+        "toHit": "1d20+5",
+        "damage": "2d20+10",
+        "range": "Melee",
+        "target": "Area",
+        "exertion": 6
+      }
+    ]
+  },
+  "abilities": {
+    "count": { "min": 4, "max": 5 },
+    "table": "AbilitiesLegendary"
+  },
+  "immunities": {
+    "count": { "min": 3, "max": 5 },
+    "options": [
+      "Fear",
+      "Charm",
+      "Sleep",
+      "Cold",
+      "Fire",
+      "Poison",
+      "Disease",
+      "Lightning",
+      "Necrotic",
+      "Psychic",
+      "Radiant",
+      "Thunder",
+      "Force",
+      "Acid"
+    ]
+  },
+  "namePatterns": [
+    "{creature}",
+    "Arch{creature}",
+    "Supreme {creature}",
+    "Dread {creature}",
+    "Overlord {creature}",
+    "Primarch {creature}",
+    "Eternal {creature}"
+  ],
+  "creatureTypes": [
+    "Archdragon",
+    "Balor",
+    "Solar",
+    "Kraken",
+    "Tarrasque",
+    "Empyrean",
+    "Marut",
+    "Pit Fiend",
+    "Planetar",
+    "Storm Giant"
+  ],
+  "descriptionTemplates": [
+    "An apocalyptic {type} whose very existence threatens the stability of reality itself.",
+    "This world-shaking {type} commands forces beyond mortal comprehension.",
+    "A primordial {type} of such overwhelming power that kingdoms rise and fall at its whim.",
+    "An entity of legend, this {type} transcends the boundaries between myth and reality."
+  ]
+}

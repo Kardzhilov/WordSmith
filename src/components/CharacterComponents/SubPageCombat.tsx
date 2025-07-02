@@ -17,18 +17,19 @@ interface SubPageCombatProps {
 
 const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, setCharacter }) => {
     const [temporaryModifiers, setTemporaryModifiers] = useState<{ defense?: number }>({});
-    const [persistentDefenseBonus, setPersistentDefenseBonus] = useState<number>(0); // Defense bonus that lasts until end of next turn
-    const [defenseBonusTurnsLeft, setDefenseBonusTurnsLeft] = useState<number>(0); // How many turns the defense bonus lasts
     const [actions, setActions] = useState<number>(0);
     const [spentActions, setSpentActions] = useState<number>(0);
     const [usedFreeActions, setUsedFreeActions] = useState<Set<string>>(new Set());
     const [usedNonFreeAction, setUsedNonFreeAction] = useState<boolean>(false);
     const [usedContinuedCatchBreath, setUsedContinuedCatchBreath] = useState<boolean>(false);
+    const [persistentDefenseBonus, setPersistentDefenseBonus] = useState<number>(0);
+    const [defenseBonusTurnsLeft, setDefenseBonusTurnsLeft] = useState<number>(0);
 
     // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
         ...finalStats,
-        defense: finalStats.defense + (temporaryModifiers.defense || 0) + (defenseBonusTurnsLeft > 0 ? persistentDefenseBonus : 0)
+        defense: (temporaryModifiers.defense !== undefined ? 
+            temporaryModifiers.defense : finalStats.defense) + persistentDefenseBonus
     };
 
     useEffect(() => {
@@ -62,17 +63,21 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     }, [character.currentStamina]);
 
     const handleEndTurn = () => {
-        // Decrease defense bonus turns left
-        if (defenseBonusTurnsLeft > 0) {
-            setDefenseBonusTurnsLeft(prev => prev - 1);
-        }
-        
         // Reset all temporary state
         setTemporaryModifiers({});
         setSpentActions(0);
         setUsedFreeActions(new Set());
         setUsedNonFreeAction(false);
         setUsedContinuedCatchBreath(false);
+
+        // Handle persistent defense bonus duration
+        if (defenseBonusTurnsLeft > 0) {
+            const newTurnsLeft = defenseBonusTurnsLeft - 1;
+            setDefenseBonusTurnsLeft(newTurnsLeft);
+            if (newTurnsLeft <= 0) {
+                setPersistentDefenseBonus(0);
+            }
+        }
 
         // Update character based on end of turn effects
         // e.g., regeneration

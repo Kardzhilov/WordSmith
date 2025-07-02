@@ -1,0 +1,120 @@
+{
+  "health": { "min": 35, "max": 60 },
+  "defense": { "min": 15, "max": 22 },
+  "actions": { "min": 3, "max": 5 },
+  "speed": { "min": 5, "max": 12 },
+  "restCheck": { "min": 16, "max": 20 },
+  "sizes": ["Large", "Huge"],
+  "movementTypes": [
+    ["Land", "Fly"],
+    ["Land", "Swim"],
+    ["Land", "Burrow"],
+    ["Land", "Climb"],
+    ["Fly"],
+    ["Swim"],
+    ["Land", "Teleport"]
+  ],
+  "types": [
+    ["Dragon"],
+    ["Fiend"],
+    ["Celestial"],
+    ["Elemental"],
+    ["Aberration"],
+    ["Monstrosity"],
+    ["Undead", "Elite"],
+    ["Construct"]
+  ],
+  "attitudes": ["Hostile", "Predatory"],
+  "attacks": {
+    "count": { "min": 3, "max": 5 },
+    "templates": [
+      {
+        "name": "Multiattack",
+        "toHit": "1d20+6",
+        "damage": "2d8+4",
+        "range": "Melee",
+        "target": "Multiple",
+        "exertion": 3
+      },
+      {
+        "name": "Breath Weapon",
+        "toHit": "Auto",
+        "damage": "3d8",
+        "range": "30ft Cone",
+        "target": "Area",
+        "exertion": 5
+      },
+      {
+        "name": "Crushing Blow",
+        "toHit": "1d20+5",
+        "damage": "2d10+5",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 4
+      },
+      {
+        "name": "Energy Beam",
+        "toHit": "1d20+4",
+        "damage": "2d6+3",
+        "range": "60ft Line",
+        "target": "Line",
+        "exertion": 3
+      },
+      {
+        "name": "Wing Buffet",
+        "toHit": "1d20+3",
+        "damage": "1d12+4",
+        "range": "Melee",
+        "target": "Adjacent",
+        "exertion": 2
+      }
+    ]
+  },
+  "abilities": {
+    "count": { "min": 3, "max": 4 },
+    "table": "AbilitiesHigh"
+  },
+  "immunities": {
+    "count": { "min": 2, "max": 4 },
+    "options": [
+      "Fear",
+      "Charm",
+      "Sleep",
+      "Cold",
+      "Fire",
+      "Poison",
+      "Disease",
+      "Lightning",
+      "Necrotic",
+      "Psychic",
+      "Radiant",
+      "Thunder"
+    ]
+  },
+  "namePatterns": [
+    "{creature}",
+    "Mighty {creature}",
+    "Legendary {creature}",
+    "Terror {creature}",
+    "Lord {creature}",
+    "Master {creature}"
+  ],
+  "creatureTypes": [
+    "Dragon",
+    "Lich",
+    "Demon",
+    "Angel",
+    "Elemental Lord",
+    "Beholder",
+    "Titan",
+    "Golem",
+    "Nightmare",
+    "Phoenix"
+  ],
+  "descriptionTemplates": [
+    "A mighty {type} whose presence dominates the battlefield and strikes fear into the hearts of even veteran warriors.",
+    "This legendary {type} commands respect and terror, capable of devastating entire armies.",
+    "An ancient {type} of immense power, spoken of only in legends and nightmares.",
+    "A supreme {type} that represents the pinnacle of its kind, feared across the realm."
+  ]
+}

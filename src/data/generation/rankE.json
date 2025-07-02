@@ -1,0 +1,104 @@
+{
+  "health": { "min": 12, "max": 25 },
+  "defense": { "min": 10, "max": 14 },
+  "actions": { "min": 2, "max": 3 },
+  "speed": { "min": 3, "max": 8 },
+  "restCheck": { "min": 12, "max": 16 },
+  "sizes": ["Small", "Average"],
+  "movementTypes": [
+    ["Land"],
+    ["Land", "Fly"],
+    ["Land", "Swim"],
+    ["Land", "Burrow"],
+    ["Land", "Climb"],
+    ["Fly"]
+  ],
+  "types": [
+    ["Beast"],
+    ["Beast", "Predator"],
+    ["Elemental"],
+    ["Fey"],
+    ["Humanoid"],
+    ["Undead"],
+    ["Monstrosity"]
+  ],
+  "attitudes": ["Neutral", "Wary", "Hostile"],
+  "attacks": {
+    "count": { "min": 1, "max": 3 },
+    "templates": [
+      {
+        "name": "Bite",
+        "toHit": "1d20+3",
+        "damage": "1d6+2",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 2
+      },
+      {
+        "name": "Claw",
+        "toHit": "1d20+2",
+        "damage": "1d4+2",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 1
+      },
+      {
+        "name": "Slam",
+        "toHit": "1d20+1",
+        "damage": "1d8+1",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 3
+      },
+      {
+        "name": "Stinger",
+        "toHit": "1d20+3",
+        "damage": "1d4+1",
+        "range": "Melee",
+        "target": "Single",
+        "exertion": 2
+      }
+    ]
+  },
+  "abilities": {
+    "count": { "min": 1, "max": 2 },
+    "table": "AbilitiesLow"
+  },
+  "immunities": {
+    "count": { "min": 0, "max": 2 },
+    "options": [
+      "Fear",
+      "Charm",
+      "Sleep",
+      "Cold",
+      "Fire",
+      "Poison",
+      "Disease"
+    ]
+  },
+  "namePatterns": [
+    "{creature}",
+    "Wild {creature}",
+    "Feral {creature}",
+    "Common {creature}",
+    "Forest {creature}"
+  ],
+  "creatureTypes": [
+    "Wolf",
+    "Bear",
+    "Eagle",
+    "Serpent",
+    "Spider",
+    "Boar",
+    "Hawk",
+    "Badger",
+    "Panther",
+    "Scorpion"
+  ],
+  "descriptionTemplates": [
+    "A dangerous {type} that actively hunts prey.",
+    "This aggressive {type} poses a real threat to inexperienced adventurers.",
+    "A territorial {type} that defends its domain fiercely.",
+    "An intelligent {type} that uses cunning tactics in combat."
+  ]
+}

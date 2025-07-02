@@ -29,6 +29,7 @@
     - [Magic](/magic.md)
     - [Currency / Costs](/currency.md)
     - [Adventurers Guild](/adventurersGuild.md)
+    - [Bestiary](/bestiary.md)
 
 - Dev Stuff
     - [Formatting](/formatting.md)
