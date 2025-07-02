@@ -10,7 +10,9 @@ const buildAuthUrl = (clientId: string, scopes: string, redirectUri: string) => 
         response_type: 'token', // Use implicit flow instead of authorization code
         scope: scopes,
         prompt: 'select_account',
-        include_granted_scopes: 'true'
+        include_granted_scopes: 'true',
+        // Add state parameter for mobile compatibility
+        state: Math.random().toString(36).substring(2, 15)
     });
     
     return `${baseUrl}?${params.toString()}`;
@@ -168,6 +170,9 @@ export const loadApis = async (
                 // For redirect flow, redirect to Google using implicit flow
                 // Use the current page as redirect URI - this should match your Google Cloud Console config
                 const redirectUri = window.location.origin + '/login';
+                console.log("Building auth URL with redirect URI:", redirectUri);
+                console.log("Current window.location.origin:", window.location.origin);
+                console.log("User agent:", navigator.userAgent);
                 const authUrl = buildAuthUrl(clientId, scopes, redirectUri);
                 console.log("Redirecting to Google OAuth:", authUrl);
                 window.location.href = authUrl;
