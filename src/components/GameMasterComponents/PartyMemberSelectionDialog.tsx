@@ -128,6 +128,31 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     });
   };
 
+  const handleSelectAllCharacterMembers = () => {
+    if (!party?.members) return;
+    
+    const allSelected = party.members.every(member => 
+      selectedMembers.some(m => m.id === member.id)
+    );
+    
+    if (allSelected) {
+      // Deselect all character party members
+      setSelectedMembers(prev => 
+        prev.filter(selected => 
+          !party.members.some(member => member.id === selected.id)
+        )
+      );
+    } else {
+      // Select all character party members
+      setSelectedMembers(prev => {
+        const newMembers = party.members.filter(member => 
+          !prev.some(selected => selected.id === member.id)
+        );
+        return [...prev, ...newMembers];
+      });
+    }
+  };
+
   const handlePeopleMemberToggle = (memberId: string) => {
     setSelectedPeopleMembers(prev => {
       const isSelected = prev.includes(memberId);
@@ -137,6 +162,22 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
         return [...prev, memberId];
       }
     });
+  };
+
+  const handleSelectAllPeopleMembers = () => {
+    if (!selectedPeoplePartyData?.members) return;
+    
+    const allSelected = selectedPeoplePartyData.members.every(member => 
+      selectedPeopleMembers.includes(member.id)
+    );
+    
+    if (allSelected) {
+      // Deselect all people party members
+      setSelectedPeopleMembers([]);
+    } else {
+      // Select all people party members
+      setSelectedPeopleMembers(selectedPeoplePartyData.members.map(member => member.id));
+    }
   };
 
   const handleAddMembers = () => {
@@ -242,6 +283,35 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
             <Typography variant="h6" sx={{ mb: 1 }}>
               Character Party Members
             </Typography>
+            
+            {/* Select All Character Members */}
+            <ListItem disablePadding sx={{ backgroundColor: 'rgba(0, 0, 0, 0.04)', borderRadius: 1, mb: 1 }}>
+              <ListItemButton onClick={handleSelectAllCharacterMembers}>
+                <Checkbox
+                  checked={party!.members.length > 0 && party!.members.every(member => 
+                    selectedMembers.some(m => m.id === member.id)
+                  )}
+                  indeterminate={
+                    selectedMembers.some(selected => 
+                      party!.members.some(member => member.id === selected.id)
+                    ) && !party!.members.every(member => 
+                      selectedMembers.some(m => m.id === member.id)
+                    )
+                  }
+                  tabIndex={-1}
+                  disableRipple
+                  sx={{ mr: 1 }}
+                />
+                <ListItemText
+                  primary={
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                      Select All ({party!.members.length} members)
+                    </Typography>
+                  }
+                />
+              </ListItemButton>
+            </ListItem>
+            
             <List>
               {party!.members.map((member) => {
                 const isSelected = selectedMembers.some(m => m.id === member.id);
@@ -305,44 +375,73 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
             </FormControl>
 
             {selectedPeopleParty && selectedPeoplePartyData && (
-              <List>
-                {selectedPeoplePartyData.members.map((member) => {
-                  const isSelected = selectedPeopleMembers.includes(member.id);
-                  
-                  return (
-                    <ListItem key={member.id} disablePadding>
-                      <ListItemButton onClick={() => handlePeopleMemberToggle(member.id)}>
-                        <Checkbox
-                          checked={isSelected}
-                          tabIndex={-1}
-                          disableRipple
-                          sx={{ mr: 1 }}
-                        />
-                        <ListItemText
-                          primary={member.characterName}
-                          secondary={
-                            <>
-                              <span style={{ display: 'block', fontSize: '0.875rem', color: 'rgba(0, 0, 0, 0.6)' }}>
-                                {member.species}, Level {member.level}
-                              </span>
-                              {member.playerName && (
-                                <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
-                                  Player: {member.playerName}
+              <>
+                {/* Select All People Members */}
+                <ListItem disablePadding sx={{ backgroundColor: 'rgba(0, 0, 0, 0.04)', borderRadius: 1, mb: 1 }}>
+                  <ListItemButton onClick={handleSelectAllPeopleMembers}>
+                    <Checkbox
+                      checked={selectedPeoplePartyData.members.length > 0 && selectedPeoplePartyData.members.every(member => 
+                        selectedPeopleMembers.includes(member.id)
+                      )}
+                      indeterminate={
+                        selectedPeopleMembers.length > 0 && 
+                        !selectedPeoplePartyData.members.every(member => 
+                          selectedPeopleMembers.includes(member.id)
+                        )
+                      }
+                      tabIndex={-1}
+                      disableRipple
+                      sx={{ mr: 1 }}
+                    />
+                    <ListItemText
+                      primary={
+                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                          Select All ({selectedPeoplePartyData.members.length} members)
+                        </Typography>
+                      }
+                    />
+                  </ListItemButton>
+                </ListItem>
+                
+                <List>
+                  {selectedPeoplePartyData.members.map((member) => {
+                    const isSelected = selectedPeopleMembers.includes(member.id);
+                    
+                    return (
+                      <ListItem key={member.id} disablePadding>
+                        <ListItemButton onClick={() => handlePeopleMemberToggle(member.id)}>
+                          <Checkbox
+                            checked={isSelected}
+                            tabIndex={-1}
+                            disableRipple
+                            sx={{ mr: 1 }}
+                          />
+                          <ListItemText
+                            primary={member.characterName}
+                            secondary={
+                              <>
+                                <span style={{ display: 'block', fontSize: '0.875rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                  {member.species}, Level {member.level}
                                 </span>
-                              )}
-                              {member.role && (
-                                <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
-                                  • Role: {member.role}
-                                </span>
-                              )}
-                            </>
-                          }
-                        />
-                      </ListItemButton>
-                    </ListItem>
-                  );
-                })}
-              </List>
+                                {member.playerName && (
+                                  <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                    Player: {member.playerName}
+                                  </span>
+                                )}
+                                {member.role && (
+                                  <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                    • Role: {member.role}
+                                  </span>
+                                )}
+                              </>
+                            }
+                          />
+                        </ListItemButton>
+                      </ListItem>
+                    );
+                  })}
+                </List>
+              </>
             )}
           </>
         )}
