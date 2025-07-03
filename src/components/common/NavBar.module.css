@@ -77,6 +77,24 @@
   opacity: inherit;
 }
 
+.fullscreenButton {
+  composes: navButton;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  min-width: 36px;
+  min-height: 36px;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+.fullscreenButton svg {
+  font-size: 20px;
+}
+
 .dropdown {
   position: fixed;
   right: 1rem;

@@ -1,6 +1,8 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, AppBar, Toolbar, Typography, Box, IconButton, MenuItem } from '@mui/material';
+import { Button, AppBar, Toolbar, Typography, Box, IconButton, MenuItem, useTheme, useMediaQuery } from '@mui/material';
+import FullscreenIcon from '@mui/icons-material/Fullscreen';
+import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import CharacterFileSelector from '../CharacterComponents/CharacterFileSelector';
@@ -12,11 +14,14 @@ const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [openLoadModal, setOpenLoadModal] = useState(false); 
   const [openPreferencesModal, setOpenPreferencesModal] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const { setCharacterToDefault, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
   const location = useLocation();
   const nav = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navbarRef = useRef<HTMLDivElement>(null);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const handleNewCharacter = () => {
     console.log("Creating new character - resetting to default");
@@ -28,6 +33,34 @@ const NavBar = () => {
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        setIsFullscreen(true);
+      }).catch((err) => {
+        console.error('Error attempting to enable fullscreen:', err);
+      });
+    } else {
+      document.exitFullscreen().then(() => {
+        setIsFullscreen(false);
+      }).catch((err) => {
+        console.error('Error attempting to exit fullscreen:', err);
+      });
+    }
+  };
+
+  // Listen for fullscreen changes
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
   
   const handleSignoutClickCallback = () => {
     signOut();
@@ -68,15 +101,27 @@ const NavBar = () => {
           <Link to="/" className={styles.brand}>WordSmith</Link>
         </Typography>
         <Box sx={{ flexGrow: 1 }} />
-        <Button 
-          component={Link} 
-          to="/game-master" 
-          className={`${styles.navButton} ${location.pathname === '/game-master' ? styles.active : ''}`}
-          disableRipple
-          sx={{ marginLeft: 2 }}
-        >
-          Game Master
-        </Button>
+        {/* Show Game Master button only on desktop */}
+        {!isMobile && (
+          <Button 
+            component={Link} 
+            to="/game-master" 
+            className={`${styles.navButton} ${location.pathname === '/game-master' ? styles.active : ''}`}
+            disableRipple
+            sx={{ marginLeft: 2 }}
+          >
+            Game Master
+          </Button>
+        )}
+        {/* Show fullscreen toggle only on mobile */}
+        {isMobile && (
+          <IconButton 
+            onClick={toggleFullscreen}
+            className={styles.fullscreenButton}
+          >
+            {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+          </IconButton>
+        )}
         <Button 
           component={Link} 
           to="/rules" 
@@ -112,6 +157,12 @@ const NavBar = () => {
             <>
               <MenuItem onClick={handleNewCharacter}>New Character</MenuItem>
               <MenuItem onClick={openLoadCharacterModal}>Load Character</MenuItem>
+              {/* Show Game Master option in mobile dropdown */}
+              {isMobile && (
+                <MenuItem component={Link} to="/game-master" onClick={() => setIsOpen(false)}>
+                  Game Master
+                </MenuItem>
+              )}
               <MenuItem onClick={openUserPreferences}>User Preferences</MenuItem>
               <MenuItem onClick={handleSignoutClickCallback}>Logout</MenuItem>
             </>
