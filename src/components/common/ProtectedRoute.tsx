@@ -15,6 +15,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ element }) => {
 
   // If not signed in, redirect to login with the current location
   if (!isSignedIn) {
+    // Store the intended destination in sessionStorage to survive OAuth redirect
+    sessionStorage.setItem('loginRedirectPath', location.pathname);
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
   

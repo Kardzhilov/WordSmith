@@ -36,10 +36,23 @@ const LoginPage = () => {
       setIsRedirecting(true);
       // Short delay to show the loading screen before redirect
       const redirectTimer = setTimeout(() => {
-        // Get the intended destination from navigation state, default to characters
+        // Get the intended destination from navigation state first, then sessionStorage, default to home page
         const state = location.state as LocationState;
-        const from = state?.from?.pathname || "/characters";
-        navigate(from, { replace: true });
+        let from = state?.from?.pathname;
+        
+        // If no state, check sessionStorage for preserved destination
+        if (!from) {
+          const storedPath = sessionStorage.getItem('loginRedirectPath');
+          if (storedPath) {
+            from = storedPath;
+            sessionStorage.removeItem('loginRedirectPath');
+          }
+        }
+        
+        // Default to home page if no destination found
+        const destination = from || "/";
+        console.log("Redirecting after login to:", destination);
+        navigate(destination, { replace: true });
       }, 800);
       
       return () => clearTimeout(redirectTimer);
