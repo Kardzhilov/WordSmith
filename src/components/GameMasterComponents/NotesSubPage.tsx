@@ -29,6 +29,7 @@ import {
   Edit as EditIcon,
   Done as DoneIcon,
   Cancel as CancelIcon,
+  Delete as DeleteIcon,
 } from '@mui/icons-material';
 import { Campaign } from '../../types/Campaign';
 import {
@@ -40,6 +41,7 @@ import {
   toggleSessionCollapse,
   updateCurrentSessionNotes,
   getLastAccessedCampaign,
+  deleteCampaign,
 } from '../../logic/utils/campaignUtils';
 import { useCachedData } from '../../hooks/useCachedData';
 
@@ -52,6 +54,8 @@ const NotesSubPage: React.FC = () => {
   const [newCampaignName, setNewCampaignName] = useState('');
   const [editingSessionId, setEditingSessionId] = useState<number | null>(null);
   const [editingSessionNotes, setEditingSessionNotes] = useState('');
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [campaignToDelete, setCampaignToDelete] = useState<Campaign | null>(null);
   
   // Local state for current session notes to avoid UI lag
   const [currentSessionNotes, setCurrentSessionNotes] = useState('');
@@ -272,6 +276,46 @@ const NotesSubPage: React.FC = () => {
     setEditingSessionNotes('');
   };
 
+  const handleDeleteCampaign = (campaign: Campaign) => {
+    setCampaignToDelete(campaign);
+    setShowDeleteDialog(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!campaignToDelete) return;
+
+    try {
+      setSaving(true);
+      await deleteCampaign(campaignToDelete.name);
+      
+      // Remove the campaign from local state
+      const updatedCampaigns = campaigns.filter(c => c.id !== campaignToDelete.id);
+      setCampaigns(updatedCampaigns);
+      
+      // If we deleted the current campaign, switch to another one or clear selection
+      if (currentCampaignId === campaignToDelete.id) {
+        if (updatedCampaigns.length > 0) {
+          setCurrentCampaignId(updatedCampaigns[0].id);
+        } else {
+          setCurrentCampaignId(null);
+        }
+      }
+      
+      setShowDeleteDialog(false);
+      setCampaignToDelete(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete campaign');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteDialog(false);
+    setCampaignToDelete(null);
+  };
+
   const formatTimestamp = (timestamp: string) => {
     return new Date(timestamp).toLocaleString();
   };
@@ -310,28 +354,41 @@ const NotesSubPage: React.FC = () => {
 
       {/* Campaign Selector */}
       <Box sx={{ mb: 3 }}>
-        <FormControl fullWidth>
-          <InputLabel>Campaign</InputLabel>
-          <Select
-            value={currentCampaignId || ''}
-            label="Campaign"
-            onChange={(e) => handleCampaignChange(e.target.value)}
-            disabled={campaigns.length === 0}
-          >
-            {campaigns.map((campaign) => (
-              <MenuItem key={campaign.id} value={campaign.id}>
-                {campaign.name}
-                {campaign.sessions.length > 0 && (
-                  <Chip 
-                    label={`${campaign.sessions.length} sessions`} 
-                    size="small" 
-                    sx={{ ml: 1 }} 
-                  />
-                )}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
+          <FormControl fullWidth>
+            <InputLabel>Campaign</InputLabel>
+            <Select
+              value={currentCampaignId || ''}
+              label="Campaign"
+              onChange={(e) => handleCampaignChange(e.target.value)}
+              disabled={campaigns.length === 0}
+            >
+              {campaigns.map((campaign) => (
+                <MenuItem key={campaign.id} value={campaign.id}>
+                  {campaign.name}
+                  {campaign.sessions.length > 0 && (
+                    <Chip 
+                      label={`${campaign.sessions.length} sessions`} 
+                      size="small" 
+                      sx={{ ml: 1 }} 
+                    />
+                  )}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          {currentCampaign && (
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<DeleteIcon />}
+              onClick={() => handleDeleteCampaign(currentCampaign)}
+              sx={{ minWidth: 'auto', height: '56px' }}
+            >
+              Delete
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {currentCampaign ? (
@@ -480,6 +537,31 @@ const NotesSubPage: React.FC = () => {
             variant="contained"
           >
             Create
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Campaign Confirmation Dialog */}
+      <Dialog open={showDeleteDialog} onClose={handleCancelDelete}>
+        <DialogTitle>Delete Campaign</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to delete the campaign "{campaignToDelete?.name}"?
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            This action will permanently delete the campaign and all of its session notes. This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCancelDelete}>Cancel</Button>
+          <Button 
+            onClick={handleConfirmDelete}
+            disabled={saving}
+            variant="contained"
+            color="error"
+            startIcon={saving ? <CircularProgress size={16} /> : <DeleteIcon />}
+          >
+            Delete Campaign
           </Button>
         </DialogActions>
       </Dialog>
