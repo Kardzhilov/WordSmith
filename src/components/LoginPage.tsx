@@ -292,7 +292,7 @@ const LoginPage = () => {
             </div>
           </button>
 
-          <Tooltip title="Not implemented yet">
+          {/* <Tooltip title="Not implemented yet">
             <span>
               <button 
                 type="button" 
@@ -313,7 +313,7 @@ const LoginPage = () => {
                 </div>
               </button>
             </span>
-          </Tooltip>
+          </Tooltip> */}
         </Box>
       </Box>
 
