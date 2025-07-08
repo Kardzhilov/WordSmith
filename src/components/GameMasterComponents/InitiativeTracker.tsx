@@ -347,8 +347,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         participantsActedThisRound: prev.participantsActedThisRound?.length || 0
       });
       
-      // Work with sorted participants since that's what's displayed
-      const sortedParticipants = [...prev.participants].sort((a, b) => {
+      // Get the standard initiative-based sort to determine current participant
+      const standardSorted = [...prev.participants].sort((a, b) => {
         // First, separate active and downed participants
         if (a.isDown && !b.isDown) return 1;  // a (downed) goes after b (active)
         if (!a.isDown && b.isDown) return -1; // a (active) goes before b (downed)
@@ -361,9 +361,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         }
       });
       
-      console.log('🔢 Sorted participants:', sortedParticipants.map(p => `${p.name}(${p.initiative})${p.isDown ? ' [DOWN]' : ''}`));
-      
-      const activeParticipants = sortedParticipants.filter(p => !p.isDown);
+      const activeParticipants = standardSorted.filter(p => !p.isDown);
       console.log('✅ Active participants:', activeParticipants.map(p => `${p.name}(${p.initiative})`));
       
       if (activeParticipants.length === 0) {
@@ -407,7 +405,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       console.log('📝 Participants acted this round:', updatedParticipantsActed.length, 'of', activeParticipants.length);
 
       // Instead of modifying initiative values, we'll advance the turn index
-      // to the next participant in the sorted order
+      // The display will always show current participant at top, so current turn index cycles through the standard sorted list
       let nextIndex = (prev.currentTurnIndex + 1) % activeParticipants.length;
       console.log('➡️ Next turn index:', nextIndex, 'of', activeParticipants.length);
 
@@ -494,8 +492,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         participantsActedThisRound: prev.participantsActedThisRound?.length || 0
       });
       
-      // Work with sorted participants since that's what's displayed
-      const sortedParticipants = [...prev.participants].sort((a, b) => {
+      // Get the standard initiative-based sort to determine current participant
+      const standardSorted = [...prev.participants].sort((a, b) => {
         // First, separate active and downed participants
         if (a.isDown && !b.isDown) return 1;  // a (downed) goes after b (active)
         if (!a.isDown && b.isDown) return -1; // a (active) goes before b (downed)
@@ -508,7 +506,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         }
       });
       
-      const activeParticipants = sortedParticipants.filter(p => !p.isDown);
+      const activeParticipants = standardSorted.filter(p => !p.isDown);
       
       if (activeParticipants.length === 0) {
         console.log('❌ No active participants');
@@ -637,11 +635,12 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     setRollDialogOpen(false);
   }, [session, rollOptions]);
 
-  // Sort participants by initiative, with downed characters at the bottom
+  // Sort participants with current turn participant at top, others in display order
   const sortedParticipants = useMemo(() => {
     if (!session) return [];
     
-    return [...session.participants].sort((a, b) => {
+    // Get the standard initiative-based sort for determining current turn index
+    const standardSorted = [...session.participants].sort((a, b) => {
       // First, separate active and downed participants
       if (a.isDown && !b.isDown) return 1;  // a (downed) goes after b (active)
       if (!a.isDown && b.isDown) return -1; // a (active) goes before b (downed)
@@ -653,15 +652,50 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         return a.initiative - b.initiative;
       }
     });
-  }, [session?.participants, sortOrder]);
+
+    // Get active participants and current turn index
+    const activeParticipants = standardSorted.filter(p => !p.isDown);
+    const currentTurnIndex = session.currentTurnIndex;
+    
+    if (activeParticipants.length === 0) {
+      return standardSorted; // No active participants, return standard sort
+    }
+
+    // For display: create a rotated view starting from current participant
+    // This creates the queue behavior: [current, next, next+1, ..., previous]
+    const reorderedActive = [];
+    for (let i = 0; i < activeParticipants.length; i++) {
+      const index = (currentTurnIndex + i) % activeParticipants.length;
+      reorderedActive.push(activeParticipants[index]);
+    }
+    
+    // Add downed participants at the end
+    const downedParticipants = standardSorted.filter(p => p.isDown);
+    
+    return [...reorderedActive, ...downedParticipants];
+  }, [session?.participants, session?.currentTurnIndex, sortOrder]);
 
   // Get the current turn participant
   const currentTurnParticipant = useMemo(() => {
     if (!session) return null;
     
-    const activeParticipants = sortedParticipants.filter(p => !p.isDown);
+    // Get standard sorted active participants to determine current turn by index
+    const standardSorted = [...session.participants].sort((a, b) => {
+      // First, separate active and downed participants
+      if (a.isDown && !b.isDown) return 1;  // a (downed) goes after b (active)
+      if (!a.isDown && b.isDown) return -1; // a (active) goes before b (downed)
+      
+      // If both are the same state (both active or both downed), sort by initiative
+      if (sortOrder === 'descending') {
+        return b.initiative - a.initiative;
+      } else {
+        return a.initiative - b.initiative;
+      }
+    });
+    
+    const activeParticipants = standardSorted.filter(p => !p.isDown);
     return activeParticipants[session.currentTurnIndex] || null;
-  }, [session, sortedParticipants]);
+  }, [session?.participants, session?.currentTurnIndex, sortOrder]);
 
   // Notify parent when current turn participant changes
   React.useEffect(() => {
