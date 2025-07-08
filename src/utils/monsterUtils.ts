@@ -86,8 +86,8 @@ export const getRestIncrementByRank = (rank: string): number => {
         case 'F': return 40;
         case 'E': return 35;
         case 'D': return 30;
-        case 'C': return 25;
-        case 'B': return 20;
+        case 'C': return 20;
+        case 'B': return 15;
         case 'A': return 10;
         case 'S': return 3;
         default: return 25; // Default to C rank
