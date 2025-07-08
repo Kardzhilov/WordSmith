@@ -33,7 +33,8 @@ import {
   KeyboardArrowUp as SortAscIcon,
   KeyboardArrowDown as SortDescIcon,
   Visibility as VisibilityIcon,
-  VisibilityOff as VisibilityOffIcon
+  VisibilityOff as VisibilityOffIcon,
+  Edit as EditIcon
 } from '@mui/icons-material';
 import { InitiativeEntry, CombatSession, InitiativeSort, InitiativeRollOptions } from '../../types/Combat';
 import { CombinedMonster } from '../../services/monsterService';
@@ -71,12 +72,41 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   const [session, setSession] = useState<CombatSession | null>(null);
   const [sortOrder, setSortOrder] = useState<InitiativeSort>('descending');
   const [rollDialogOpen, setRollDialogOpen] = useState(false);
+  const [editingParticipantId, setEditingParticipantId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState<string>('');
   const [rollOptions, setRollOptions] = useState<InitiativeRollOptions>({
     rollForEnemies: true,
     rollForParty: false,
     diceType: 'd100',
     bonus: 0
   });
+
+  // Name editing functions
+  const startEditing = useCallback((participant: InitiativeEntry) => {
+    setEditingParticipantId(participant.id);
+    setEditingName(participant.name);
+  }, []);
+
+  const saveEditingName = useCallback(() => {
+    if (editingParticipantId && editingName.trim()) {
+      updateParticipantName(editingParticipantId, editingName.trim());
+    }
+    setEditingParticipantId(null);
+    setEditingName('');
+  }, [editingParticipantId, editingName]);
+
+  const cancelEditing = useCallback(() => {
+    setEditingParticipantId(null);
+    setEditingName('');
+  }, []);
+
+  const handleEditingNameKeyPress = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      saveEditingName();
+    } else if (e.key === 'Escape') {
+      cancelEditing();
+    }
+  }, [saveEditingName, cancelEditing]);
   
   // Handle external participant updates
   React.useEffect(() => {
@@ -280,6 +310,30 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       if (!prev) return prev;
       const updatedParticipants = prev.participants.map(p =>
         p.id === participantId ? { ...p, initiative } : p
+      );
+      
+      // Find the updated participant and notify parent
+      const updatedParticipant = updatedParticipants.find(p => p.id === participantId);
+      if (updatedParticipant) {
+        onParticipantUpdate?.(updatedParticipant);
+      }
+      
+      return {
+        ...prev,
+        participants: updatedParticipants,
+        updatedAt: new Date().toISOString()
+      };
+    });
+  }, [session, onParticipantUpdate]);
+
+  // Update name for a participant
+  const updateParticipantName = useCallback((participantId: string, name: string) => {
+    if (!session) return;
+
+    setSession(prev => {
+      if (!prev) return prev;
+      const updatedParticipants = prev.participants.map(p =>
+        p.id === participantId ? { ...p, name } : p
       );
       
       // Find the updated participant and notify parent
@@ -855,10 +909,37 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                     {/* Primary Content */}
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body1" fontWeight={isCurrentTurn ? 'bold' : 'normal'}>
-                          {participant.name}
-                          {participant.instanceNumber && ` #${participant.instanceNumber}`}
-                        </Typography>
+                        {editingParticipantId === participant.id ? (
+                          <TextField
+                            size="small"
+                            value={editingName}
+                            onChange={(e) => setEditingName(e.target.value)}
+                            onKeyDown={handleEditingNameKeyPress}
+                            onBlur={saveEditingName}
+                            autoFocus
+                            sx={{ minWidth: 150 }}
+                            variant="outlined"
+                          />
+                        ) : (
+                          <>
+                            <Typography variant="body1" fontWeight={isCurrentTurn ? 'bold' : 'normal'}>
+                              {participant.name}
+                              {participant.instanceNumber && ` #${participant.instanceNumber}`}
+                            </Typography>
+                            <Tooltip title="Edit name">
+                              <IconButton
+                                size="small"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  startEditing(participant);
+                                }}
+                                sx={{ ml: 1 }}
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </>
+                        )}
                         <Chip
                           label={participant.type === 'character' ? 'PC' : 'NPC'}
                           size="small"
