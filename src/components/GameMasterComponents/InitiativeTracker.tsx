@@ -39,6 +39,7 @@ import { InitiativeEntry, CombatSession, InitiativeSort, InitiativeRollOptions }
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
 import * as combatService from '../../services/combatService';
+import * as monsterUtils from '../../utils/monsterUtils';
 
 interface InitiativeTrackerProps {
   onAddCharacters: () => void;
@@ -155,6 +156,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       const { monster, quantity } = monstersToAdd;
       
       for (let i = 1; i <= quantity; i++) {
+        // Initialize rest values for the monster
+        const baseRestCheck = monster.restCheck || 10;
+        const restValues = monsterUtils.initializeMonsterRestValues(baseRestCheck);
+        
         const participant: InitiativeEntry = {
           id: `${monster._rank}-${monster.name}-${Date.now()}-${i}`,
           name: monster.name,
@@ -168,7 +173,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             defense: monster.defense,
             rank: monster._rank,
             maxHealth: monster.health,
-            currentHealth: monster.health
+            currentHealth: monster.health,
+            ...restValues
           }
         };
         
@@ -374,6 +380,23 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       
       console.log('🎯 Current participant ending turn:', currentParticipant.name);
 
+      // Update participants: increment rest for monsters at end of their turn
+      const updatedParticipants = prev.participants.map(participant => {
+        if (participant.id === currentParticipant.id && participant.type === 'monster' && participant.monsterData) {
+          // Increment rest for the monster ending their turn
+          const currentRest = participant.monsterData.currentRestCheck || participant.monsterData.baseRestCheck || 10;
+          const newRest = monsterUtils.incrementMonsterRest(currentRest, participant.monsterData.rank);
+          return {
+            ...participant,
+            monsterData: {
+              ...participant.monsterData,
+              currentRestCheck: newRest
+            }
+          };
+        }
+        return participant;
+      });
+
       // Track that this participant has acted this round
       const participantsActedThisRound = prev.participantsActedThisRound || [];
       const updatedParticipantsActed = [...participantsActedThisRound];
@@ -383,43 +406,12 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       console.log('📝 Participants acted this round:', updatedParticipantsActed.length, 'of', activeParticipants.length);
 
-      // Key insight: We need to modify the initiative values to move the current participant to the end
-      // Find the lowest initiative among all participants
-      const lowestInitiative = Math.min(...prev.participants.map(p => p.initiative));
-      
-      // Create new participants array with current participant's initiative lowered
-      const updatedParticipants = prev.participants.map(participant => {
-        if (participant.id === currentParticipant.id) {
-          return {
-            ...participant,
-            initiative: lowestInitiative - 1 // Move to the very end
-          };
-        }
-        return participant;
-      });
-
-      console.log('📋 Updated participants with new initiative:', 
-        updatedParticipants.map(p => `${p.name}(${p.initiative})${p.isDown ? ' [DOWN]' : ''}`));
-
-      // Resort to see the new order
-      const newSortedParticipants = [...updatedParticipants].sort((a, b) => {
-        // First, separate active and downed participants
-        if (a.isDown && !b.isDown) return 1;  // a (downed) goes after b (active)
-        if (!a.isDown && b.isDown) return -1; // a (active) goes before b (downed)
-        
-        // If both are the same state (both active or both downed), sort by initiative
-        if (sortOrder === 'descending') {
-          return b.initiative - a.initiative;
-        } else {
-          return a.initiative - b.initiative;
-        }
-      });
-      
-      const newActiveParticipants = newSortedParticipants.filter(p => !p.isDown);
-      console.log('🆕 New active participants order:', newActiveParticipants.map(p => `${p.name}(${p.initiative})`));
+      // Instead of modifying initiative values, we'll advance the turn index
+      // to the next participant in the sorted order
+      let nextIndex = (prev.currentTurnIndex + 1) % activeParticipants.length;
+      console.log('➡️ Next turn index:', nextIndex, 'of', activeParticipants.length);
 
       let newRound = prev.round;
-      let nextIndex = 0; // Always start with the first participant in the new order
       let finalParticipantsActed = updatedParticipantsActed;
 
       // Check if this completes a round (all active participants have acted)
@@ -431,20 +423,20 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         console.log('🔄 Round incremented to:', newRound, '- all participants have acted');
         
         // Reduce status effect durations at the end of each round
-        const finalParticipants = updatedParticipants.map(participant => ({
+        const finalParticipants = updatedParticipants.map((participant: InitiativeEntry) => ({
           ...participant,
           statusEffects: (participant.statusEffects || [])
-            .map(effect => ({
+            .map((effect: any) => ({
               ...effect,
               duration: effect.duration > 0 ? effect.duration - 1 : effect.duration
             }))
-            .filter(effect => effect.duration !== 0) // Remove effects that reach 0
+            .filter((effect: any) => effect.duration !== 0) // Remove effects that reach 0
         }));
 
         console.log('📈 Final result (new round):', {
           round: newRound,
           currentTurnIndex: nextIndex,
-          nextParticipant: newActiveParticipants[nextIndex]?.name || 'None',
+          nextParticipant: activeParticipants[nextIndex]?.name || 'None',
           participantsActedThisRound: finalParticipantsActed.length
         });
 
@@ -463,7 +455,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         console.log('📈 Final result (same round):', {
           round: newRound,
           currentTurnIndex: nextIndex,
-          nextParticipant: newActiveParticipants[nextIndex]?.name || 'None',
+          nextParticipant: activeParticipants[nextIndex]?.name || 'None',
           participantsActedThisRound: finalParticipantsActed.length
         });
         
@@ -472,6 +464,130 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         return {
           ...prev,
           participants: updatedParticipants,
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          participantsActedThisRound: finalParticipantsActed,
+          updatedAt: new Date().toISOString()
+        };
+      }
+    });
+  }, [session, onTurnAdvance, sortOrder]);
+
+  // Move to the next turn without incrementing rest (used by Rest button)
+  const nextTurnWithoutRestIncrement = useCallback(() => {
+    console.log('🔄 nextTurnWithoutRestIncrement called');
+    if (!session) {
+      console.log('❌ No session available');
+      return;
+    }
+
+    setSession(prev => {
+      if (!prev) {
+        console.log('❌ No previous session');
+        return prev;
+      }
+      
+      console.log('📊 Current session before turn (no rest increment):', {
+        round: prev.round,
+        currentTurnIndex: prev.currentTurnIndex,
+        participantCount: prev.participants.length,
+        participantsActedThisRound: prev.participantsActedThisRound?.length || 0
+      });
+      
+      // Work with sorted participants since that's what's displayed
+      const sortedParticipants = [...prev.participants].sort((a, b) => {
+        // First, separate active and downed participants
+        if (a.isDown && !b.isDown) return 1;  // a (downed) goes after b (active)
+        if (!a.isDown && b.isDown) return -1; // a (active) goes before b (downed)
+        
+        // If both are the same state (both active or both downed), sort by initiative
+        if (sortOrder === 'descending') {
+          return b.initiative - a.initiative;
+        } else {
+          return a.initiative - b.initiative;
+        }
+      });
+      
+      const activeParticipants = sortedParticipants.filter(p => !p.isDown);
+      
+      if (activeParticipants.length === 0) {
+        console.log('❌ No active participants');
+        return prev;
+      }
+
+      // Get the current participant who is ending their turn
+      const currentParticipant = activeParticipants[prev.currentTurnIndex];
+      if (!currentParticipant) {
+        console.log('❌ No current participant found at index:', prev.currentTurnIndex);
+        return prev;
+      }
+      
+      console.log('🎯 Current participant ending turn (rest already reset):', currentParticipant.name);
+
+      // Track that this participant has acted this round
+      const participantsActedThisRound = prev.participantsActedThisRound || [];
+      const updatedParticipantsActed = [...participantsActedThisRound];
+      if (!updatedParticipantsActed.includes(currentParticipant.id)) {
+        updatedParticipantsActed.push(currentParticipant.id);
+      }
+
+      // Advance the turn index to the next participant
+      let nextIndex = (prev.currentTurnIndex + 1) % activeParticipants.length;
+      console.log('➡️ Next turn index:', nextIndex, 'of', activeParticipants.length);
+
+      let newRound = prev.round;
+      let finalParticipantsActed = updatedParticipantsActed;
+
+      // Check if this completes a round (all active participants have acted)
+      const allActiveParticipantsActed = activeParticipants.every(p => updatedParticipantsActed.includes(p.id));
+      
+      if (allActiveParticipantsActed) {
+        newRound += 1;
+        finalParticipantsActed = []; // Reset for new round
+        console.log('🔄 Round incremented to:', newRound, '- all participants have acted');
+        
+        // Reduce status effect durations at the end of each round
+        const finalParticipants = prev.participants.map((participant: InitiativeEntry) => ({
+          ...participant,
+          statusEffects: (participant.statusEffects || [])
+            .map((effect: any) => ({
+              ...effect,
+              duration: effect.duration > 0 ? effect.duration - 1 : effect.duration
+            }))
+            .filter((effect: any) => effect.duration !== 0) // Remove effects that reach 0
+        }));
+
+        console.log('📈 Final result (new round, no rest increment):', {
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          nextParticipant: activeParticipants[nextIndex]?.name || 'None',
+          participantsActedThisRound: finalParticipantsActed.length
+        });
+
+        // Notify parent that turn has advanced
+        onTurnAdvance?.();
+
+        return {
+          ...prev,
+          participants: finalParticipants,
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          participantsActedThisRound: finalParticipantsActed,
+          updatedAt: new Date().toISOString()
+        };
+      } else {
+        console.log('📈 Final result (same round, no rest increment):', {
+          round: newRound,
+          currentTurnIndex: nextIndex,
+          nextParticipant: activeParticipants[nextIndex]?.name || 'None',
+          participantsActedThisRound: finalParticipantsActed.length
+        });
+        
+        onTurnAdvance?.();
+
+        return {
+          ...prev,
+          participants: prev.participants, // No changes to participants since rest was already handled
           round: newRound,
           currentTurnIndex: nextIndex,
           participantsActedThisRound: finalParticipantsActed,
@@ -551,6 +667,23 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   React.useEffect(() => {
     onCurrentTurnChange?.(currentTurnParticipant);
   }, [currentTurnParticipant, onCurrentTurnChange]);
+
+  // Expose nextTurn function globally for ParticipantDetailView
+  React.useEffect(() => {
+    (window as any).initiativeTrackerNextTurn = (skipRestIncrement = false) => {
+      if (skipRestIncrement) {
+        // For Rest button - the rest has already been reset, just advance turn
+        nextTurnWithoutRestIncrement();
+      } else {
+        // Normal turn advancement with rest increment
+        nextTurn();
+      }
+    };
+
+    return () => {
+      delete (window as any).initiativeTrackerNextTurn;
+    };
+  }, [nextTurn, nextTurnWithoutRestIncrement]);
 
   if (!session) {
     return (
@@ -771,6 +904,12 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                             label={`DEF: ${participant.monsterData.defense}`}
                             size="small"
                             variant="outlined"
+                          />
+                          <Chip
+                            label={`Rest: ${participant.monsterData.currentRestCheck ?? participant.monsterData.baseRestCheck ?? 10}`}
+                            size="small"
+                            variant="outlined"
+                            color="info"
                           />
                         </Box>
                       )}

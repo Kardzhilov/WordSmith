@@ -30,6 +30,7 @@ import {
 import { InitiativeEntry, StatusEffect } from '../../types/Combat';
 import { useCachedData } from '../../hooks/useCachedData';
 import { monsterService, CombinedMonster } from '../../services/monsterService';
+import { resetMonsterRest } from '../../utils/monsterUtils';
 
 interface ParticipantDetailViewProps {
   participant: InitiativeEntry | null;
@@ -157,6 +158,27 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     setHealAmount('');
   };
 
+  const handleRest = () => {
+    if (currentParticipant.type === 'monster' && currentParticipant.monsterData && currentParticipant.monsterData.baseRestCheck !== undefined) {
+      // Reset rest to base value first
+      const resetRestValue = resetMonsterRest(currentParticipant.monsterData.baseRestCheck);
+      const updatedParticipant = {
+        ...currentParticipant,
+        monsterData: {
+          ...currentParticipant.monsterData,
+          currentRestCheck: resetRestValue
+        }
+      };
+      setCurrentParticipant(updatedParticipant);
+      onUpdateParticipant(updatedParticipant);
+      
+      // Then end the turn normally, but skip rest increment since we already reset
+      if ((window as any).initiativeTrackerNextTurn) {
+        (window as any).initiativeTrackerNextTurn(true); // skipRestIncrement = true
+      }
+    }
+  };
+
   const handleAddStatusEffect = () => {
     if (!newEffectName.trim()) return;
 
@@ -241,9 +263,33 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
             <Chip icon={<HealIcon />} label={`HP: ${currentHealth}/${maxHealth}`} variant="outlined" />
             <Chip icon={<ShieldIcon />} label={`DEF: ${currentParticipant.monsterData.defense}`} variant="outlined" />
             <Chip label={`Rank ${currentParticipant.monsterData.rank}`} variant="outlined" />
+            <Chip 
+              label={`Rest: ${currentParticipant.monsterData.currentRestCheck ?? currentParticipant.monsterData.baseRestCheck ?? 'N/A'}`} 
+              variant="outlined" 
+              color="info"
+            />
           </Box>
         )}
       </Paper>
+
+      {/* Rest Button - Only for monsters, standalone */}
+      {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
+        <Box sx={{ mb: 3 }}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleRest}
+            fullWidth
+            size="large"
+            sx={{ py: 1.5 }}
+          >
+            Rest (Reset to {currentParticipant.monsterData.baseRestCheck ?? 'Base'}) & End Turn
+          </Button>
+          <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', mt: 1 }}>
+            Current Rest Check: {currentParticipant.monsterData.currentRestCheck ?? currentParticipant.monsterData.baseRestCheck ?? 'N/A'}
+          </Typography>
+        </Box>
+      )}
 
       {/* Health Management - Only for monsters */}
       {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
@@ -251,6 +297,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           <Typography variant="h6" gutterBottom>
             Health Management
           </Typography>
+
           <Box sx={{ display: 'flex', gap: 2 }}>
             <FormControl variant="outlined" size="small">
               <InputLabel>Damage</InputLabel>

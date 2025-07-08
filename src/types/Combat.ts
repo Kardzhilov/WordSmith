@@ -27,6 +27,8 @@ export interface InitiativeEntry {
     rank: string;
     maxHealth?: number; // For tracking damage
     currentHealth?: number; // For tracking damage
+    baseRestCheck?: number; // Original rest check value from monster template
+    currentRestCheck?: number; // Current rest check value that increments
   };
   
   // For multiple instances of the same monster
