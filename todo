@@ -2,27 +2,35 @@ Todo list
 
 
 Task list
-- [ ] Add Guild card?
+- [ ] Better markdown rendering (include tables for example)
+- [ ] Add grid option for displaying items and other things that end up being long lists
 
 Big tasks
 - [ ] Import charcter portrait
 - [ ] Add webtoon/anime visual aestetic as an option
+- [ ] Add Guild card?
+- [ ] Handle multiple people edititng Party sheet better
 
 Polish
+- [ ] Improve collapsable sidebar on mobile. Have some sort of indication that it exsists to educate the user
 - [ ] Balance the radar chart limits
     Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
+Bugs
+- [ ] list of inventory: rearrange
+- [ ] autoselec textfield when adding new item
+- [ ] Edit skills
+- [ ] Edit party rank and name
 
+Potential bug with action calculation, instead of based on stamina per turn it is current stmina.
+if a creature gets killed it progresses the turn order in initative
+	Catch breath after action should not be allowed
+Regening hitpoints at the end of your turn!?
+Bug where "❌ No current participant found at index: 8"
+Fields default to 0, should maybe be blank by default
+allow empty string and just skip
 
-<## Tasks that make development more annoying potentially ##>
-    Smaller Tasks
-    - [?] Not having a wait page while google is loading? Potentially want to keep? at least for testing
-        - This exists now in effect because you dont get sent to the character page until the gapi is authenticated
-    - [?] Handle level up rewards based on leveling.json automatically for 21+
-        - Seems very edge case might be better to just maintain manually 
-    - [?] Use cookies or something to keep user logged in
-        - Wait until it is almost finished so that i dont overlook bugs because i am signed in all the time
-    - [?] Handle level down? - Maybe just look detract growth and if they already spent it then they have negative growth until they level up again.
+for movement abilities make it more clear what the range is.
 
 :confetti_ball: DONE :confetti_ball:
 - [X] Add ability to write number and heal/damage that much health

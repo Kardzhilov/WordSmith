@@ -5,4 +5,4 @@ npm install react-router-dom
 npm install react-icons
 npm install chart.js react-chartjs-2
 npm install react-markdown
-npm run dev
+npm run build
