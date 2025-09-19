@@ -24,6 +24,7 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     const [usedContinuedCatchBreath, setUsedContinuedCatchBreath] = useState<boolean>(false);
     const [persistentDefenseBonus, setPersistentDefenseBonus] = useState<number>(0);
     const [defenseBonusTurnsLeft, setDefenseBonusTurnsLeft] = useState<number>(0);
+    const [turnStartStamina, setTurnStartStamina] = useState<number>(character.currentStamina);
 
     // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
@@ -33,7 +34,7 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     };
 
     useEffect(() => {
-        // Calculate actions based on current stamina using actionCount.json
+        // Calculate actions based on stamina at the start of turn using actionCount.json
         const staminaRanges = actionCount.Actions.Stamina;
         let calculatedActions = 0;
         
@@ -43,24 +44,24 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
             // For the "51+" case, we'll just check if stamina is >= 51
             if (staminaRange.includes('-')) {
                 const [min, max] = staminaRange.split('-').map(Number);
-                if (character.currentStamina >= min && character.currentStamina <= max) {
+                if (turnStartStamina >= min && turnStartStamina <= max) {
                     calculatedActions = Number(actionValue);
                     break;
                 }
             } else if (staminaRange.includes('+')) {
                 const min = Number(staminaRange.replace('+', ''));
-                if (character.currentStamina >= min) {
+                if (turnStartStamina >= min) {
                     calculatedActions = Number(actionValue);
                     break;
                 }
-            } else if (staminaRange === "0" && character.currentStamina === 0) {
+            } else if (staminaRange === "0" && turnStartStamina === 0) {
                 calculatedActions = Number(actionValue);
                 break;
             }
         }
         
         setActions(calculatedActions);
-    }, [character.currentStamina]);
+    }, [turnStartStamina]);
 
     const handleEndTurn = () => {
         // Reset all temporary state
@@ -69,6 +70,9 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
         setUsedFreeActions(new Set());
         setUsedNonFreeAction(false);
         setUsedContinuedCatchBreath(false);
+        
+        // Set stamina for next turn to current stamina value
+        setTurnStartStamina(character.currentStamina);
 
         // Handle persistent defense bonus duration
         if (defenseBonusTurnsLeft > 0) {
