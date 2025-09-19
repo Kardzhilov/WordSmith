@@ -18,9 +18,12 @@ import {
   FormControlLabel,
   Checkbox,
   List,
-  ListItem
+  ListItem,
+  IconButton,
+  Divider
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import SwapVertIcon from '@mui/icons-material/SwapVert';
 // import { Quest } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
 
@@ -34,6 +37,10 @@ const PartyQuests: React.FC = () => {
   const [localError, setLocalError] = useState<string | null>(null);
   const [hideCompleted, setHideCompleted] = useState(false);
   const [hideFailed, setHideFailed] = useState(false);
+  
+  // Sorting state
+  const [sortBy, setSortBy] = useState<'chronological' | 'rank' | 'alphabetical' | 'status' | 'reward'>('chronological');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   
   // Reset form state
   const resetForm = () => {
@@ -101,24 +108,67 @@ const PartyQuests: React.FC = () => {
     }
   };
   
-  // Filter quests based on selected filters
-  const getFilteredQuests = () => {
+  // Sort quests based on selected criteria and direction
+  const sortQuests = (quests: any[]) => {
+    const sorted = [...quests].sort((a, b) => {
+      let comparison = 0;
+      
+      switch (sortBy) {
+        case 'chronological':
+          // Sort by creation date (createdAt field)
+          comparison = new Date(a.createdAt || '').getTime() - new Date(b.createdAt || '').getTime();
+          break;
+          
+        case 'rank':
+          // Sort by rank (S > A > B > C > D > E > F)
+          const rankOrder = { 'S': 7, 'A': 6, 'B': 5, 'C': 4, 'D': 3, 'E': 2, 'F': 1 };
+          comparison = (rankOrder[a.rank as keyof typeof rankOrder] || 0) - (rankOrder[b.rank as keyof typeof rankOrder] || 0);
+          break;
+          
+        case 'alphabetical':
+          // Sort by quest title alphabetically
+          comparison = a.title.localeCompare(b.title);
+          break;
+          
+        case 'status':
+          // Sort by status (active > completed > failed)
+          const statusOrder = { 'active': 3, 'completed': 2, 'failed': 1 };
+          comparison = (statusOrder[a.status as keyof typeof statusOrder] || 0) - (statusOrder[b.status as keyof typeof statusOrder] || 0);
+          break;
+          
+        case 'reward':
+          // Sort by reward alphabetically
+          comparison = (a.reward || '').localeCompare(b.reward || '');
+          break;
+      }
+      
+      // Apply sort direction
+      return sortDirection === 'desc' ? -comparison : comparison;
+    });
+    
+    return sorted;
+  };
+  
+  // Filter and sort quests based on selected filters and sort options
+  const getFilteredAndSortedQuests = () => {
     if (!party?.quests) return [];
     
-    return party.quests.filter(quest => {
+    // First filter
+    const filtered = party.quests.filter(quest => {
       if (hideCompleted && quest.status === 'completed') return false;
       if (hideFailed && quest.status === 'failed') return false;
       return true;
     });
+    
+    // Then sort
+    return sortQuests(filtered);
   };
   
   if (!party) {
     return null;
   }
-  
-  const filteredQuests = getFilteredQuests();
-  
-  return (
+
+  const filteredQuests = getFilteredAndSortedQuests();  return (
     <Box>
       <Box sx={{ 
         display: 'flex', 
@@ -186,6 +236,51 @@ const PartyQuests: React.FC = () => {
             }
             label={<Typography sx={{ fontSize: { xs: '0.8125rem', sm: '0.875rem' } }}>Hide Failed</Typography>}
           />
+          
+          {/* Sorting Controls */}
+          <Divider orientation="vertical" flexItem sx={{ mx: 1, display: { xs: 'none', sm: 'block' } }} />
+          
+          <Typography 
+            variant="subtitle2" 
+            sx={{ 
+              mr: { xs: 1, sm: 2 }, 
+              alignSelf: 'center', 
+              fontSize: { xs: '0.8125rem', sm: '0.875rem' }
+            }}
+          >
+            Sort by:
+          </Typography>
+          
+          <FormControl size="small" sx={{ minWidth: 120, mr: 1 }}>
+            <InputLabel sx={{ fontSize: '0.75rem' }}>Sort By</InputLabel>
+            <Select
+              value={sortBy}
+              label="Sort By"
+              onChange={(e) => setSortBy(e.target.value as 'chronological' | 'rank' | 'alphabetical' | 'status' | 'reward')}
+              sx={{ fontSize: '0.75rem', height: '32px' }}
+            >
+              <MenuItem value="chronological">Date Created</MenuItem>
+              <MenuItem value="rank">Rank</MenuItem>
+              <MenuItem value="alphabetical">Title A-Z</MenuItem>
+              <MenuItem value="status">Status</MenuItem>
+              <MenuItem value="reward">Reward</MenuItem>
+            </Select>
+          </FormControl>
+          
+          <IconButton
+            size="small"
+            onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
+            title={sortDirection === 'asc' ? 'Sort Descending' : 'Sort Ascending'}
+            sx={{ p: 0.5 }}
+          >
+            <SwapVertIcon 
+              sx={{ 
+                fontSize: '1rem', 
+                transform: sortDirection === 'desc' ? 'rotate(180deg)' : 'none',
+                transition: 'transform 0.2s ease'
+              }} 
+            />
+          </IconButton>
         </FormGroup>
       </Box>
       

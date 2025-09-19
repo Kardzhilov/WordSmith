@@ -385,7 +385,7 @@ export const updatePartyNotes = async (
 // Update party details
 export const updateParty = async (
   partyFolderId: string,
-  updates: { name?: string; description?: string }
+  updates: { name?: string; description?: string; rank?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' }
 ): Promise<Party> => {
   try {
     const party = await getPartyData(partyFolderId);
@@ -396,6 +396,10 @@ export const updateParty = async (
     
     if (updates.description !== undefined) {
       party.description = updates.description;
+    }
+    
+    if (updates.rank) {
+      party.rank = updates.rank;
     }
     
     party.updatedAt = new Date().toISOString();
