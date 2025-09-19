@@ -9,7 +9,6 @@ import {
   Box,
   Typography,
   Chip,
-  Grid,
   IconButton,
   List,
   ListItem,
@@ -185,9 +184,9 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
       </DialogTitle>
 
       <DialogContent>
-        <Grid container spacing={3}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
           {/* Basic Info */}
-          <Grid item xs={12}>
+          <Box sx={{ width: "100%" }}>
             <Paper sx={{ p: 2 }}>
               <Typography variant="subtitle1" gutterBottom>
                 Basic Information
@@ -210,11 +209,11 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                 </Box>
               )}
             </Paper>
-          </Grid>
+          </Box>
 
           {/* Health Management - Only for monsters */}
           {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
-            <Grid item xs={12}>
+            <Box sx={{ width: "100%" }}>
               <Paper sx={{ p: 2 }}>
                 <Typography variant="subtitle1" gutterBottom>
                   Health Management
@@ -267,11 +266,11 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                   </FormControl>
                 </Box>
               </Paper>
-            </Grid>
+            </Box>
           )}
 
           {/* Status Effects */}
-          <Grid item xs={12}>
+          <Box sx={{ width: "100%" }}>
             <Paper sx={{ p: 2 }}>
               <Typography variant="subtitle1" gutterBottom>
                 Status Effects
@@ -375,8 +374,8 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                 </Box>
               </Box>
             </Paper>
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </DialogContent>
 
       <DialogActions>

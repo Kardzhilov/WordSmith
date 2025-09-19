@@ -13,7 +13,6 @@ import {
   Card,
   CardContent,
   IconButton,
-  Grid,
   Alert
 } from '@mui/material';
 import {
@@ -676,8 +675,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Basic Information</Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            <Box sx={{ flexGrow: 1, minWidth: { xs: '100%', md: '50%' } }}>
               <TextField
                 fullWidth
                 label="Name"
@@ -685,8 +684,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 onChange={(e) => handleInputChange('name', e.target.value)}
                 required
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
+            </Box>
+            <Box sx={{ flexGrow: 1, minWidth: { xs: '100%', md: '25%' } }}>
               <FormControl fullWidth>
                 <InputLabel>Rank</InputLabel>
                 <Select
@@ -699,8 +698,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={12} md={3}>
+            </Box>
+            <Box sx={{ flexGrow: 1, minWidth: { xs: '100%', md: '25%' } }}>
               <FormControl fullWidth>
                 <InputLabel>Size</InputLabel>
                 <Select
@@ -713,8 +712,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ flexGrow: 1, minWidth: '100%' }}>
               <TextField
                 fullWidth
                 label="Description"
@@ -723,8 +722,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 value={formData.description}
                 onChange={(e) => handleInputChange('description', e.target.value)}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ flexGrow: 1, minWidth: '100%' }}>
               <Box sx={{ mt: 2, p: 2, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                 <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                   Preview
@@ -735,8 +734,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                   <Chip label={formData.size} variant="outlined" size="small" />
                 </Box>
               </Box>
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 
@@ -744,8 +743,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Statistics</Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={6} md={3}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+            <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
               <TextField
                 fullWidth
                 label="Health"
@@ -754,8 +753,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 onChange={(e) => handleInputChange('health', parseInt(e.target.value) || 0)}
                 inputProps={{ min: 1 }}
               />
-            </Grid>
-            <Grid item xs={6} md={3}>
+            </Box>
+            <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
               <TextField
                 fullWidth
                 label="Defense"
@@ -764,8 +763,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 onChange={(e) => handleInputChange('defense', parseInt(e.target.value) || 0)}
                 inputProps={{ min: 0 }}
               />
-            </Grid>
-            <Grid item xs={6} md={3}>
+            </Box>
+            <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
               <TextField
                 fullWidth
                 label="Actions"
@@ -774,8 +773,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 onChange={(e) => handleInputChange('actions', parseInt(e.target.value) || 0)}
                 inputProps={{ min: 1 }}
               />
-            </Grid>
-            <Grid item xs={6} md={3}>
+            </Box>
+            <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
               <TextField
                 fullWidth
                 label="Speed"
@@ -784,8 +783,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 onChange={(e) => handleInputChange('speed', parseInt(e.target.value) || 0)}
                 inputProps={{ min: 1 }}
               />
-            </Grid>
-            <Grid item xs={6} md={3}>
+            </Box>
+            <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
               <TextField
                 fullWidth
                 label="Rest Check"
@@ -794,8 +793,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 onChange={(e) => handleInputChange('restCheck', parseInt(e.target.value) || 0)}
                 inputProps={{ min: 1 }}
               />
-            </Grid>
-            <Grid item xs={6} md={3}>
+            </Box>
+            <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
               <FormControl fullWidth>
                 <InputLabel>Attitude</InputLabel>
                 <Select
@@ -808,8 +807,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
+            </Box>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
               <FormControl fullWidth>
                 <InputLabel>Movement Types</InputLabel>
                 <Select
@@ -830,8 +829,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 
@@ -895,8 +894,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                     <DeleteIcon />
                   </IconButton>
                 </Box>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} md={4}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+                  <Box sx={{ flex: "1 1 33.33%", minWidth: { xs: "100%", md: "33.33%" } }}>
                     <TextField
                       fullWidth
                       label="Name"
@@ -904,32 +903,32 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                       onChange={(e) => handleAttackChange(index, 'name', e.target.value)}
                       required
                     />
-                  </Grid>
-                  <Grid item xs={6} md={2}>
+                  </Box>
+                  <Box sx={{ flex: "1 1 16.67%", minWidth: { xs: "50%", md: "16.67%" } }}>
                     <TextField
                       fullWidth
                       label="To Hit"
                       value={attack.toHit}
                       onChange={(e) => handleAttackChange(index, 'toHit', e.target.value)}
                     />
-                  </Grid>
-                  <Grid item xs={6} md={2}>
+                  </Box>
+                  <Box sx={{ flex: "1 1 16.67%", minWidth: { xs: "50%", md: "16.67%" } }}>
                     <TextField
                       fullWidth
                       label="Damage"
                       value={attack.damage}
                       onChange={(e) => handleAttackChange(index, 'damage', e.target.value)}
                     />
-                  </Grid>
-                  <Grid item xs={6} md={2}>
+                  </Box>
+                  <Box sx={{ flex: "1 1 16.67%", minWidth: { xs: "50%", md: "16.67%" } }}>
                     <TextField
                       fullWidth
                       label="Range"
                       value={attack.range}
                       onChange={(e) => handleAttackChange(index, 'range', e.target.value)}
                     />
-                  </Grid>
-                  <Grid item xs={6} md={2}>
+                  </Box>
+                  <Box sx={{ flex: "1 1 16.67%", minWidth: { xs: "50%", md: "16.67%" } }}>
                     <TextField
                       fullWidth
                       label="Exertion"
@@ -938,16 +937,16 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                       onChange={(e) => handleAttackChange(index, 'exertion', parseInt(e.target.value) || 0)}
                       inputProps={{ min: 0 }}
                     />
-                  </Grid>
-                  <Grid item xs={12}>
+                  </Box>
+                  <Box sx={{ width: "100%" }}>
                     <TextField
                       fullWidth
                       label="Target"
                       value={attack.target}
                       onChange={(e) => handleAttackChange(index, 'target', e.target.value)}
                     />
-                  </Grid>
-                </Grid>
+                  </Box>
+                </Box>
               </CardContent>
             </Card>
           ))}

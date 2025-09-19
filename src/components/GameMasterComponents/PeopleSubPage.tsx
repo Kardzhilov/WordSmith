@@ -9,7 +9,6 @@ import {
   CardContent,
   CardActions,
   Button,
-  Grid,
   Chip,
   IconButton,
   Dialog,
@@ -458,9 +457,9 @@ const PeopleSubPage: React.FC = () => {
               : "No NPCs match your search criteria."}
           </Typography>
         ) : (
-          <Grid container spacing={2}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
             {filteredAndSortedNPCs.map((npc) => (
-              <Grid item xs={12} md={6} lg={4} key={npc.id}>
+              <Box sx={{ flex: "1 1 auto", minWidth: { xs: "100%", md: "50%", lg: "33.33%" } }} key={npc.id}>
                 <Card>
                   <CardContent>
                     <Typography variant="h6" gutterBottom>
@@ -497,9 +496,9 @@ const PeopleSubPage: React.FC = () => {
                     </IconButton>
                   </CardActions>
                 </Card>
-              </Grid>
+              </Box>
             ))}
-          </Grid>
+          </Box>
         )}
       </TabPanel>
 
@@ -523,9 +522,9 @@ const PeopleSubPage: React.FC = () => {
             No parties yet. Create your first party to get started!
           </Typography>
         ) : (
-          <Grid container spacing={2}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
             {peopleData.parties.map((party) => (
-              <Grid item xs={12} key={party.id}>
+              <Box sx={{ width: "100%" }} key={party.id}>
                 <Card>
                   <CardContent>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
@@ -578,9 +577,9 @@ const PeopleSubPage: React.FC = () => {
                     )}
                   </CardContent>
                 </Card>
-              </Grid>
+              </Box>
             ))}
-          </Grid>
+          </Box>
         )}
       </TabPanel>
 
@@ -633,16 +632,16 @@ const PeopleSubPage: React.FC = () => {
           </Box>
         </DialogTitle>
         <DialogContent>
-          <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12} sm={6}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 1 }}>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <TextField
                 fullWidth
                 label="Name *"
                 value={npcForm.name || ''}
                 onChange={(e) => setNPCForm({ ...npcForm, name: e.target.value })}
               />
-            </Grid>
-            <Grid item xs={12} sm={6}>
+            </Box>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <FormControl fullWidth>
                 <InputLabel>Species *</InputLabel>
                 <Select
@@ -660,8 +659,8 @@ const PeopleSubPage: React.FC = () => {
                   <MenuItem value="Mole">Mole</MenuItem>
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6}>
+            </Box>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <FormControl fullWidth>
                 <InputLabel>Location</InputLabel>
                 <Select
@@ -676,16 +675,16 @@ const PeopleSubPage: React.FC = () => {
                   <MenuItem value="Stonewall">Stonewall</MenuItem>
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6}>
+            </Box>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <TextField
                 fullWidth
                 label="Occupation"
                 value={npcForm.occupation || ''}
                 onChange={(e) => setNPCForm({ ...npcForm, occupation: e.target.value })}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ width: "100%" }}>
               <TextField
                 fullWidth
                 label="Description *"
@@ -694,8 +693,8 @@ const PeopleSubPage: React.FC = () => {
                 value={npcForm.description || ''}
                 onChange={(e) => setNPCForm({ ...npcForm, description: e.target.value })}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ width: "100%" }}>
               <TextField
                 fullWidth
                 label="Personality"
@@ -704,8 +703,8 @@ const PeopleSubPage: React.FC = () => {
                 value={npcForm.personality || ''}
                 onChange={(e) => setNPCForm({ ...npcForm, personality: e.target.value })}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ width: "100%" }}>
               <TextField
                 fullWidth
                 label="Appearance"
@@ -714,8 +713,8 @@ const PeopleSubPage: React.FC = () => {
                 value={npcForm.appearance || ''}
                 onChange={(e) => setNPCForm({ ...npcForm, appearance: e.target.value })}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ width: "100%" }}>
               <TextField
                 fullWidth
                 label="Notes"
@@ -724,8 +723,8 @@ const PeopleSubPage: React.FC = () => {
                 value={npcForm.notes || ''}
                 onChange={(e) => setNPCForm({ ...npcForm, notes: e.target.value })}
               />
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseNPCDialog} startIcon={<CancelIcon />}>
@@ -752,16 +751,16 @@ const PeopleSubPage: React.FC = () => {
           {editingParty ? 'Edit Party' : 'Create New Party'}
         </DialogTitle>
         <DialogContent>
-          <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 1 }}>
+            <Box sx={{ width: "100%" }}>
               <TextField
                 fullWidth
                 label="Party Name *"
                 value={partyForm.name || ''}
                 onChange={(e) => setPartyForm({ ...partyForm, name: e.target.value })}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ width: "100%" }}>
               <TextField
                 fullWidth
                 label="Description"
@@ -770,10 +769,10 @@ const PeopleSubPage: React.FC = () => {
                 value={partyForm.description || ''}
                 onChange={(e) => setPartyForm({ ...partyForm, description: e.target.value })}
               />
-            </Grid>
+            </Box>
             
             {/* Party Members Section */}
-            <Grid item xs={12}>
+            <Box sx={{ width: "100%" }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2, mb: 1 }}>
                 <Typography variant="h6">Party Members</Typography>
                 <Button
@@ -791,9 +790,9 @@ const PeopleSubPage: React.FC = () => {
                   No members added yet. Click "Add Member" to get started.
                 </Typography>
               ) : (
-                <Grid container spacing={2}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
                   {partyMembers.map((member) => (
-                    <Grid item xs={12} sm={6} key={member.id}>
+                    <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }} key={member.id}>
                       <Card variant="outlined" sx={{ p: 2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                           <Box>
@@ -832,12 +831,12 @@ const PeopleSubPage: React.FC = () => {
                           </Box>
                         </Box>
                       </Card>
-                    </Grid>
+                    </Box>
                   ))}
-                </Grid>
+                </Box>
               )}
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClosePartyDialog} startIcon={<CancelIcon />}>
@@ -865,24 +864,24 @@ const PeopleSubPage: React.FC = () => {
         </DialogTitle>
         <DialogContent>
           {editingMember && (
-            <Grid container spacing={2} sx={{ mt: 1 }}>
-              <Grid item xs={12}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 1 }}>
+              <Box sx={{ width: "100%" }}>
                 <TextField
                   fullWidth
                   label="Character Name *"
                   value={editingMember.characterName || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, characterName: e.target.value })}
                 />
-              </Grid>
-              <Grid item xs={12}>
+              </Box>
+              <Box sx={{ width: "100%" }}>
                 <TextField
                   fullWidth
                   label="Player Name"
                   value={editingMember.playerName || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, playerName: e.target.value })}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6}>
+              </Box>
+              <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
                 <FormControl fullWidth>
                   <InputLabel>Species</InputLabel>
                   <Select
@@ -900,8 +899,8 @@ const PeopleSubPage: React.FC = () => {
                     <MenuItem value="Mole">Mole</MenuItem>
                   </Select>
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
+              </Box>
+              <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
                 <TextField
                   fullWidth
                   label="Level"
@@ -910,16 +909,16 @@ const PeopleSubPage: React.FC = () => {
                   value={editingMember.level || 1}
                   onChange={(e) => setEditingMember({ ...editingMember, level: parseInt(e.target.value) || 1 })}
                 />
-              </Grid>
-              <Grid item xs={12}>
+              </Box>
+              <Box sx={{ width: "100%" }}>
                 <TextField
                   fullWidth
                   label="Role (Tank, DPS, Support, etc.)"
                   value={editingMember.role || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value })}
                 />
-              </Grid>
-              <Grid item xs={12}>
+              </Box>
+              <Box sx={{ width: "100%" }}>
                 <TextField
                   fullWidth
                   label="Notes"
@@ -928,8 +927,8 @@ const PeopleSubPage: React.FC = () => {
                   value={editingMember.notes || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, notes: e.target.value })}
                 />
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
           )}
         </DialogContent>
         <DialogActions>

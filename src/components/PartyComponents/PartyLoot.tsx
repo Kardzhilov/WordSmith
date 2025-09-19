@@ -8,7 +8,6 @@ import {
   Card,
   CardContent,
   CardActions,
-  Grid,
   IconButton,
   Dialog,
   DialogTitle,
@@ -259,9 +258,9 @@ const PartyLoot: React.FC = () => {
           No loot has been added yet. Click "Add Loot" to add items your party has acquired.
         </Typography>
       ) : (
-        <Grid container spacing={{ xs: 1, sm: 2 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 2 } }}>
           {party.loot.map((item) => (
-            <Grid item xs={12} sm={6} md={4} key={item.id}>
+            <Box sx={{ flex: "1 1 auto", minWidth: { xs: "100%", sm: "50%", md: "33.33%" } }} key={item.id}>
               <Card className="loot-list-item" sx={{ borderRadius: '4px' }}>
                 <CardContent sx={{ p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
                   <Box className="loot-header" sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
@@ -311,9 +310,9 @@ const PartyLoot: React.FC = () => {
                   </IconButton>
                 </CardActions>
               </Card>
-            </Grid>
+            </Box>
           ))}
-        </Grid>
+        </Box>
       )}
       
       {/* Credits Dialog */}

@@ -64,7 +64,7 @@ const CookieConsent: React.FC<CookieConsentProps> = ({ onAccept, onDecline }) =>
         }}
       >
         <CookieIcon color="primary" fontSize="large" />
-        <Typography variant="h6" component="span">
+        <Typography component="span">
           Cookie Consent
         </Typography>
       </DialogTitle>

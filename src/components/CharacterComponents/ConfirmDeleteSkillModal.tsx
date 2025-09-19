@@ -5,8 +5,7 @@ import {
     DialogActions,
     DialogContent,
     DialogContentText,
-    DialogTitle,
-    Typography
+    DialogTitle
 } from '@mui/material';
 
 interface ConfirmDeleteSkillModalProps {
@@ -20,7 +19,7 @@ const ConfirmDeleteSkillModal: React.FC<ConfirmDeleteSkillModalProps> = ({ open,
     return (
         <Dialog open={open} onClose={onClose}>
             <DialogTitle>
-                <Typography variant="h6">Confirm Skill Deletion</Typography>
+                Confirm Skill Deletion
             </DialogTitle>
             <DialogContent>
                 <DialogContentText>

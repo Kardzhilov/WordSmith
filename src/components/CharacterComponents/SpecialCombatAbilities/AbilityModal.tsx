@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Button,
   TextField,
-  Grid,
   Typography,
   Chip,
   Box,
@@ -534,8 +533,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           </Typography>
           <Divider sx={{ mb: 2 }} />
           
-          <Grid container spacing={2}>
-            <Grid item xs={4}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+            <Box sx={{ flex: "1 1 33.33%", minWidth: "33.33%" }}>
               <Button
                 fullWidth
                 variant={primaryCategory === 'damage' ? 'contained' : 'outlined'}
@@ -545,8 +544,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               >
                 Damage
               </Button>
-            </Grid>
-            <Grid item xs={4}>
+            </Box>
+            <Box sx={{ flex: "1 1 33.33%", minWidth: "33.33%" }}>
               <Button
                 fullWidth
                 variant={primaryCategory === 'effect' ? 'contained' : 'outlined'}
@@ -556,8 +555,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               >
                 Effect
               </Button>
-            </Grid>
-            <Grid item xs={4}>
+            </Box>
+            <Box sx={{ flex: "1 1 33.33%", minWidth: "33.33%" }}>
               <Button
                 fullWidth
                 variant={primaryCategory === 'movement' ? 'contained' : 'outlined'}
@@ -567,8 +566,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               >
                 Movement
               </Button>
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </Box>
 
         {/* Components Section */}
@@ -856,13 +855,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           borderRadius: 1 
         }}>
           <Typography variant="subtitle1" gutterBottom>Ability Summary</Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <Chip label={`Words: ${selectedWords.length}`} sx={{ mr: 1, mb: 1 }} />
               <Chip label={`Components: ${selectedComponentIds.length}`} sx={{ mr: 1, mb: 1 }} />
               <Chip label={`Total Cost: ${totalCost}`} color="primary" sx={{ mr: 1, mb: 1 }} />
-            </Grid>
-            <Grid item xs={12} sm={6}>
+            </Box>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               {primaryCategory && (
                 <Chip 
                   label={`Primary: ${primaryCategory.charAt(0).toUpperCase() + primaryCategory.slice(1)}`} 
@@ -878,8 +877,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   sx={{ mr: 1, mb: 1 }}
                 />
               )}
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </Box>
       </Box>
     );

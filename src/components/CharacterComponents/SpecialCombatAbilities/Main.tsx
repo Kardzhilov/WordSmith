@@ -37,6 +37,9 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   usedNonFreeAction,
   setUsedNonFreeAction
 }) => {
+  // Suppress unused parameter warning
+  void usedNonFreeAction;
+  
   // Component state
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);

@@ -260,16 +260,24 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             sx={{ mr: 0.5 }}
           >
             <Tooltip title="Drag to reorder">
-              <IconButton 
-                size="small" 
+              <Box
+                component="div"
                 sx={{ 
                   cursor: 'grab',
-                  '&:active': { cursor: 'grabbing' } 
+                  '&:active': { cursor: 'grabbing' },
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '4px',
+                  borderRadius: '50%',
+                  '&:hover': {
+                    backgroundColor: 'action.hover'
+                  }
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
                 <FaArrowsAlt size={16} color="action" />
-              </IconButton>
+              </Box>
             </Tooltip>
           </Box>
           

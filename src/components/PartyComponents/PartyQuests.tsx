@@ -13,7 +13,6 @@ import {
   FormControl,
   InputLabel,
   SelectChangeEvent,
-  Grid,
   Chip,
   FormGroup,
   FormControlLabel,
@@ -201,8 +200,8 @@ const PartyQuests: React.FC = () => {
               </Typography>
             )}
             
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={6}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+              <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
                 <TextField
                   label="Quest Title"
                   value={questTitle}
@@ -211,8 +210,8 @@ const PartyQuests: React.FC = () => {
                   required
                   disabled={partySaveInProgress}
                 />
-              </Grid>
-              <Grid item xs={12} md={3}>
+              </Box>
+              <Box sx={{ flex: "1 1 25%", minWidth: { xs: "100%", md: "25%" } }}>
                 <FormControl fullWidth>
                   <InputLabel id="quest-rank-label">Rank</InputLabel>
                   <Select
@@ -231,8 +230,8 @@ const PartyQuests: React.FC = () => {
                     <MenuItem value="S">S</MenuItem>
                   </Select>
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} md={3}>
+              </Box>
+              <Box sx={{ flex: "1 1 25%", minWidth: { xs: "100%", md: "25%" } }}>
                 <TextField
                   label="Reward"
                   value={questReward}
@@ -240,8 +239,8 @@ const PartyQuests: React.FC = () => {
                   fullWidth
                   disabled={partySaveInProgress}
                 />
-              </Grid>
-              <Grid item xs={12}>
+              </Box>
+              <Box sx={{ width: "100%" }}>
                 <TextField
                   label="Quest Description"
                   value={questDescription}
@@ -251,8 +250,8 @@ const PartyQuests: React.FC = () => {
                   rows={3}
                   disabled={partySaveInProgress}
                 />
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
             
             <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
               <Button 
@@ -332,8 +331,8 @@ const PartyQuests: React.FC = () => {
                   </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ px: { xs: 1.5, sm: 2 }, pt: 0 }}>
-                  <Grid container spacing={{ xs: 1, sm: 2 }}>
-                    <Grid item xs={12} md={6}>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 2 } }}>
+                    <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
                       <Typography 
                         variant="body2" 
                         sx={{ 
@@ -342,8 +341,8 @@ const PartyQuests: React.FC = () => {
                       >
                         {quest.description || 'No description provided.'}
                       </Typography>
-                    </Grid>
-                    <Grid item xs={12} md={6}>
+                    </Box>
+                    <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
                       <Box sx={{ mb: { xs: 1, sm: 2 } }}>
                         <FormControl fullWidth size="small">
                           <InputLabel id={`rank-label-${quest.id}`} sx={{ fontSize: '0.75rem' }}>Rank</InputLabel>
@@ -380,8 +379,8 @@ const PartyQuests: React.FC = () => {
                           sx: { fontSize: '0.8125rem' } 
                         }}
                       />
-                    </Grid>
-                    <Grid item xs={12}>
+                    </Box>
+                    <Box sx={{ width: "100%" }}>
                       <Typography 
                         variant="subtitle2" 
                         gutterBottom
@@ -407,8 +406,8 @@ const PartyQuests: React.FC = () => {
                           sx: { fontSize: '0.8125rem' } 
                         }}
                       />
-                    </Grid>
-                  </Grid>
+                    </Box>
+                  </Box>
                 </AccordionDetails>
               </Accordion>
             </ListItem>

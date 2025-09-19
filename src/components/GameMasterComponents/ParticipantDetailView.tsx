@@ -4,7 +4,6 @@ import {
   Typography,
   TextField,
   Chip,
-  Grid,
   IconButton,
   List,
   ListItem,
@@ -481,20 +480,20 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 {monsterData.description}
               </Typography>
               
-              <Grid container spacing={2} sx={{ mb: 2 }}>
-                <Grid item xs={6} sm={3}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2 }}>
+                <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", sm: "25%" } }}>
                   <Chip label={`Rank ${monsterData._rank}`} variant="outlined" color="primary" />
-                </Grid>
-                <Grid item xs={6} sm={3}>
+                </Box>
+                <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", sm: "25%" } }}>
                   <Chip label={`HP: ${monsterData.health}`} variant="outlined" />
-                </Grid>
-                <Grid item xs={6} sm={3}>
+                </Box>
+                <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", sm: "25%" } }}>
                   <Chip label={`DEF: ${monsterData.defense}`} variant="outlined" />
-                </Grid>
-                <Grid item xs={6} sm={3}>
+                </Box>
+                <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", sm: "25%" } }}>
                   <Chip label={`Speed: ${monsterData.speed}`} variant="outlined" />
-                </Grid>
-              </Grid>
+                </Box>
+              </Box>
 
               {monsterData.type && monsterData.type.length > 0 && (
                 <Box sx={{ mb: 2 }}>
@@ -509,20 +508,20 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 </Box>
               )}
 
-              <Grid container spacing={2} sx={{ mb: 2 }}>
-                <Grid item xs={6} sm={4}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2 }}>
+                <Box sx={{ flex: "1 1 33.33%", minWidth: { xs: "50%", sm: "33.33%" } }}>
                   <Typography variant="body2"><strong>Actions:</strong> {monsterData.actions}</Typography>
-                </Grid>
-                <Grid item xs={6} sm={4}>
+                </Box>
+                <Box sx={{ flex: "1 1 33.33%", minWidth: { xs: "50%", sm: "33.33%" } }}>
                   <Typography variant="body2"><strong>Rest Check:</strong> {monsterData.restCheck}</Typography>
-                </Grid>
-                <Grid item xs={6} sm={4}>
+                </Box>
+                <Box sx={{ flex: "1 1 33.33%", minWidth: { xs: "50%", sm: "33.33%" } }}>
                   <Typography variant="body2"><strong>Size:</strong> {monsterData.size}</Typography>
-                </Grid>
-                <Grid item xs={6} sm={4}>
+                </Box>
+                <Box sx={{ flex: "1 1 33.33%", minWidth: { xs: "50%", sm: "33.33%" } }}>
                   <Typography variant="body2"><strong>Attitude:</strong> {monsterData.attitude}</Typography>
-                </Grid>
-              </Grid>
+                </Box>
+              </Box>
 
               {monsterData.movement_types && monsterData.movement_types.length > 0 && (
                 <Box sx={{ mb: 2 }}>

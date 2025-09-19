@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, Modal, Tooltip, IconButton } from '@mui/material';
+import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, Modal, Tooltip } from '@mui/material';
 import { FaExpandAlt, FaArrowsAlt } from 'react-icons/fa';
 import { Creature } from '../../../types/Creature';
 
@@ -145,16 +145,24 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                                     sx={{ mr: 1 }}
                                 >
                                     <Tooltip title="Drag to reorder">
-                                        <IconButton 
-                                            size="small" 
+                                        <Box
+                                            component="div"
                                             sx={{ 
                                                 cursor: 'grab',
-                                                '&:active': { cursor: 'grabbing' } 
+                                                '&:active': { cursor: 'grabbing' },
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                padding: '4px',
+                                                borderRadius: '50%',
+                                                '&:hover': {
+                                                    backgroundColor: 'action.hover'
+                                                }
                                             }}
                                             onClick={(e) => e.stopPropagation()}
                                         >
                                             <FaArrowsAlt size={16} />
-                                        </IconButton>
+                                        </Box>
                                     </Tooltip>
                                 </Box>
                                 <Typography sx={{ width: '33%', flexShrink: 0 }}>

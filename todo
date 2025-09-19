@@ -2,8 +2,8 @@ Todo list
 
 
 Task list
-- [ ] Better markdown rendering (include tables for example)
-- [ ] Add grid option for displaying items and other things that end up being long lists
+- [X] Better markdown rendering (include tables for example)
+- [ ] Add grid option for displaying items and other things that end up being long lists (? Need examples)
 
 Big tasks
 - [ ] Import charcter portrait

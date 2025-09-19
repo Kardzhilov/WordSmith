@@ -19,7 +19,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Grid,
   List,
   TextField
 } from '@mui/material';
@@ -1046,9 +1045,9 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             Configure initiative roll settings:
           </Typography>
           
-          <Grid container spacing={3}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
             {/* Participants Section */}
-            <Grid item xs={12}>
+            <Box sx={{ width: "100%" }}>
               <Typography variant="subtitle2" sx={{ mb: 1 }}>
                 Roll for:
               </Typography>
@@ -1070,10 +1069,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                 }
                 label="Enemies"
               />
-            </Grid>
+            </Box>
 
             {/* Dice Type Section */}
-            <Grid item xs={12} sm={6}>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Dice Type</InputLabel>
                 <Select
@@ -1085,10 +1084,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                   <MenuItem value="d100">d100 (1-100)</MenuItem>
                 </Select>
               </FormControl>
-            </Grid>
+            </Box>
 
             {/* Bonus Section */}
-            <Grid item xs={12} sm={6}>
+            <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               <TextField
                 fullWidth
                 size="small"
@@ -1098,8 +1097,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                 onChange={(e) => setRollOptions(prev => ({ ...prev, bonus: parseInt(e.target.value) || 0 }))}
                 inputProps={{ min: -50, max: 50 }}
               />
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRollDialogOpen(false)}>Cancel</Button>
