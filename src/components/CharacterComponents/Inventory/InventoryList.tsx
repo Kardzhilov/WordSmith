@@ -72,10 +72,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
     // State for tracking if drag is active (to lock page scrolling)
     const [isDragging, setIsDragging] = useState(false);
     
-    // Touch drag state for mobile
-    const [touchStartY, setTouchStartY] = useState<number | null>(null);
-    const [touchCurrentY, setTouchCurrentY] = useState<number | null>(null);
-    
     // Effect to lock/unlock page scrolling during drag
     useEffect(() => {
         if (isDragging) {
@@ -130,15 +126,12 @@ const InventoryList: React.FC<InventoryListProps> = ({
         console.log('Touch start:', index);
         setDraggedItem(index);
         setIsDragging(true);
-        setTouchStartY(e.touches[0].clientY);
-        setTouchCurrentY(e.touches[0].clientY);
         e.stopPropagation();
     };
 
     const handleTouchMove = (e: React.TouchEvent) => {
         if (draggedItem === null) return;
         e.preventDefault(); // Prevent scrolling
-        setTouchCurrentY(e.touches[0].clientY);
         
         // Find which item we're hovering over
         const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
@@ -161,8 +154,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
         setDraggedItem(null);
         setDragOverItem(null);
         setIsDragging(false);
-        setTouchStartY(null);
-        setTouchCurrentY(null);
         e.stopPropagation();
     };
     

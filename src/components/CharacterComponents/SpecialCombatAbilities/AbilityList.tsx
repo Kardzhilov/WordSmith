@@ -42,10 +42,6 @@ const AbilityList: React.FC<AbilityListProps> = ({
   
   // State for tracking if drag is active (to lock page scrolling)
   const [isDragging, setIsDragging] = useState(false);
-  
-  // Touch drag state for mobile
-  const [touchStartY, setTouchStartY] = useState<number | null>(null);
-  const [touchCurrentY, setTouchCurrentY] = useState<number | null>(null);
 
   // Effect to lock/unlock page scrolling during drag
   useEffect(() => {
@@ -117,15 +113,12 @@ const AbilityList: React.FC<AbilityListProps> = ({
     console.log('Ability touch start:', index);
     setDraggedAbility(index);
     setIsDragging(true);
-    setTouchStartY(e.touches[0].clientY);
-    setTouchCurrentY(e.touches[0].clientY);
     e.stopPropagation();
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (draggedAbility === null) return;
     e.preventDefault(); // Prevent scrolling
-    setTouchCurrentY(e.touches[0].clientY);
     
     // Find which ability we're hovering over
     const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
@@ -148,8 +141,6 @@ const AbilityList: React.FC<AbilityListProps> = ({
     setDraggedAbility(null);
     setDragOverAbility(null);
     setIsDragging(false);
-    setTouchStartY(null);
-    setTouchCurrentY(null);
     e.stopPropagation();
   };
   

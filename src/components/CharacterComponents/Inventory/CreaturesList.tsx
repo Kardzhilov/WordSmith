@@ -49,10 +49,6 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     // State for tracking if drag is active (to lock page scrolling)
     const [isDragging, setIsDragging] = useState(false);
     
-    // Touch drag state for mobile
-    const [touchStartY, setTouchStartY] = useState<number | null>(null);
-    const [touchCurrentY, setTouchCurrentY] = useState<number | null>(null);
-    
     // Effect to lock/unlock page scrolling during drag
     useEffect(() => {
         if (isDragging) {
@@ -107,15 +103,12 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
         console.log('Creature touch start:', index);
         setDraggedCreature(index);
         setIsDragging(true);
-        setTouchStartY(e.touches[0].clientY);
-        setTouchCurrentY(e.touches[0].clientY);
         e.stopPropagation();
     };
 
     const handleTouchMove = (e: React.TouchEvent) => {
         if (draggedCreature === null) return;
         e.preventDefault(); // Prevent scrolling
-        setTouchCurrentY(e.touches[0].clientY);
         
         // Find which creature we're hovering over
         const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
@@ -138,8 +131,6 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
         setDraggedCreature(null);
         setDragOverCreature(null);
         setIsDragging(false);
-        setTouchStartY(null);
-        setTouchCurrentY(null);
         e.stopPropagation();
     };
 

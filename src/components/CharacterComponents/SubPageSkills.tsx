@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import {
     Box,
     Typography,
@@ -7,16 +7,18 @@ import {
     AccordionSummary,
     AccordionDetails,
     Button,
-    IconButton,
     Tooltip
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import { FaArrowsAlt } from 'react-icons/fa';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import speciesDataJson from '../../data/speciesStartStats.json';
 import AddLearnedSkillModal from './AddLearnedSkillModal';
 import ConfirmDeleteSkillModal from './ConfirmDeleteSkillModal';
+import EditLearnedSkillModal from './EditLearnedSkillModal';
 import { SpeciesName, SpeciesStatsData, InheritedSkill as InheritedSkillType } from '../../types/speciesType'; // Assuming types are here
 import { Character as CharacterType } from '../../types/Character'; // Assuming Character type includes learnedSkills
 
@@ -32,12 +34,36 @@ const SubPageSkills: React.FC = () => {
     const { character, setCharacter } = useContext(ActiveCharacterContext);
     const [isAddSkillModalOpen, setIsAddSkillModalOpen] = useState(false);
     const [isDeleteSkillModalOpen, setIsDeleteSkillModalOpen] = useState(false);
+    const [isEditSkillModalOpen, setIsEditSkillModalOpen] = useState(false);
     const [skillToDelete, setSkillToDelete] = useState<{ index: number; name: string } | null>(null);
+    const [skillToEdit, setSkillToEdit] = useState<{ index: number; skill: LearnedSkill } | null>(null);
+    
+    // Drag state
+    const [draggedSkill, setDraggedSkill] = useState<number | null>(null);
+    const [dragOverSkill, setDragOverSkill] = useState<number | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
 
     const typedCharacter = character as CharacterType;
     const currentSpecies = typedCharacter?.species as SpeciesName | undefined;
     const inheritedSkills: InheritedSkillType[] = (currentSpecies && speciesData[currentSpecies]?.inheritedSkills) || [];
     const learnedSkills: LearnedSkill[] = typedCharacter?.learnedSkills || [];
+
+    // Effect to lock/unlock page scrolling during drag
+    useEffect(() => {
+        if (isDragging) {
+            document.body.style.overflow = 'hidden';
+            document.body.style.touchAction = 'none';
+        } else {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+        }
+        
+        // Cleanup on unmount
+        return () => {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+        };
+    }, [isDragging]);
 
     const handleOpenAddSkillModal = () => setIsAddSkillModalOpen(true);
     const handleCloseAddSkillModal = () => setIsAddSkillModalOpen(false);
@@ -51,6 +77,83 @@ const SubPageSkills: React.FC = () => {
         setIsDeleteSkillModalOpen(false);
     };
 
+    const handleOpenEditSkillModal = (index: number, skill: LearnedSkill) => {
+        setSkillToEdit({ index, skill });
+        setIsEditSkillModalOpen(true);
+    };
+    const handleCloseEditSkillModal = () => {
+        setSkillToEdit(null);
+        setIsEditSkillModalOpen(false);
+    };
+
+    // Drag handlers for skills
+    const handleSkillDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        console.log('Skill drag start:', index);
+        setDraggedSkill(index);
+        setIsDragging(true);
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', index.toString());
+    };
+
+    const handleSkillDragOver = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setDragOverSkill(index);
+    };
+
+    const handleSkillDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        console.log('Skill drop:', draggedSkill, '->', index);
+        if (draggedSkill !== null && draggedSkill !== index) {
+            handleReorderSkills(draggedSkill, index);
+        }
+        setDraggedSkill(null);
+        setDragOverSkill(null);
+        setIsDragging(false);
+    };
+
+    const handleSkillDragEnd = () => {
+        console.log('Skill drag end');
+        setDraggedSkill(null);
+        setDragOverSkill(null);
+        setIsDragging(false);
+    };
+
+    // Touch event handlers for mobile
+    const handleTouchStart = (index: number, e: React.TouchEvent) => {
+        console.log('Skill touch start:', index);
+        setDraggedSkill(index);
+        setIsDragging(true);
+        e.stopPropagation();
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (draggedSkill === null) return;
+        e.preventDefault(); // Prevent scrolling
+        
+        // Find which skill we're hovering over
+        const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+        if (elementAtPoint) {
+            const accordion = elementAtPoint.closest('[data-skill-index]');
+            if (accordion) {
+                const index = parseInt(accordion.getAttribute('data-skill-index') || '-1');
+                if (index >= 0 && index !== draggedSkill) {
+                    setDragOverSkill(index);
+                }
+            }
+        }
+    };
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        console.log('Skill touch end');
+        if (draggedSkill !== null && dragOverSkill !== null && draggedSkill !== dragOverSkill) {
+            handleReorderSkills(draggedSkill, dragOverSkill);
+        }
+        setDraggedSkill(null);
+        setDragOverSkill(null);
+        setIsDragging(false);
+        e.stopPropagation();
+    };
+
     const handleAddSkill = (name: string, description: string) => {
         const newSkill = { name, description };
         setCharacter(prevChar => {
@@ -59,6 +162,27 @@ const SubPageSkills: React.FC = () => {
             return { ...charToUpdate, learnedSkills: updatedLearnedSkills } as CharacterType;
         });
         handleCloseAddSkillModal();
+    };
+
+    const handleEditSkill = (name: string, description: string) => {
+        if (skillToEdit === null) return;
+        setCharacter(prevChar => {
+            const charToUpdate = prevChar as CharacterType;
+            const updatedLearnedSkills = [...(charToUpdate.learnedSkills || [])];
+            updatedLearnedSkills[skillToEdit.index] = { name, description };
+            return { ...charToUpdate, learnedSkills: updatedLearnedSkills } as CharacterType;
+        });
+        handleCloseEditSkillModal();
+    };
+
+    const handleReorderSkills = (sourceIndex: number, destinationIndex: number) => {
+        setCharacter(prevChar => {
+            const charToUpdate = prevChar as CharacterType;
+            const updatedLearnedSkills = [...(charToUpdate.learnedSkills || [])];
+            const [removed] = updatedLearnedSkills.splice(sourceIndex, 1);
+            updatedLearnedSkills.splice(destinationIndex, 0, removed);
+            return { ...charToUpdate, learnedSkills: updatedLearnedSkills } as CharacterType;
+        });
     };
 
     const confirmDeleteLearnedSkill = () => {
@@ -70,6 +194,7 @@ const SubPageSkills: React.FC = () => {
             updatedLearnedSkills.splice(index, 1);
             return { ...charToUpdate, learnedSkills: updatedLearnedSkills } as CharacterType;
         });
+        handleCloseDeleteSkillModal();
     };
 
     if (!typedCharacter) {
@@ -122,27 +247,106 @@ const SubPageSkills: React.FC = () => {
                 </Box>
                 {learnedSkills.length > 0 ? (
                     learnedSkills.map((skill, index) => (
-                        <Accordion key={`learned-${index}`} sx={{ mb: learnedSkills.length -1 === index ? 0 : 1}}>
+                        <Accordion 
+                            key={`learned-${index}`} 
+                            sx={{ 
+                                mb: learnedSkills.length - 1 === index ? 0 : 1,
+                                ...(draggedSkill === index && { opacity: 0.5 }),
+                                ...(dragOverSkill === index && draggedSkill !== index && { 
+                                    borderLeft: '4px solid #1976d2' 
+                                })
+                            }}
+                            onDragOver={(e) => handleSkillDragOver(index, e)}
+                            onDrop={(e) => handleSkillDrop(index, e)}
+                            data-skill-index={index}
+                        >
                             <AccordionSummary 
                                 expandIcon={<ExpandMoreIcon />} 
                                 sx={{ 
                                     '.MuiAccordionSummary-content': { alignItems: 'center', justifyContent: 'space-between' },
                                 }}
                             >
-                                <Typography variant="h6">{skill.name}</Typography>
-                                <Tooltip title="Delete Skill">
-                                    <IconButton 
-                                        aria-label="delete learned skill"
-                                        onClick={(event) => { 
-                                            event.stopPropagation();
-                                            handleOpenDeleteSkillModal(index, skill.name); 
-                                        }}
-                                        size="small"
-                                        sx={{ ml: 1 }}
-                                    >
-                                        <DeleteIcon fontSize="small" />
-                                    </IconButton>
-                                </Tooltip>
+                                <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                    {/* Drag handle */}
+                                    <Tooltip title="Drag to reorder">
+                                        <Box
+                                            draggable
+                                            onDragStart={(e) => handleSkillDragStart(index, e)}
+                                            onDragEnd={handleSkillDragEnd}
+                                            onTouchStart={(e) => handleTouchStart(index, e)}
+                                            onTouchMove={handleTouchMove}
+                                            onTouchEnd={handleTouchEnd}
+                                            sx={{ 
+                                                mr: 1,
+                                                cursor: 'grab',
+                                                '&:active': { cursor: 'grabbing' },
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                padding: '4px',
+                                                borderRadius: '50%',
+                                                '&:hover': {
+                                                    backgroundColor: 'action.hover'
+                                                }
+                                            }}
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <FaArrowsAlt size={16} />
+                                        </Box>
+                                    </Tooltip>
+                                    <Typography variant="h6" sx={{ flexGrow: 1 }}>
+                                        {skill.name}
+                                    </Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                        <Tooltip title="Edit Skill">
+                                            <Box
+                                                component="div"
+                                                aria-label="edit learned skill"
+                                                onClick={(event) => { 
+                                                    event.stopPropagation();
+                                                    handleOpenEditSkillModal(index, skill); 
+                                                }}
+                                                sx={{ 
+                                                    mr: 1,
+                                                    cursor: 'pointer',
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    padding: '4px',
+                                                    borderRadius: '50%',
+                                                    '&:hover': {
+                                                        backgroundColor: 'action.hover'
+                                                    }
+                                                }}
+                                            >
+                                                <EditIcon fontSize="small" />
+                                            </Box>
+                                        </Tooltip>
+                                        <Tooltip title="Delete Skill">
+                                            <Box
+                                                component="div"
+                                                aria-label="delete learned skill"
+                                                onClick={(event) => { 
+                                                    event.stopPropagation();
+                                                    handleOpenDeleteSkillModal(index, skill.name); 
+                                                }}
+                                                sx={{ 
+                                                    cursor: 'pointer',
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    padding: '4px',
+                                                    borderRadius: '50%',
+                                                    '&:hover': {
+                                                        backgroundColor: 'action.hover'
+                                                    }
+                                                }}
+                                            >
+                                                <DeleteIcon fontSize="small" />
+                                            </Box>
+                                        </Tooltip>
+                                    </Box>
+                                </Box>
                             </AccordionSummary>
                             <AccordionDetails>
                                 <Typography sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
@@ -162,6 +366,13 @@ const SubPageSkills: React.FC = () => {
                 open={isAddSkillModalOpen}
                 onClose={handleCloseAddSkillModal}
                 onAddSkill={handleAddSkill}
+            />
+
+            <EditLearnedSkillModal
+                open={isEditSkillModalOpen}
+                onClose={handleCloseEditSkillModal}
+                onSaveSkill={handleEditSkill}
+                skill={skillToEdit?.skill || null}
             />
 
             {skillToDelete && (
