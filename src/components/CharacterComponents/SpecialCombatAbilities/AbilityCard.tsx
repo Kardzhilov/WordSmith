@@ -34,14 +34,12 @@ interface AbilityCardProps {
   onEdit: () => void;
   onDelete: () => void;
   onUse: () => void;
-  onDragStart: () => void;
-  onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragStart: (e: React.DragEvent<HTMLDivElement>) => void;
   onDragEnd: () => void;
-  onDrop: (e: React.DragEvent<HTMLDivElement>) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
-  onTouchStart?: () => void;
+  onTouchStart?: (e: React.TouchEvent<HTMLDivElement>) => void;
   onTouchMove?: (e: React.TouchEvent<HTMLDivElement>) => void;
-  onTouchEnd?: () => void;
+  onTouchEnd?: (e: React.TouchEvent<HTMLDivElement>) => void;
   stoneModifier?: number;
   hasChannelingStone?: boolean;
   hasFavoredAbilityFeature?: boolean;
@@ -102,10 +100,11 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   onDelete,
   onUse,
   onDragStart,
-  onDragOver,
   onDragEnd,
-  onDrop,
   onKeyDown,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
   stoneModifier = 0,
   hasChannelingStone = true,
   hasFavoredAbilityFeature = false,
@@ -251,35 +250,32 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           }}
         >
           {/* Drag handle */}
-          <Box
-            draggable
-            onDragStart={onDragStart}
-            onDragOver={onDragOver}
-            onDrop={onDrop}
-            onDragEnd={onDragEnd}
-            sx={{ mr: 0.5 }}
-          >
-            <Tooltip title="Drag to reorder">
-              <Box
-                component="div"
-                sx={{ 
-                  cursor: 'grab',
-                  '&:active': { cursor: 'grabbing' },
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '4px',
-                  borderRadius: '50%',
-                  '&:hover': {
-                    backgroundColor: 'action.hover'
-                  }
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <FaArrowsAlt size={16} color="action" />
-              </Box>
-            </Tooltip>
-          </Box>
+          <Tooltip title="Drag to reorder">
+            <Box
+              draggable
+              onDragStart={onDragStart}
+              onDragEnd={onDragEnd}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+              sx={{ 
+                mr: 0.5,
+                cursor: 'grab',
+                '&:active': { cursor: 'grabbing' },
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '4px',
+                borderRadius: '50%',
+                '&:hover': {
+                  backgroundColor: 'action.hover'
+                }
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <FaArrowsAlt size={16} color="action" />
+            </Box>
+          </Tooltip>
           
           {/* Ability name with expand/collapse icon */}
           <Box sx={{ display: 'flex', alignItems: 'center' }}>

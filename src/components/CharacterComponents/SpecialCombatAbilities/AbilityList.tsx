@@ -42,6 +42,10 @@ const AbilityList: React.FC<AbilityListProps> = ({
   
   // State for tracking if drag is active (to lock page scrolling)
   const [isDragging, setIsDragging] = useState(false);
+  
+  // Touch drag state for mobile
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
+  const [touchCurrentY, setTouchCurrentY] = useState<number | null>(null);
 
   // Effect to lock/unlock page scrolling during drag
   useEffect(() => {
@@ -77,9 +81,12 @@ const AbilityList: React.FC<AbilityListProps> = ({
   };
   
   // Drag and drop handlers
-  const handleDragStart = (index: number) => {
+  const handleDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+    console.log('Ability drag start:', index);
     setDraggedAbility(index);
     setIsDragging(true);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', index.toString());
   };
   
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
@@ -88,6 +95,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   };
   
   const handleDragEnd = () => {
+    console.log('Ability drag end');
     setDraggedAbility(null);
     setDragOverAbility(null);
     setIsDragging(false);
@@ -95,12 +103,54 @@ const AbilityList: React.FC<AbilityListProps> = ({
   
   const handleDrop = (e: React.DragEvent<HTMLDivElement>, toIndex: number) => {
     e.preventDefault();
+    console.log('Ability drop:', draggedAbility, '->', toIndex);
     if (draggedAbility !== null && draggedAbility !== toIndex && onReorderAbilities) {
       onReorderAbilities(draggedAbility, toIndex);
     }
     setDraggedAbility(null);
     setDragOverAbility(null);
     setIsDragging(false);
+  };
+  
+  // Touch event handlers for mobile
+  const handleTouchStart = (index: number, e: React.TouchEvent) => {
+    console.log('Ability touch start:', index);
+    setDraggedAbility(index);
+    setIsDragging(true);
+    setTouchStartY(e.touches[0].clientY);
+    setTouchCurrentY(e.touches[0].clientY);
+    e.stopPropagation();
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (draggedAbility === null) return;
+    e.preventDefault(); // Prevent scrolling
+    setTouchCurrentY(e.touches[0].clientY);
+    
+    // Find which ability we're hovering over
+    const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    if (elementAtPoint) {
+      const listItem = elementAtPoint.closest('[data-ability-index]');
+      if (listItem) {
+        const index = parseInt(listItem.getAttribute('data-ability-index') || '-1');
+        if (index >= 0 && index !== draggedAbility) {
+          setDragOverAbility(index);
+        }
+      }
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    console.log('Ability touch end');
+    if (draggedAbility !== null && dragOverAbility !== null && draggedAbility !== dragOverAbility && onReorderAbilities) {
+      onReorderAbilities(draggedAbility, dragOverAbility);
+    }
+    setDraggedAbility(null);
+    setDragOverAbility(null);
+    setIsDragging(false);
+    setTouchStartY(null);
+    setTouchCurrentY(null);
+    e.stopPropagation();
   };
   
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number) => {
@@ -132,10 +182,16 @@ const AbilityList: React.FC<AbilityListProps> = ({
           <Paper 
             elevation={expandedItems.includes(ability.id) ? 3 : 1} 
             data-ability-index={index}
+            onDragOver={(e) => handleDragOver(e, index)}
+            onDrop={(e) => handleDrop(e, index)}
             sx={{ 
               overflow: 'hidden',
               border: ability.isFavoredAbility ? '1px solid' : 'none',
-              borderColor: 'warning.main'
+              borderColor: 'warning.main',
+              ...(draggedAbility === index && { opacity: 0.5 }),
+              ...(dragOverAbility === index && draggedAbility !== index && { 
+                backgroundColor: 'primary.light'
+              })
             }}
           >
             <AbilityCard
@@ -150,11 +206,12 @@ const AbilityList: React.FC<AbilityListProps> = ({
               onEdit={() => onEditAbility(ability)}
               onDelete={() => onDeleteAbility(ability)}
               onUse={() => onUseAbility(ability)}
-              onDragStart={() => handleDragStart(index)}
-              onDragOver={(e) => handleDragOver(e, index)}
+              onDragStart={(e) => handleDragStart(index, e)}
               onDragEnd={handleDragEnd}
-              onDrop={(e) => handleDrop(e, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
+              onTouchStart={(e) => handleTouchStart(index, e)}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
               stoneModifier={stoneModifier}
               hasChannelingStone={hasChannelingStone}
               hasFavoredAbilityFeature={hasFavoredAbilityFeature}

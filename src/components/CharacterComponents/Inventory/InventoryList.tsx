@@ -72,6 +72,10 @@ const InventoryList: React.FC<InventoryListProps> = ({
     // State for tracking if drag is active (to lock page scrolling)
     const [isDragging, setIsDragging] = useState(false);
     
+    // Touch drag state for mobile
+    const [touchStartY, setTouchStartY] = useState<number | null>(null);
+    const [touchCurrentY, setTouchCurrentY] = useState<number | null>(null);
+    
     // Effect to lock/unlock page scrolling during drag
     useEffect(() => {
         if (isDragging) {
@@ -91,9 +95,11 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     // Drag handlers for items
     const handleItemDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        console.log('Drag start:', index);
         setDraggedItem(index);
         setIsDragging(true);
         e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', index.toString());
     };
 
     const handleItemDragOver = (index: number, e: React.DragEvent<HTMLDivElement>) => {
@@ -103,6 +109,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     const handleItemDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
+        console.log('Drop:', draggedItem, '->', index);
         if (draggedItem !== null && draggedItem !== index) {
             onReorderItems(draggedItem, index);
         }
@@ -112,9 +119,51 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
 
     const handleItemDragEnd = () => {
+        console.log('Drag end');
         setDraggedItem(null);
         setDragOverItem(null);
         setIsDragging(false);
+    };
+
+    // Touch event handlers for mobile
+    const handleTouchStart = (index: number, e: React.TouchEvent) => {
+        console.log('Touch start:', index);
+        setDraggedItem(index);
+        setIsDragging(true);
+        setTouchStartY(e.touches[0].clientY);
+        setTouchCurrentY(e.touches[0].clientY);
+        e.stopPropagation();
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (draggedItem === null) return;
+        e.preventDefault(); // Prevent scrolling
+        setTouchCurrentY(e.touches[0].clientY);
+        
+        // Find which item we're hovering over
+        const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+        if (elementAtPoint) {
+            const accordion = elementAtPoint.closest('[data-accordion-index]');
+            if (accordion) {
+                const index = parseInt(accordion.getAttribute('data-accordion-index') || '-1');
+                if (index >= 0 && index !== draggedItem) {
+                    setDragOverItem(index);
+                }
+            }
+        }
+    };
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        console.log('Touch end');
+        if (draggedItem !== null && dragOverItem !== null && draggedItem !== dragOverItem) {
+            onReorderItems(draggedItem, dragOverItem);
+        }
+        setDraggedItem(null);
+        setDragOverItem(null);
+        setIsDragging(false);
+        setTouchStartY(null);
+        setTouchCurrentY(null);
+        e.stopPropagation();
     };
     
     // Helper function to calculate item age
@@ -194,15 +243,15 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                     onChange={() => onSelectItem(index)}
                                 />
                             )}
-                            <Accordion 
-                                expanded={expanded === index} 
-                                onChange={onAccordionChange(index)} 
+                                                        <Accordion 
+                                key={index} 
+                                expanded={expanded === index}
+                                onChange={onAccordionChange(index)}
+                                onDragOver={(e) => handleItemDragOver(index, e)}
+                                onDrop={(e) => handleItemDrop(index, e)}
+                                data-accordion-index={index}
                                 sx={{ 
-                                    flexGrow: 1,
-                                    ...(draggedItem === index && { opacity: 0.5 }),
-                                    ...(dragOverItem === index && draggedItem !== index && { 
-                                        borderLeft: '4px solid #1976d2' 
-                                    }),
+                                    marginBottom: 1,
                                     ...(item.expiryDays && getDaysUntilExpiry(item) === 0 && {
                                         backgroundColor: 'error.light',
                                         '& .MuiAccordionSummary-root': {
@@ -214,6 +263,15 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                         '& .MuiAccordionSummary-root': {
                                             backgroundColor: 'warning.light'
                                         }
+                                    }),
+                                    ...(dragOverItem === index && {
+                                        backgroundColor: 'primary.light',
+                                        '& .MuiAccordionSummary-root': {
+                                            backgroundColor: 'primary.light'
+                                        }
+                                    }),
+                                    ...(draggedItem === index && {
+                                        opacity: 0.5
                                     })
                                 }}
                             >
@@ -222,35 +280,32 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                         <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                                 {/* Drag handle */}
-                                                <Box
-                                                    draggable
-                                                    onDragStart={(e) => handleItemDragStart(index, e)}
-                                                    onDragOver={(e) => handleItemDragOver(index, e)}
-                                                    onDrop={(e) => handleItemDrop(index, e)}
-                                                    onDragEnd={handleItemDragEnd}
-                                                    sx={{ mr: 1 }}
-                                                >
-                                                    <Tooltip title="Drag to reorder">
-                                                        <Box
-                                                            component="div"
-                                                            sx={{ 
-                                                                cursor: 'grab',
-                                                                '&:active': { cursor: 'grabbing' },
-                                                                display: 'inline-flex',
-                                                                alignItems: 'center',
-                                                                justifyContent: 'center',
-                                                                padding: '4px',
-                                                                borderRadius: '50%',
-                                                                '&:hover': {
-                                                                    backgroundColor: 'action.hover'
-                                                                }
-                                                            }}
-                                                            onClick={(e) => e.stopPropagation()}
-                                                        >
-                                                            <FaArrowsAlt size={16} />
-                                                        </Box>
-                                                    </Tooltip>
-                                                </Box>
+                                                <Tooltip title="Drag to reorder">
+                                                    <Box
+                                                        draggable
+                                                        onDragStart={(e) => handleItemDragStart(index, e)}
+                                                        onDragEnd={handleItemDragEnd}
+                                                        onTouchStart={(e) => handleTouchStart(index, e)}
+                                                        onTouchMove={handleTouchMove}
+                                                        onTouchEnd={handleTouchEnd}
+                                                        sx={{ 
+                                                            mr: 1,
+                                                            cursor: 'grab',
+                                                            '&:active': { cursor: 'grabbing' },
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            padding: '4px',
+                                                            borderRadius: '50%',
+                                                            '&:hover': {
+                                                                backgroundColor: 'action.hover'
+                                                            }
+                                                        }}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                        <FaArrowsAlt size={16} />
+                                                    </Box>
+                                                </Tooltip>
                                                 <Typography sx={{ width: '33%', flexShrink: 0 }}>
                                                     {item.name || "Item Name"}
                                                 </Typography>

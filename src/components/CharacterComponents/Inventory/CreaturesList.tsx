@@ -49,6 +49,10 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     // State for tracking if drag is active (to lock page scrolling)
     const [isDragging, setIsDragging] = useState(false);
     
+    // Touch drag state for mobile
+    const [touchStartY, setTouchStartY] = useState<number | null>(null);
+    const [touchCurrentY, setTouchCurrentY] = useState<number | null>(null);
+    
     // Effect to lock/unlock page scrolling during drag
     useEffect(() => {
         if (isDragging) {
@@ -68,9 +72,11 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
 
     // Drag handlers for creatures
     const handleCreatureDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        console.log('Creature drag start:', index);
         setDraggedCreature(index);
         setIsDragging(true);
         e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', index.toString());
     };
 
     const handleCreatureDragOver = (index: number, e: React.DragEvent<HTMLDivElement>) => {
@@ -80,6 +86,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
 
     const handleCreatureDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
+        console.log('Creature drop:', draggedCreature, '->', index);
         if (draggedCreature !== null && draggedCreature !== index) {
             onReorderCreatures(draggedCreature, index);
         }
@@ -89,9 +96,51 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     };
 
     const handleCreatureDragEnd = () => {
+        console.log('Creature drag end');
         setDraggedCreature(null);
         setDragOverCreature(null);
         setIsDragging(false);
+    };
+
+    // Touch event handlers for mobile
+    const handleTouchStart = (index: number, e: React.TouchEvent) => {
+        console.log('Creature touch start:', index);
+        setDraggedCreature(index);
+        setIsDragging(true);
+        setTouchStartY(e.touches[0].clientY);
+        setTouchCurrentY(e.touches[0].clientY);
+        e.stopPropagation();
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (draggedCreature === null) return;
+        e.preventDefault(); // Prevent scrolling
+        setTouchCurrentY(e.touches[0].clientY);
+        
+        // Find which creature we're hovering over
+        const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+        if (elementAtPoint) {
+            const accordion = elementAtPoint.closest('[data-creature-index]');
+            if (accordion) {
+                const index = parseInt(accordion.getAttribute('data-creature-index') || '-1');
+                if (index >= 0 && index !== draggedCreature) {
+                    setDragOverCreature(index);
+                }
+            }
+        }
+    };
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        console.log('Creature touch end');
+        if (draggedCreature !== null && dragOverCreature !== null && draggedCreature !== dragOverCreature) {
+            onReorderCreatures(draggedCreature, dragOverCreature);
+        }
+        setDraggedCreature(null);
+        setDragOverCreature(null);
+        setIsDragging(false);
+        setTouchStartY(null);
+        setTouchCurrentY(null);
+        e.stopPropagation();
     };
 
     const modalStyle = {
@@ -124,7 +173,10 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                     )}
                     <Accordion 
                         expanded={expanded === index} 
-                        onChange={onAccordionChange(index)} 
+                        onChange={onAccordionChange(index)}
+                        onDragOver={(e) => handleCreatureDragOver(index, e)}
+                        onDrop={(e) => handleCreatureDrop(index, e)}
+                        data-creature-index={index}
                         sx={{ 
                             flexGrow: 1,
                             ...(draggedCreature === index && { opacity: 0.5 }),
@@ -136,35 +188,32 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                         <AccordionSummary expandIcon={<FaExpandAlt />}>
                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                 {/* Drag handle */}
-                                <Box
-                                    draggable
-                                    onDragStart={(e) => handleCreatureDragStart(index, e)}
-                                    onDragOver={(e) => handleCreatureDragOver(index, e)}
-                                    onDrop={(e) => handleCreatureDrop(index, e)}
-                                    onDragEnd={handleCreatureDragEnd}
-                                    sx={{ mr: 1 }}
-                                >
-                                    <Tooltip title="Drag to reorder">
-                                        <Box
-                                            component="div"
-                                            sx={{ 
-                                                cursor: 'grab',
-                                                '&:active': { cursor: 'grabbing' },
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                padding: '4px',
-                                                borderRadius: '50%',
-                                                '&:hover': {
-                                                    backgroundColor: 'action.hover'
-                                                }
-                                            }}
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <FaArrowsAlt size={16} />
-                                        </Box>
-                                    </Tooltip>
-                                </Box>
+                                <Tooltip title="Drag to reorder">
+                                    <Box
+                                        draggable
+                                        onDragStart={(e) => handleCreatureDragStart(index, e)}
+                                        onDragEnd={handleCreatureDragEnd}
+                                        onTouchStart={(e) => handleTouchStart(index, e)}
+                                        onTouchMove={handleTouchMove}
+                                        onTouchEnd={handleTouchEnd}
+                                        sx={{ 
+                                            mr: 1,
+                                            cursor: 'grab',
+                                            '&:active': { cursor: 'grabbing' },
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            padding: '4px',
+                                            borderRadius: '50%',
+                                            '&:hover': {
+                                                backgroundColor: 'action.hover'
+                                            }
+                                        }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <FaArrowsAlt size={16} />
+                                    </Box>
+                                </Tooltip>
                                 <Typography sx={{ width: '33%', flexShrink: 0 }}>
                                     {creature.name || "Creature Name"}
                                 </Typography>
