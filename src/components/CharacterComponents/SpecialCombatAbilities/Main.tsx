@@ -24,6 +24,8 @@ interface CharacterSpecialCombatAbilitiesProps {
   actions: number;
   spentActions: number;
   setSpentActions: React.Dispatch<React.SetStateAction<number>>;
+  usedNonFreeAction: boolean;
+  setUsedNonFreeAction: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesProps> = ({ 
@@ -31,7 +33,9 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   setCharacter,
   actions,
   spentActions,
-  setSpentActions
+  setSpentActions,
+  usedNonFreeAction,
+  setUsedNonFreeAction
 }) => {
   // Component state
   const [modalOpen, setModalOpen] = useState<boolean>(false);
@@ -363,6 +367,9 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     
     // Reduce available actions
     setSpentActions(prev => prev + 1);
+    
+    // Mark that a non-free action was used (disables catch breath)
+    setUsedNonFreeAction(true);
   };
   
   // Handle reordering abilities

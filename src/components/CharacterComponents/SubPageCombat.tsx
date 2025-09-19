@@ -150,6 +150,8 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                         actions={actions}
                         spentActions={spentActions}
                         setSpentActions={setSpentActions}
+                        usedNonFreeAction={usedNonFreeAction}
+                        setUsedNonFreeAction={setUsedNonFreeAction}
                     />
                 </>
             ) : (
