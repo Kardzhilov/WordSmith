@@ -16,7 +16,9 @@ import {
   FormHelperText
 } from '@mui/material';
 import { FaEdit, FaTrash, FaInfoCircle, FaStar, FaArrowsAlt } from 'react-icons/fa';
-import { GiRollingDices } from 'react-icons/gi';
+import { GiRollingDices, GiSwordWound } from 'react-icons/gi';
+import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
+import { MdOutlineAutoFixHigh } from 'react-icons/md';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
 
@@ -43,6 +45,46 @@ interface AbilityCardProps {
   onSetFavoredAbility?: (abilityId: string, isFavored: boolean) => void;
   onUpdateFavoredRange?: (abilityId: string, range: string) => void;
 }
+
+// Helper function to get icon based on primary category
+const getCategoryIcon = (primaryCategory?: 'damage' | 'effect' | 'movement') => {
+  switch (primaryCategory) {
+    case 'damage':
+      return GiSwordWound;
+    case 'effect':
+      return MdOutlineAutoFixHigh;
+    case 'movement':
+      return DirectionsRunIcon;
+    default:
+      return GiRollingDices; // fallback to dice icon
+  }
+};
+
+// Helper function to extract range name from formatted string
+const extractRangeName = (rangeString?: string) => {
+  if (!rangeString) return '';
+  // Extract range name from format "Name (Cost: X)"
+  const nameMatch = rangeString.match(/(.*?)(?:\s+\(Cost:|\s+\()/);
+  return nameMatch ? nameMatch[1].trim() : rangeString;
+};
+
+// Helper function to get movement range from components
+const getMovementRange = (componentDetails: any) => {
+  // Look for a range component in movement components
+  const rangeComponent = componentDetails.movement.find((comp: any) => 
+    comp.subType === 'range' || comp.name.toLowerCase().includes('range')
+  );
+  
+  if (rangeComponent) {
+    // Try to extract range from component name (e.g., "60m Range" -> "60m")
+    const rangeMatch = rangeComponent.name.match(/(\d+m)/i);
+    const result = rangeMatch ? rangeMatch[1] : rangeComponent.value;
+    
+    return result;
+  }
+  
+  return null;
+};
 
 const AbilityCard: React.FC<AbilityCardProps> = ({
   ability,
@@ -227,12 +269,35 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           
           {/* Ability name with expand/collapse icon */}
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {isExpanded ? 
-              <FaInfoCircle size={16} color="action" style={{ marginRight: 8 }} /> : 
-              <GiRollingDices size={16} color="action" style={{ marginRight: 8 }} />
-            }
+            {isExpanded ? (
+              <FaInfoCircle size={16} color="action" style={{ marginRight: 8 }} />
+            ) : (
+              (() => {
+                const IconComponent = getCategoryIcon(ability.primaryCategory);
+                // If it's a react-icons icon, render with size/color props; if it's an MUI icon, render as JSX
+                if (
+                  IconComponent === GiSwordWound ||
+                  IconComponent === MdOutlineAutoFixHigh ||
+                  IconComponent === GiRollingDices
+                ) {
+                  return <IconComponent size={16} color="action" style={{ marginRight: 8 }} />;
+                }
+                // For MUI icons (like DirectionsRunIcon), render as JSX and pass fontSize/style
+                return <IconComponent sx={{ fontSize: 16, mr: 1 }} />;
+              })()
+            )}
             <Typography variant="body1" fontWeight="medium">
               {ability.name}
+              {ability.primaryCategory === 'movement' && (() => {
+                // Try different sources for range information
+                const movementRange = getMovementRange(componentDetails);
+                const favoredRange = selectedFavoredRange ? extractRangeName(selectedFavoredRange) : null;
+                const abilityRange = ability.range;
+                
+                const displayRange = movementRange || favoredRange || abilityRange;
+                
+                return displayRange ? <span style={{ fontWeight: 'normal' }}> ({displayRange})</span> : null;
+              })()}
               {isFavoredAbility && (
                 <FaStar 
                   size={12} 
@@ -286,7 +351,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
         </Box>
       </Box>
       
-      {/* SECOND ROW - Description, hit modifier and cost */}
+      {/* SECOND ROW - Hit modifier and cost */}
       <Box 
         sx={{ 
           display: 'flex', 
@@ -304,22 +369,6 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
         }}
         onClick={onToggleExpand}
       >
-        {/* Description preview */}
-        <Typography 
-          variant="body2" 
-          color="text.secondary"
-          sx={{
-            mb: 0.5,
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {ability.description || "No description provided"}
-        </Typography>
-        
         {/* Hit modifier and cost */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -372,6 +421,16 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
       {/* Expanded content */}
       {isExpanded && (
         <Box sx={{ p: 2, backgroundColor: theme => theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.01)' }}>
+          {/* Description */}
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Description:
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {ability.description || "No description provided"}
+            </Typography>
+          </Box>
+          
           {/* Favorited Ability UI */}
           {hasFavoredAbilityFeature && ability.primaryCategory && (
             <Box 
