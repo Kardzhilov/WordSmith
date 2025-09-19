@@ -1,4 +1,4 @@
-sudo apt-get install npm
+sudo apt-get install npm # Use "brew install node@24" instead? 
 npm install vite 
 npm install google-auth-library
 npm install react-router-dom
