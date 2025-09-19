@@ -78,22 +78,10 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                 setPersistentDefenseBonus(0);
             }
         }
-
-        // Update character based on end of turn effects
-        // e.g., regeneration
-        const regenAmount = finalStats.regenerationRate;
-        if (regenAmount > 0 && character.currentHealth < finalStats.maxHealth) {
-            const newHealth = Math.min(character.currentHealth + regenAmount, finalStats.maxHealth);
-            setCharacter(prevCharacter => ({
-                ...prevCharacter,
-                currentHealth: newHealth
-            }));
-        }
     };
 
     const handleExitCombat = () => {
         handleEndTurn();
-        
         setCharacter(prevCharacter => ({
             ...prevCharacter,
             currentStamina: finalStats.maxStamina
