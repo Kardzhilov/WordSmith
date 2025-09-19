@@ -8,7 +8,63 @@ import CharacterWords from './CharacterWords.tsx';
 import IncreaseStatsSection from './IncreaseStatsSection.tsx';
 import { Unstable_RadarChart as RadarChart } from '@mui/x-charts/RadarChart';
 import { Character } from '../../types/Character';
+import levelingData from '../../data/leveling.json';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
+
+// Helper function to calculate XP needed for a specific level
+const getXpNeededForLevel = (level: number): number => {
+    if (level < 1) level = 1;
+    
+    // Find the appropriate level range in leveling.json
+    for (const levelEntry of levelingData.levels) {
+        const range = levelEntry.levelRange;
+        
+        if (!range.includes('-') && !range.includes('+')) {
+            // Single level (e.g., "1", "5", "10", "20")
+            if (parseInt(range) === level) {
+                return levelEntry.xp;
+            }
+        } else if (range.includes('-')) {
+            // Range (e.g., "2-4", "6-9", "11-19")
+            const [min, max] = range.split('-').map(n => parseInt(n));
+            if (level >= min && level <= max) {
+                return levelEntry.xp;
+            }
+        } else if (range.includes('+')) {
+            // Open-ended range (e.g., "21+")
+            const minLevel = parseInt(range.replace('+', ''));
+            if (level >= minLevel) {
+                return levelEntry.xp;
+            }
+        }
+    }
+    
+    // Default fallback (should not reach here if leveling.json is complete)
+    return 5;
+};
+
+// Helper function to calculate level progression from current state + additional XP
+const calculateLevelProgression = (currentLevel: number, currentXp: number, additionalXp: number) => {
+    let newLevel = currentLevel;
+    let remainingXp = currentXp + additionalXp;
+    
+    while (true) {
+        const xpNeededForThisLevel = getXpNeededForLevel(newLevel);
+        if (remainingXp >= xpNeededForThisLevel) {
+            newLevel += 1;
+            remainingXp -= xpNeededForThisLevel;
+        } else {
+            break;
+        }
+    }
+    
+    return {
+        newLevel,
+        newXp: remainingXp,
+        xpNeededForNext: getXpNeededForLevel(newLevel),
+        progressPercent: (remainingXp / getXpNeededForLevel(newLevel)) * 100
+    };
+};
 
 interface SubPageCharacterProps {
     character: Character;
@@ -35,6 +91,16 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     // State for XP Modal
     const [xpModalOpen, setXpModalOpen] = useState<boolean>(false);
     const [xpToAdd, setXpToAdd] = useState<string>("");
+    
+    // Calculate preview data when xpToAdd changes
+    const previewData = React.useMemo(() => {
+        const additionalXp = parseInt(xpToAdd) || 0;
+        return calculateLevelProgression(
+            character.level || 1,
+            character.xp || 0,
+            additionalXp
+        );
+    }, [xpToAdd, character.level, character.xp]);
 
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
@@ -175,7 +241,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     top: '50%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
-                    width: 300,
+                    width: 400,
                     bgcolor: 'background.paper',
                     border: '2px solid #000',
                     boxShadow: 24,
@@ -187,6 +253,61 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     <Typography id="xp-add-modal-title" variant="h6" component="h2">
                         Add XP
                     </Typography>
+                    {/* Preview Section */}
+                    {previewData && (
+                        <Box sx={{ mt: 2, p: 2, borderRadius: 1 }}>
+                            {/* Level Progression */}
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+                                <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
+                                    Level {character.level || 1}
+                                </Typography>
+                                <Typography variant="body1" sx={{ mx: 1 }}>
+                                    →
+                                </Typography>
+                                <Typography variant="body1" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
+                                    Level {previewData.newLevel}
+                                </Typography>
+                            </Box>
+                            
+                            {/* Mini XP Progress Bar */}
+                            <Box sx={{ mb: 1 }}>
+                                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                                    Progress to Next Level:
+                                </Typography>
+                                <Box sx={{ position: 'relative' }}>
+                                    <LinearProgress 
+                                        variant="determinate" 
+                                        value={previewData.progressPercent} 
+                                        sx={{
+                                            height: '20px',
+                                            borderRadius: '4px',
+                                            backgroundColor: theme.palette.mode === 'dark' ? 'grey.700' : 'grey.300',
+                                            '& .MuiLinearProgress-bar': {
+                                                backgroundColor: theme.palette.primary.main,
+                                            }
+                                        }}
+                                    />
+                                    <Typography 
+                                        variant="body2" 
+                                        component="div" 
+                                        sx={{
+                                            position: 'absolute',
+                                            width: '100%',
+                                            textAlign: 'center',
+                                            top: '50%',
+                                            left: '50%',
+                                            transform: 'translate(-50%, -50%)',
+                                            color: theme.palette.getContrastText(theme.palette.primary.main),
+                                            fontWeight: 'bold',
+                                            fontSize: '0.75rem'
+                                        }}
+                                    >
+                                        {previewData.newXp} / {previewData.xpNeededForNext} XP
+                                    </Typography>
+                                </Box>
+                            </Box>
+                        </Box>
+                    )}
                     <TextField
                         type="number"
                         label="XP to Add"
@@ -425,8 +546,6 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                                             character.maxStamina || 0,
                                             character.speed || 0,
                                         ],
-                                        // fill: true, // Optional: if you want the area filled
-                                        // color: theme.palette.primary.main, // Optional: set a specific color
                                     },
                                 ]}
                                 radar={{
@@ -437,14 +556,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                                         { name: 'Stamina', max: 200 },
                                         { name: 'Speed', max: 30 },
                                     ],
-                                    // shape: 'circular', // Optional: for circular grid
-                                    // startAngle: -30, // Optional: to rotate the chart
-                                    // divisions: 5, // Optional: number of grid divisions
                                 }}
-                                // You can add more props like slotProps for tooltip customization if needed
-                                // slotProps={{
-                                //     tooltip: { trigger: 'axis' } // Example from MUI docs
-                                // }}
                             />
                         )}
                         <Button onClick={handleCloseRadarChart} sx={{ mt: 2 }}>Close</Button>
