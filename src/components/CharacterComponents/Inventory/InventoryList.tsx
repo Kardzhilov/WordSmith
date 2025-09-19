@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Tooltip } from '@mui/material';
-import { FaExpandAlt } from 'react-icons/fa';
+import React, { useState, useEffect } from 'react';
+import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Tooltip, IconButton } from '@mui/material';
+import { FaExpandAlt, FaArrowsAlt } from 'react-icons/fa';
 import { GiKnapsack, GiHorseHead, GiChestArmor, GiSwordBrandish, GiShield } from 'react-icons/gi';
 import { Item } from '../../../types/Item';
 import { Creature } from '../../../types/Creature';
@@ -30,6 +30,8 @@ interface InventoryListProps {
     onRemoveCreature: (index: number) => void;
     onCloseModal: () => void;
     onConfirmRemoveItems: () => void;
+    onReorderItems: (sourceIndex: number, destinationIndex: number) => void;
+    onReorderCreatures: (sourceIndex: number, destinationIndex: number) => void;
     calculateTotalWeight: () => number;
 }
 
@@ -53,9 +55,67 @@ const InventoryList: React.FC<InventoryListProps> = ({
     onRemoveCreature,
     onCloseModal,
     onConfirmRemoveItems,
+    onReorderItems,
+    onReorderCreatures,
     calculateTotalWeight
 }) => {
     const [activeTab, setActiveTab] = useState<'gear' | 'creatures'>('gear');
+    
+    // Drag and drop state for items
+    const [draggedItem, setDraggedItem] = useState<number | null>(null);
+    const [dragOverItem, setDragOverItem] = useState<number | null>(null);
+    
+    // Drag and drop state for creatures
+    const [draggedCreature, setDraggedCreature] = useState<number | null>(null);
+    const [dragOverCreature, setDragOverCreature] = useState<number | null>(null);
+    
+    // State for tracking if drag is active (to lock page scrolling)
+    const [isDragging, setIsDragging] = useState(false);
+    
+    // Effect to lock/unlock page scrolling during drag
+    useEffect(() => {
+        if (isDragging) {
+            document.body.style.overflow = 'hidden';
+            document.body.style.touchAction = 'none';
+        } else {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+        }
+        
+        // Cleanup on unmount
+        return () => {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+        };
+    }, [isDragging]);
+
+    // Drag handlers for items
+    const handleItemDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        setDraggedItem(index);
+        setIsDragging(true);
+        e.dataTransfer.effectAllowed = 'move';
+    };
+
+    const handleItemDragOver = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setDragOverItem(index);
+    };
+
+    const handleItemDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        if (draggedItem !== null && draggedItem !== index) {
+            onReorderItems(draggedItem, index);
+        }
+        setDraggedItem(null);
+        setDragOverItem(null);
+        setIsDragging(false);
+    };
+
+    const handleItemDragEnd = () => {
+        setDraggedItem(null);
+        setDragOverItem(null);
+        setIsDragging(false);
+    };
     
     // Helper function to calculate item age
     const getItemAge = (item: Item) => {
@@ -139,6 +199,10 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                 onChange={onAccordionChange(index)} 
                                 sx={{ 
                                     flexGrow: 1,
+                                    ...(draggedItem === index && { opacity: 0.5 }),
+                                    ...(dragOverItem === index && draggedItem !== index && { 
+                                        borderLeft: '4px solid #1976d2' 
+                                    }),
                                     ...(item.expiryDays && getDaysUntilExpiry(item) === 0 && {
                                         backgroundColor: 'error.light',
                                         '& .MuiAccordionSummary-root': {
@@ -157,6 +221,28 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                     <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                                         <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                                {/* Drag handle */}
+                                                <Box
+                                                    draggable
+                                                    onDragStart={(e) => handleItemDragStart(index, e)}
+                                                    onDragOver={(e) => handleItemDragOver(index, e)}
+                                                    onDrop={(e) => handleItemDrop(index, e)}
+                                                    onDragEnd={handleItemDragEnd}
+                                                    sx={{ mr: 1 }}
+                                                >
+                                                    <Tooltip title="Drag to reorder">
+                                                        <IconButton 
+                                                            size="small" 
+                                                            sx={{ 
+                                                                cursor: 'grab',
+                                                                '&:active': { cursor: 'grabbing' } 
+                                                            }}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        >
+                                                            <FaArrowsAlt size={16} />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </Box>
                                                 <Typography sx={{ width: '33%', flexShrink: 0 }}>
                                                     {item.name || "Item Name"}
                                                 </Typography>
@@ -429,6 +515,11 @@ const InventoryList: React.FC<InventoryListProps> = ({
                     onRemoveCreature={onRemoveCreature}
                     onCloseModal={onCloseModal}
                     onConfirmRemoveCreatures={onConfirmRemoveItems}
+                    onReorderCreatures={onReorderCreatures}
+                    draggedCreature={draggedCreature}
+                    setDraggedCreature={setDraggedCreature}
+                    dragOverCreature={dragOverCreature}
+                    setDragOverCreature={setDragOverCreature}
                 />
             )}
             

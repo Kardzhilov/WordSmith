@@ -144,6 +144,25 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         debounceSaveCreatures(updatedCreatures, true);
     };
 
+    // Reorder functions for drag-and-drop
+    const reorderItems = (sourceIndex: number, destinationIndex: number) => {
+        const updatedInventory = [...inventory];
+        const [removed] = updatedInventory.splice(sourceIndex, 1);
+        updatedInventory.splice(destinationIndex, 0, removed);
+        
+        setInventory(updatedInventory);
+        debounceSaveInventory(updatedInventory, true);
+    };
+
+    const reorderCreatures = (sourceIndex: number, destinationIndex: number) => {
+        const updatedCreatures = [...creatures];
+        const [removed] = updatedCreatures.splice(sourceIndex, 1);
+        updatedCreatures.splice(destinationIndex, 0, removed);
+        
+        setCreatures(updatedCreatures);
+        debounceSaveCreatures(updatedCreatures, true);
+    };
+
     const saveInventory = (updatedInventory: Item[]) => {
         // Only update if the inventory actually changed to prevent infinite loops
         const currentInventory = character.inventory || [];
@@ -451,6 +470,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                 onRemoveCreature={removeCreature}
                 onCloseModal={handleCloseModal}
                 onConfirmRemoveItems={confirmRemoveItems}
+                onReorderItems={reorderItems}
+                onReorderCreatures={reorderCreatures}
                 calculateTotalWeight={calculateTotalWeight}
             />
             

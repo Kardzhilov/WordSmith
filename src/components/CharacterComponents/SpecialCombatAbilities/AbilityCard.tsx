@@ -39,6 +39,9 @@ interface AbilityCardProps {
   onDragEnd: () => void;
   onDrop: (e: React.DragEvent<HTMLDivElement>) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+  onTouchStart?: () => void;
+  onTouchMove?: (e: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchEnd?: () => void;
   stoneModifier?: number;
   hasChannelingStone?: boolean;
   hasFavoredAbilityFeature?: boolean;
@@ -216,11 +219,6 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
 
   return (
     <Box 
-      draggable
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDragEnd={onDragEnd}
-      onDrop={onDrop}
       onKeyDown={onKeyDown}
       tabIndex={0}
       sx={{ 
@@ -253,19 +251,27 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           }}
         >
           {/* Drag handle */}
-          <Tooltip title="Drag to reorder">
-            <IconButton 
-              size="small" 
-              sx={{ 
-                cursor: 'grab',
-                mr: 0.5,
-                '&:active': { cursor: 'grabbing' } 
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <FaArrowsAlt size={16} color="action" />
-            </IconButton>
-          </Tooltip>
+          <Box
+            draggable
+            onDragStart={onDragStart}
+            onDragOver={onDragOver}
+            onDrop={onDrop}
+            onDragEnd={onDragEnd}
+            sx={{ mr: 0.5 }}
+          >
+            <Tooltip title="Drag to reorder">
+              <IconButton 
+                size="small" 
+                sx={{ 
+                  cursor: 'grab',
+                  '&:active': { cursor: 'grabbing' } 
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <FaArrowsAlt size={16} color="action" />
+              </IconButton>
+            </Tooltip>
+          </Box>
           
           {/* Ability name with expand/collapse icon */}
           <Box sx={{ display: 'flex', alignItems: 'center' }}>

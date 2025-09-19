@@ -39,6 +39,26 @@ const AbilityList: React.FC<AbilityListProps> = ({
   // State for drag and drop
   const [draggedAbility, setDraggedAbility] = useState<number | null>(null);
   const [dragOverAbility, setDragOverAbility] = useState<number | null>(null);
+  
+  // State for tracking if drag is active (to lock page scrolling)
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Effect to lock/unlock page scrolling during drag
+  useEffect(() => {
+    if (isDragging) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.touchAction = 'none';
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.touchAction = '';
+    }
+    
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.touchAction = '';
+    };
+  }, [isDragging]);
 
   // Initialize expanded state based on the abilities
   useEffect(() => {
@@ -59,6 +79,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   // Drag and drop handlers
   const handleDragStart = (index: number) => {
     setDraggedAbility(index);
+    setIsDragging(true);
   };
   
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
@@ -69,6 +90,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   const handleDragEnd = () => {
     setDraggedAbility(null);
     setDragOverAbility(null);
+    setIsDragging(false);
   };
   
   const handleDrop = (e: React.DragEvent<HTMLDivElement>, toIndex: number) => {
@@ -78,6 +100,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
     }
     setDraggedAbility(null);
     setDragOverAbility(null);
+    setIsDragging(false);
   };
   
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number) => {
@@ -108,6 +131,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
         <ListItem key={ability.id} disableGutters sx={{ display: 'block', mb: 2, p: 0 }}>
           <Paper 
             elevation={expandedItems.includes(ability.id) ? 3 : 1} 
+            data-ability-index={index}
             sx={{ 
               overflow: 'hidden',
               border: ability.isFavoredAbility ? '1px solid' : 'none',

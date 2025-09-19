@@ -1,6 +1,6 @@
-import React from 'react';
-import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, Modal } from '@mui/material';
-import { FaExpandAlt } from 'react-icons/fa';
+import React, { useState, useEffect } from 'react';
+import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, Modal, Tooltip, IconButton } from '@mui/material';
+import { FaExpandAlt, FaArrowsAlt } from 'react-icons/fa';
 import { Creature } from '../../../types/Creature';
 
 interface CreaturesListProps {
@@ -18,6 +18,11 @@ interface CreaturesListProps {
     onRemoveCreature: (index: number) => void;
     onCloseModal: () => void;
     onConfirmRemoveCreatures: () => void;
+    onReorderCreatures: (sourceIndex: number, destinationIndex: number) => void;
+    draggedCreature: number | null;
+    setDraggedCreature: React.Dispatch<React.SetStateAction<number | null>>;
+    dragOverCreature: number | null;
+    setDragOverCreature: React.Dispatch<React.SetStateAction<number | null>>;
 }
 
 const CreaturesList: React.FC<CreaturesListProps> = ({
@@ -34,8 +39,61 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     onCreatureChange,
     onRemoveCreature,
     onCloseModal,
-    onConfirmRemoveCreatures
+    onConfirmRemoveCreatures,
+    onReorderCreatures,
+    draggedCreature,
+    setDraggedCreature,
+    dragOverCreature,
+    setDragOverCreature
 }) => {
+    // State for tracking if drag is active (to lock page scrolling)
+    const [isDragging, setIsDragging] = useState(false);
+    
+    // Effect to lock/unlock page scrolling during drag
+    useEffect(() => {
+        if (isDragging) {
+            document.body.style.overflow = 'hidden';
+            document.body.style.touchAction = 'none';
+        } else {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+        }
+        
+        // Cleanup on unmount
+        return () => {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+        };
+    }, [isDragging]);
+
+    // Drag handlers for creatures
+    const handleCreatureDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        setDraggedCreature(index);
+        setIsDragging(true);
+        e.dataTransfer.effectAllowed = 'move';
+    };
+
+    const handleCreatureDragOver = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setDragOverCreature(index);
+    };
+
+    const handleCreatureDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        if (draggedCreature !== null && draggedCreature !== index) {
+            onReorderCreatures(draggedCreature, index);
+        }
+        setDraggedCreature(null);
+        setDragOverCreature(null);
+        setIsDragging(false);
+    };
+
+    const handleCreatureDragEnd = () => {
+        setDraggedCreature(null);
+        setDragOverCreature(null);
+        setIsDragging(false);
+    };
+
     const modalStyle = {
         position: 'absolute' as 'absolute',
         top: '50%',
@@ -64,14 +122,48 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                             onChange={() => onSelectCreature(index)}
                         />
                     )}
-                    <Accordion expanded={expanded === index} onChange={onAccordionChange(index)} sx={{ flexGrow: 1 }}>
+                    <Accordion 
+                        expanded={expanded === index} 
+                        onChange={onAccordionChange(index)} 
+                        sx={{ 
+                            flexGrow: 1,
+                            ...(draggedCreature === index && { opacity: 0.5 }),
+                            ...(dragOverCreature === index && draggedCreature !== index && { 
+                                borderLeft: '4px solid #1976d2' 
+                            })
+                        }}
+                    >
                         <AccordionSummary expandIcon={<FaExpandAlt />}>
-                            <Typography sx={{ width: '33%', flexShrink: 0 }}>
-                                {creature.name || "Creature Name"}
-                            </Typography>
-                            <Typography sx={{ color: 'text.secondary' }}>
-                                {creature.count !== 1 && `Count: ${creature.count}`}
-                            </Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                {/* Drag handle */}
+                                <Box
+                                    draggable
+                                    onDragStart={(e) => handleCreatureDragStart(index, e)}
+                                    onDragOver={(e) => handleCreatureDragOver(index, e)}
+                                    onDrop={(e) => handleCreatureDrop(index, e)}
+                                    onDragEnd={handleCreatureDragEnd}
+                                    sx={{ mr: 1 }}
+                                >
+                                    <Tooltip title="Drag to reorder">
+                                        <IconButton 
+                                            size="small" 
+                                            sx={{ 
+                                                cursor: 'grab',
+                                                '&:active': { cursor: 'grabbing' } 
+                                            }}
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <FaArrowsAlt size={16} />
+                                        </IconButton>
+                                    </Tooltip>
+                                </Box>
+                                <Typography sx={{ width: '33%', flexShrink: 0 }}>
+                                    {creature.name || "Creature Name"}
+                                </Typography>
+                                <Typography sx={{ color: 'text.secondary' }}>
+                                    {creature.count !== 1 && `Count: ${creature.count}`}
+                                </Typography>
+                            </Box>
                         </AccordionSummary>
                         <AccordionDetails>
                             <Paper sx={{ display: 'flex', flexDirection: 'column', mb: 2, p: 2 }}>

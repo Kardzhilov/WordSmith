@@ -27,3 +27,9 @@ thoughts
 # Environment secrets
 .secrets
 !.secrets.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

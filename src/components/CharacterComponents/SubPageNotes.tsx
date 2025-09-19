@@ -133,6 +133,10 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
             
             <Alert severity="info" sx={{ mt: 2, mb: 1 }}>
                 Pro tip: Write your notes in Markdown format and switch to read mode to see them rendered with formatting.
+                <br />
+                For syntax examples, visit <a href="https://commonmark.org/help/" target="_blank" rel="noopener noreferrer">CommonMark</a>.
+                <br />
+                Note: External images (![Image]) are blocked for security reasons.
             </Alert>
         </Box>
     );
