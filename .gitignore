@@ -28,6 +28,10 @@ thoughts
 .secrets
 !.secrets.example
 
+# Test credentials
+tests/e2e/test-credentials.json
+!tests/e2e/test-credentials.example.json
+
 # Playwright
 /test-results/
 /playwright-report/
