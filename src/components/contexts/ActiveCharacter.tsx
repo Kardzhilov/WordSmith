@@ -88,7 +88,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const [character, setCharacter] = useState<Character>(defaultCharacter);
     const [selectedFileId, setSelectedFileId] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const {isSignedIn} = useContext(AuthContext);
+    const {isSignedIn, isGapiReady} = useContext(AuthContext);
     const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
     const [isSaving, setIsSaving] = useState<boolean>(false);
     const characterDebounceRef = useRef<NodeJS.Timeout | null>(null);
@@ -240,6 +240,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             return;
         }
         
+        // Wait for Google API to be ready
+        if (!isGapiReady) {
+            console.log("Waiting for Google API to be ready...");
+            return;
+        }
+        
         // Skip loading if we're already in character creation mode
         if (isCreatingNewCharacter) {
             console.log("Character creation mode active, skipping auto-load");
@@ -265,6 +271,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         }
 
         if (selectedFileId === '') {
+            // Wait for Google API to be ready before making Drive calls
+            if (!isGapiReady) {
+                console.log("Waiting for Google API to be ready before loading character...");
+                return;
+            }
+            
             console.log("Attempting to load character from Google Drive...");
             setIsLoading(true);
             
@@ -320,7 +332,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 setIsLoading(false);
             });
         }
-    }, [isSignedIn, selectedFileId, isLoading, isCreatingNewCharacter]);
+    }, [isSignedIn, isGapiReady, selectedFileId, isLoading, isCreatingNewCharacter]);
 
     // Add a function to get the WordSmith folder ID
     const getWordsmithFolderId = useCallback(async (): Promise<string> => {

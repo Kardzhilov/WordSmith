@@ -46,7 +46,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const [theme, setTheme] = useState<'light' | 'dark'>(defaultUserPreferences.theme);
     const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>(defaultUserPreferences.fontSize);
     const [sidebarPosition, setSidebarPosition] = useState<'left' | 'right'>(defaultUserPreferences.sidebarPosition);
-    const { isSignedIn } = useContext(AuthContext);
+    const { isSignedIn, isGapiReady } = useContext(AuthContext);
     
     // Add data attributes to the body element for CSS styling
     useEffect(() => {
@@ -159,6 +159,12 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             return;
         }
         
+        // Wait for Google API to be ready
+        if (!isGapiReady) {
+            console.log('[UserPreferences] Waiting for Google API to be ready...');
+            return;
+        }
+        
         const loadPreferences = async () => {
             try {
                 // First, ensure the main WordSmith folder exists
@@ -209,7 +215,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         };
         
         loadPreferences();
-    }, [isSignedIn]);
+    }, [isSignedIn, isGapiReady]);
     
     // Save preferences function
     const savePreferences = async () => {

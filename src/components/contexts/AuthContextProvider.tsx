@@ -1,15 +1,19 @@
-import React, { createContext, useState, ReactNode, useEffect, useRef } from 'react';
+import React, { createContext, useState, ReactNode, useEffect, useRef, useCallback } from 'react';
+import {
+    getStoredTokens,
+    hasValidSession,
+    clearTokens,
+    isTokenExpired,
+    getRefreshToken,
+    updateAccessToken,
+    getUserEmail,
+    storeUserEmail,
+    clearUserEmail
+} from '../../logic/utils/tokenStorage';
 import { 
-    getCookie, 
-    setCookie, 
-    removeCookie, 
-    checkSessionValidity, 
-    clearAuthData, 
-    AUTH_COOKIE,
-    USER_EMAIL_COOKIE
-} from '../../utils/cookieUtils';
-import { loadApis, handleSignoutClick } from '../../logic/utils';
-import { triggerAuthError } from '../common/AuthErrorNotification';
+    refreshAccessToken as refreshTokenApi, 
+    revokeToken 
+} from '../../logic/utils/pkceUtils';
 
 interface AuthContextProps {
     isSignedIn: boolean;
@@ -18,7 +22,9 @@ interface AuthContextProps {
     setUserEmail: React.Dispatch<React.SetStateAction<string | null>>;
     getCurrentUserEmail: () => string | null;
     refreshUserEmail: () => Promise<string | null>;
-    signOut: () => void;
+    signOut: () => Promise<void>;
+    getValidAccessToken: () => Promise<string | null>;
+    refreshSession: () => Promise<void>;
     isGapiReady: boolean;
 }
 
@@ -29,7 +35,9 @@ export const AuthContext = createContext<AuthContextProps>({
     setUserEmail: () => null,
     getCurrentUserEmail: () => null,
     refreshUserEmail: async () => null,
-    signOut: () => null,
+    signOut: async () => {},
+    getValidAccessToken: async () => null,
+    refreshSession: async () => {},
     isGapiReady: false,
 });
 
@@ -47,7 +55,6 @@ type UserProfile = {
 const API_KEY = import.meta.env.VITE_GOOGLE_API_KEY as string;
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string;
 const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest';
-const SCOPES = 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
 
 export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ children }) => {
     const [isSignedIn, setIsSignedIn] = useState<boolean>(false);
@@ -55,155 +62,211 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [isInitializing, setIsInitializing] = useState<boolean>(true);
     const [isGapiReady, setIsGapiReady] = useState<boolean>(false);
+    const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
     const apiInitialized = useRef<boolean>(false);
     
-    // Initialize Google API
-    const initializeGoogleApi = async (silentMode: boolean = false) => {
+    // Initialize Google API with PKCE tokens
+    const initializeGoogleApi = async () => {
         if (apiInitialized.current) {
-            console.log('Google API already initialized, skipping');
+            console.log('[Auth] Google API already initialized');
             return;
         }
 
-        // Set the flag to prevent multiple initializations
-        apiInitialized.current = true;
-        console.log('Starting Google API initialization');
+        console.log('[Auth] Initializing Google API...');
         
         try {
-            // Wait for both APIs to be available
-            await Promise.all([
-                new Promise<void>((resolve) => {
-                    if (window.gapi) resolve();
-                    else {
-                        const checkGapi = setInterval(() => {
-                            if (window.gapi) {
-                                clearInterval(checkGapi);
-                                resolve();
-                            }
-                        }, 100);
-                    }
-                }),
-                new Promise<void>((resolve) => {
-                    if (window.google) resolve();
-                    else {
-                        const checkGoogle = setInterval(() => {
-                            if (window.google) {
-                                clearInterval(checkGoogle);
-                                resolve();
-                            }
-                        }, 100);
-                    }
-                })
-            ]);
+            // Wait for gapi to be available
+            await new Promise<void>((resolve) => {
+                if (window.gapi) resolve();
+                else {
+                    const checkGapi = setInterval(() => {
+                        if (window.gapi) {
+                            clearInterval(checkGapi);
+                            resolve();
+                        }
+                    }, 100);
+                }
+            });
 
-            // Initialize the API
-            await loadApis(
-                API_KEY, 
-                DISCOVERY_DOC, 
-                CLIENT_ID, 
-                SCOPES, 
-                (apiSignedIn) => {
-                    console.log(`API initialization complete, signed in: ${apiSignedIn}`);
-                    setIsGapiReady(true);
-                    
-                    if (apiSignedIn) {
-                        setIsSignedIn(true);
-                    } else if (silentMode) {
-                        // For silent mode, we don't need to clear cookies if refresh failed
-                        // Just set isInitializing to false so the UI is responsive
-                        console.log('Silent authentication failed, but keeping session data for interactive refresh');
-                    }
-                    
-                    setIsInitializing(false);
-                }, 
-                () => {
-                    // Auth cancelled or failed
-                    console.log('Auth cancelled or failed');
-                    apiInitialized.current = false; // Reset to allow retry
-                    setIsGapiReady(false);
-                    
-                    if (silentMode) {
-                        // When silent auth fails, we don't automatically sign out anymore
-                        // This keeps the session info for a chance to renew via user interaction
-                        console.log('Silent authentication cancelled, keeping session data for interactive refresh');
-                        
-                        // We'll still update the state to reflect we're not signed in
-                        // But we won't clear cookies or other session data
-                        setIsSignedIn(false);
-                    }
-                    
-                    setIsInitializing(false);
-                },
-                silentMode
-            );
-        } catch (error) {
-            console.error('Error initializing Google API:', error);
-            apiInitialized.current = false; // Reset to allow retry
-            setIsGapiReady(false);
-            setIsInitializing(false);
+            console.log('[Auth] Loading gapi.client...');
             
-            if (silentMode) {
-                console.log('Silent authentication error, clearing cookies');
-                signOut();
+            // Load the client library FIRST
+            await new Promise<void>((resolve, reject) => {
+                window.gapi.load('client', {
+                    callback: () => {
+                        console.log('[Auth] gapi.client loaded');
+                        resolve();
+                    },
+                    onerror: () => {
+                        console.error('[Auth] Failed to load gapi.client');
+                        reject(new Error('Failed to load gapi.client'));
+                    },
+                    timeout: 10000,
+                    ontimeout: () => {
+                        console.error('[Auth] Timeout loading gapi.client');
+                        reject(new Error('Timeout loading gapi.client'));
+                    }
+                });
+            });
+
+            console.log('[Auth] Initializing gapi.client...');
+            
+            // Now initialize the gapi client
+            await window.gapi.client.init({
+                apiKey: API_KEY,
+                discoveryDocs: [DISCOVERY_DOC]
+            });
+
+            // Set access token if available
+            const tokens = getStoredTokens();
+            if (tokens && tokens.accessToken) {
+                window.gapi.client.setToken({
+                    access_token: tokens.accessToken
+                });
+                console.log('[Auth] Token set in gapi client');
             }
+
+            // Only set flag after successful initialization
+            apiInitialized.current = true;
+            setIsGapiReady(true);
+            console.log('[Auth] Google API initialized successfully');
+        } catch (error) {
+            console.error('[Auth] Error initializing Google API:', error);
+            apiInitialized.current = false;
+            setIsGapiReady(false);
         }
     };
 
-    // Check for existing auth cookies on load and initialize Google API if needed
+    // Check for existing session on mount
     useEffect(() => {
-        const sessionStatus = checkSessionValidity();
-        
-        if (sessionStatus.valid && sessionStatus.email) {
-            console.log('Found valid session, restoring');
-            setUserEmail(sessionStatus.email);
+        const initializeSession = async () => {
+            console.log('[Auth] Checking for existing session...');
             
-            // Set the token in gapi client if already loaded
-            if (window.gapi?.client && sessionStatus.accessToken) {
-                try {
-                    window.gapi.client.setToken({ access_token: sessionStatus.accessToken });
-                } catch (error) {
-                    console.error('Error setting token:', error);
+            if (hasValidSession()) {
+                console.log('[Auth] Found valid session');
+                setIsSignedIn(true);
+                const email = getUserEmail();
+                if (email) {
+                    setUserEmail(email);
                 }
-            }
-            
-            // Initialize Google API in silent mode (no UI)
-            initializeGoogleApi(true);
-        } else if (sessionStatus.expired) {
-            console.log('Session expired, handling gracefully');
-            
-            // Keep the email in UI state so it feels more continuous to the user
-            if (sessionStatus.email) {
-                setUserEmail(sessionStatus.email);
-            }
-            
-            // Try silent refresh first, may fail with interaction_required
-            initializeGoogleApi(true);
-            
-            // Show a session refresh notification with a delay
-            // We delay to let the API initialization attempt complete first
-            if (!window.location.pathname.includes('/login')) {
-                setTimeout(() => {
-                    triggerAuthError("Your session has expired. Please click 'Login' to continue.");
-                }, 2000);
-            }
-        } else {
-            setIsInitializing(false);
-        }
-    }, []);
-
-    // Update cookies when auth state changes
-    useEffect(() => {
-        if (!isInitializing) {
-            if (isSignedIn) {
-                setCookie(AUTH_COOKIE, 'true', { days: 30 });
-                if (userEmail) {
-                    setCookie(USER_EMAIL_COOKIE, userEmail, { days: 30 });
+                
+                // Initialize Google API
+                await initializeGoogleApi();
+                
+                // Refresh token if expired or expiring soon
+                if (isTokenExpired(60)) {
+                    console.log('[Auth] Token expired or expiring soon, refreshing...');
+                    try {
+                        await refreshSession();
+                    } catch (error) {
+                        console.error('[Auth] Failed to refresh on init:', error);
+                    }
                 }
             } else {
-                removeCookie(AUTH_COOKIE);
-                removeCookie(USER_EMAIL_COOKIE);
+                console.log('[Auth] No valid session found');
+                setIsSignedIn(false);
+                setUserEmail(null);
+            }
+            
+            setIsInitializing(false);
+        };
+
+        initializeSession();
+    }, []);
+
+    // Auto-refresh timer (check every minute, refresh 5 minutes before expiry)
+    useEffect(() => {
+        if (!isSignedIn) return;
+
+        const checkInterval = setInterval(async () => {
+            if (isTokenExpired(300)) { // 5 minutes buffer
+                console.log('[Auth] Token expiring soon, auto-refreshing...');
+                try {
+                    await refreshSession();
+                } catch (error) {
+                    console.error('[Auth] Auto-refresh failed:', error);
+                }
+            }
+        }, 60000); // Check every minute
+
+        return () => clearInterval(checkInterval);
+    }, [isSignedIn]);
+
+    /**
+     * Refresh access token using refresh token
+     */
+    const refreshSession = useCallback(async () => {
+        if (isRefreshing) {
+            console.log('[Auth] Refresh already in progress, skipping');
+            return;
+        }
+
+        setIsRefreshing(true);
+        try {
+            const refreshToken = getRefreshToken();
+            
+            if (!refreshToken) {
+                throw new Error('No refresh token available');
+            }
+
+            console.log('[Auth] Refreshing access token...');
+            
+            const tokenData = await refreshTokenApi(
+                CLIENT_ID,
+                import.meta.env.VITE_GOOGLE_CLIENT_SECRET,
+                refreshToken
+            );
+
+            updateAccessToken(
+                tokenData.access_token,
+                tokenData.expires_in,
+                tokenData.refresh_token // May be undefined (Google keeps old one)
+            );
+
+            // Update gapi client with new token
+            if (window.gapi?.client) {
+                window.gapi.client.setToken({
+                    access_token: tokenData.access_token
+                });
+            }
+
+            console.log('[Auth] Access token refreshed successfully');
+        } catch (error) {
+            console.error('[Auth] Failed to refresh token:', error);
+            // Token refresh failed - sign out user
+            await signOut();
+            throw error;
+        } finally {
+            setIsRefreshing(false);
+        }
+    }, [isRefreshing]);
+
+    /**
+     * Get valid access token (refresh if needed)
+     */
+    const getValidAccessToken = useCallback(async (): Promise<string | null> => {
+        const tokens = getStoredTokens();
+        
+        if (!tokens) {
+            console.log('[Auth] No tokens available');
+            return null;
+        }
+
+        // If expired or expiring soon, refresh
+        if (isTokenExpired(60)) { // 1 minute buffer
+            console.log('[Auth] Token expired, refreshing...');
+            try {
+                await refreshSession();
+                const refreshedTokens = getStoredTokens();
+                return refreshedTokens?.accessToken || null;
+            } catch (error) {
+                console.error('[Auth] Token refresh failed:', error);
+                return null;
             }
         }
-    }, [isSignedIn, userEmail, isInitializing]);
+
+        return tokens.accessToken;
+    }, [refreshSession]);
 
     // Function to directly get the current user email
     const getCurrentUserEmail = (): string | null => {
@@ -215,16 +278,11 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             return userProfile.email;
         }
 
-        // Check cookie as fallback
-        const emailCookie = getCookie(USER_EMAIL_COOKIE);
-        if (emailCookie) {
-            setUserEmail(emailCookie);
-            return emailCookie;
-        }
-
-        // Try to get from token directly if we have a token with direct API access
-        if (isGapiReady && window.gapi?.client?.getToken()?.access_token) {
-            return null; // We'll handle this via refreshUserEmail which makes an API call
+        // Check localStorage
+        const storedEmail = getUserEmail();
+        if (storedEmail) {
+            setUserEmail(storedEmail);
+            return storedEmail;
         }
 
         return null;
@@ -233,140 +291,99 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     // Function to forcefully get or refresh the user email
     const refreshUserEmail = async (): Promise<string | null> => {
         try {
-            if (!isSignedIn || !isGapiReady) {
-                console.log('Not signed in or API not ready, cannot refresh email');
+            if (!isSignedIn) {
+                console.log('[Auth] Not signed in, cannot refresh email');
                 return null;
             }
 
-            console.log('Attempting to refresh user email...');
+            console.log('[Auth] Attempting to refresh user email...');
 
             // Try direct fetch first
             const directEmail = getCurrentUserEmail();
             if (directEmail) {
-                console.log('Got email directly:', directEmail);
-                setUserEmail(directEmail);
-                setCookie(USER_EMAIL_COOKIE, directEmail, { days: 30 });
+                console.log('[Auth] Got email from storage:', directEmail);
                 return directEmail;
             }
 
-            // Try to get user info directly from Google's userinfo endpoint
-            const token = window.gapi?.client?.getToken();
-            if (token?.access_token) {
-                try {
-                    console.log('Fetching user profile from Google API...');
-                    const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                        headers: {
-                            'Authorization': `Bearer ${token.access_token}`
-                        }
-                    });
-                    
-                    if (response.ok) {
-                        const userInfo = await response.json();
-                        console.log('Got user info from API:', userInfo);
-                        
-                        if (userInfo.email) {
-                            setUserEmail(userInfo.email);
-                            setCookie(USER_EMAIL_COOKIE, userInfo.email, { days: 30 });
-                            setUserProfile({
-                                email: userInfo.email,
-                                name: userInfo.name || '',
-                                picture: userInfo.picture || ''
-                            });
-                            return userInfo.email;
-                        }
-                    } else {
-                        console.error('Error fetching user info, status:', response.status);
-                    }
-                } catch (error) {
-                    console.error('Error fetching user profile:', error);
+            // Get valid access token
+            const accessToken = await getValidAccessToken();
+            if (!accessToken) {
+                console.error('[Auth] No access token available');
+                return null;
+            }
+
+            // Fetch user info from Google API
+            console.log('[Auth] Fetching user profile from Google API...');
+            const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
                 }
-            }
-
-            // Try to use global token client for a new token
-            if (window.google?.accounts?.oauth2) {
-                console.log('Using token client to refresh auth...');
+            });
+            
+            if (response.ok) {
+                const userInfo = await response.json();
+                console.log('[Auth] Got user info from API:', userInfo);
                 
-                // Request a new token with profile scope
-                return new Promise<string | null>((resolve) => {
-                    const tokenClient = window.google.accounts.oauth2.initTokenClient({
-                        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-                        scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/drive',
-                        callback: async (response: any) => {
-                            if (response.error) {
-                                console.error('Error refreshing token:', response.error);
-                                resolve(null);
-                                return;
-                            }
-
-                            // Store the token in gapi client
-                            window.gapi.client.setToken(response);
-                            
-                            // Try to get user info with the new token
-                            try {
-                                const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                                    headers: {
-                                        'Authorization': `Bearer ${response.access_token}`
-                                    }
-                                });
-                                
-                                if (userInfoResponse.ok) {
-                                    const userInfo = await userInfoResponse.json();
-                                    console.log('Got user info after token refresh:', userInfo);
-                                    
-                                    if (userInfo.email) {
-                                        setUserEmail(userInfo.email);
-                                        setCookie(USER_EMAIL_COOKIE, userInfo.email, { days: 30 });
-                                        setUserProfile({
-                                            email: userInfo.email,
-                                            name: userInfo.name || '',
-                                            picture: userInfo.picture || ''
-                                        });
-                                        resolve(userInfo.email);
-                                        return;
-                                    }
-                                }
-                            } catch (error) {
-                                console.error('Error fetching user info after token refresh:', error);
-                            }
-                            
-                            resolve(null);
-                        }
+                if (userInfo.email) {
+                    setUserEmail(userInfo.email);
+                    storeUserEmail(userInfo.email);
+                    setUserProfile({
+                        email: userInfo.email,
+                        name: userInfo.name || '',
+                        picture: userInfo.picture || ''
                     });
-
-                    tokenClient.requestAccessToken({ prompt: '' });
-                });
+                    return userInfo.email;
+                }
+            } else {
+                console.error('[Auth] Error fetching user info, status:', response.status);
             }
 
-            console.error('Cannot refresh email - API not available');
             return null;
         } catch (err) {
-            console.error('Error refreshing user email:', err);
+            console.error('[Auth] Error refreshing user email:', err);
             return null;
         }
     };
 
     // Sign out function
-    const signOut = async () => {
+    const signOut = useCallback(async () => {
         try {
-            // Use the improved signout that revokes tokens
-            await handleSignoutClick(setIsSignedIn);
+            console.log('[Auth] Signing out...');
+            
+            // Try to revoke tokens with Google
+            const tokens = getStoredTokens();
+            if (tokens?.refreshToken) {
+                try {
+                    await revokeToken(tokens.refreshToken);
+                    console.log('[Auth] Tokens revoked with Google');
+                } catch (error) {
+                    console.error('[Auth] Error revoking tokens:', error);
+                }
+            }
+        } catch (error) {
+            console.error('[Auth] Error during signout:', error);
+        } finally {
+            // Clear localStorage
+            clearTokens();
+            clearUserEmail();
             
             // Clear state
-            setUserEmail(null);
-            setUserProfile(null);
-            
-            // Allow re-initialization of the API
-            apiInitialized.current = false;
-        } catch (error) {
-            console.error('Error during signout:', error);
-            // Fallback: clear local state even if remote signout fails
             setIsSignedIn(false);
             setUserEmail(null);
             setUserProfile(null);
-            clearAuthData();
+            
+            // Clear gapi token
+            if (window.gapi?.client) {
+                window.gapi.client.setToken(null);
+            }
+            
+            // Allow re-initialization of the API
             apiInitialized.current = false;
+            setIsGapiReady(false);
+            
+            console.log('[Auth] Sign out complete');
         }
-    };
+    }, []);
 
     // Listen for the userProfileLoaded event
     useEffect(() => {
@@ -374,7 +391,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             console.log('User profile loaded event received:', event.detail);
             if (event.detail && event.detail.email) {
                 setUserEmail(event.detail.email);
-                setCookie(USER_EMAIL_COOKIE, event.detail.email, { days: 30 });
+                storeUserEmail(event.detail.email);
                 setUserProfile(event.detail);
             }
         };
@@ -415,6 +432,8 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             getCurrentUserEmail,
             refreshUserEmail,
             signOut,
+            getValidAccessToken,
+            refreshSession,
             isGapiReady
         }}>
             {children}

@@ -7,6 +7,7 @@ import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import CharacterFileSelector from '../CharacterComponents/CharacterFileSelector';
 import UserPreferencesModal from '../UserPreferencesModal';
+import DebugModal from './DebugModal';
 import styles from './NavBar.module.css';
 
 const NavBar = () => {
@@ -14,6 +15,7 @@ const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [openLoadModal, setOpenLoadModal] = useState(false); 
   const [openPreferencesModal, setOpenPreferencesModal] = useState(false);
+  const [openDebugModal, setOpenDebugModal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { setCharacterToDefault, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
   const location = useLocation();
@@ -28,6 +30,11 @@ const NavBar = () => {
     setIsCreatingNewCharacter(true);
     setCharacterToDefault();
     nav('/characters');
+  }
+
+  const openDebugPanel = () => {
+    setIsOpen(false);
+    setOpenDebugModal(true);
   }
 
   const toggleMenu = () => {
@@ -165,6 +172,10 @@ const NavBar = () => {
               )}
               <MenuItem onClick={openUserPreferences}>User Preferences</MenuItem>
               <MenuItem onClick={handleSignoutClickCallback}>Logout</MenuItem>
+              {/* Only show Debug option in development (localhost) */}
+              {window.location.hostname === 'localhost' && (
+                <MenuItem onClick={openDebugPanel}>Debug</MenuItem>
+              )}
             </>
           ) : (
             <MenuItem component={Link} to="/login">Login</MenuItem>
@@ -173,6 +184,7 @@ const NavBar = () => {
       )}
       <CharacterFileSelector open={openLoadModal} setOpen={setOpenLoadModal} />
       <UserPreferencesModal open={openPreferencesModal} setOpen={setOpenPreferencesModal} />
+      <DebugModal open={openDebugModal} setOpen={setOpenDebugModal} />
     </AppBar>
   );
 };

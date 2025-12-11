@@ -1,6 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import AuthType from '../types/authType';
-import { loadApis } from '../logic/utils';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
 import { Box, Typography, Paper } from '@mui/material';
@@ -8,6 +7,12 @@ import LoadingScreen from './common/LoadingScreen';
 import InfoIcon from '@mui/icons-material/Info';
 import CookieConsent from './common/CookieConsent';
 import { hasAcceptedCookies } from '../utils/cookieUtils';
+import {
+  generatePkceCodes,
+  generateState,
+  storePkceData,
+  buildAuthorizationUrl
+} from '../logic/utils/pkceUtils';
 
 // Import the styles for the buttons
 import './styles/GoogleButton.css';
@@ -20,12 +25,11 @@ interface LocationState {
 }
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-const API_KEY = import.meta.env.VITE_GOOGLE_API_KEY;
-const SCOPES = import.meta.env.VITE_GOOGLE_SCOPES;
-const DISCOVERY_DOC = import.meta.env.VITE_GOOGLE_DISCOVERY_DOCS;
+// Using 'drive' scope instead of 'drive.file' to access existing folders
+const SCOPES = 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
 
 const LoginPage = () => {
-  const { isSignedIn, setIsSignedIn } = useContext(AuthContext);
+  const { isSignedIn } = useContext(AuthContext);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [cookiesAccepted, setCookiesAccepted] = useState(hasAcceptedCookies());
   const navigate = useNavigate();
@@ -64,92 +68,12 @@ const LoginPage = () => {
     setCookiesAccepted(hasAcceptedCookies());
   }, []);
 
-  // Auto-handle OAuth redirect on page load
-  useEffect(() => {
-    const checkForOAuthRedirect = async () => {
-      // Check if we have OAuth parameters in the URL (access_token or error)
-      const hash = window.location.hash.substring(1);
-      const params = new URLSearchParams(hash);
-      const hasOAuthParams = params.has('access_token') || params.has('error');
-      
-      console.log("Checking for OAuth redirect:", { 
-        hasOAuthParams, 
-        cookiesAccepted, 
-        isSignedIn, 
-        isRedirecting,
-        hash: hash.substring(0, 50) + "..." 
-      });
-      
-      if (hasOAuthParams && cookiesAccepted && !isSignedIn && !isRedirecting) {
-        console.log("Detected OAuth redirect, processing automatically...");
-        setIsRedirecting(true);
-        
-        try {
-          // Wait for Google API to load with longer timeout and more robust checking
-          await new Promise<void>((resolve, reject) => {
-            let attempts = 0;
-            const maxAttempts = 100; // 10 seconds max wait
-            
-            const checkGapi = () => {
-              attempts++;
-              console.log(`Checking for gapi availability, attempt ${attempts}`);
-              
-              if (window.gapi) {
-                console.log("Google API is available, proceeding with auth");
-                resolve();
-              } else if (attempts >= maxAttempts) {
-                console.error("Timeout waiting for Google API to load");
-                reject(new Error("Google API load timeout"));
-              } else {
-                setTimeout(checkGapi, 100);
-              }
-            };
-            
-            checkGapi();
-          });
-          
-          // Process the OAuth redirect
-          console.log("Starting OAuth redirect processing...");
-          loadApis(API_KEY, DISCOVERY_DOC, CLIENT_ID, SCOPES, (isSignedIn) => {
-            console.log("OAuth redirect processing completed, signed in:", isSignedIn);
-            setIsSignedIn(isSignedIn);
-            if (!isSignedIn) {
-              setIsRedirecting(false);
-            }
-          }, () => {
-            // This callback is called if auth is cancelled or fails
-            console.log("OAuth redirect processing failed or cancelled");
-            setIsRedirecting(false);
-          }, false); // Not silent mode since we're processing a redirect
-        } catch (error) {
-          console.error('Error processing OAuth redirect:', error);
-          setIsRedirecting(false);
-        }
-      }
-    };
-
-    // Add a small delay to ensure the component is fully mounted
-    const timer = setTimeout(checkForOAuthRedirect, 100);
-    return () => clearTimeout(timer);
-  }, [cookiesAccepted, isSignedIn, isRedirecting, setIsSignedIn]);
-
-  // Check for authentication cancellation
-  useEffect(() => {
-    if (isRedirecting && !isSignedIn) {
-      // If we're in loading state but not authenticated after a timeout,
-      // assume the login was cancelled
-      const cancelTimeout = setTimeout(() => {
-        setIsRedirecting(false);
-      }, 20000); // 20 second timeout
-      
-      return () => clearTimeout(cancelTimeout);
-    }
-  }, [isRedirecting, isSignedIn]);
+  // No longer needed - OAuth callback handled by /oauth2callback route
 
   const handleLogin = async (authType: AuthType) => {
     // Don't proceed if cookies aren't accepted
     if (!cookiesAccepted) {
-      console.log("Cannot login without cookie consent");
+      console.log("[Login] Cannot login without cookie consent");
       return;
     }
 
@@ -157,47 +81,41 @@ const LoginPage = () => {
       try {
         setIsRedirecting(true);
         
-        // Clear any existing tokens before signing in
-        if (window.gapi && window.gapi.client) {
-          console.log("Clearing existing tokens before login");
-          window.gapi.client.setToken(null);
-          localStorage.removeItem('token_expiry');
-        }
+        console.log('[Login] Starting PKCE OAuth flow...');
         
-        // Wait for Google API to load
-        await new Promise<void>((resolve) => {
-          if (window.gapi) resolve();
-          else {
-            const checkGapi = setInterval(() => {
-              if (window.gapi) {
-                clearInterval(checkGapi);
-                resolve();
-              }
-            }, 100);
-          }
-        });
+        // Generate PKCE codes
+        const { code_verifier, code_challenge } = await generatePkceCodes();
         
-        // Now we can safely call loadApis
-        loginGoogle();
+        // Generate state for CSRF protection
+        const state = generateState();
+        
+        // Store PKCE data in session storage (temporary)
+        storePkceData(code_verifier, state);
+        
+        // Build authorization URL
+        const redirectUri = import.meta.env.VITE_OAUTH_REDIRECT_URI || 
+                           `${window.location.origin}/oauth2callback`;
+        
+        const authUrl = buildAuthorizationUrl(
+          CLIENT_ID,
+          redirectUri,
+          SCOPES,
+          code_challenge,
+          state
+        );
+        
+        console.log('[Login] Redirecting to Google OAuth...', { redirectUri });
+        
+        // Redirect to Google OAuth consent screen
+        window.location.href = authUrl;
       } catch (error) {
-        console.error('Error initializing Google APIs:', error);
+        console.error('[Login] Error initiating OAuth flow:', error);
         setIsRedirecting(false);
       }
     } else {
-      console.log("not yet implemented");
+      console.log("[Login] Auth type not yet implemented:", authType);
     }
   };
-
-  const loginGoogle = () => {
-    console.log("Starting Google login with scopes:", SCOPES);
-    loadApis(API_KEY, DISCOVERY_DOC, CLIENT_ID, SCOPES, (isSignedIn) => {
-      setIsSignedIn(isSignedIn);
-      // The user's email will be set by the AuthContext through the userProfileLoaded event
-    }, () => {
-      // This callback is called if auth is cancelled or fails
-      setIsRedirecting(false);
-    });
-  }
 
   const handleCookieAccept = () => {
     setCookiesAccepted(true);

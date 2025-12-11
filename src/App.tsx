@@ -16,6 +16,7 @@ import LazyLoadFallback from './components/common/LazyLoadFallback';
 // Lazy load components
 const HomePage = lazy(() => import('./components/HomePage'));
 const LoginPage = lazy(() => import('./components/LoginPage'));
+const OAuth2Callback = lazy(() => import('./components/OAuth2Callback').then(module => ({ default: module.OAuth2Callback })));
 const RulesPage = lazy(() => import('./components/RulesPage'));
 const CharactersPage = lazy(() => import('./components/CharactersPage'));
 const GameMasterPage = lazy(() => import('./components/GameMasterPage'));
@@ -52,6 +53,7 @@ const App = () => {
                     <Routes>
                       <Route path="/" element={<HomePage />} />
                       <Route path="/login" element={<LoginPage />} />
+                      <Route path="/oauth2callback" element={<OAuth2Callback />} />
                       <Route path="/rules/*" element={<RulesPage />} />
                       <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
                       <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
