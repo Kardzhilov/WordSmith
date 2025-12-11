@@ -1,10 +1,141 @@
 ---
 applyTo: "**"
 ---
-# Project general standards
+# WordSmith - RPG Character Management Platform
 
-## File length
-- Try to keep files under 500 lines of code. If a file is longer than that ask me if i want it to be split up. Do this by asking me Would you like me to split up <filename> into files X and Y? Where you then give me the option to run an echo command with the suggested file names. If i edit the file names then use those instead. If i cancel or say no then do not split the file.
+## Architecture Overview
 
-## Game logic
-- Do not assume any game logic. If you need to make a decision about game logic ask me first.
+**Data Storage Model**: Zero server-side storage. All user data lives in their Google Drive under a `WordSmith` folder structure:
+- `WordSmith/` - Character files (JSON)
+- `WordSmith/misc/` - User preferences, metadata
+- `WordSmith/GameMaster/` - Campaign data, custom monsters, NPCs
+- `WordSmith/GameMaster/{rank}/` - Custom monsters by rank (F-S)
+
+**Authentication Flow**: OAuth2 implicit flow → Google Drive API v3 access
+- Token stored in cookies for session persistence
+- AuthContext (`src/components/contexts/AuthContextProvider.tsx`) manages global auth state
+- Cookie utilities in `src/utils/cookieUtils.ts` handle session validation
+
+**Key Architectural Patterns**:
+1. **API Request Wrapper**: All Google Drive operations use `handleApiRequest()` from `src/logic/utils/apiRequestHandler.ts` - provides retry logic and error handling
+2. **Context-Based State**: `ActiveCharacterContext` manages selected character state across components
+3. **Service Layer**: Character/Monster/Party services (`src/services/`) abstract Drive operations
+4. **Modular Utils**: Logic split into focused modules (`src/logic/utils/index.ts` barrel exports)
+
+## Critical Developer Workflows
+
+### Environment Setup
+```bash
+cp .secrets.example .secrets  # Add Google OAuth credentials
+npm install
+npm run dev -- --host 0.0.0.0  # Runs on 192.168.50.24.nip.io:5173
+```
+
+**Secrets Management**: 
+- `.secrets` file (git-ignored) contains `VITE_GOOGLE_CLIENT_ID` and `VITE_GOOGLE_API_KEY`
+- Vite config merges `.secrets` with `.env` at build time
+- Never hardcode credentials
+
+### Build & Test Commands
+```bash
+npm run generate-bestiary  # Pre-build: Generate monster docs from JSON
+npm run build              # Auto-runs generate-bestiary first
+npm test                   # Playwright e2e tests (requires test-credentials.json)
+npm run test:ui            # Interactive test mode
+```
+
+**Test Credentials**: Copy `tests/e2e/test-credentials.example.json` to `test-credentials.json` (git-ignored) with actual Google account for OAuth flow testing.
+
+### Bestiary Generation System
+Monster data in `src/data/monsters/{rank}/` → Script generates markdown docs in `public/docs/bestiary/`
+- **Never manually edit** generated bestiary markdown files
+- Edit source JSON files, then run `npm run generate-bestiary`
+- Threat level calculated automatically via `src/logic/utils/threatCalculation.cjs`
+
+## Project-Specific Conventions
+
+### File Organization Standards
+- **500 line limit**: If a file exceeds this, ask user: "Would you like me to split up `<filename>` into files X and Y?" Provide echo command with suggested names for user editing
+- **Context providers**: Go in `src/components/contexts/`
+- **Reusable logic**: Extract to `src/logic/utils/` with barrel export in `index.ts`
+- **Type definitions**: Centralized in `src/types/` (Character, Monster, Party, etc.)
+
+### Game Logic Decision-Making
+**Never assume game mechanics**. Always ask before implementing:
+- Stat calculations (threat levels, combat formulas)
+- Character progression rules
+- Monster behavior
+- Currency/XP systems
+
+### Google Drive Integration Patterns
+
+**Always use the service/utils layers**:
+```typescript
+// ✅ Correct - uses handleApiRequest wrapper
+import { saveCharacterToDrive } from 'src/logic/utils/driveFileUtils';
+
+// ❌ Wrong - direct gapi.client calls bypass error handling
+window.gapi.client.drive.files.create({...})
+```
+
+**Folder Creation Pattern**: Check cache first → List existing → Create if missing
+- See `ensureWordsmithFolderExists()` in `src/logic/utils/mainFolderUtils.ts`
+- Always use `localStorage` cache with `FOLDER_ID_CACHE_KEY` to avoid repeated API calls
+
+### Component State Management
+
+**Character Loading Flow**:
+1. User signs in → `AuthContext` sets `isSignedIn`
+2. `ActiveCharacterContext` fetches files from Drive
+3. Auto-loads most recent character OR creates new if none exist
+4. `selectedFileId` tracks active character
+5. Changes auto-save to Drive via `updateCharacterInDrive()`
+
+**Critical**: Set `wasJustLoadedRef` flag when loading from Drive to prevent double-saves during hydration
+
+### OAuth Edge Cases
+
+**Session Expiry Handling**:
+- Check `checkSessionValidity()` before Drive operations
+- Silent refresh with `initializeGoogleApi(true)` - no UI prompts
+- If `interaction_required` error → show `AuthErrorNotification` with refresh button
+- Never auto-sign-out on expired token - attempt silent refresh first
+
+**URL Fragment Parsing**: OAuth returns `#access_token=...` after redirect
+- Parse in `LoginPage.tsx` effect hook
+- Clean URL with `window.history.replaceState()` immediately
+- Store token in `gapi.client.setToken()` and cookies
+
+## Integration Points
+
+### Docsify Documentation System
+- Docs serve from `public/docs/` with docsify at runtime
+- Custom plugin: `public/docs/bestiary-plugin.js` dynamically loads bestiary entries
+- Sidebar auto-generated by `scripts/createSidebars.cjs`
+
+### Material-UI Theming
+- Dark theme primary: `src/components/styles/ThemeStyles.css`
+- Custom Google button: `src/components/styles/GoogleButton.css`
+- Use MUI v7 components, not deprecated APIs
+
+### Playwright Testing
+- Tests run against `http://192.168.50.24.nip.io:5173` (nip.io required for OAuth redirect)
+- Credentials loaded from `tests/e2e/test-credentials.json` at test runtime
+- Tests navigate full OAuth flow including consent screens
+- Check `tests/e2e/google-login.spec.ts` for OAuth interaction patterns
+
+## Common Pitfalls
+
+1. **Concurrent Drive Operations**: Use promise locks (see `fetchFiles` in `driveFolderUtils.ts`) to prevent race conditions
+2. **Character Auto-Save Loops**: Always check `wasJustLoadedRef` before saving to prevent infinite save cycles
+3. **Missing Folder Handling**: Always call `ensureGameMasterFolderExists()` before Game Master operations
+4. **Token Validation**: Check `getAccessToken()` returns non-null before ANY Drive API call
+5. **Duplicate Monsters**: Bestiary generation deduplicates by name with priority system - lower priority wins
+
+## Key File References
+
+- **Auth flow**: `src/logic/utils/apiLoader.ts` (OAuth redirect handling)
+- **Drive operations**: `src/logic/utils/driveFileUtils.ts`, `driveFolderUtils.ts`
+- **Character state**: `src/components/contexts/ActiveCharacter.tsx`
+- **Monster generation**: `scripts/generateBestiary.cjs`
+- **Type definitions**: `src/types/Character.ts`, `Monster.ts`, `Party.ts`
