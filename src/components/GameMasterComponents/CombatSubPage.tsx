@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Paper } from '@mui/material';
 import InitiativeTracker from './InitiativeTracker';
-import MonsterSelectionDialog from './MonsterSelectionDialog';
+import BatchMonsterSelectionDialog from './BatchMonsterSelectionDialog';
 import PartyMemberSelectionDialog from './PartyMemberSelectionDialog';
 import ParticipantDetailView from './ParticipantDetailView';
 import { useParty } from '../contexts/PartyContext';
@@ -12,7 +12,7 @@ import { InitiativeEntry } from '../../types/Combat';
 const CombatSubPage: React.FC = () => {
   const [monsterDialogOpen, setMonsterDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
-  const [monstersToAdd, setMonstersToAdd] = useState<{ monster: CombinedMonster; quantity: number } | null>(null);
+  const [monstersToAdd, setMonstersToAdd] = useState<Array<{ monster: CombinedMonster; quantity: number }> | null>(null);
   const [membersToAdd, setMembersToAdd] = useState<PartyMember[] | null>(null);
   const [selectedParticipant, setSelectedParticipant] = useState<InitiativeEntry | null>(null);
   const [isManualSelection, setIsManualSelection] = useState(false);
@@ -91,8 +91,8 @@ const CombatSubPage: React.FC = () => {
     setMonsterDialogOpen(true);
   };
 
-  const handleAddMonster = (monster: CombinedMonster, quantity: number) => {
-    setMonstersToAdd({ monster, quantity });
+  const handleAddMonstersBatch = (selections: Array<{ monster: CombinedMonster; quantity: number }>) => {
+    setMonstersToAdd(selections);
     setMonsterDialogOpen(false);
   };
 
@@ -194,10 +194,10 @@ const CombatSubPage: React.FC = () => {
       </Paper>
 
       {/* Dialogs */}
-      <MonsterSelectionDialog
+      <BatchMonsterSelectionDialog
         open={monsterDialogOpen}
         onClose={() => setMonsterDialogOpen(false)}
-        onAddMonster={handleAddMonster}
+        onAddMonsters={handleAddMonstersBatch}
       />
       
       <PartyMemberSelectionDialog

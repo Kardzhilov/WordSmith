@@ -38,12 +38,11 @@ export interface InitiativeEntry {
 export interface CombatSession {
   id: string;
   round: number;
-  currentTurnIndex: number;
+  currentParticipantId: string | null; // Track by ID instead of index for robustness
   participants: InitiativeEntry[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-  participantsActedThisRound?: string[]; // Track participant IDs who have acted this round
 }
 
 export type InitiativeSort = 'ascending' | 'descending';

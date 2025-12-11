@@ -79,7 +79,7 @@ export const saveCombatSession = async (session: CombatSession): Promise<void> =
       isActive: session.isActive,
       participantCount: session.participants.length,
       round: session.round,
-      currentTurnIndex: session.currentTurnIndex
+      currentParticipantId: session.currentParticipantId
     });
 
     // Check if session is inactive/ended - avoid saving ended sessions
@@ -154,9 +154,16 @@ export const loadCombatSession = async (): Promise<CombatSession | null> => {
     
     const session = JSON.parse(fileContent) as CombatSession;
     
-    // Ensure backward compatibility - add missing fields
-    if (!session.participantsActedThisRound) {
-      session.participantsActedThisRound = [];
+    // Ensure backward compatibility - migrate old format
+    if ('currentTurnIndex' in session && !session.currentParticipantId) {
+      // Old format: try to derive current participant from index
+      const oldIndex = (session as any).currentTurnIndex || 0;
+      const activeParticipants = session.participants.filter(p => !p.isDown);
+      if (activeParticipants.length > 0 && oldIndex < activeParticipants.length) {
+        session.currentParticipantId = activeParticipants[oldIndex].id;
+      } else {
+        session.currentParticipantId = activeParticipants[0]?.id || null;
+      }
     }
     
     console.log('Combat session loaded successfully');
@@ -173,12 +180,11 @@ export const createCombatSession = (): CombatSession => {
   return {
     id: uuidv4(),
     round: 1,
-    currentTurnIndex: 0,
+    currentParticipantId: null,
     participants: [],
     isActive: true,
     createdAt: currentDate,
-    updatedAt: currentDate,
-    participantsActedThisRound: [] // Initialize empty array for tracking
+    updatedAt: currentDate
   };
 };
 
