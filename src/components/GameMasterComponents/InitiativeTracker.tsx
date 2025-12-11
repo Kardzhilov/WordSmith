@@ -31,10 +31,9 @@ import {
   Add as AddIcon,
   KeyboardArrowUp as SortAscIcon,
   KeyboardArrowDown as SortDescIcon,
-  Visibility as VisibilityIcon,
-  VisibilityOff as VisibilityOffIcon,
   Edit as EditIcon
 } from '@mui/icons-material';
+import { GiDeadHead, GiHealing } from 'react-icons/gi';
 import { InitiativeEntry, CombatSession, InitiativeSort, InitiativeRollOptions } from '../../types/Combat';
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
@@ -960,7 +959,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                             }}
                             color={participant.isDown ? "success" : "warning"}
                           >
-                            {participant.isDown ? <VisibilityIcon /> : <VisibilityOffIcon />}
+                            {participant.isDown ? <GiHealing /> : <GiDeadHead />}
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="Remove from Initiative">
