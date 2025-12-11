@@ -2,7 +2,6 @@ Todo list
 
 
 Task list
-- [X] Better markdown rendering (include tables for example)
 - [ ] Add grid option for displaying items and other things that end up being long lists (? Need examples)
 
 Big tasks
@@ -17,22 +16,20 @@ Polish
     Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
 Bugs
-- [ ] list of inventory: rearrange
+- [ ] Fullscreen IOS browser?
 - [ ] autoselec textfield when adding new item
-- [ ] Edit skills
 - [ ] Edit party rank and name
 
-Potential bug with action calculation, instead of based on stamina per turn it is current stmina.
-if a creature gets killed it progresses the turn order in initative
-	Catch breath after action should not be allowed
-Regening hitpoints at the end of your turn!?
-Bug where "❌ No current participant found at index: 8"
+
+
 Fields default to 0, should maybe be blank by default
 allow empty string and just skip
 
-for movement abilities make it more clear what the range is.
 
 :confetti_ball: DONE :confetti_ball:
+- [X] Better markdown rendering (include tables for example) Tables was not a markdown vanilla feature so its a nogo
+- [X] list of inventory: rearrange
+- [X] Edit skills
 - [X] Add ability to write number and heal/damage that much health
 - [X] Add ability to edit the levelStats modifiers
     - [X] Add growth and growth rate modifiers to the modifier list
