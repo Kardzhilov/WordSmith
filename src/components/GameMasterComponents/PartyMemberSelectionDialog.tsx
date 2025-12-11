@@ -117,6 +117,21 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     }
   }, [open, party, peoples, refreshParty]);
 
+  // Default to most recently updated GM party when dialog opens
+  useEffect(() => {
+    if (open && peoples.parties && peoples.parties.length > 0 && !selectedPeopleParty) {
+      // Sort parties by updatedAt descending (most recent first)
+      const sortedParties = [...peoples.parties].sort((a, b) => {
+        const dateA = new Date(a.updatedAt).getTime();
+        const dateB = new Date(b.updatedAt).getTime();
+        return dateB - dateA; // Most recent first
+      });
+      
+      // Set the most recently updated party as default
+      setSelectedPeopleParty(sortedParties[0].id);
+    }
+  }, [open, peoples.parties, selectedPeopleParty]);
+
   const handleMemberToggle = (member: PartyMember) => {
     setSelectedMembers(prev => {
       const isSelected = prev.some(m => m.id === member.id);

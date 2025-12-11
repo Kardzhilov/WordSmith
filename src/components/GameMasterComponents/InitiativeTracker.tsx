@@ -38,6 +38,7 @@ import { useInitiativeSession } from './InitiativeTracker/useInitiativeSession';
 import { useCombatTurns } from './InitiativeTracker/useCombatTurns';
 import { InitiativeList } from './InitiativeTracker/InitiativeList';
 import { RollInitiativeDialog } from './InitiativeTracker/RollInitiativeDialog';
+import { DelayTurnDialog } from './InitiativeTracker/DelayTurnDialog';
 
 interface InitiativeTrackerProps {
   onAddCharacters: () => void;
@@ -79,6 +80,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
   const [sortOrder, setSortOrder] = useState<InitiativeSort>('descending');
   const [rollDialogOpen, setRollDialogOpen] = useState(false);
+  const [delayTurnDialogOpen, setDelayTurnDialogOpen] = useState(false);
   const [rollOptions, setRollOptions] = useState<InitiativeRollOptions>({
     rollForEnemies: true,
     rollForParty: false,
@@ -313,6 +315,24 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     [session, sortOrder, updateSession, onTurnAdvance, onParticipantUpdate]
   );
 
+  const handleDelayTurn = useCallback(
+    (targetParticipantId: string, insertBefore: boolean) => {
+      if (!session || !session.currentParticipantId) return;
+
+      const result = combatEngine.handleDelayTurn(
+        session,
+        session.currentParticipantId,
+        targetParticipantId,
+        insertBefore,
+        sortOrder
+      );
+
+      updateSession(() => result);
+      setDelayTurnDialogOpen(false);
+    },
+    [session, sortOrder, updateSession]
+  );
+
   // Roll initiative
   const handleRollInitiative = useCallback(() => {
     updateSession((prev) => {
@@ -476,6 +496,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
           onParticipantRemove={handleParticipantRemove}
           onParticipantToggleDown={handleParticipantToggleDown}
           onParticipantSelect={onParticipantSelect || (() => {})}
+          onDelayTurn={() => setDelayTurnDialogOpen(true)}
         />
       </Paper>
 
@@ -486,6 +507,21 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         onOptionsChange={setRollOptions}
         onRoll={handleRollInitiative}
         onClose={() => setRollDialogOpen(false)}
+      />
+
+      {/* Delay Turn Dialog */}
+      <DelayTurnDialog
+        open={delayTurnDialogOpen}
+        currentParticipant={
+          session.currentParticipantId
+            ? session.participants.find(p => p.id === session.currentParticipantId) || null
+            : null
+        }
+        otherParticipants={carouselParticipants.filter(
+          p => p.id !== session.currentParticipantId
+        )}
+        onClose={() => setDelayTurnDialogOpen(false)}
+        onDelay={handleDelayTurn}
       />
     </Box>
   );

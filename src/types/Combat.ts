@@ -16,6 +16,11 @@ export interface InitiativeEntry {
   isDown: boolean;
   statusEffects?: StatusEffect[];
   
+  // For turn delay feature
+  delayedThisTurn?: boolean; // Marks if participant delayed their turn this round
+  delayTargetId?: string; // ID of participant to act relative to
+  delayInsertBefore?: boolean; // If true, act before target; if false, act after target
+  
   // For characters
   characterId?: string;
   

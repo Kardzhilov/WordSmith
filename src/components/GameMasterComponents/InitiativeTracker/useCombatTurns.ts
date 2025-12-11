@@ -80,25 +80,43 @@ export function useCombatTurns({
         return p;
       });
       
+      // Clear delay flag if current participant was delayed and just acted
+      const participantsAfterDelayCheck = participantsWithRest.map(p => {
+        if (p.id === currentParticipant.id && p.delayedThisTurn) {
+          return {
+            ...p,
+            delayedThisTurn: false,
+            delayTargetId: undefined,
+            delayInsertBefore: undefined
+          };
+        }
+        return p;
+      });
+      
       // Get next participant
       const nextParticipant = combatEngine.getNextParticipant(
-        participantsWithRest,
+        participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
       
       // Check if round completed
       const completedRound = combatEngine.wouldCompleteRound(
-        participantsWithRest,
+        participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
       
       const newRound = completedRound ? prev.round + 1 : prev.round;
       
+      // Reset delayed participants at start of new round
+      const finalParticipants = completedRound
+        ? combatEngine.resetDelayedParticipants(participantsAfterDelayCheck)
+        : participantsAfterDelayCheck;
+      
       return {
         ...prev,
-        participants: participantsWithRest,
+        participants: finalParticipants,
         currentParticipantId: nextParticipant?.id || null,
         round: newRound,
         updatedAt: new Date().toISOString()
@@ -138,25 +156,43 @@ export function useCombatTurns({
         return p;
       });
       
+      // Clear delay flag if current participant was delayed and just acted
+      const participantsAfterDelayCheck = participantsWithUpdatedEffects.map(p => {
+        if (p.id === currentParticipant.id && p.delayedThisTurn) {
+          return {
+            ...p,
+            delayedThisTurn: false,
+            delayTargetId: undefined,
+            delayInsertBefore: undefined
+          };
+        }
+        return p;
+      });
+      
       // Get next participant (no rest increment)
       const nextParticipant = combatEngine.getNextParticipant(
-        participantsWithUpdatedEffects,
+        participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
       
       // Check if round completed
       const completedRound = combatEngine.wouldCompleteRound(
-        participantsWithUpdatedEffects,
+        participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
       
       const newRound = completedRound ? prev.round + 1 : prev.round;
       
+      // Reset delayed participants at start of new round
+      const finalParticipants = completedRound
+        ? combatEngine.resetDelayedParticipants(participantsAfterDelayCheck)
+        : participantsAfterDelayCheck;
+      
       return {
         ...prev,
-        participants: participantsWithUpdatedEffects,
+        participants: finalParticipants,
         currentParticipantId: nextParticipant?.id || null,
         round: newRound,
         updatedAt: new Date().toISOString()

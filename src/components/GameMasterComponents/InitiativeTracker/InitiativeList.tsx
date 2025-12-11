@@ -18,6 +18,7 @@ interface InitiativeListProps {
   onParticipantRemove: (participantId: string) => void;
   onParticipantToggleDown: (participantId: string) => void;
   onParticipantSelect: (participant: InitiativeEntry) => void;
+  onDelayTurn?: () => void; // Optional callback for delay turn
 }
 
 export const InitiativeList: React.FC<InitiativeListProps> = ({
@@ -27,7 +28,8 @@ export const InitiativeList: React.FC<InitiativeListProps> = ({
   onParticipantUpdate,
   onParticipantRemove,
   onParticipantToggleDown,
-  onParticipantSelect
+  onParticipantSelect,
+  onDelayTurn
 }) => {
   if (carouselParticipants.length === 0 && downedParticipants.length === 0) {
     return (
@@ -51,6 +53,7 @@ export const InitiativeList: React.FC<InitiativeListProps> = ({
             onRemove={() => onParticipantRemove(participant.id)}
             onToggleDown={() => onParticipantToggleDown(participant.id)}
             onSelect={() => onParticipantSelect(participant)}
+            onDelayTurn={participant.id === currentParticipantId ? onDelayTurn : undefined}
           />
           {index < carouselParticipants.length - 1 && <Divider />}
         </React.Fragment>

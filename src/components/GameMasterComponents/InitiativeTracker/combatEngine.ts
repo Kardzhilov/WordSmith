@@ -54,6 +54,7 @@ export function getDownedParticipants(participants: InitiativeEntry[]): Initiati
 /**
  * Generates the carousel display order with current participant at index 0
  * This creates the "queue" view: [current, next, next+1, ..., last]
+ * Properly positions delayed participants in their delayed position
  */
 export function getCarouselOrder(
   participants: InitiativeEntry[],
@@ -67,23 +68,89 @@ export function getCarouselOrder(
     return sorted; // No rotation if no active participants
   }
   
-  // Find current participant index in active list
-  const currentIndex = active.findIndex(p => p.id === currentParticipantId);
+  // Build the turn order respecting delays
+  const turnOrder: InitiativeEntry[] = [];
+  const processedIds = new Set<string>();
   
-  if (currentIndex === -1) {
-    // Current participant not found (maybe downed?) - use first active
-    return sorted;
+  // Start with current participant
+  const currentParticipant = active.find(p => p.id === currentParticipantId);
+  if (currentParticipant) {
+    turnOrder.push(currentParticipant);
+    processedIds.add(currentParticipant.id);
   }
   
-  // Rotate active participants so current is at index 0
-  const rotated: InitiativeEntry[] = [];
-  for (let i = 0; i < active.length; i++) {
-    const index = (currentIndex + i) % active.length;
-    rotated.push(active[index]);
+  // Process remaining participants in initiative order
+  let lastAddedId = currentParticipantId;
+  let attempts = 0;
+  const maxAttempts = active.length * 2; // Safety limit
+  
+  while (turnOrder.length < active.length && attempts < maxAttempts) {
+    attempts++;
+    
+    // Find next participant using same logic as getNextParticipant
+    let nextParticipant: InitiativeEntry | null = null;
+    
+    // Check if any delayed participant should act after the last added participant
+    const delayedWaitingAfter = active.find(
+      p => !processedIds.has(p.id) &&
+           p.delayedThisTurn && 
+           p.delayTargetId === lastAddedId && 
+           p.delayInsertBefore === false
+    );
+    
+    if (delayedWaitingAfter) {
+      nextParticipant = delayedWaitingAfter;
+    } else {
+      // Find next non-delayed participant in initiative order
+      const lastIndex = active.findIndex(p => p.id === lastAddedId);
+      if (lastIndex !== -1) {
+        for (let i = 1; i <= active.length; i++) {
+          const candidateIndex = (lastIndex + i) % active.length;
+          const candidate = active[candidateIndex];
+          
+          if (processedIds.has(candidate.id)) continue;
+          
+          // Check if any delayed participant should act before this candidate
+          const delayedWaitingBefore = active.find(
+            p => !processedIds.has(p.id) &&
+                 p.delayedThisTurn && 
+                 p.delayTargetId === candidate.id && 
+                 p.delayInsertBefore === true
+          );
+          
+          if (delayedWaitingBefore) {
+            nextParticipant = delayedWaitingBefore;
+            break;
+          }
+          
+          // If candidate is not delayed, use them
+          if (!candidate.delayedThisTurn) {
+            nextParticipant = candidate;
+            break;
+          }
+        }
+      }
+    }
+    
+    if (nextParticipant) {
+      turnOrder.push(nextParticipant);
+      processedIds.add(nextParticipant.id);
+      lastAddedId = nextParticipant.id;
+    } else {
+      // Fallback: add first unprocessed participant
+      const remaining = active.find(p => !processedIds.has(p.id));
+      if (remaining) {
+        turnOrder.push(remaining);
+        processedIds.add(remaining.id);
+        lastAddedId = remaining.id;
+      } else {
+        break;
+      }
+    }
   }
   
   // Add downed participants at the end
-  return [...rotated, ...getDownedParticipants(sorted)];
+  return [...turnOrder, ...getDownedParticipants(sorted)];
 }
 
 /**
@@ -100,6 +167,7 @@ export function getCurrentParticipant(
 /**
  * Gets the next participant in turn order
  * Returns null if no active participants
+ * Handles delayed participants - checks if any should act before/after current
  */
 export function getNextParticipant(
   participants: InitiativeEntry[],
@@ -115,15 +183,54 @@ export function getNextParticipant(
     return active[0]; // Start with first active participant
   }
   
+  // Check if any delayed participants should act after current participant
+  const delayedWaitingAfterCurrent = active.find(
+    p => p.delayedThisTurn && 
+         p.delayTargetId === currentParticipantId && 
+         p.delayInsertBefore === false
+  );
+  
+  if (delayedWaitingAfterCurrent) {
+    return delayedWaitingAfterCurrent;
+  }
+  
   const currentIndex = active.findIndex(p => p.id === currentParticipantId);
   
   if (currentIndex === -1) {
     return active[0]; // Current not found, start over
   }
   
-  // Next participant (wraps around)
-  const nextIndex = (currentIndex + 1) % active.length;
-  return active[nextIndex];
+  // Get next in order, wrapping around, skipping delayed participants
+  let nextIndex = (currentIndex + 1) % active.length;
+  let attempts = 0;
+  const maxAttempts = active.length;
+  
+  while (attempts < maxAttempts) {
+    const nextParticipant = active[nextIndex];
+    
+    // Check if any delayed participant should act before this next participant
+    const delayedWaitingBeforeNext = active.find(
+      p => p.delayedThisTurn && 
+           p.delayTargetId === nextParticipant.id && 
+           p.delayInsertBefore === true
+    );
+    
+    if (delayedWaitingBeforeNext) {
+      return delayedWaitingBeforeNext;
+    }
+    
+    // If not delayed themselves, return this participant
+    if (!nextParticipant.delayedThisTurn) {
+      return nextParticipant;
+    }
+    
+    // This participant is delayed, skip them
+    nextIndex = (nextIndex + 1) % active.length;
+    attempts++;
+  }
+  
+  // All participants are delayed somehow, return first one
+  return active[0];
 }
 
 /**
@@ -250,4 +357,78 @@ export function getUniqueParticipantName(
   }
   
   return `${baseName} #${highestNum + 1}`;
+}
+
+/**
+ * Handles delaying a participant's turn
+ * Marks the current participant as delayed and stores where they want to act
+ * Their turn will be skipped and they'll act at the target position instead
+ * 
+ * @param session - Current combat session
+ * @param participantId - ID of participant delaying their turn (should be current participant)
+ * @param targetParticipantId - ID of participant to act relative to
+ * @param insertBefore - If true, act before target; if false, act after target
+ * @returns Updated session with participant marked as delayed and turn advanced to next
+ */
+export function handleDelayTurn(
+  session: CombatSession,
+  participantId: string,
+  targetParticipantId: string,
+  insertBefore: boolean,
+  sortOrder: InitiativeSort
+): CombatSession {
+  const participant = session.participants.find(p => p.id === participantId);
+  
+  if (!participant || participant.isDown || participantId !== session.currentParticipantId) {
+    return session;
+  }
+  
+  // Mark participant as delayed with target info
+  const updatedParticipants = session.participants.map(p =>
+    p.id === participantId
+      ? {
+          ...p,
+          delayedThisTurn: true,
+          delayTargetId: targetParticipantId,
+          delayInsertBefore: insertBefore
+        }
+      : p
+  );
+  
+  // Advance to next non-delayed participant
+  const nextParticipant = getNextParticipant(
+    updatedParticipants,
+    participantId,
+    sortOrder
+  );
+  
+  return {
+    ...session,
+    participants: updatedParticipants,
+    currentParticipantId: nextParticipant?.id || null,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+/**
+ * Resets all delayed participants' delay flags
+ * Called at the start of a new round to clear delay state
+ * 
+ * @param participants - Array of participants to reset
+ * @returns Updated participants with delays cleared
+ */
+export function resetDelayedParticipants(
+  participants: InitiativeEntry[]
+): InitiativeEntry[] {
+  return participants.map(p => {
+    if (p.delayedThisTurn) {
+      return {
+        ...p,
+        delayedThisTurn: false,
+        delayTargetId: undefined,
+        delayInsertBefore: undefined
+      };
+    }
+    return p;
+  });
 }

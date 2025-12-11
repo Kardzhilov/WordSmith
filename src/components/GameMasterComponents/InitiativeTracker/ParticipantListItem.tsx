@@ -22,7 +22,8 @@ import {
 } from '@mui/material';
 import {
   Delete as DeleteIcon,
-  Edit as EditIcon
+  Edit as EditIcon,
+  AccessTime as DelayIcon
 } from '@mui/icons-material';
 import { GiDeadHead, GiHealing } from 'react-icons/gi';
 import { InitiativeEntry } from '../../../types/Combat';
@@ -34,6 +35,7 @@ interface ParticipantListItemProps {
   onRemove: () => void;
   onToggleDown: () => void;
   onSelect: () => void;
+  onDelayTurn?: () => void; // Optional callback for delay turn feature
 }
 
 export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
@@ -42,7 +44,8 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
   onUpdate,
   onRemove,
   onToggleDown,
-  onSelect
+  onSelect,
+  onDelayTurn
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
   const [editName, setEditName] = useState(participant.name);
@@ -138,10 +141,33 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
               variant="outlined"
             />
           )}
+          
+          {participant.delayedThisTurn && (
+            <Chip
+              label="Delayed"
+              size="small"
+              color="warning"
+              icon={<DelayIcon />}
+            />
+          )}
         </Box>
         
         {/* Action Buttons */}
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          {isCurrentTurn && !participant.isDown && onDelayTurn && (
+            <Tooltip title="Delay Turn">
+              <IconButton
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelayTurn();
+                }}
+                color="info"
+              >
+                <DelayIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          
           <Tooltip title={participant.isDown ? "Mark as Up" : "Mark as Down"}>
             <IconButton
               onClick={(e) => {
