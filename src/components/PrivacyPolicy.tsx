@@ -154,12 +154,60 @@ const PrivacyPolicy: React.FC = () => {
         <Typography component="ul" sx={{ pl: 4 }}>
           <li>
             <Typography variant="body1">
-              <strong>Google OAuth 2.0 and Drive API:</strong> We use Google's OAuth 2.0 for authentication and the Google Drive API v3 to read/write files in your Drive. We request the "drive" scope which grants access to all files and folders in your Google Drive. This broad access is necessary for features like accessing shared party folders created by other users. Google's privacy policy applies to their handling of your data: <Link href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</Link>.
+              <strong>Google OAuth 2.0 and Drive API:</strong> We use Google's OAuth 2.0 for authentication and the Google Drive API v3 to read/write files in your Drive. We request the "drive" scope which grants access to all files and folders in your Google Drive. This broad access is necessary for features like accessing shared party folders created by other users.
             </Typography>
           </li>
           <li>
             <Typography variant="body1">
               <strong>PKCE Authorization Code Flow:</strong> We use OAuth 2.0 PKCE (Proof Key for Code Exchange) for secure authentication without exposing client secrets in the browser. Authorization codes and PKCE verifiers are temporarily stored in sessionStorage during the login flow and immediately cleared after token exchange.
+            </Typography>
+          </li>
+        </Typography>
+        
+        <Typography variant="body1" paragraph sx={{ mt: 2 }}>
+          WordSmith's use and transfer of information received from Google APIs adheres to the <Link href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</Link>, including the <Link href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes" target="_blank" rel="noopener noreferrer">Limited Use requirements</Link>.
+        </Typography>
+        
+        <Typography variant="body1" paragraph>
+          Key commitments under this policy:
+        </Typography>
+        
+        <Typography component="ul" sx={{ pl: 4 }}>
+          <li>
+            <Typography variant="body1">
+              We only request access to Google user data that is necessary to provide or improve user-facing features
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              We do not transfer Google user data to others unless necessary to provide or improve user-facing features, comply with applicable law, or as part of a merger, acquisition, or sale of assets with notice to users
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              We do not use or transfer Google user data for serving advertisements
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              We do not allow humans to read user data unless: (a) we have your explicit consent, (b) it's necessary for security purposes, (c) to comply with applicable law, or (d) the data is aggregated and anonymized
+            </Typography>
+          </li>
+        </Typography>
+        
+        <Typography variant="body1" paragraph sx={{ mt: 2 }}>
+          Additional Google policies that apply:
+        </Typography>
+        
+        <Typography component="ul" sx={{ pl: 4 }}>
+          <li>
+            <Typography variant="body1">
+              Google Privacy Policy: <Link href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</Link>
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              Google Terms of Service: <Link href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">https://policies.google.com/terms</Link>
             </Typography>
           </li>
         </Typography>
