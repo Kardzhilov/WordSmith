@@ -22,6 +22,7 @@ const CharactersPage = lazy(() => import('./components/CharactersPage'));
 const GameMasterPage = lazy(() => import('./components/GameMasterPage'));
 const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./components/TermsOfService'));
 
 const navHeight = '64px';
 
@@ -60,6 +61,7 @@ const App = () => {
                       <Route path="/game-master" element={<ProtectedRoute element={<GameMasterPage />} />} />
                       <Route path="/attributions" element={<AttributionsPage />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />
+                      <Route path="/tos" element={<TermsOfService />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </Suspense>

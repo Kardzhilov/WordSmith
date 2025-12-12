@@ -101,6 +101,15 @@ const HomePage = () => {
               </a>
             </p>
             
+            <div style={{ marginTop: '2rem', display: 'flex', gap: '2rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link to="/privacy" className={styles.licenseLink}>
+                Privacy Policy
+              </Link>
+              <Link to="/tos" className={styles.licenseLink}>
+                Terms of Service
+              </Link>
+            </div>
+            
             <div className={styles.scrollIndicator} onClick={scrollToTop}>
               <div className={styles.scrollText}>Back to top</div>
               <div className={`${styles.scrollArrow} ${styles.scrollArrowUp}`}></div>

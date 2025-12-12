@@ -27,15 +27,15 @@ const PrivacyPolicy: React.FC = () => {
         </Typography>
         
         <Typography variant="body1" paragraph>
-          <strong>Personal Information:</strong> We do not collect or store your personal information on our servers. When you authenticate with Google, we receive your email address for identification purposes, but this is only stored in your browser cookies.
+          <strong>Personal Information:</strong> We do not collect or store your personal information on our servers. When you authenticate with Google using OAuth 2.0, we receive your email address for identification purposes only. This information is stored locally in your browser's localStorage.
         </Typography>
         
         <Typography variant="body1" paragraph>
-          <strong>Google Drive Data:</strong> WordSmith creates a folder named "WordSmith" in your Google Drive to store your character data. This data remains under your control in your Google Drive account. We cannot access your data without your explicit permission granted through Google's authentication process.
+          <strong>Google Drive Data:</strong> WordSmith creates a folder named "WordSmith" in your Google Drive to store your character data, party information, and Game Master content. All data remains under your complete control in your Google Drive account. We have zero server-side storage - everything lives in your Drive.
         </Typography>
         
         <Typography variant="body1" paragraph>
-          <strong>Cookies:</strong> We use essential cookies to maintain your login session. These cookies are stored on your device and contain encrypted authentication tokens and basic user information (such as your email address).
+          <strong>Authentication Tokens:</strong> OAuth 2.0 access tokens and refresh tokens are stored locally in your browser's localStorage to maintain your login session. These tokens are automatically refreshed when needed and expire after a period of inactivity.
         </Typography>
         
         <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
@@ -69,45 +69,78 @@ const PrivacyPolicy: React.FC = () => {
         </Typography>
         
         <Typography variant="body1" paragraph>
-          <strong>Server Storage:</strong> WordSmith does not store your character data on our servers. All your data is stored in your personal Google Drive account.
+          <strong>Zero Server-Side Storage:</strong> WordSmith operates entirely in your browser and does not have any backend servers. All your character data, party information, and Game Master content is stored exclusively in your personal Google Drive account. We cannot access your data unless you are actively using the application.
         </Typography>
         
         <Typography variant="body1" paragraph>
-          <strong>Local Storage:</strong> Some preferences and settings may be stored locally in your browser's storage.
-        </Typography>
-        
-        <Typography variant="body1" paragraph>
-          <strong>Security:</strong> We use industry-standard security measures, including relying on Google's authentication and encryption, to protect your data. However, no method of transmission over the Internet is 100% secure.
-        </Typography>
-        
-        <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
-          4. Cookies Policy
-        </Typography>
-        
-        <Typography variant="body1" paragraph>
-          WordSmith uses only essential cookies, which are necessary for the application to function properly:
+          <strong>Data Structure:</strong> Your data is organized in your Google Drive as follows:
         </Typography>
         
         <Typography component="ul" sx={{ pl: 4 }}>
           <li>
             <Typography variant="body1">
-              <strong>wordsmith_auth:</strong> Indicates whether you are currently authenticated
+              <strong>WordSmith/</strong> - Character files (JSON format)
             </Typography>
           </li>
           <li>
             <Typography variant="body1">
-              <strong>wordsmith_user_email:</strong> Stores your email address for identification
+              <strong>WordSmith/misc/</strong> - User preferences and metadata
             </Typography>
           </li>
           <li>
             <Typography variant="body1">
-              <strong>wordsmith_cookie_consent:</strong> Records your cookie consent preference
+              <strong>WordSmith/GameMaster/</strong> - Campaign data, custom monsters, and NPCs
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>WordSmith/GameMaster/{`{rank}`}/</strong> - Custom monsters organized by rank (F through S)
             </Typography>
           </li>
         </Typography>
         
         <Typography variant="body1" paragraph>
-          These cookies are stored for a maximum of 30 days (except the consent cookie, which is stored for 365 days). You can clear these cookies at any time through your browser settings.
+          <strong>Security:</strong> We rely on Google's industry-standard OAuth 2.0 authentication and Google Drive's encryption for data security. All communication with Google's APIs occurs over HTTPS. Authentication tokens are stored securely in your browser's localStorage and automatically expire after a period of inactivity. However, no method of transmission over the Internet is 100% secure.
+        </Typography>
+        
+        <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
+          4. Local Storage
+        </Typography>
+        
+        <Typography variant="body1" paragraph>
+          WordSmith stores authentication and session data locally in your browser using localStorage. No cookies are used. The following data is stored:
+        </Typography>
+        
+        <Typography component="ul" sx={{ pl: 4 }}>
+          <li>
+            <Typography variant="body1">
+              <strong>wordsmith_access_token:</strong> OAuth 2.0 access token for Google Drive API access
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>wordsmith_refresh_token:</strong> OAuth 2.0 refresh token to obtain new access tokens
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>wordsmith_token_expiry:</strong> Timestamp when the access token expires
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>wordsmith_user_email:</strong> Your email address for display purposes
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>Folder ID cache:</strong> Cached Google Drive folder IDs to reduce API calls
+            </Typography>
+          </li>
+        </Typography>
+        
+        <Typography variant="body1" paragraph>
+          This data is stored indefinitely in localStorage until you sign out or clear your browser data. You can clear it at any time through your browser settings.
         </Typography>
         
         <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
@@ -121,33 +154,48 @@ const PrivacyPolicy: React.FC = () => {
         <Typography component="ul" sx={{ pl: 4 }}>
           <li>
             <Typography variant="body1">
-              <strong>Google Authentication and Drive API:</strong> We use Google's services to authenticate you and to store your data in Google Drive. Google's privacy policy applies to their handling of your data, which you can review at <Link href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</Link>.
+              <strong>Google OAuth 2.0 and Drive API:</strong> We use Google's OAuth 2.0 for authentication and the Google Drive API v3 to read/write files in your Drive. We request the "drive" scope which grants access to all files and folders in your Google Drive. This broad access is necessary for features like accessing shared party folders created by other users. Google's privacy policy applies to their handling of your data: <Link href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</Link>.
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>PKCE Authorization Code Flow:</strong> We use OAuth 2.0 PKCE (Proof Key for Code Exchange) for secure authentication without exposing client secrets in the browser. Authorization codes and PKCE verifiers are temporarily stored in sessionStorage during the login flow and immediately cleared after token exchange.
             </Typography>
           </li>
         </Typography>
         
         <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
-          6. Your Rights
+          6. Your Rights and Data Control
         </Typography>
         
         <Typography variant="body1" paragraph>
-          Since your data is stored in your Google Drive account, you have complete control over it. You can:
+          Since your data is stored exclusively in your Google Drive account, you have complete control over it:
         </Typography>
         
         <Typography component="ul" sx={{ pl: 4 }}>
           <li>
             <Typography variant="body1">
-              Access and modify your data directly in Google Drive
+              <strong>Access:</strong> View and modify your character files, party data, and Game Master content directly in Google Drive at any time
             </Typography>
           </li>
           <li>
             <Typography variant="body1">
-              Delete the WordSmith folder from your Google Drive at any time
+              <strong>Export:</strong> All data is stored as JSON files which you can download and back up from Google Drive
             </Typography>
           </li>
           <li>
             <Typography variant="body1">
-              Revoke WordSmith's access to your Google Drive through your Google Account settings
+              <strong>Delete:</strong> Remove the WordSmith folder and all its contents from your Google Drive whenever you wish
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>Revoke Access:</strong> Disconnect WordSmith's access to your Google Drive through your Google Account settings at <Link href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</Link>
+            </Typography>
+          </li>
+          <li>
+            <Typography variant="body1">
+              <strong>Sign Out:</strong> Signing out of WordSmith will clear all locally stored authentication tokens and session data
             </Typography>
           </li>
         </Typography>
@@ -160,7 +208,15 @@ const PrivacyPolicy: React.FC = () => {
           We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last updated" date.
         </Typography>
         
-        <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center' }}>
+        <Box sx={{ mt: 4, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+          <Link 
+            component="button" 
+            variant="body2" 
+            onClick={() => navigate('/tos')}
+            sx={{ textDecoration: 'none' }}
+          >
+            View Terms of Service
+          </Link>
           <Link 
             component="button" 
             variant="body2" 
