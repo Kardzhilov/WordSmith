@@ -4,6 +4,10 @@ export interface PartyMember {
     name: string;        // Character name
     owner?: string;      // User email (optional for privacy)
     joinedAt: string;    // ISO date string
+    // Optional linked stats from GM's People/Parties
+    linkedStats?: any;   // Cached stats from player's shared file
+    shareFileId?: string; // File ID for refreshing stats
+    lastFetched?: string; // ISO timestamp of last stats fetch
 }
 
 // Quest entry for the party

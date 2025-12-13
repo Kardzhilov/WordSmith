@@ -23,6 +23,9 @@ export interface InitiativeEntry {
   
   // For characters
   characterId?: string;
+  linkedStats?: any; // Cached stats from player's shared file
+  shareFileId?: string; // File ID for refreshing stats
+  lastFetched?: string; // ISO timestamp of last stats fetch
   
   // For monsters  
   monsterId?: string;

@@ -38,6 +38,10 @@ export interface Party {
     level: number;
     role?: string; // Tank, DPS, Support, etc.
     notes?: string;
+    shareLink?: string; // Google Drive share link for live stats
+    shareFileId?: string; // Extracted file ID from share link
+    linkedStats?: any; // Cached stats from shared file
+    lastFetched?: string; // ISO timestamp of last stats fetch
   }>;
   tags?: string[];
   createdAt: string;

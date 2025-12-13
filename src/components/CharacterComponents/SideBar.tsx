@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { Tooltip, Box, IconButton, Menu, MenuItem, Modal, Accordion, AccordionSummary, AccordionDetails, Typography, Button, useTheme, useMediaQuery, TextField } from "@mui/material";
-import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight, FaUsers } from 'react-icons/fa';
+import { FaCog, FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaChevronLeft, FaChevronRight, FaUsers, FaShareAlt } from 'react-icons/fa';
 import { 
     GiKnapsack, 
     GiScrollQuill, 
@@ -12,6 +12,7 @@ import CharacterModifiersBase from './CharacterModifiersBase.tsx';
 import CharacterModifiersWords from './CharacterModifiersWords.tsx';
 import CharacterModifiersGrowth from './CharacterModifiersGrowth.tsx';
 import CharacterModifiersOther from './CharacterModifiersOther.tsx';
+import ShareStatsModal from './ShareStatsModal.tsx';
 import { Character } from '../../types/Character.ts';
 import { deleteFile } from '../../logic/utils';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +33,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isShareStatsModalOpen, setIsShareStatsModalOpen] = useState(false);
 
     // State for De-level feature
     const [isDelevelModalOpen, setIsDelevelModalOpen] = useState(false);
@@ -475,6 +477,12 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                             Modify Values
                         </Box>
                     </MenuItem>
+                    <MenuItem onClick={() => { handleClose(); setIsShareStatsModalOpen(true); }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <FaShareAlt style={{ marginRight: '8px', fontSize: isMobile ? '14px' : '16px' }} />
+                            Share Stats with GM
+                        </Box>
+                    </MenuItem>
                     <MenuItem 
                         onClick={handleDeleteCharacterClick}
                         sx={{ color: 'error.dark' }}
@@ -595,6 +603,13 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         </Box>
                     </Box>
                 </Modal>
+
+                <ShareStatsModal
+                    open={isShareStatsModalOpen}
+                    onClose={() => setIsShareStatsModalOpen(false)}
+                    character={character}
+                    setCharacter={setCharacter}
+                />
 
                 <Modal
                     open={isDeleteModalOpen}

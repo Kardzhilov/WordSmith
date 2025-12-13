@@ -2,7 +2,7 @@ import React, { createContext, useState, ReactNode, useContext, useEffect, useRe
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
-import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder, ensureMainFolderExists } from '../../logic/utils';
+import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder, ensureMainFolderExists, updateSharedStats } from '../../logic/utils';
 
 const defaultCharacter: Character = {
     id: '',
@@ -467,6 +467,17 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 } finally {
                     // Release the file creation lock
                     isCreatingFileRef.current = false;
+                }
+            }
+            
+            // Update shared stats if sharing is enabled
+            if (character.sharingInfo?.isSharing && character.sharingInfo.shareFileId) {
+                try {
+                    await updateSharedStats(character, character.sharingInfo, false);
+                    console.log("Shared stats updated successfully");
+                } catch (error) {
+                    console.error("Error updating shared stats:", error);
+                    // Don't fail the entire save if shared stats update fails
                 }
             }
             

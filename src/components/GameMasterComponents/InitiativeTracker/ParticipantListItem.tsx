@@ -235,6 +235,32 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
             />
           </Box>
         )}
+        
+        {participant.type === 'character' && participant.linkedStats && (
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Chip
+              label={`HP: ${participant.linkedStats.stats.health.current}/${participant.linkedStats.stats.health.max}`}
+              size="small"
+              variant="outlined"
+              color={
+                participant.linkedStats.stats.health.current < participant.linkedStats.stats.health.max
+                  ? 'warning'
+                  : 'default'
+              }
+            />
+            <Chip
+              label={`ST: ${participant.linkedStats.stats.stamina.current}/${participant.linkedStats.stats.stamina.max}`}
+              size="small"
+              variant="outlined"
+              color="success"
+            />
+            <Chip
+              label={`DEF: ${participant.linkedStats.stats.defence}`}
+              size="small"
+              variant="outlined"
+            />
+          </Box>
+        )}
       </Box>
     </ListItemButton>
   );

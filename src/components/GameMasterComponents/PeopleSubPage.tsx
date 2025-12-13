@@ -35,6 +35,7 @@ import {
   Cancel as CancelIcon,
   Search as SearchIcon,
 } from '@mui/icons-material';
+import { TbRefresh } from 'react-icons/tb';
 import { NPC, Party, PeopleData, LOCATION_DATA } from '../../types/People';
 import {
   loadPeopleFromDrive,
@@ -48,6 +49,11 @@ import {
   generateRandomNPC,
 } from '../../logic/utils/peopleUtils';
 import { useCachedData } from '../../hooks/useCachedData';
+import { 
+  validateShareLink, 
+  fetchSharedStats, 
+  extractFileIdFromLink 
+} from '../../logic/utils/linkedCharactersUtils';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -91,6 +97,11 @@ const PeopleSubPage: React.FC = () => {
   const [partyMembers, setPartyMembers] = useState<Party['members']>([]);
   const [editingMember, setEditingMember] = useState<Party['members'][0] | null>(null);
   const [showMemberDialog, setShowMemberDialog] = useState(false);
+  
+  // View Member Details Dialog state
+  const [viewingMember, setViewingMember] = useState<Party['members'][0] | null>(null);
+  const [showViewMemberDialog, setShowViewMemberDialog] = useState(false);
+  const [showShareLink, setShowShareLink] = useState(false);
   
   // Debounced save
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -292,19 +303,57 @@ const PeopleSubPage: React.FC = () => {
     setEditingMember(null);
   };
 
-  const handleSaveMember = () => {
+  const handleSaveMember = async () => {
     if (!editingMember || !editingMember.characterName) {
       setError('Character name is required');
       return;
     }
 
+    let memberToSave = { ...editingMember };
+
+    // If share link is provided, validate and fetch stats
+    if (memberToSave.shareLink && memberToSave.shareLink.trim()) {
+      try {
+        const validation = await validateShareLink(memberToSave.shareLink);
+        if (!validation.valid) {
+          setError(validation.error || 'Invalid share link');
+          return;
+        }
+
+        // Fetch initial stats
+        const fileId = validation.fileId!;
+        const stats = await fetchSharedStats(fileId);
+        
+        // Preserve player name, overwrite everything else from shared stats
+        const preservedPlayerName = memberToSave.playerName;
+        memberToSave = {
+          ...memberToSave,
+          characterName: stats.characterName,
+          species: stats.species,
+          level: stats.level,
+          playerName: preservedPlayerName,
+          shareFileId: fileId,
+          linkedStats: stats,
+          lastFetched: new Date().toISOString()
+        };
+      } catch (error: any) {
+        setError(error.message || 'Failed to fetch linked stats');
+        return;
+      }
+    } else {
+      // Clear linked data if share link is removed
+      memberToSave.shareFileId = undefined;
+      memberToSave.linkedStats = undefined;
+      memberToSave.lastFetched = undefined;
+    }
+
     const updatedMembers = [...partyMembers];
-    const existingIndex = updatedMembers.findIndex(m => m.id === editingMember.id);
+    const existingIndex = updatedMembers.findIndex((m: any) => m.id === memberToSave.id);
     
     if (existingIndex >= 0) {
-      updatedMembers[existingIndex] = editingMember;
+      updatedMembers[existingIndex] = memberToSave;
     } else {
-      updatedMembers.push(editingMember);
+      updatedMembers.push(memberToSave);
     }
 
     setPartyMembers(updatedMembers);
@@ -314,6 +363,50 @@ const PeopleSubPage: React.FC = () => {
   const handleDeleteMember = (memberId: string) => {
     const updatedMembers = partyMembers.filter(m => m.id !== memberId);
     setPartyMembers(updatedMembers);
+  };
+
+  // Handle viewing member details
+  const handleViewMember = (member: Party['members'][0]) => {
+    setViewingMember(member);
+    setShowViewMemberDialog(true);
+  };
+
+  // Handle refresh stats in view dialog
+  const handleRefreshViewMemberStats = async () => {
+    if (!viewingMember?.shareLink || !viewingMember?.shareFileId) return;
+
+    try {
+      const fileId = extractFileIdFromLink(viewingMember.shareLink);
+      if (!fileId) {
+        alert('Invalid share link');
+        return;
+      }
+
+      const stats = await fetchSharedStats(fileId);
+      if (stats) {
+        // Update the viewing member
+        const updatedMember = {
+          ...viewingMember,
+          linkedStats: stats,
+          lastFetched: new Date().toISOString()
+        };
+        setViewingMember(updatedMember);
+
+        // Also update in peopleData
+        setPeopleData(prev => ({
+          ...prev,
+          parties: prev.parties.map(party => ({
+            ...party,
+            members: party.members.map(m =>
+              m.id === viewingMember.id ? updatedMember : m
+            )
+          }))
+        }));
+      }
+    } catch (error) {
+      console.error('Failed to refresh member stats:', error);
+      alert('Failed to refresh stats');
+    }
   };
 
   // Filter and sort NPCs
@@ -571,6 +664,8 @@ const PeopleSubPage: React.FC = () => {
                             label={`${member.characterName} (${member.species}, Lvl ${member.level})`}
                             variant="outlined"
                             size="small"
+                            onClick={() => handleViewMember(member)}
+                            sx={{ cursor: 'pointer' }}
                           />
                         ))}
                       </Box>
@@ -808,6 +903,26 @@ const PeopleSubPage: React.FC = () => {
                               {member.species} • Level {member.level}
                               {member.role && ` • ${member.role}`}
                             </Typography>
+                            {member.shareLink && (
+                              <Chip 
+                                label="Live Stats Linked" 
+                                size="small" 
+                                color="success" 
+                                icon={<GroupIcon />}
+                                sx={{ mt: 0.5 }}
+                              />
+                            )}
+                            {member.linkedStats && (
+                              <Box sx={{ mt: 1, p: 1, bgcolor: 'background.paper', borderRadius: 1 }}>
+                                <Typography variant="caption" display="block">
+                                  HP: {member.linkedStats.stats.health.current}/{member.linkedStats.stats.health.max} • 
+                                  ST: {member.linkedStats.stats.stamina.current}/{member.linkedStats.stats.stamina.max}
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  DEF: {member.linkedStats.stats.defence} • RGN: {member.linkedStats.stats.regen} • SPD: {member.linkedStats.stats.speed}
+                                </Typography>
+                              </Box>
+                            )}
                             {member.notes && (
                               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                                 {member.notes}
@@ -815,6 +930,31 @@ const PeopleSubPage: React.FC = () => {
                             )}
                           </Box>
                           <Box>
+                            {member.shareLink && (
+                              <IconButton
+                                size="small"
+                                onClick={async () => {
+                                  try {
+                                    const fileId = extractFileIdFromLink(member.shareLink!);
+                                    if (fileId) {
+                                      const stats = await fetchSharedStats(fileId);
+                                      const updatedMembers = partyMembers.map(m => 
+                                        m.id === member.id 
+                                          ? { ...m, linkedStats: stats, shareFileId: fileId, lastFetched: new Date().toISOString() }
+                                          : m
+                                      );
+                                      setPartyMembers(updatedMembers);
+                                    }
+                                  } catch (error) {
+                                    console.error('Failed to fetch stats:', error);
+                                  }
+                                }}
+                                color="primary"
+                                title="Refresh stats"
+                              >
+                                <TbRefresh />
+                              </IconButton>
+                            )}
                             <IconButton
                               size="small"
                               onClick={() => handleOpenMemberDialog(member)}
@@ -928,6 +1068,16 @@ const PeopleSubPage: React.FC = () => {
                   onChange={(e) => setEditingMember({ ...editingMember, notes: e.target.value })}
                 />
               </Box>
+              <Box sx={{ width: "100%" }}>
+                <TextField
+                  fullWidth
+                  label="Player Character Share Link (Optional)"
+                  placeholder="https://drive.google.com/file/d/{fileId}/view"
+                  value={editingMember.shareLink || ''}
+                  onChange={(e) => setEditingMember({ ...editingMember, shareLink: e.target.value })}
+                  helperText="Link player's shared stats for real-time stat updates"
+                />
+              </Box>
             </Box>
           )}
         </DialogContent>
@@ -941,6 +1091,230 @@ const PeopleSubPage: React.FC = () => {
             startIcon={<SaveIcon />}
           >
             {editingMember && partyMembers.some(m => m.id === editingMember.id) ? 'Update' : 'Add'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* View Member Details Dialog */}
+      <Dialog
+        open={showViewMemberDialog}
+        onClose={() => {
+          setShowViewMemberDialog(false);
+          setViewingMember(null);
+        }}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {viewingMember?.characterName}
+            {viewingMember?.shareLink && (
+              <Chip 
+                label="Live Stats Linked" 
+                size="small" 
+                color="success" 
+                icon={<GroupIcon />}
+              />
+            )}
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          {viewingMember && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              {/* Basic Info */}
+              <Box>
+                <Typography variant="h6" gutterBottom>Basic Information</Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Character Name</Typography>
+                    <Typography variant="body1">{viewingMember.characterName}</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Player Name</Typography>
+                    <Typography variant="body1">{viewingMember.playerName || 'N/A'}</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Species</Typography>
+                    <Typography variant="body1">{viewingMember.species}</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Level</Typography>
+                    <Typography variant="body1">{viewingMember.level}</Typography>
+                  </Box>
+                  {viewingMember.role && (
+                    <Box sx={{ gridColumn: '1 / -1' }}>
+                      <Typography variant="caption" color="text.secondary">Role</Typography>
+                      <Typography variant="body1">{viewingMember.role}</Typography>
+                    </Box>
+                  )}
+                  {viewingMember.notes && (
+                    <Box sx={{ gridColumn: '1 / -1' }}>
+                      <Typography variant="caption" color="text.secondary">Notes</Typography>
+                      <Typography variant="body1">{viewingMember.notes}</Typography>
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+
+              {/* Combat Stats */}
+              {viewingMember.linkedStats && (
+                <>
+                  <Box>
+                    <Typography variant="h6" gutterBottom>Combat Stats</Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {/* XP */}
+                      <Box>
+                        <Typography variant="caption" color="text.secondary">Experience</Typography>
+                        <Typography variant="body1">{viewingMember.linkedStats.xp} XP</Typography>
+                      </Box>
+
+                      {/* Health */}
+                      <Box>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                          <Typography variant="caption" color="text.secondary">Health</Typography>
+                          <Typography variant="caption">{viewingMember.linkedStats.stats.health.current} / {viewingMember.linkedStats.stats.health.max}</Typography>
+                        </Box>
+                        <Box sx={{ 
+                          width: '100%', 
+                          height: 20, 
+                          backgroundColor: 'rgba(255, 0, 0, 0.1)', 
+                          borderRadius: 1,
+                          overflow: 'hidden'
+                        }}>
+                          <Box sx={{ 
+                            width: `${Math.min((viewingMember.linkedStats.stats.health.current / viewingMember.linkedStats.stats.health.max) * 100, 100)}%`, 
+                            height: '100%', 
+                            backgroundColor: '#d32f2f',
+                            transition: 'width 0.3s ease'
+                          }} />
+                        </Box>
+                      </Box>
+
+                      {/* Stamina */}
+                      <Box>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                          <Typography variant="caption" color="text.secondary">Stamina</Typography>
+                          <Typography variant="caption">{viewingMember.linkedStats.stats.stamina.current} / {viewingMember.linkedStats.stats.stamina.max}</Typography>
+                        </Box>
+                        <Box sx={{ 
+                          width: '100%', 
+                          height: 20, 
+                          backgroundColor: 'rgba(76, 175, 80, 0.1)', 
+                          borderRadius: 1,
+                          overflow: 'hidden'
+                        }}>
+                          <Box sx={{ 
+                            width: `${Math.min((viewingMember.linkedStats.stats.stamina.current / viewingMember.linkedStats.stats.stamina.max) * 100, 100)}%`, 
+                            height: '100%', 
+                            backgroundColor: '#4caf50',
+                            transition: 'width 0.3s ease'
+                          }} />
+                        </Box>
+                      </Box>
+
+                      {/* Other Stats */}
+                      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 }}>
+                        <Box>
+                          <Typography variant="caption" color="text.secondary">Defence</Typography>
+                          <Typography variant="h6">{viewingMember.linkedStats.stats.defence}</Typography>
+                        </Box>
+                        <Box>
+                          <Typography variant="caption" color="text.secondary">Regen</Typography>
+                          <Typography variant="h6">{viewingMember.linkedStats.stats.regen}</Typography>
+                        </Box>
+                        <Box>
+                          <Typography variant="caption" color="text.secondary">Speed</Typography>
+                          <Typography variant="h6">{viewingMember.linkedStats.stats.speed}</Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+                  </Box>
+
+                  {/* Known Words */}
+                  {viewingMember.linkedStats.words && viewingMember.linkedStats.words.length > 0 && (
+                    <Box>
+                      <Typography variant="h6" gutterBottom>Known Words ({viewingMember.linkedStats.words.length})</Typography>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                        {viewingMember.linkedStats.words.map((word: string, index: number) => (
+                          <Chip key={index} label={word} size="small" variant="outlined" />
+                        ))}
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* Link Status */}
+                  <Box>
+                    <Typography variant="h6" gutterBottom>Link Status</Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      {viewingMember.lastFetched && (
+                        <Box>
+                          <Typography variant="caption" color="text.secondary">Last Updated</Typography>
+                          <Typography variant="body2">
+                            {new Date(viewingMember.lastFetched).toLocaleString()}
+                          </Typography>
+                        </Box>
+                      )}
+                      {viewingMember.shareLink && (
+                        <Box>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                            <Typography variant="caption" color="text.secondary">Share Link</Typography>
+                            <Button 
+                              size="small" 
+                              onClick={() => setShowShareLink(!showShareLink)}
+                              sx={{ minWidth: 'auto', p: 0.5, fontSize: '0.7rem' }}
+                            >
+                              {showShareLink ? 'Hide' : 'Show'}
+                            </Button>
+                          </Box>
+                          {showShareLink && (
+                            <Typography 
+                              variant="body2" 
+                              sx={{ 
+                                wordBreak: 'break-all',
+                                fontSize: '0.75rem',
+                                color: 'text.secondary',
+                                p: 1,
+                                backgroundColor: 'action.hover',
+                                borderRadius: 1
+                              }}
+                            >
+                              {viewingMember.shareLink}
+                            </Typography>
+                          )}
+                        </Box>
+                      )}
+                    </Box>
+                  </Box>
+                </>
+              )}
+
+              {/* No Linked Stats */}
+              {!viewingMember.linkedStats && (
+                <Box sx={{ textAlign: 'center', py: 4 }}>
+                  <Typography variant="body1" color="text.secondary">
+                    No linked stats available. Add a share link to this party member to view live stats.
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          {viewingMember?.shareLink && (
+            <Button 
+              onClick={handleRefreshViewMemberStats}
+              startIcon={<TbRefresh />}
+              color="primary"
+            >
+              Refresh Stats
+            </Button>
+          )}
+          <Button onClick={() => {
+            setShowViewMemberDialog(false);
+            setViewingMember(null);
+            setShowShareLink(false);
+          }}>
+            Close
           </Button>
         </DialogActions>
       </Dialog>

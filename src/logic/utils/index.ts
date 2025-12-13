@@ -7,3 +7,5 @@ export * from './mainFolderUtils';
 export * from './characterUtils';
 export * from './authUtils';
 export * from './apiLoader';
+export * from './shareStatsUtils';
+export * from './linkedCharactersUtils';

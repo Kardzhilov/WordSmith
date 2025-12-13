@@ -144,6 +144,13 @@ const AttributionsPage: React.FC = () => {
               <p><a href="https://github.com/delacannon/game-icons-inverted" target="_blank" rel="noopener noreferrer">https://github.com/delacannon/game-icons-inverted</a></p>
               <p>Original icons by Lorc, Delapouite, et al. available on <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">https://game-icons.net</a></p>
             </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Tabler Icons</h3>
+              <p>A set of over 5500 free MIT-licensed high-quality SVG icons for you to use in your projects.</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/tabler/tabler-icons" target="_blank" rel="noopener noreferrer">https://github.com/tabler/tabler-icons</a></p>
+            </div>
           </div>
         </section>
 

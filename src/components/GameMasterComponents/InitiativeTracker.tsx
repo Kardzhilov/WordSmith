@@ -39,6 +39,7 @@ import { useCombatTurns } from './InitiativeTracker/useCombatTurns';
 import { InitiativeList } from './InitiativeTracker/InitiativeList';
 import { RollInitiativeDialog } from './InitiativeTracker/RollInitiativeDialog';
 import { DelayTurnDialog } from './InitiativeTracker/DelayTurnDialog';
+import { fetchSharedStats } from '../../logic/utils/linkedCharactersUtils';
 
 interface InitiativeTrackerProps {
   onAddCharacters: () => void;
@@ -179,7 +180,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             type: 'character',
             initiative: 0,
             isDown: false,
-            characterId: member.id
+            characterId: member.id,
+            linkedStats: member.linkedStats,
+            shareFileId: member.shareFileId,
+            lastFetched: member.lastFetched
           };
 
           updatedParticipants = combatEngine.insertParticipantByInitiative(
@@ -212,6 +216,64 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   useEffect(() => {
     onCurrentTurnChange?.(currentParticipant);
   }, [currentParticipant, onCurrentTurnChange]);
+
+  // Auto-refresh linked character stats every 30 seconds
+  useEffect(() => {
+    if (!session || !session.isActive) return;
+
+    const refreshLinkedCharacterStats = async () => {
+      const linkedCharacters = session.participants.filter(
+        p => p.type === 'character' && p.shareFileId && p.linkedStats
+      );
+
+      if (linkedCharacters.length === 0) return;
+
+      console.log(`Auto-refreshing ${linkedCharacters.length} linked character(s)...`);
+
+      // Refresh all linked characters in parallel
+      const refreshPromises = linkedCharacters.map(async (participant) => {
+        try {
+          const stats = await fetchSharedStats(participant.shareFileId!);
+          if (stats) {
+            return {
+              ...participant,
+              linkedStats: stats,
+              lastFetched: new Date().toISOString()
+            };
+          }
+        } catch (error) {
+          console.error(`Failed to refresh stats for ${participant.name}:`, error);
+        }
+        return participant; // Return unchanged if refresh fails
+      });
+
+      const refreshedParticipants = await Promise.all(refreshPromises);
+
+      // Update session with refreshed stats
+      updateSession((prev) => ({
+        ...prev,
+        participants: prev.participants.map((p) => {
+          const refreshed = refreshedParticipants.find(rp => rp.id === p.id);
+          return refreshed || p;
+        }),
+        updatedAt: new Date().toISOString()
+      }));
+    };
+
+    // Run immediately on mount if there are linked characters
+    const linkedCount = session.participants.filter(
+      p => p.type === 'character' && p.shareFileId
+    ).length;
+    
+    if (linkedCount > 0) {
+      refreshLinkedCharacterStats();
+    }
+
+    // Set up interval for auto-refresh every 30 seconds
+    const intervalId = setInterval(refreshLinkedCharacterStats, 30000);
+
+    return () => clearInterval(intervalId);
+  }, [session?.isActive, session?.participants.length, updateSession]);
 
   // Generate carousel and downed lists
   const carouselParticipants = useMemo(() => {

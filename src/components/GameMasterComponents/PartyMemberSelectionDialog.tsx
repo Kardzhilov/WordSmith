@@ -209,7 +209,11 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
               id: member.characterId || member.id,
               name: member.characterName,
               owner: member.playerName,
-              joinedAt: new Date().toISOString()
+              joinedAt: new Date().toISOString(),
+              // Include linked stats data if available
+              linkedStats: member.linkedStats,
+              shareFileId: member.shareFileId,
+              lastFetched: member.lastFetched
             };
           }
           return null;
@@ -423,8 +427,19 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
                     const isSelected = selectedPeopleMembers.includes(member.id);
                     
                     return (
-                      <ListItem key={member.id} disablePadding>
-                        <ListItemButton onClick={() => handlePeopleMemberToggle(member.id)}>
+                      <ListItem key={member.id} disablePadding sx={{ mb: 1 }}>
+                        <ListItemButton 
+                          onClick={() => handlePeopleMemberToggle(member.id)}
+                          sx={{ 
+                            backgroundColor: 'background.paper',
+                            borderRadius: 1,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            '&:hover': {
+                              backgroundColor: 'action.hover'
+                            }
+                          }}
+                        >
                           <Checkbox
                             checked={isSelected}
                             tabIndex={-1}
@@ -435,16 +450,16 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
                             primary={member.characterName}
                             secondary={
                               <>
-                                <span style={{ display: 'block', fontSize: '0.875rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                <span style={{ display: 'block', fontSize: '0.875rem' }}>
                                   {member.species}, Level {member.level}
                                 </span>
                                 {member.playerName && (
-                                  <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                  <span style={{ display: 'block', fontSize: '0.75rem' }}>
                                     Player: {member.playerName}
                                   </span>
                                 )}
                                 {member.role && (
-                                  <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                                  <span style={{ display: 'block', fontSize: '0.75rem' }}>
                                     • Role: {member.role}
                                   </span>
                                 )}

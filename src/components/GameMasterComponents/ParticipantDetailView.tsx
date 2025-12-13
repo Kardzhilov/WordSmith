@@ -26,6 +26,8 @@ import {
   Security as ShieldIcon,
   Close as CloseIcon
 } from '@mui/icons-material';
+import { TbRefresh } from 'react-icons/tb';
+import { fetchSharedStats } from '../../logic/utils/linkedCharactersUtils';
 import { InitiativeEntry, StatusEffect } from '../../types/Combat';
 import { useCachedData } from '../../hooks/useCachedData';
 import { monsterService, CombinedMonster } from '../../services/monsterService';
@@ -48,6 +50,31 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
   const [newEffectDescription, setNewEffectDescription] = useState('');
   const [newEffectDuration, setNewEffectDuration] = useState('');
   const [currentParticipant, setCurrentParticipant] = useState<InitiativeEntry | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Handle manual refresh of linked character stats
+  const handleRefreshLinkedStats = async () => {
+    if (!currentParticipant?.shareFileId || currentParticipant.type !== 'character') return;
+
+    setIsRefreshing(true);
+    try {
+      const stats = await fetchSharedStats(currentParticipant.shareFileId);
+      if (stats) {
+        const updatedParticipant = {
+          ...currentParticipant,
+          linkedStats: stats,
+          lastFetched: new Date().toISOString()
+        };
+        setCurrentParticipant(updatedParticipant);
+        onUpdateParticipant(updatedParticipant);
+      }
+    } catch (error) {
+      console.error('Failed to refresh linked stats:', error);
+      alert('Failed to refresh stats. The file may no longer be accessible.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Load monster data for bestiary display
   const {
@@ -241,9 +268,22 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           {currentParticipant.name}
           {currentParticipant.instanceNumber && ` #${currentParticipant.instanceNumber}`}
         </Typography>
-        <IconButton onClick={onClose} size="small">
-          <CloseIcon />
-        </IconButton>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          {currentParticipant.type === 'character' && currentParticipant.shareFileId && (
+            <Button
+              onClick={handleRefreshLinkedStats}
+              disabled={isRefreshing}
+              startIcon={isRefreshing ? <CircularProgress size={16} /> : <TbRefresh />}
+              variant="outlined"
+              size="small"
+            >
+              {isRefreshing ? 'Refreshing...' : 'Refresh Stats'}
+            </Button>
+          )}
+          <IconButton onClick={onClose} size="small">
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </Box>
 
       {/* Basic Info */}
@@ -268,6 +308,58 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
               color="info"
             />
           </Box>
+        )}
+        
+        {currentParticipant.type === 'character' && currentParticipant.linkedStats && (
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <Chip label="Live Stats Linked" size="small" color="success" />
+              {currentParticipant.lastFetched && (
+                <Typography variant="caption" color="text.secondary">
+                  Updated: {new Date(currentParticipant.lastFetched).toLocaleString()}
+                </Typography>
+              )}
+            </Box>
+            
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 2 }}>
+              <Chip 
+                icon={<HealIcon />} 
+                label={`HP: ${currentParticipant.linkedStats.stats.health.current}/${currentParticipant.linkedStats.stats.health.max}`} 
+                variant="outlined" 
+                color="error"
+              />
+              <Chip 
+                label={`ST: ${currentParticipant.linkedStats.stats.stamina.current}/${currentParticipant.linkedStats.stats.stamina.max}`} 
+                variant="outlined" 
+                color="success"
+              />
+              <Chip 
+                icon={<ShieldIcon />} 
+                label={`DEF: ${currentParticipant.linkedStats.stats.defence}`} 
+                variant="outlined" 
+              />
+              <Chip 
+                label={`RGN: ${currentParticipant.linkedStats.stats.regen}`} 
+                variant="outlined" 
+              />
+              <Chip 
+                label={`SPD: ${currentParticipant.linkedStats.stats.speed}`} 
+                variant="outlined" 
+              />
+            </Box>
+            
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Chip label={`${currentParticipant.linkedStats.species}`} size="small" variant="outlined" />
+              <Chip label={`Level ${currentParticipant.linkedStats.level}`} size="small" variant="outlined" />
+              <Chip label={`${currentParticipant.linkedStats.xp} XP`} size="small" variant="outlined" />
+            </Box>
+          </Box>
+        )}
+        
+        {currentParticipant.type === 'character' && !currentParticipant.linkedStats && (
+          <Typography variant="body2" color="text.secondary">
+            No linked stats available. This character was not added with a stat share link.
+          </Typography>
         )}
       </Paper>
 
@@ -586,6 +678,32 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           ) : (
             <Typography variant="body2" color="text.secondary">
               Monster data not found in bestiary.
+            </Typography>
+          )}
+        </Paper>
+      )}
+      
+      {/* Known Words - Only for linked characters */}
+      {currentParticipant.type === 'character' && currentParticipant.linkedStats && currentParticipant.linkedStats.words && (
+        <Paper sx={{ p: 2, mb: 3 }}>
+          <Typography variant="h6" gutterBottom>
+            Known Words
+          </Typography>
+          
+          {currentParticipant.linkedStats.words.length > 0 ? (
+            <Box>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                {currentParticipant.linkedStats.words.length} word{currentParticipant.linkedStats.words.length !== 1 ? 's' : ''} known
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+                {currentParticipant.linkedStats.words.map((word: string, index: number) => (
+                  <Chip key={index} label={word} size="small" variant="outlined" color="primary" />
+                ))}
+              </Box>
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No words learned yet.
             </Typography>
           )}
         </Paper>

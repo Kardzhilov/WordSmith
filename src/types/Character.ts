@@ -3,6 +3,7 @@ import { Creature } from './Creature';
 import { Weapon } from './Weapon';
 import { SpecialCombatAbility } from './SpecialCombatAbility';
 import { CharacterParties } from './Party';
+import { CharacterSharingInfo } from './SharedStats';
 
 // Define the modifier type separately for clarity
 export interface CharacterModifiers {
@@ -61,6 +62,7 @@ export interface Character {
     parties?: CharacterParties; // Add parties to track joined parties
     credits?: number; // Added for currency
     learnedSkills?: { name: string; description: string; }[]; // Added for learned skills
+    sharingInfo?: CharacterSharingInfo; // Stats sharing with GM
 }
 
 export type LevelStatKeys = 'growth' | 'growthGain' | 'health' | 'stamina' | 'regeneration' | 'speed' | 'defense';

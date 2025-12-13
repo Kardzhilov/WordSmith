@@ -208,6 +208,51 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                   <Chip label={`Rank ${currentParticipant.monsterData.rank}`} variant="outlined" />
                 </Box>
               )}
+              
+              {currentParticipant.type === 'character' && currentParticipant.linkedStats && (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                    <Chip label="Live Stats Linked" size="small" color="success" />
+                    {currentParticipant.lastFetched && (
+                      <Typography variant="caption" color="text.secondary">
+                        Updated: {new Date(currentParticipant.lastFetched).toLocaleString()}
+                      </Typography>
+                    )}
+                  </Box>
+                  
+                  <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                    <Chip 
+                      icon={<HealIcon />} 
+                      label={`HP: ${currentParticipant.linkedStats.stats.health.current}/${currentParticipant.linkedStats.stats.health.max}`} 
+                      variant="outlined" 
+                      color="error"
+                    />
+                    <Chip 
+                      label={`ST: ${currentParticipant.linkedStats.stats.stamina.current}/${currentParticipant.linkedStats.stats.stamina.max}`} 
+                      variant="outlined" 
+                      color="success"
+                    />
+                    <Chip 
+                      icon={<ShieldIcon />} 
+                      label={`DEF: ${currentParticipant.linkedStats.stats.defence}`} 
+                      variant="outlined" 
+                    />
+                    <Chip 
+                      label={`RGN: ${currentParticipant.linkedStats.stats.regen}`} 
+                      variant="outlined" 
+                    />
+                    <Chip 
+                      label={`SPD: ${currentParticipant.linkedStats.stats.speed}`} 
+                      variant="outlined" 
+                    />
+                  </Box>
+                  
+                  <Box sx={{ display: 'flex', gap: 1 }}>
+                    <Chip label={`Level ${currentParticipant.linkedStats.level}`} size="small" variant="outlined" />
+                    <Chip label={`${currentParticipant.linkedStats.xp} XP`} size="small" variant="outlined" />
+                  </Box>
+                </Box>
+              )}
             </Paper>
           </Box>
 
