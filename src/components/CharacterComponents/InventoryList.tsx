@@ -98,7 +98,15 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                         label="Count" 
                                         type="number" 
                                         value={item.count} 
-                                        onChange={(e) => onItemChange(index, 'count', parseInt(e.target.value) || 1)} 
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            onItemChange(index, 'count', val === '' ? '' : (parseInt(val) || 1));
+                                        }}
+                                        onBlur={(e) => {
+                                            if (e.target.value === '' || parseInt(e.target.value) < 1) {
+                                                onItemChange(index, 'count', 1);
+                                            }
+                                        }}
                                         InputProps={{ inputProps: { min: 1 } }} 
                                         margin="dense" 
                                         sx={{ flex: 1 }}

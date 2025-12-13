@@ -33,8 +33,8 @@ const CharacterStats = ({
     usedContinuedCatchBreath = false,
     setUsedContinuedCatchBreath
 }: CharacterStatsProps) => {
-    const [healthChangeAmount, setHealthChangeAmount] = useState<number>(0);
-    const [staminaChangeAmount, setStaminaChangeAmount] = useState<number>(0);
+    const [healthChangeAmount, setHealthChangeAmount] = useState<string>("");
+    const [staminaChangeAmount, setStaminaChangeAmount] = useState<string>("");
     const [catchBreathUsed, setCatchBreathUsed] = useState<boolean>(false);
     const [displayStats, setDisplayStats] = useState(finalStats);
     const [statColors, setStatColors] = useState({
@@ -89,41 +89,47 @@ const CharacterStats = ({
     }, [finalStats]);
 
     const handleHealthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { value } = e.target;
-        setHealthChangeAmount(parseInt(value) || 0);
+        setHealthChangeAmount(e.target.value);
     };
 
     const handleHeal = () => {
+        const amount = parseInt(healthChangeAmount) || 0;
         setCharacter(prevCharacter => ({
             ...prevCharacter,
-            currentHealth: Math.min(prevCharacter.currentHealth + healthChangeAmount, finalStats.maxHealth)
+            currentHealth: Math.min(prevCharacter.currentHealth + amount, finalStats.maxHealth)
         }));
+        setHealthChangeAmount("");
     };
 
     const handleDamage = () => {
+        const amount = parseInt(healthChangeAmount) || 0;
         setCharacter(prevCharacter => ({
             ...prevCharacter,
-            currentHealth: Math.max(prevCharacter.currentHealth - healthChangeAmount, 0)
+            currentHealth: Math.max(prevCharacter.currentHealth - amount, 0)
         }));
+        setHealthChangeAmount("");
     };
 
     const handleStaminaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { value } = e.target;
-        setStaminaChangeAmount(parseInt(value) || 0);
+        setStaminaChangeAmount(e.target.value);
     };
 
     const handleSpend = () => {
+        const amount = parseInt(staminaChangeAmount) || 0;
         setCharacter(prevCharacter => ({
             ...prevCharacter,
-            currentStamina: Math.max(prevCharacter.currentStamina - staminaChangeAmount, 0)
+            currentStamina: Math.max(prevCharacter.currentStamina - amount, 0)
         }));
+        setStaminaChangeAmount("");
     };
 
     const handleGain = () => {
+        const amount = parseInt(staminaChangeAmount) || 0;
         setCharacter(prevCharacter => ({
             ...prevCharacter,
-            currentStamina: Math.min(prevCharacter.currentStamina + staminaChangeAmount, finalStats.maxStamina)
+            currentStamina: Math.min(prevCharacter.currentStamina + amount, finalStats.maxStamina)
         }));
+        setStaminaChangeAmount("");
     };
 
     const handleCatchBreath = () => {
