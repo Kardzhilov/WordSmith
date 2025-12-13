@@ -16,7 +16,7 @@ const CharacterModifiersOther: React.FC<CharacterModifiersOtherProps> = ({ chara
                 ...prevCharacter,
                 modifiers: {
                     ...prevCharacter.modifiers,
-                    [fieldName]: parseInt(value)
+                    [fieldName]: parseInt(value) || 0
                 }
             };
             return updatedCharacter;

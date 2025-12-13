@@ -24,7 +24,7 @@ const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character
                             ...prevCharacter.modifiers?.levelStats,
                             [fieldName]: {
                                 ...(prevCharacter.modifiers?.levelStats?.[fieldName] || {}),
-                                [subField]: parseInt(value)
+                                [subField]: parseInt(value) || 0
                             }
                         }
                     }

@@ -16,7 +16,7 @@ const CharacterModifiersBase: React.FC<CharacterModifiersProps> = ({ character, 
                 ...prevCharacter,
                 modifiers: {
                     ...prevCharacter.modifiers,
-                    [fieldName]: parseInt(value)
+                    [fieldName]: parseInt(value) || 0
                 }
             };
             if (fieldName === 'wordsNum') {

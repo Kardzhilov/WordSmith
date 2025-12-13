@@ -90,7 +90,7 @@ const CharacterStats = ({
 
     const handleHealthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { value } = e.target;
-        setHealthChangeAmount(parseInt(value));
+        setHealthChangeAmount(parseInt(value) || 0);
     };
 
     const handleHeal = () => {
@@ -109,7 +109,7 @@ const CharacterStats = ({
 
     const handleStaminaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { value } = e.target;
-        setStaminaChangeAmount(parseInt(value));
+        setStaminaChangeAmount(parseInt(value) || 0);
     };
 
     const handleSpend = () => {
