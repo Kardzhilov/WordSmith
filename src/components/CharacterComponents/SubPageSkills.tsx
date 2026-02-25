@@ -253,7 +253,7 @@ const SubPageSkills: React.FC = () => {
                                 mb: learnedSkills.length - 1 === index ? 0 : 1,
                                 ...(draggedSkill === index && { opacity: 0.5 }),
                                 ...(dragOverSkill === index && draggedSkill !== index && { 
-                                    borderLeft: '4px solid #1976d2' 
+                                    borderLeft: '4px solid var(--ws-primary-dark)' 
                                 })
                             }}
                             onDragOver={(e) => handleSkillDragOver(index, e)}

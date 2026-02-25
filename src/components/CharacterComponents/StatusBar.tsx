@@ -42,7 +42,7 @@ const Statusbar = ({ type, toggleInput, current, max }: StatusBarProps) => {
                 sx={{ 
                     height: '30px', 
                     borderRadius: '15px', 
-                    backgroundColor: 'lightgrey',
+                    backgroundColor: 'var(--ws-health-bar-bg)',
                     '& .MuiLinearProgress-bar': {
                         backgroundColor: getBarColor(current, max), // Fill color
                         borderRadius: '15px', // Rounded corners
@@ -54,7 +54,7 @@ const Statusbar = ({ type, toggleInput, current, max }: StatusBarProps) => {
             <Typography
             sx={{
                 position: "absolute",
-                color: "black",
+                color: 'var(--ws-text-primary)',
                 top: "-0%",
                 left: "50%",
                 transform: "translateX(-50%)",

@@ -141,7 +141,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
         transform: 'translate(-50%, -50%)',
         width: 400,
         bgcolor: 'background.paper',
-        border: '2px solid #000',
+        border: '2px solid var(--ws-border-strong)',
         boxShadow: 24,
         p: 4,
     };
@@ -172,7 +172,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                             flexGrow: 1,
                             ...(draggedCreature === index && { opacity: 0.5 }),
                             ...(dragOverCreature === index && draggedCreature !== index && { 
-                                borderLeft: '4px solid #1976d2' 
+                                borderLeft: '4px solid var(--ws-primary-dark)' 
                             })
                         }}
                     >

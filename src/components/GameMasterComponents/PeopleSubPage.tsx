@@ -1177,14 +1177,14 @@ const PeopleSubPage: React.FC = () => {
                         <Box sx={{ 
                           width: '100%', 
                           height: 20, 
-                          backgroundColor: 'rgba(255, 0, 0, 0.1)', 
+                          backgroundColor: 'var(--ws-error-bg)', 
                           borderRadius: 1,
                           overflow: 'hidden'
                         }}>
                           <Box sx={{ 
                             width: `${Math.min((viewingMember.linkedStats.stats.health.current / viewingMember.linkedStats.stats.health.max) * 100, 100)}%`, 
                             height: '100%', 
-                            backgroundColor: '#d32f2f',
+                            backgroundColor: 'var(--ws-error)',
                             transition: 'width 0.3s ease'
                           }} />
                         </Box>
@@ -1199,14 +1199,14 @@ const PeopleSubPage: React.FC = () => {
                         <Box sx={{ 
                           width: '100%', 
                           height: 20, 
-                          backgroundColor: 'rgba(76, 175, 80, 0.1)', 
+                          backgroundColor: 'var(--ws-success-bg)', 
                           borderRadius: 1,
                           overflow: 'hidden'
                         }}>
                           <Box sx={{ 
                             width: `${Math.min((viewingMember.linkedStats.stats.stamina.current / viewingMember.linkedStats.stats.stamina.max) * 100, 100)}%`, 
                             height: '100%', 
-                            backgroundColor: '#4caf50',
+                            backgroundColor: 'var(--ws-success)',
                             transition: 'width 0.3s ease'
                           }} />
                         </Box>

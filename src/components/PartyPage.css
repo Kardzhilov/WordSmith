@@ -22,7 +22,7 @@
 .party-error {
   margin: 10px 0;
   padding: 10px;
-  background-color: rgba(255, 0, 0, 0.05);
+  background-color: var(--ws-error-bg);
 }
 
 .party-action-buttons {
@@ -52,7 +52,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--ws-border-default);
 }
 
 .quest-list-item, .loot-list-item {
@@ -81,7 +81,7 @@
 .party-id-display {
   margin: 20px 0;
   padding: 10px;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--ws-surface-hover);
   border-radius: 4px;
   display: flex;
   justify-content: space-between;
@@ -116,13 +116,4 @@
     flex-direction: column;
     gap: 8px;
   }
-}
-
-/* Dark mode support */
-:global([data-theme="dark"]) .party-id-display {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-:global([data-theme="dark"]) .party-member-item {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
 } 

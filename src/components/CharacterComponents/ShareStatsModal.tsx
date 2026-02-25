@@ -110,7 +110,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
                     width: isMobile ? '90vw' : '500px',
-                    bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper',
+                    bgcolor: 'var(--ws-modal-bg)',
                     boxShadow: 24,
                     p: isMobile ? 2 : 3,
                     borderRadius: 2,

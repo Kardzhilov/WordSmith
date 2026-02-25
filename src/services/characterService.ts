@@ -4,48 +4,15 @@ import levelingData from '../data/leveling.json';
 // Define LevelStatKeys type to match Character properties that can be leveled up
 type LevelStatKeys = 'maxHealth' | 'maxStamina' | 'defense' | 'regenerationRate' | 'speed';
 
-// Function to check if a character has enough XP to level up based on their level
+/**
+ * Check whether a character has enough XP to level up.
+ *
+ * Levels 1–3 require 3 XP; level 4+ requires 5 XP (see progression.md).
+ */
 export const canLevelUp = (character: Character): boolean => {
     const level = character.level || 1;
     const xp = character.xp || 0;
-    let requiredXP = 0;
-    
-    // Find the level entry for the current level
-    const levelThresholds = levelingData.levels;
-    
-    // If level is 1, use the XP requirement for level 2-4 (should be 3 XP)
-    // This logic should align with getXpNeededForLevel
-    if (level < 4) { // Levels 1, 2, 3 need 3 XP to reach next level
-        requiredXP = 3;
-    } else { // Level 4+ needs 5 XP
-        requiredXP = 5;
-    }
-    // Fallback to levelingData if specific complex rules beyond 3/5 are needed,
-    // but for now, progression.md's 3 then 5 rule is simpler and used in getXpNeededForLevel.
-    // The original complex parsing of levelingData.levels for requiredXP is kept here
-    // for reference but might be redundant if getXpNeededForLevel is the sole source of truth for XP cost.
-
-    // Original logic for complex levelingData.json parsing (can be simplified if 3/5 rule is absolute)
-    if (requiredXP === 0) { // Only if the 3/5 rule didn't apply (e.g. future more complex rules)
-        if (level === 1) {
-            const level2Entry = levelThresholds.find(entry => entry.levelRange === "2-4");
-            requiredXP = level2Entry?.xp || 3; 
-        } else {
-            for (const levelEntry of levelThresholds) {
-                const range = levelEntry.levelRange;
-                if (!range.includes('-') && !range.includes('+')) {
-                    if (parseInt(range) === level) { requiredXP = levelEntry.xp; break; }
-                } else if (range.includes('-')) {
-                    const [min, max] = range.split('-').map(n => parseInt(n));
-                    if (level >= min && level <= max) { requiredXP = levelEntry.xp; break; }
-                } else if (range.includes('+')) {
-                    const min = parseInt(range.replace('+', ''));
-                    if (level >= min) { requiredXP = levelEntry.xp; break; }
-                }
-            }
-        }
-    }
-    
+    const requiredXP = level < 4 ? 3 : 5;
     return xp >= requiredXP;
 };
 

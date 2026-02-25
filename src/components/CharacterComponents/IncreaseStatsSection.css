@@ -1,5 +1,6 @@
 .increase-stats-section {
-  background-color: var(--background-color, #ffffff);
+  background-color: var(--ws-bg-default);
+  color: var(--ws-text-primary);
   transition: all 0.3s ease;
 }
 
@@ -12,12 +13,6 @@
 .increase-stats-table th,
 .increase-stats-table td {
   border: none;
-}
-
-/* Dark Mode Support */
-[data-theme="dark"] .increase-stats-section {
-  --background-color: #1a1a1a;
-  color: #e0e0e0;
 }
 
 /* Mobile Styles */
@@ -86,11 +81,10 @@
   }
 }
 
-/* Dark mode specific styling */
-@media (max-width: 600px) and (prefers-color-scheme: dark), 
-       (max-width: 600px) and (data-theme="dark") {
-  .increase-stats-section .MuiTableRow-root:not(:last-child) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+/* Dark mode specific styling for mobile */
+@media (max-width: 600px) {
+  [data-theme="dark"] .increase-stats-section .MuiTableRow-root:not(:last-child) {
+    border-bottom: 1px solid var(--ws-border-default);
   }
 }
 

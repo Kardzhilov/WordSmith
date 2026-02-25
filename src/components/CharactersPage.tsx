@@ -13,7 +13,6 @@ const PartyPage = lazy(() => import('./PartyPage'));
 const SubPageSkills = lazy(() => import('./CharacterComponents/SubPageSkills'));
 
 import { processXpGain } from '../services/characterService';
-// import { forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { SpeciesStatsData } from '../types/speciesType';
 import speciesData from '../data/speciesStartStats.json';
 import { calculateFinalStats, updateCharacterShieldStatus, updateProficientWeapons } from '../utils/characterStatsUtils';
@@ -400,15 +399,15 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                             right: '20px',
                             display: 'flex',
                             alignItems: 'center',
-                            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                            color: 'white',
+                            backgroundColor: 'var(--ws-bg-overlay)',
+                            color: 'var(--ws-text-inverse)',
                             padding: '8px 16px',
                             borderRadius: '20px',
-                            boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
+                            boxShadow: '0 2px 10px var(--ws-shadow-medium)',
                             zIndex: 1000
                         }}
                     >
-                        <CircularProgress size={20} sx={{ color: 'white', marginRight: '10px' }} />
+                        <CircularProgress size={20} sx={{ color: 'var(--ws-text-inverse)', marginRight: '10px' }} />
                         <span>Saving...</span>
                     </Box>
                 )}

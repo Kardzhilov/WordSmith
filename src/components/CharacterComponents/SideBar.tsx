@@ -86,18 +86,14 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         justifyContent: 'center',
         backgroundColor: isActive 
             ? 'primary.main' 
-            : theme.palette.mode === 'dark' 
-                ? 'rgba(30, 30, 30, 0.8)' 
-                : 'rgba(255, 255, 255, 0.8)', // Different background for dark mode
-        boxShadow: theme.palette.mode === 'dark' 
-            ? '0 1px 4px rgba(0,0,0,0.3)' 
-            : '0 1px 4px rgba(0,0,0,0.1)', // Adjusted shadow for dark mode
+            : 'var(--ws-sidebar-bg)',
+        boxShadow: '0 1px 4px var(--ws-shadow-light)',
         zIndex: 999, // Lower than navbar (9000) but higher than content
         padding: isMobile ? '6px' : '8px',
         margin: isMobile ? '1px 0' : '2px 0',
         '& svg': {
             fontSize: isMobile ? (isSmallMobile ? '1.5rem' : '1.8rem') : '3rem', // Set the scale of the icon
-            color: theme.palette.mode === 'dark' && !isActive ? 'rgba(255, 255, 255, 0.8)' : undefined, // Light icons in dark mode
+            color: theme.palette.mode === 'dark' && !isActive ? 'var(--ws-sidebar-text)' : undefined, // Light icons in dark mode
         },
     });
 
@@ -324,11 +320,11 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         width: isMobile ? '3px' : '6px',
                     },
                     '&::-webkit-scrollbar-thumb': {
-                        backgroundColor: 'rgba(0,0,0,0.2)',
+                        backgroundColor: 'var(--ws-scrollbar-thumb)',
                         borderRadius: '3px',
                     },
                     '&::-webkit-scrollbar-track': {
-                        backgroundColor: 'rgba(0,0,0,0.05)',
+                        backgroundColor: 'var(--ws-scrollbar-track)',
                     },
                     '@media (max-height: 600px)': {
                         gap: '8px',
@@ -354,20 +350,14 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                             width: '20px',
                             height: '20px',
                             padding: 0,
-                            backgroundColor: theme.palette.mode === 'dark' 
-                                ? 'rgba(30, 30, 30, 0.8)' 
-                                : 'rgba(255, 255, 255, 0.8)',
+                            backgroundColor: 'var(--ws-sidebar-bg)',
                             color: theme.palette.mode === 'dark' 
-                                ? 'rgba(255, 255, 255, 0.8)' 
+                                ? 'var(--ws-sidebar-text)' 
                                 : undefined,
                             borderRadius: side === 'right' ? '50% 0 0 50%' : '0 50% 50% 0',
-                            boxShadow: theme.palette.mode === 'dark' 
-                                ? '0 1px 3px rgba(0,0,0,0.3)' 
-                                : '0 1px 3px rgba(0,0,0,0.1)',
+                            boxShadow: '0 1px 3px var(--ws-shadow-light)',
                             '&:hover': {
-                                backgroundColor: theme.palette.mode === 'dark' 
-                                    ? 'rgba(40, 40, 40, 0.9)' 
-                                    : 'rgba(255, 255, 255, 0.9)',
+                                backgroundColor: 'var(--ws-surface-hover)',
                             }
                         }}
                     >
@@ -505,7 +495,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         width: isMobile ? '90vw' : '60vw', 
                         maxWidth: '800px',
                         maxHeight: '90vh',
-                        bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper', 
+                        bgcolor: 'var(--ws-modal-bg)', 
                         boxShadow: 24, 
                         p: isMobile ? 2 : 3,
                         borderRadius: 2,
@@ -572,7 +562,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
                         width: isMobile ? '80vw' : '400px',
-                        bgcolor: theme.palette.mode === 'dark' ? '#2c2c2c' : 'background.paper',
+                        bgcolor: 'var(--ws-bg-input)',
                         boxShadow: 24,
                         p: 3,
                         borderRadius: 2,
@@ -620,8 +610,8 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         margin: 'auto', 
                         mt: '20%', 
                         p: 2, 
-                        backgroundColor: theme => theme.palette.mode === 'dark' ? '#333' : 'white', 
-                        color: theme => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.87)' : 'inherit',
+                        backgroundColor: 'var(--ws-modal-bg)', 
+                        color: 'var(--ws-text-primary)',
                         borderRadius: 1, 
                         textAlign: 'center' 
                     }}>

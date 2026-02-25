@@ -104,7 +104,7 @@ const NavBar = () => {
   return (
     <AppBar className={styles.navbar} ref={navbarRef}>
       <Toolbar>
-        <Typography variant="h6" sx={{ color: 'white !important' }}>
+        <Typography variant="h6" sx={{ color: 'var(--ws-navbar-text) !important' }}>
           <Link to="/" className={styles.brand}>WordSmith</Link>
         </Typography>
         <Box sx={{ flexGrow: 1 }} />

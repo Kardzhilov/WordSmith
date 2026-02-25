@@ -10,8 +10,8 @@ import {
     ensureMainFolderExists,
     deleteFile
 } from '../../logic/utils';
-import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
-import { appStyles } from '../../App';
+import { ThemeProvider, CssBaseline } from '@mui/material';
+import { buildMuiTheme, lightColors, darkColors, injectThemeTokens } from '../../theme';
 import '../../ThemeStyles.css';
 
 export const UserPreferencesContext = createContext<{
@@ -55,75 +55,14 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         document.body.setAttribute('data-sidebar-position', sidebarPosition);
     }, [theme, fontSize, sidebarPosition]);
     
-    // Create a material-ui theme based on the current preferences
-    const muiTheme = createTheme({
-        palette: {
-            mode: theme,
-            primary: {
-                main: theme === 'dark' ? '#90caf9' : '#42a5f5',
-            },
-            secondary: {
-                main: theme === 'dark' ? '#f48fb1' : '#f50057',
-            },
-            background: {
-                default: theme === 'dark' ? '#121212' : '#ffffff',
-                paper: theme === 'dark' ? '#1e1e1e' : '#ffffff',
-            },
-        },
-        typography: {
-            fontSize: fontSize === 'small' ? 12 : fontSize === 'medium' ? 14 : 16,
-        },
-        components: {
-            MuiCssBaseline: {
-                styleOverrides: {
-                    body: {
-                        fontSize: fontSize === 'small' ? '0.875rem' : fontSize === 'medium' ? '1rem' : '1.125rem',
-                    },
-                    '.frame': appStyles.frame,
-                },
-            },
-            MuiButton: {
-                styleOverrides: {
-                    root: {
-                        fontSize: fontSize === 'small' ? '0.8rem' : fontSize === 'medium' ? '0.875rem' : '1rem',
-                    },
-                },
-            },
-            MuiMenuItem: {
-                styleOverrides: {
-                    root: {
-                        fontSize: fontSize === 'small' ? '0.875rem' : fontSize === 'medium' ? '1rem' : '1.125rem',
-                    },
-                },
-            },
-            MuiAppBar: {
-                styleOverrides: {
-                    root: appStyles.appBar,
-                },
-            },
-            MuiIconButton: {
-                styleOverrides: {
-                    root: {
-                        transition: 'background-color 0.3s',
-                        '&.Mui-selected': {
-                            backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)',
-                            color: theme === 'dark' ? '#fff' : '#000',
-                            '&:hover': {
-                                backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.2)',
-                            },
-                        },
-                    },
-                },
-            },
-            MuiPaper: {
-                styleOverrides: {
-                    root: {
-                        overflow: 'auto !important',
-                    },
-                },
-            },
-        },
-    });
+    // Inject CSS custom-property tokens into <head> on first render
+    useEffect(() => {
+        injectThemeTokens(lightColors, darkColors);
+    }, []);
+    
+    // Build the MUI theme from the shared design tokens
+    const activeTokens = theme === 'dark' ? darkColors : lightColors;
+    const muiTheme = buildMuiTheme(theme, activeTokens, fontSize);
     
     const resetPreferences = () => {
         setPreferences(defaultUserPreferences);

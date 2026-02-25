@@ -19,7 +19,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
         top: 0,
         left: 0,
         zIndex: 9999,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        backgroundColor: 'var(--ws-bg-overlay)',
         overflow: 'hidden'
       }}
     >
@@ -32,8 +32,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 2,
-          backgroundColor: (theme) => 
-            theme.palette.mode === 'dark' ? '#1e1e1e' : '#ffffff',
+          backgroundColor: 'var(--ws-bg-paper)',
           position: 'relative',
           overflow: 'visible',
           boxSizing: 'border-box'

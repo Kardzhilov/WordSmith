@@ -24,20 +24,7 @@ const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 const TermsOfService = lazy(() => import('./components/TermsOfService'));
 
-const navHeight = '64px';
-
-// Define styles to be used in UserPreferencesContext
-export const appStyles = {
-  frame: {
-    height: '100%', 
-    width: '100vw', 
-    marginTop: navHeight,
-    overflow: 'hidden',
-  },
-  appBar: {
-    minHeight: navHeight,
-  }
-};
+const navBarHeight = '64px';
 
 const App = () => {
   return (
@@ -48,7 +35,7 @@ const App = () => {
             <CacheProvider>
               <Router>
               <NavBar />
-              <Box className='frame' id='frame' sx={appStyles.frame}>
+              <Box className='frame' id='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden' }}>
                 <ErrorBoundary>
                   <Suspense fallback={<LazyLoadFallback />}>
                     <Routes>

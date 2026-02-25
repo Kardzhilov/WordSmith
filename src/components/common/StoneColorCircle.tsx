@@ -31,7 +31,7 @@ export const StoneColorCircle: React.FC<StoneColorCircleProps> = ({
         height: size,
         borderRadius: '50%',
         backgroundColor: getStoneColorValue(color),
-        border: '1px solid #333',
+        border: '1px solid var(--ws-border-strong)',
         marginRight: 4,
         verticalAlign: 'middle',
         ...style

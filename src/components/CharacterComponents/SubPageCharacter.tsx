@@ -243,7 +243,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     transform: 'translate(-50%, -50%)',
                     width: 400,
                     bgcolor: 'background.paper',
-                    border: '2px solid #000',
+                    border: '2px solid var(--ws-border-strong)',
                     boxShadow: 24,
                     p: 4,
                     display: 'flex',
@@ -356,7 +356,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     {/* Table structure */}
                     <table 
                         style={{
-                            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(30, 30, 30, 0.8)' : 'rgba(250, 250, 250, 0.8)',
+                            backgroundColor: theme.palette.mode === 'dark' ? 'var(--ws-bg-elevated)' : 'var(--ws-bg-elevated)',
                             borderRadius: '8px',
                             padding: '0',
                             boxShadow: theme.shadows[2],
@@ -415,8 +415,8 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                                                 borderRadius: '4px',
                                                 backgroundColor: used 
                                                     ? theme.palette.mode === 'dark' 
-                                                        ? 'rgba(20, 20, 20, 0.5)' 
-                                                        : 'rgba(230, 230, 230, 0.5)'
+                                                        ? 'var(--ws-surface-active)' 
+                                                        : 'var(--ws-surface-active)'
                                                     : 'transparent',
                                                 opacity: used ? 0.7 : 1,
                                                 transition: 'all 0.2s ease',
@@ -495,7 +495,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     top: '50%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
-                    bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper',
+                    bgcolor: 'var(--ws-modal-bg)',
                     boxShadow: 24,
                     p: isMobile ? 2 : 3,
                     borderRadius: 2,
@@ -523,7 +523,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
                     width: isMobile ? '90%' : 700, 
-                    bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper',
+                    bgcolor: 'var(--ws-modal-bg)',
                     p: 2, 
                     borderRadius: 2,
                     boxShadow: 24

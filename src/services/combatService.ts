@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { CombatSession, InitiativeEntry } from '../types/Combat';
 import * as gapiUtils from '../logic/utils';
+import { findOrCreateFolder, listFiles } from './driveService';
 
 const WORDSMITH_FOLDER_NAME = 'WordSmith';
 const GAMEMASTER_FOLDER_NAME = 'GameMaster';
@@ -11,60 +12,46 @@ const COMBAT_FILE_NAME = 'current-combat';
 let cachedCombatFolderId: string | null = null;
 let folderCreationPromise: Promise<string> | null = null;
 
-// Get the combat folder path
+/**
+ * Resolve the combat folder path: WordSmith → GameMaster → combat.
+ * Uses module-level + DriveService caching to avoid redundant API calls.
+ */
 const getCombatFolderId = async (): Promise<string> => {
-  try {
-    // Return cached folder ID if available
-    if (cachedCombatFolderId) {
-      console.log('📁 Using cached combat folder ID:', cachedCombatFolderId);
-      return cachedCombatFolderId;
-    }
+  if (cachedCombatFolderId) return cachedCombatFolderId;
+  if (folderCreationPromise) return folderCreationPromise;
 
-    console.log('📁 Creating/finding combat folder structure...');
-    
-    // If folder creation is already in progress, wait for it
-    if (folderCreationPromise) {
-      console.log('⏳ Waiting for ongoing folder creation...');
-      return await folderCreationPromise;
-    }
-
-    // Start folder creation and cache the promise
-    folderCreationPromise = (async () => {
-      console.log('📂 Getting root folder...');
+  folderCreationPromise = (async () => {
+    try {
       const rootFolderId = await gapiUtils.ensureMainFolderExists(WORDSMITH_FOLDER_NAME);
-      console.log('📂 Root folder ID:', rootFolderId);
-      
-      console.log('📂 Getting GameMaster folder...');
-      const gameMasterFolderId = await gapiUtils.ensureFolderExists(GAMEMASTER_FOLDER_NAME, rootFolderId);
-      console.log('📂 GameMaster folder ID:', gameMasterFolderId);
-      
-      console.log('📂 Getting combat folder...');
-      const combatFolderId = await gapiUtils.ensureFolderExists(COMBAT_FOLDER_NAME, gameMasterFolderId);
-      console.log('📂 Combat folder ID:', combatFolderId);
-      
-      // Cache the folder ID
+      const gameMasterFolderId = await findOrCreateFolder({
+        name: GAMEMASTER_FOLDER_NAME,
+        parentId: rootFolderId,
+        cacheKey: 'wordsmith_gamemaster_folder_id',
+      });
+      const combatFolderId = await findOrCreateFolder({
+        name: COMBAT_FOLDER_NAME,
+        parentId: gameMasterFolderId,
+      });
       cachedCombatFolderId = combatFolderId;
-      folderCreationPromise = null; // Clear the promise
-      console.log('✅ Combat folder structure ready, cached ID:', combatFolderId);
       return combatFolderId;
-    })();
+    } finally {
+      folderCreationPromise = null;
+    }
+  })();
 
-    return await folderCreationPromise;
-  } catch (error) {
-    folderCreationPromise = null; // Clear on error
-    console.error('❌ Failed to ensure combat folder exists:', error);
-    throw error;
-  }
+  return folderCreationPromise;
 };
 
-// Find combat file in folder
-const findCombatFile = async (folderId: string): Promise<any[]> => {
+/**
+ * Find combat file(s) inside the combat folder.
+ */
+const findCombatFile = async (folderId: string): Promise<Array<{ id: string; name: string }>> => {
   try {
-    const response = await window.gapi.client.drive.files.list({
-      q: `(name='${COMBAT_FILE_NAME}.txt' or name='${COMBAT_FILE_NAME}.json') and '${folderId}' in parents and trashed=false`,
-      fields: "files(id, name)"
-    });
-    return response.result.files || [];
+    return await listFiles(
+      folderId,
+      `(name = '${COMBAT_FILE_NAME}.txt' or name = '${COMBAT_FILE_NAME}.json')`,
+      'files(id,name)',
+    );
   } catch (error) {
     console.error('Error finding combat file:', error);
     return [];
