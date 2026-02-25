@@ -34,7 +34,7 @@ jobs:
         run: npm run generate-bestiary
 
       - name: Build
-        run: tsc -b && vite build
+        run: npx tsc -b && npx vite build
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
