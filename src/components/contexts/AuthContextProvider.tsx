@@ -242,7 +242,8 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
         } finally {
             setIsRefreshing(false);
         }
-    }, [isRefreshing, signOut]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- signOut is defined later in the component; adding it causes a TDZ reference error
+    }, [isRefreshing]);
 
     /**
      * Get valid access token (refresh if needed)
