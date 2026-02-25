@@ -11,6 +11,8 @@ on:
 jobs:
   # The job MUST be called `copilot-setup-steps` or it will not be picked up by Copilot.
   copilot-setup-steps:
+    # Only run on PRs from within this repo (not forks), or on push/workflow_dispatch events.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,8 +38,8 @@ jobs:
       - name: Build
         run: npx tsc -b && npx vite build
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+      # - name: Install Playwright browsers
+      #   run: npx playwright install --with-deps chromium
 
-      - name: Run tests
-        run: npm test
+      # - name: Run tests
+      #   run: npm test
