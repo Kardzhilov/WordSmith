@@ -163,8 +163,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
             {!shouldShowNameEditor ? (
                 <>
                     <span>{character.name}</span>
-                    <IconButton onClick={() => toggleLock('name')} sx={toggleSx}>
-                        <FaPencilAlt />
+                    <IconButton onClick={() => toggleLock('name')} sx={toggleSx} aria-label="Edit character name">
+                        <FaPencilAlt aria-hidden="true" />
                     </IconButton>
                 </>
             ) : (
@@ -180,8 +180,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
                         autoFocus={!character.name}
                     />
                     {character.name && (
-                        <IconButton onClick={() => toggleLock('name', true)} sx={toggleSx}>
-                            <FaCheck />
+                        <IconButton onClick={() => toggleLock('name', true)} sx={toggleSx} aria-label="Confirm character name">
+                            <FaCheck aria-hidden="true" />
                         </IconButton>
                     )}
                 </>
@@ -190,8 +190,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
             {!shouldShowSpeciesEditor ? (
                 <>
                     <span>{character.species}</span>
-                    <IconButton onClick={() => toggleLock('species')} sx={toggleSx}>
-                        <FaPencilAlt />
+                    <IconButton onClick={() => toggleLock('species')} sx={toggleSx} aria-label="Edit species">
+                        <FaPencilAlt aria-hidden="true" />
                     </IconButton>
                 </>
             ) : (
@@ -210,8 +210,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
                         ))}
                     </TextField>
                     {character.species && (
-                        <IconButton onClick={() => toggleLock('species')} sx={toggleSx}>
-                            <FaCheck />
+                        <IconButton onClick={() => toggleLock('species')} sx={toggleSx} aria-label="Confirm species">
+                            <FaCheck aria-hidden="true" />
                         </IconButton>
                     )}
                 </>

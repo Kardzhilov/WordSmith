@@ -103,8 +103,8 @@ const NavBar = () => {
 
   return (
     <AppBar className={styles.navbar} ref={navbarRef}>
-      <Toolbar>
-        <Typography variant="h6" sx={{ color: 'white !important' }}>
+      <Toolbar component="nav" aria-label="Main navigation">
+        <Typography variant="h6" sx={{ color: 'var(--ws-navbar-text) !important' }}>
           <Link to="/" className={styles.brand}>WordSmith</Link>
         </Typography>
         <Box sx={{ flexGrow: 1 }} />
@@ -125,8 +125,9 @@ const NavBar = () => {
           <IconButton 
             onClick={toggleFullscreen}
             className={styles.fullscreenButton}
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           >
-            {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+            {isFullscreen ? <FullscreenExitIcon aria-hidden="true" /> : <FullscreenIcon aria-hidden="true" />}
           </IconButton>
         )}
         <Button 
@@ -150,8 +151,11 @@ const NavBar = () => {
             edge="end" 
             onClick={toggleMenu}
             className={styles.menuButton}
+            aria-label="Navigation menu"
+            aria-expanded={isOpen}
+            aria-haspopup="true"
           >
-            <span className={styles.menuIcon}>☰</span>
+            <span className={styles.menuIcon} aria-hidden="true">☰</span>
           </IconButton>
         </Box>
       </Toolbar>
@@ -159,6 +163,9 @@ const NavBar = () => {
         <Box 
           ref={dropdownRef}
           className={styles.dropdown}
+          role="menu"
+          aria-label="Site menu"
+          onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); }}
         >
           {isSignedIn ? (
             <>

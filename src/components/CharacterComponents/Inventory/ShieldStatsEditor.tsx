@@ -25,7 +25,7 @@ const ShieldStatsEditor: React.FC<ShieldStatsEditorProps> = ({ shieldStats, onSh
         shield: shield
     }));
 
-    const handleShieldSelect = (shield: any) => {
+    const handleShieldSelect = (shield: typeof allShields[number] | undefined) => {
         if (shield) {
             const newStats = {
                 defense: shield.defense_bonus,

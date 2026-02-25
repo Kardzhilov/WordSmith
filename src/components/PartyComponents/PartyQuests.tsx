@@ -24,7 +24,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
-// import { Quest } from '../../types/Party';
+import { Quest } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
 
 const PartyQuests: React.FC = () => {
@@ -109,7 +109,7 @@ const PartyQuests: React.FC = () => {
   };
   
   // Sort quests based on selected criteria and direction
-  const sortQuests = (quests: any[]) => {
+  const sortQuests = (quests: Quest[]) => {
     const sorted = [...quests].sort((a, b) => {
       let comparison = 0;
       
@@ -119,22 +119,24 @@ const PartyQuests: React.FC = () => {
           comparison = new Date(a.createdAt || '').getTime() - new Date(b.createdAt || '').getTime();
           break;
           
-        case 'rank':
+        case 'rank': {
           // Sort by rank (S > A > B > C > D > E > F)
           const rankOrder = { 'S': 7, 'A': 6, 'B': 5, 'C': 4, 'D': 3, 'E': 2, 'F': 1 };
           comparison = (rankOrder[a.rank as keyof typeof rankOrder] || 0) - (rankOrder[b.rank as keyof typeof rankOrder] || 0);
           break;
+        }
           
         case 'alphabetical':
           // Sort by quest title alphabetically
           comparison = a.title.localeCompare(b.title);
           break;
           
-        case 'status':
+        case 'status': {
           // Sort by status (active > completed > failed)
           const statusOrder = { 'active': 3, 'completed': 2, 'failed': 1 };
           comparison = (statusOrder[a.status as keyof typeof statusOrder] || 0) - (statusOrder[b.status as keyof typeof statusOrder] || 0);
           break;
+        }
           
         case 'reward':
           // Sort by reward alphabetically

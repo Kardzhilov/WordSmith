@@ -24,7 +24,7 @@ interface InventoryListProps {
     onToggleMultiDeleteMode: () => void;
     onAccordionChange: (index: number) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
     onSelectItem: (index: number) => void;
-    onItemChange: (index: number, field: keyof Item, value: any) => void;
+    onItemChange: (index: number, field: keyof Item, value: Item[keyof Item]) => void;
     onCreatureChange: (index: number, field: keyof Creature, value: string | number | boolean) => void;
     onRemoveItem: (index: number) => void;
     onRemoveCreature: (index: number) => void;
@@ -171,7 +171,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
     
     // Helper function to use item charges
-    const useItemCharge = (index: number) => {
+    const consumeItemCharge = (index: number) => {
         const item = inventory[index];
         if (item.charges && item.charges > 0) {
             onItemChange(index, 'charges', item.charges - 1);
@@ -179,13 +179,13 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
     
     const modalStyle = {
-        position: 'absolute' as 'absolute',
+        position: 'absolute' as const,
         top: '50%',
         left: '50%',
         transform: 'translate(-50%, -50%)',
         width: 400,
         bgcolor: 'background.paper',
-        border: '2px solid #000',
+        border: '2px solid var(--ws-border-strong)',
         boxShadow: 24,
         p: 4,
     };
@@ -313,7 +313,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                         variant="outlined" 
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            useItemCharge(index);
+                                                            consumeItemCharge(index);
                                                         }}
                                                         sx={{ ml: 1 }}
                                                     >
@@ -458,7 +458,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                                 checked={item.isWeapon || false} 
                                                                 onChange={(e) => onItemChange(index, 'isWeapon', e.target.checked)}
                                                                 icon={<GiSwordBrandish style={{ fontSize: '3rem' }} />}
-                                                                checkedIcon={<GiSwordBrandish style={{ color: '#1976d2', fontSize: '3rem' }} />}
+                                                                checkedIcon={<GiSwordBrandish style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
                                                             />
                                                         }
                                                         label=""
@@ -471,7 +471,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                                 checked={item.isArmor || false} 
                                                                 onChange={(e) => onItemChange(index, 'isArmor', e.target.checked)}
                                                                 icon={<GiChestArmor style={{ fontSize: '3rem' }} />}
-                                                                checkedIcon={<GiChestArmor style={{ color: '#1976d2', fontSize: '3rem' }} />}
+                                                                checkedIcon={<GiChestArmor style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
                                                             />
                                                         }
                                                         label=""
@@ -484,7 +484,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                                 checked={item.isShield || false} 
                                                                 onChange={(e) => onItemChange(index, 'isShield', e.target.checked)}
                                                                 icon={<GiShield style={{ fontSize: '3rem' }} />}
-                                                                checkedIcon={<GiShield style={{ color: '#1976d2', fontSize: '3rem' }} />}
+                                                                checkedIcon={<GiShield style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
                                                             />
                                                         }
                                                         label=""

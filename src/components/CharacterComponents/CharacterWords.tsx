@@ -21,9 +21,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
         width: '100%',
         '& .MuiInputBase-root': {
             height: isMobile ? '40px' : '44px',
-            backgroundColor: theme.palette.mode === 'dark' 
-                ? 'rgba(30, 30, 30, 0.6)' 
-                : 'rgba(255, 255, 255, 0.9)',
+            backgroundColor: 'var(--ws-bg-input)',
         },
         '& .MuiOutlinedInput-input': {
             padding: isMobile ? '6px 10px' : '10px 14px',
@@ -40,14 +38,10 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
         },
         marginBottom: isMobile ? '8px' : '10px',
         '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: theme.palette.mode === 'dark' 
-                ? 'rgba(255, 255, 255, 0.2)' 
-                : 'rgba(0, 0, 0, 0.2)',
+            borderColor: 'var(--ws-border-default)',
         },
         '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: theme.palette.mode === 'dark' 
-                ? 'rgba(255, 255, 255, 0.3)' 
-                : 'rgba(0, 0, 0, 0.3)',
+            borderColor: 'var(--ws-border-hover)',
         },
     };
     
@@ -133,9 +127,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                                 sx: {
                                     borderRadius: '4px',
                                     '&.Mui-focused': {
-                                        boxShadow: theme.palette.mode === 'dark' 
-                                            ? '0 0 0 2px rgba(144, 202, 249, 0.5)' 
-                                            : '0 0 0 2px rgba(33, 150, 243, 0.3)',
+                                        boxShadow: '0 0 0 2px var(--ws-border-focus)',
                                     }
                                 }
                             }}
@@ -150,7 +142,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                     top: '50%', 
                     left: '50%', 
                     transform: 'translate(-50%, -50%)',
-                    backgroundColor: 'rgba(0,0,0,0.1)',
+                    backgroundColor: 'var(--ws-surface-hover)',
                     p: isMobile ? 1 : 2,
                     borderRadius: 2,
                     textAlign: 'center',

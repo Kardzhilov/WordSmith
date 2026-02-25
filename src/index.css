@@ -1,11 +1,16 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  /* Body text: warm, literary serif */
+  font-family: 'Alegreya', Georgia, 'Times New Roman', serif;
+  line-height: 1.6;
   font-weight: 400;
 
+  /* Display/heading font available via CSS variable */
+  --ws-font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', serif;
+  --ws-font-body: 'Alegreya', Georgia, 'Times New Roman', serif;
+
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color: var(--ws-text-primary, rgba(255, 255, 255, 0.87));
+  background-color: var(--ws-bg-default, #242424);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -15,28 +20,35 @@
 
 /* Standard placeholder styling across browsers */
 ::placeholder {
-  color: #999;
+  color: var(--ws-placeholder, #999);
   opacity: 1;
 }
 
 /* For Firefox */
 ::-moz-placeholder {
-  color: #999;
+  color: var(--ws-placeholder, #999);
   opacity: 1;
 }
 
 /* For Webkit browsers */
 ::-webkit-input-placeholder {
-  color: #999;
+  color: var(--ws-placeholder, #999);
 }
 
 a {
   font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+  color: var(--ws-link, #1b5c53);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  background-image: linear-gradient(var(--ws-accent-gold, #b8860b), var(--ws-accent-gold, #b8860b));
+  background-size: 0% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  transition: color 0.2s ease, background-size 0.3s ease;
 }
 a:hover {
-  color: #535bf2;
+  color: var(--ws-link-hover, #2a7a6e);
+  background-size: 100% 1px;
 }
 
 body {
@@ -48,8 +60,16 @@ body {
 }
 
 h1 {
+  font-family: var(--ws-font-display);
   font-size: 3.2em;
   line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+h2, h3, h4, h5, h6 {
+  font-family: var(--ws-font-display);
+  letter-spacing: 0.02em;
 }
 
 button {
@@ -58,28 +78,19 @@ button {
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+  font-family: var(--ws-font-body);
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: border-color 0.25s, transform 0.15s ease, box-shadow 0.25s ease;
 }
 button:hover {
-  border-color: #646cff;
+  border-color: var(--ws-primary, #646cff);
+  transform: translateY(-1px);
+}
+button:active {
+  transform: translateY(0);
 }
 button:focus,
 button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+  outline: 2px solid var(--ws-accent-gold, #d4a03c);
+  outline-offset: 2px;
 }

@@ -19,6 +19,7 @@ interface CacheContextType {
 
 const CacheContext = createContext<CacheContextType | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCache = () => {
   const context = useContext(CacheContext);
   if (!context) {
@@ -36,7 +37,7 @@ export const CacheProvider: React.FC<CacheProviderProps> = ({
   children, 
   defaultMaxAge = 5 * 60 * 1000 // 5 minutes default
 }) => {
-  const cacheRef = useRef<Map<string, CacheEntry<any>>>(new Map());
+  const cacheRef = useRef<Map<string, CacheEntry<unknown>>>(new Map());
 
   const getCache = <T,>(key: string): CacheEntry<T> | null => {
     const entry = cacheRef.current.get(key);

@@ -12,6 +12,8 @@ interface IncreaseStatsSectionProps {
     onClose?: () => void; // Optional onClose function for the modal
 }
 
+const spendableStats: Extract<LevelStatKeys, "health" | "stamina" | "regeneration" | "speed" | "defense">[] = ["health", "stamina", "regeneration", "speed", "defense"];
+
 const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStatsSectionProps) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -33,7 +35,6 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
     const speciesStatsData = speciesData as SpeciesStatsData;
 
     type SpendableStat = Extract<LevelStatKeys, "health" | "stamina" | "regeneration" | "speed" | "defense">;
-    const spendableStats: SpendableStat[] = ["health", "stamina", "regeneration", "speed", "defense"];
 
     const spendableStatToCharPropMap: Record<SpendableStat, keyof Character> = {
         health: 'maxHealth',
@@ -61,7 +62,7 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
             }
         });
         setTotalPendingCost(currentTotalCost);
-    }, [pendingIncrements, character.species, character.modifiers, speciesStatsData, spendableStats]);
+    }, [pendingIncrements, character.species, character.modifiers, speciesStatsData]);
     
     const handleIncrementChange = (stat: SpendableStat, change: number) => {
         const currentIncrements = pendingIncrements[stat] || 0;
@@ -197,9 +198,9 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
                         top: isMobile ? 12 : 8, 
                         right: isMobile ? 12 : 8,
                         zIndex: 10,
-                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+                        bgcolor: 'var(--ws-surface-hover)',
                         '&:hover': {
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)',
+                            bgcolor: 'var(--ws-surface-active)',
                         }
                     }}
                     size={isMobile ? "medium" : "small"}
@@ -272,7 +273,7 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
                     width: isMobile ? '90vw' : 450,
                     maxWidth: '500px',
                     bgcolor: 'background.paper',
-                    border: '2px solid #000',
+                    border: '2px solid var(--ws-border-strong)',
                     boxShadow: 24,
                     p: isMobile ? 2 : 3,
                     borderRadius: 2

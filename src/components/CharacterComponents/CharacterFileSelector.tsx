@@ -3,10 +3,11 @@ import { useContext, useEffect, useState } from 'react';
 import { fetchFiles, handleFileSelect } from '../../logic/utils';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { useNavigate } from 'react-router-dom';
+import { DriveFile } from '../../logic/utils/types';
 import './CharacterFileSelector.css'; // Import the CSS file
 
 // Helper function to identify character files
-const isCharacterFile = (file: any) => {
+const isCharacterFile = (file: DriveFile) => {
     // Check for known non-character files
     if (file.name === 'userPreferences') {
         return false;
@@ -32,7 +33,7 @@ const isCharacterFile = (file: any) => {
 
 const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: boolean) => void }) => {
     const { setCharacter, setSelectedFileId, selectedFileId } = useContext(ActiveCharacterContext);
-    const [files, setFiles] = useState<any>([]);
+    const [files, setFiles] = useState<DriveFile[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const nav = useNavigate();
 
@@ -54,7 +55,7 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
             console.error("Error fetching character files:", error);
             setIsLoading(false);
         });
-    }, [open]);
+    }, [open, setSelectedFileId]);
 
     const handleFileSelectWrapper = (fileId: string) => {
         setSelectedFileId(fileId);
@@ -74,48 +75,47 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
         <Modal
             open={open}
             onClose={() => setOpen(false)}
-            aria-labelledby="load-character-modal"
-            aria-describedby="load-character-modal"
+            aria-labelledby="load-character-modal-title"
         >
             <Box className="modal">
-                <h2 id="load-character-modal">Load Character</h2>
+                <h2 id="load-character-modal-title">Load Character</h2>
 
                 {isLoading ? (
-                    <Typography sx={{ color: 'white', my: 2 }}>Loading characters...</Typography>
+                    <Typography sx={{ color: 'var(--ws-text-primary)', my: 2 }}>Loading characters...</Typography>
                 ) : files.length === 0 ? (
-                    <Typography sx={{ color: 'white', my: 2 }}>No characters found</Typography>
+                    <Typography sx={{ color: 'var(--ws-text-primary)', my: 2 }}>No characters found</Typography>
                 ) : (
                     <Select
                         className="select"
                         value={selectedFileId || ''}
                         onChange={handleChange}
                         sx={{
-                            color: 'white', // Font color before opening
+                            color: 'var(--ws-text-primary)',
                             '.MuiOutlinedInput-notchedOutline': {
-                                borderColor: 'white',
+                                borderColor: 'var(--ws-border-default)',
                             },
                             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                borderColor: 'white',
+                                borderColor: 'var(--ws-border-focus)',
                             },
                             '&:hover .MuiOutlinedInput-notchedOutline': {
-                                borderColor: 'white',
+                                borderColor: 'var(--ws-border-hover)',
                             },
                             '.MuiSvgIcon-root ': {
-                                fill: "white !important",
+                                fill: "var(--ws-text-primary) !important",
                             }
                         }}
                         MenuProps={{
                             PaperProps: {
                                 sx: {
-                                    bgcolor: 'white',
+                                    bgcolor: 'var(--ws-bg-paper)',
                                     '& .MuiMenuItem-root': {
-                                        color: 'black', // Font color for dropdown items
+                                        color: 'var(--ws-text-primary)',
                                     },
                                 },
                             },
                         }}
                     >
-                        {files.map((file: any) => (
+                        {files.map((file: DriveFile) => (
                             <MenuItem key={file.id} value={file.id}>
                                 {file.name}
                             </MenuItem>

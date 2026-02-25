@@ -204,7 +204,7 @@ const PeopleSubPage: React.FC = () => {
     try {
       const generatedNPC = await generateRandomNPC(selectedLocation || undefined, selectedGender);
       setNPCForm(generatedNPC);
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to generate NPC');
     }
   };
@@ -336,8 +336,9 @@ const PeopleSubPage: React.FC = () => {
           linkedStats: stats,
           lastFetched: new Date().toISOString()
         };
-      } catch (error: any) {
-        setError(error.message || 'Failed to fetch linked stats');
+      } catch (error: unknown) {
+        const err = error as Error;
+        setError(err.message || 'Failed to fetch linked stats');
         return;
       }
     } else {
@@ -348,7 +349,7 @@ const PeopleSubPage: React.FC = () => {
     }
 
     const updatedMembers = [...partyMembers];
-    const existingIndex = updatedMembers.findIndex((m: any) => m.id === memberToSave.id);
+    const existingIndex = updatedMembers.findIndex((m) => m.id === memberToSave.id);
     
     if (existingIndex >= 0) {
       updatedMembers[existingIndex] = memberToSave;
@@ -430,13 +431,14 @@ const PeopleSubPage: React.FC = () => {
       switch (sortBy) {
         case 'alphabetical':
           return a.name.localeCompare(b.name);
-        case 'country':
+        case 'country': {
           const locationA = a.location || '';
           const locationB = b.location || '';
           if (locationA === locationB) {
             return a.name.localeCompare(b.name);
           }
           return locationA.localeCompare(locationB);
+        }
         case 'lastCreated':
         default:
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -1177,14 +1179,14 @@ const PeopleSubPage: React.FC = () => {
                         <Box sx={{ 
                           width: '100%', 
                           height: 20, 
-                          backgroundColor: 'rgba(255, 0, 0, 0.1)', 
+                          backgroundColor: 'var(--ws-error-bg)', 
                           borderRadius: 1,
                           overflow: 'hidden'
                         }}>
                           <Box sx={{ 
                             width: `${Math.min((viewingMember.linkedStats.stats.health.current / viewingMember.linkedStats.stats.health.max) * 100, 100)}%`, 
                             height: '100%', 
-                            backgroundColor: '#d32f2f',
+                            backgroundColor: 'var(--ws-error)',
                             transition: 'width 0.3s ease'
                           }} />
                         </Box>
@@ -1199,14 +1201,14 @@ const PeopleSubPage: React.FC = () => {
                         <Box sx={{ 
                           width: '100%', 
                           height: 20, 
-                          backgroundColor: 'rgba(76, 175, 80, 0.1)', 
+                          backgroundColor: 'var(--ws-success-bg)', 
                           borderRadius: 1,
                           overflow: 'hidden'
                         }}>
                           <Box sx={{ 
                             width: `${Math.min((viewingMember.linkedStats.stats.stamina.current / viewingMember.linkedStats.stats.stamina.max) * 100, 100)}%`, 
                             height: '100%', 
-                            backgroundColor: '#4caf50',
+                            backgroundColor: 'var(--ws-success)',
                             transition: 'width 0.3s ease'
                           }} />
                         </Box>

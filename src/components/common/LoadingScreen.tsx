@@ -8,6 +8,9 @@ interface LoadingScreenProps {
 const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' }) => {
   return (
     <Box
+      role="alert"
+      aria-live="assertive"
+      aria-busy="true"
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -19,7 +22,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
         top: 0,
         left: 0,
         zIndex: 9999,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        backgroundColor: 'var(--ws-bg-overlay)',
         overflow: 'hidden'
       }}
     >
@@ -32,8 +35,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 2,
-          backgroundColor: (theme) => 
-            theme.palette.mode === 'dark' ? '#1e1e1e' : '#ffffff',
+          backgroundColor: 'var(--ws-bg-paper)',
           position: 'relative',
           overflow: 'visible',
           boxSizing: 'border-box'
@@ -62,15 +64,16 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
             }}
           />
           <Typography 
-            variant="h6" 
+            variant="body1" 
             color="text.primary"
             sx={{
               position: 'relative',
               zIndex: 2,
               textAlign: 'center',
-              maxWidth: '70%',
-              px: 2,
-              wordBreak: 'break-word'
+              maxWidth: '75%',
+              px: 1,
+              wordBreak: 'normal',
+              overflowWrap: 'normal',
             }}
           >
             {message}

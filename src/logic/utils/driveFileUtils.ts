@@ -1,139 +1,71 @@
 import { handleApiRequest } from "./apiRequestHandler";
+import {
+    createFile,
+    updateFile,
+    deleteFile as driveDeleteFile,
+    readFileRaw,
+    moveFile,
+} from "../../services/driveService";
 
+/**
+ * Create a new file inside a Drive folder.
+ *
+ * Delegates to {@link createFile} from the centralized DriveService.
+ * The `.txt` extension is appended automatically for backward compatibility.
+ */
 export const createFileInFolder = async (
     parentFolderId: string,
     fileName: string,
-    input: string
-) => {
-    return handleApiRequest(async () => {
-        try {
-            // Create empty file with metadata
-            const createResponse = await window.gapi.client.drive.files.create({
-                resource: {
-                    name: fileName + ".txt",
-                    mimeType: "text/plain",
-                    parents: parentFolderId ? [parentFolderId] : [],
-                },
-                fields: "id",
-            });
-
-            const fileId = createResponse.result.id;
-
-            // Upload the content to the newly created file
-            await window.gapi.client.request({
-                path: `/upload/drive/v3/files/${fileId}`,
-                method: 'PATCH',
-                params: {
-                    uploadType: 'media',
-                },
-                headers: {
-                    'Content-Type': 'text/plain',
-                },
-                body: input,
-            });
-
-            return fileId;
-        } catch (error) {
-            console.error("Error creating file:", error);
-            throw error;
-        }
-    });
+    input: string,
+): Promise<string> => {
+    return createFile(`${fileName}.txt`, input, parentFolderId);
 };
 
+/**
+ * Update an existing file's content (and optionally move it).
+ *
+ * Delegates to {@link updateFile} and {@link moveFile} from the DriveService.
+ */
 export const updateFileInFolder = async (
     fileId: string,
     fileName: string,
     input: string,
-    parentFolderId?: string
-) => {
-    return handleApiRequest(async () => {
+    parentFolderId?: string,
+): Promise<void> => {
+    // Move first if a new parent was specified
+    if (parentFolderId) {
         try {
-            // If parent folder ID is provided, move the file to that folder
-            if (parentFolderId) {
-                try {
-                    // Get current parents
-                    const fileMetadata = await window.gapi.client.drive.files.get({
-                        fileId: fileId,
-                        fields: 'parents'
-                    });
-                    
-                    const parents = fileMetadata.result.parents;
-                    
-                    // Remove old parents and add new parent (only if it's different)
-                    if (!parents.includes(parentFolderId)) {
-                        await window.gapi.client.drive.files.update({
-                            fileId: fileId,
-                            addParents: parentFolderId,
-                            removeParents: parents.join(','),
-                            fields: 'id, parents'
-                        });
-                        console.log("File moved to new folder:", parentFolderId);
-                    }
-                } catch (moveError) {
-                    console.warn("Could not move file to new folder:", moveError);
-                    // Continue with update even if move fails
-                }
-            }
-            
-            // Update the existing file metadata (e.g., title)
-            await window.gapi.client.drive.files.update({
-                fileId: fileId,
-                resource: {
-                    name: fileName + ".txt",
-                    mimeType: "text/plain",
-                },
-                fields: "id",
-            });
-
-            // Update the existing file content
-            const updateContentResponse = await window.gapi.client.request({
-                path: `/upload/drive/v3/files/${fileId}`,
-                method: 'PATCH',
-                params: {
-                    uploadType: 'media',
-                },
-                headers: {
-                    'Content-Type': 'text/plain',
-                },
-                body: input,
-            });
-            
-            return updateContentResponse;
-        } catch (error) {
-            console.error("Error updating file:", error);
-            throw error;
+            await moveFile(fileId, parentFolderId);
+        } catch (moveError) {
+            console.warn("Could not move file to new folder:", moveError);
         }
+    }
+
+    // Rename
+    await handleApiRequest(async () => {
+        await window.gapi.client.drive.files.update({
+            fileId,
+            resource: { name: `${fileName}.txt`, mimeType: "text/plain" },
+            fields: "id",
+        });
     });
+
+    // Update content
+    await updateFile(fileId, input);
 };
 
-export const deleteFile = async (fileId: string) => {
-    return handleApiRequest(async () => {
-        try {
-            const response = await window.gapi.client.drive.files.delete({
-                fileId: fileId,
-            });
-            console.log("File deleted:", response);
-        } catch (error) {
-            console.error("Error deleting file:", error);
-            throw error;
-        }
-    });
+/**
+ * Permanently delete a Drive file.
+ */
+export const deleteFile = async (fileId: string): Promise<void> => {
+    await driveDeleteFile(fileId);
 };
 
+/**
+ * Read the raw text content of a Drive file.
+ */
 export const readFileContent = async (fileId: string): Promise<string> => {
-    return handleApiRequest(async () => {
-        try {
-            const response = await window.gapi.client.drive.files.get({
-                fileId: fileId,
-                alt: 'media',
-            });
-            
-            return response.body || '';
-        } catch (error) {
-            console.error("Error reading file content:", error);
-            throw error;
-        }
-    });
+    return readFileRaw(fileId);
 };
 
 export const fetchDriveSpace = async () => {

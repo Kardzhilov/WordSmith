@@ -82,7 +82,7 @@ const CharacterProficientWeapon = ({ character, setCharacter }: CharacterProfici
                 </AccordionDetails>
             </Accordion>
             <Modal open={modalOpen} onClose={() => setModalOpen(false)}>
-                <Box sx={{ p: 4, backgroundColor: 'white', margin: 'auto', width: '50%' }}>
+                <Box sx={{ p: 4, backgroundColor: 'var(--ws-bg-paper)', margin: 'auto', width: '50%' }}>
                     <Accordion>
                         <AccordionSummary expandIcon={<FaExpandAlt />}>
                             <Typography>Select Basic Weapon</Typography>

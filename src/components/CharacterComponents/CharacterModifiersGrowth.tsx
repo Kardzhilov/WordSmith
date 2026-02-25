@@ -45,7 +45,7 @@ const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character
     };
 
     const renderStatRow = (label: string, fieldName: LevelStatKeys) => {
-        const speciesStats = (speciesData as any)[character.species]?.levelStats;
+        const speciesStats = (speciesData as Record<string, { levelStats?: Record<string, { amount?: number; cost?: number }> }>)[character.species]?.levelStats;
         const baseAmount = speciesStats?.[fieldName]?.amount || 0;
         const baseCost = speciesStats?.[fieldName]?.cost || 0;
         const amountModifier = character.modifiers?.levelStats?.[fieldName]?.amount || 0;

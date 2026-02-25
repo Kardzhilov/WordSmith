@@ -1,3 +1,4 @@
+import React from "react";
 import { Box, LinearProgress, Typography } from "@mui/material";
 
 type StatusBarProps = {
@@ -28,33 +29,43 @@ const Statusbar = ({ type, toggleInput, current, max }: StatusBarProps) => {
         return `rgb(${r},${g},${b})`;
     };
 
+    const label = type === 'health' ? 'Health' : 'Stamina';
+
     return(
         <Box 
             sx={{ 
                 position: "relative", 
-                cursor: toggleInput ? "pointer" : "default", // Change cursor style if toggleInput is provided
+                cursor: toggleInput ? "pointer" : "default",
                 maxWidth: '300px',   
                 m: 'auto', 
-                }} 
-            onClick={toggleInput || (() => {})} // Provide a default no-op function if toggleInput is not provided
+                }}
+            role={toggleInput ? 'button' : undefined}
+            tabIndex={toggleInput ? 0 : undefined}
+            aria-label={toggleInput ? `Edit ${label}: ${current} of ${max}` : undefined}
+            onClick={toggleInput || (() => {})}
+            onKeyDown={toggleInput ? (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleInput(); } } : undefined}
         >
             <LinearProgress 
                 sx={{ 
                     height: '30px', 
                     borderRadius: '15px', 
-                    backgroundColor: 'lightgrey',
+                    backgroundColor: 'var(--ws-health-bar-bg)',
                     '& .MuiLinearProgress-bar': {
-                        backgroundColor: getBarColor(current, max), // Fill color
-                        borderRadius: '15px', // Rounded corners
+                        backgroundColor: getBarColor(current, max),
+                        borderRadius: '15px',
                     },
                 }}
                 variant="determinate"
                 value={current / max * 100}
+                aria-label={`${label}: ${current} of ${max}`}
+                aria-valuenow={current}
+                aria-valuemin={0}
+                aria-valuemax={max}
             />
             <Typography
             sx={{
                 position: "absolute",
-                color: "black",
+                color: 'var(--ws-text-primary)',
                 top: "-0%",
                 left: "50%",
                 transform: "translateX(-50%)",

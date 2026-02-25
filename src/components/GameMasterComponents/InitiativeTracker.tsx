@@ -211,6 +211,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       session.participants,
       session.currentParticipantId
     );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.x optional chaining correctly narrows dependencies; ESLint cannot statically verify this pattern
   }, [session?.participants, session?.currentParticipantId]);
 
   useEffect(() => {
@@ -273,6 +274,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     const intervalId = setInterval(refreshLinkedCharacterStats, 30000);
 
     return () => clearInterval(intervalId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.x optional chaining correctly narrows dependencies; ESLint cannot statically verify this pattern
   }, [session?.isActive, session?.participants.length, updateSession]);
 
   // Generate carousel and downed lists
@@ -284,11 +286,13 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       sortOrder
     );
     return combatEngine.getActiveParticipants(carousel);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.x optional chaining correctly narrows dependencies; ESLint cannot statically verify this pattern
   }, [session?.participants, session?.currentParticipantId, sortOrder]);
 
   const downedParticipants = useMemo(() => {
     if (!session) return [];
     return combatEngine.getDownedParticipants(session.participants);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.participants optional chaining correctly narrows dependency; ESLint cannot statically verify this pattern
   }, [session?.participants]);
 
   // Participant actions
@@ -432,7 +436,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
   // Expose global function for ParticipantDetailView
   useEffect(() => {
-    (window as any).initiativeTrackerNextTurn = (skipRestIncrement = false) => {
+    (window as unknown as Record<string, unknown>).initiativeTrackerNextTurn = (skipRestIncrement = false) => {
       if (skipRestIncrement) {
         nextTurnWithoutRestIncrement();
       } else {
@@ -441,7 +445,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     };
 
     return () => {
-      delete (window as any).initiativeTrackerNextTurn;
+      delete (window as unknown as Record<string, unknown>).initiativeTrackerNextTurn;
     };
   }, [nextTurn, nextTurnWithoutRestIncrement]);
 

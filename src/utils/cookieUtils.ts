@@ -122,7 +122,7 @@ export const REFRESH_TOKEN_COOKIE = 'wordsmith_refresh_token';
 /**
  * Store user session data from Google OAuth response
  */
-export const storeUserSession = (googleResponse: any): void => {
+export const storeUserSession = (googleResponse: Record<string, unknown> & { email?: string; profileObj?: { email?: string }; access_token?: string; accessToken?: string; refresh_token?: string; refreshToken?: string; expires_in?: number }): void => {
   if (!googleResponse) return;
   
   // Extract essential data

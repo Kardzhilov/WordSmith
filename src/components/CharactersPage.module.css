@@ -3,7 +3,8 @@
   min-height: 100vh;
   width: 100%;
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: var(--ws-bg-default);
+  color: var(--ws-text-primary);
   margin: 0;
   overflow-x: hidden;
   position: relative;
@@ -69,18 +70,13 @@
   z-index: -1;
 }
 
-/* Dark theme support */
-:global([data-theme="dark"]) .charactersPageWrapper {
-  background-color: #1a1a1a;
-  color: #e0e0e0;
-}
-
+/* Dark theme support — colors auto-switch via CSS variables */
 :global([data-theme="dark"]) .content::after {
-  background-color: #1a1a1a;
+  background-color: var(--ws-bg-surface);
 }
 
 :global([data-theme="light"]) .content::after {
-  background-color: #ffffff;
+  background-color: var(--ws-bg-default);
 }
 
 /* Fix for mobile view */

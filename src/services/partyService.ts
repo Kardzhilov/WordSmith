@@ -2,6 +2,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { Party, Quest, PartyLoot } from '../types/Party';
 import { Character } from '../types/Character';
 import * as gapiUtils from '../logic/utils';
+import {
+  createFile,
+  updateFile,
+  trashFile,
+} from './driveService';
 
 const WORDSMITH_FOLDER_NAME = 'WordSmith';
 const PARTY_FOLDER_NAME = 'party';
@@ -134,13 +139,13 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
       
       // Retry with a more specific query for the content file
       try {
-        const contentFiles = await window.gapi.client.drive.files.list({
-          q: `name='content.json' and '${partyFolderId}' in parents and trashed=false`,
-          fields: "*"
-        });
+        const contentFiles = await gapiUtils.fetchFilesFromFolder(
+          partyFolderId,
+          "name='content.json' and trashed=false",
+        );
         
-        if (contentFiles?.result?.files?.length > 0) {
-          const foundContentFile = contentFiles.result.files[0];
+        if (contentFiles.length > 0) {
+          const foundContentFile = contentFiles[0];
           console.log('Found content file with specific query:', foundContentFile);
           
           // Read content from file
@@ -225,43 +230,14 @@ export const savePartyData = async (partyFolderId: string, party: Party): Promis
     // Convert party to JSON string
     const contentJson = JSON.stringify(party, null, 2);
 
-    // Ensure we save as content.json, not content.txt
     if (contentFile) {
       // Update existing file
-      await gapiUtils.updateFileInFolder(contentFile.id, 'content.json', contentJson, partyFolderId);
+      await updateFile(contentFile.id, contentJson, 'application/json');
       console.log('Updated existing party content file', contentFile.id);
     } else {
-      // Create new file, explicitly using content.json
-      try {
-        const newFileId = await window.gapi.client.drive.files.create({
-          resource: {
-            name: 'content.json',
-            mimeType: 'application/json',
-            parents: [partyFolderId]
-          },
-          fields: 'id'
-        }).then((response: { result: { id: string } }) => response.result.id);
-        
-        // Update the content of the newly created file
-        await window.gapi.client.request({
-          path: `/upload/drive/v3/files/${newFileId}`,
-          method: 'PATCH',
-          params: {
-            uploadType: 'media'
-          },
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: contentJson
-        });
-        
-        console.log('Created new party content file with correct extension', newFileId);
-      } catch (createJsonError) {
-        // Fallback to regular method if direct method fails
-        console.warn('Error creating JSON file directly, trying fallback method:', createJsonError);
-        const newFileId = await gapiUtils.createFileInFolder(partyFolderId, 'content.json', contentJson);
-        console.log('Created new party content file with fallback method', newFileId);
-      }
+      // Create new file using DriveService
+      const newFileId = await createFile('content.json', contentJson, partyFolderId, 'application/json');
+      console.log('Created new party content file', newFileId);
     }
   } catch (error) {
     console.error('Error saving party data:', error);
@@ -415,14 +391,7 @@ export const updateParty = async (
 // Delete a party
 export const deleteParty = async (partyFolderId: string): Promise<boolean> => {
   try {
-    // Attempt to trash the folder (safer than permanent delete)
-    await window.gapi.client.drive.files.update({
-      fileId: partyFolderId,
-      resource: {
-        trashed: true
-      }
-    });
-    
+    await trashFile(partyFolderId);
     console.log(`Party folder ${partyFolderId} moved to trash`);
     return true;
   } catch (error) {

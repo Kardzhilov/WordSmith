@@ -103,7 +103,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
         }
     };
 
-    const handleProficientWeaponAttack = (_: string) => {
+    const handleProficientWeaponAttack = (_weaponName: string) => {
         setCharacter(prevCharacter => ({
             ...prevCharacter,
             currentStamina: Math.max(prevCharacter.currentStamina - 3, 0)

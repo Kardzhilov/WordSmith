@@ -1,3 +1,9 @@
+/*
+ * AttributionsPage.module.css
+ *
+ * Colors come from CSS custom properties (--ws-*) set by the theme system.
+ */
+
 .container {
   max-width: 1200px;
   margin: 2rem auto;
@@ -6,7 +12,7 @@
 
 .title {
   font-size: 2.5rem;
-  color: #2c3e50;
+  color: var(--ws-text-primary);
   margin-bottom: 1.5rem;
   text-align: center;
 }
@@ -14,7 +20,7 @@
 .intro {
   font-size: 1.1rem;
   line-height: 1.6;
-  color: #666;
+  color: var(--ws-text-secondary);
   max-width: 800px;
   margin: 0 auto 3rem;
   text-align: center;
@@ -26,10 +32,10 @@
 
 .section h2 {
   font-size: 1.8rem;
-  color: #2c3e50;
+  color: var(--ws-text-primary);
   margin-bottom: 1.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 2px solid var(--ws-border-default);
 }
 
 .attributionList {
@@ -39,38 +45,38 @@
 }
 
 .attributionItem {
-  background-color: #f8f9fa;
+  background-color: var(--ws-bg-elevated);
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 4px var(--ws-shadow-light);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .attributionItem:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px var(--ws-shadow-medium);
 }
 
 .attributionItem h3 {
   font-size: 1.3rem;
   margin-bottom: 0.75rem;
-  color: #2c3e50;
+  color: var(--ws-text-primary);
 }
 
 .attributionItem p {
   margin-bottom: 0.75rem;
-  color: #555;
+  color: var(--ws-text-secondary);
 }
 
 .attributionItem a {
-  color: #42a5f5;
+  color: var(--ws-primary);
   text-decoration: none;
   word-break: break-word;
   transition: color 0.2s;
 }
 
 .attributionItem a:hover {
-  color: #1976d2;
+  color: var(--ws-primary-dark);
   text-decoration: underline;
 }
 
@@ -85,62 +91,17 @@
   font-size: 1rem;
   font-weight: 500;
   background-color: transparent;
-  color: #42a5f5;
+  color: var(--ws-primary);
   text-decoration: none;
   border-radius: 6px;
-  border: 2px solid #42a5f5;
+  border: 2px solid var(--ws-primary);
   transition: all 0.2s ease;
   cursor: pointer;
 }
 
 .backLink a:hover {
-  background-color: #42a5f5;
-  color: white;
+  background-color: var(--ws-primary);
+  color: var(--ws-text-inverse);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(66, 165, 245, 0.2);
-}
-
-/* Dark theme support */
-:global([data-theme="dark"]) .title,
-:global([data-theme="dark"]) .section h2 {
-  color: #e0e0e0;
-}
-
-:global([data-theme="dark"]) .intro {
-  color: #b0b0b0;
-}
-
-:global([data-theme="dark"]) .section h2 {
-  border-bottom-color: #444;
-}
-
-:global([data-theme="dark"]) .attributionItem {
-  background-color: #2a2a2a;
-}
-
-:global([data-theme="dark"]) .attributionItem h3 {
-  color: #e0e0e0;
-}
-
-:global([data-theme="dark"]) .attributionItem p {
-  color: #b0b0b0;
-}
-
-:global([data-theme="dark"]) .attributionItem a {
-  color: #90caf9;
-}
-
-:global([data-theme="dark"]) .attributionItem a:hover {
-  color: #bbdefb;
-}
-
-:global([data-theme="dark"]) .backLink a {
-  border-color: #90caf9;
-  color: #90caf9;
-  background-color: transparent;
-}
-
-:global([data-theme="dark"]) .backLink a:hover {
-  background-color: #90caf9;
-  color: #1a1a1a;
+  box-shadow: 0 2px 4px var(--ws-shadow-light);
 } 

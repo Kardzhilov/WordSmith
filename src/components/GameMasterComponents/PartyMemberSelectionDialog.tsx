@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -55,7 +55,7 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     cacheDuration: 5 * 60 * 1000
   });
 
-  const peoples = (peopleData as PeopleData) || { npcs: [], parties: [] };
+  const peoples = useMemo(() => (peopleData as PeopleData) || { npcs: [], parties: [] }, [peopleData]);
 
   // Manual refresh function
   const handleManualRefresh = async () => {
@@ -304,7 +304,7 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
             </Typography>
             
             {/* Select All Character Members */}
-            <ListItem disablePadding sx={{ backgroundColor: 'rgba(0, 0, 0, 0.04)', borderRadius: 1, mb: 1 }}>
+            <ListItem disablePadding sx={{ backgroundColor: 'var(--ws-surface-hover)', borderRadius: 1, mb: 1 }}>
               <ListItemButton onClick={handleSelectAllCharacterMembers}>
                 <Checkbox
                   checked={party!.members.length > 0 && party!.members.every(member => 
@@ -348,11 +348,11 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
                         primary={member.name}
                         secondary={
                           <>
-                            <span style={{ display: 'block', fontSize: '0.875rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                            <span style={{ display: 'block', fontSize: '0.875rem', color: 'var(--ws-text-secondary)' }}>
                               Joined: {new Date(member.joinedAt).toLocaleDateString()}
                             </span>
                             {member.owner && (
-                              <span style={{ display: 'block', fontSize: '0.75rem', color: 'rgba(0, 0, 0, 0.6)' }}>
+                              <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ws-text-secondary)' }}>
                                 Player: {member.owner}
                               </span>
                             )}
@@ -396,7 +396,7 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
             {selectedPeopleParty && selectedPeoplePartyData && (
               <>
                 {/* Select All People Members */}
-                <ListItem disablePadding sx={{ backgroundColor: 'rgba(0, 0, 0, 0.04)', borderRadius: 1, mb: 1 }}>
+                <ListItem disablePadding sx={{ backgroundColor: 'var(--ws-surface-hover)', borderRadius: 1, mb: 1 }}>
                   <ListItemButton onClick={handleSelectAllPeopleMembers}>
                     <Checkbox
                       checked={selectedPeoplePartyData.members.length > 0 && selectedPeoplePartyData.members.every(member => 

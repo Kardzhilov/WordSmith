@@ -108,6 +108,7 @@ const NotesSubPage: React.FC = () => {
     } else {
       setCurrentSessionNotes('');
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally depends on campaign ID only; adding full currentCampaign would re-sync on every notes save
   }, [currentCampaign?.id]);
 
   // Debounced save function

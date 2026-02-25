@@ -20,7 +20,7 @@ import { GiRollingDices, GiSwordWound } from 'react-icons/gi';
 import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
 import { MdOutlineAutoFixHigh } from 'react-icons/md';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
-import { getComponentsForDisplay, getHitModifier } from './utils/abilityUtils';
+import { getComponentsForDisplay, getHitModifier, ComponentsForDisplay, ComponentInfo } from './utils/abilityUtils';
 
 interface AbilityCardProps {
   ability: SpecialCombatAbility;
@@ -70,9 +70,9 @@ const extractRangeName = (rangeString?: string) => {
 };
 
 // Helper function to get movement range from components
-const getMovementRange = (componentDetails: any) => {
+const getMovementRange = (componentDetails: ComponentsForDisplay) => {
   // Look for a range component in movement components
-  const rangeComponent = componentDetails.movement.find((comp: any) => 
+  const rangeComponent = componentDetails.movement.find((comp: ComponentInfo) => 
     comp.subType === 'range' || comp.name.toLowerCase().includes('range')
   );
   

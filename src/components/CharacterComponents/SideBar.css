@@ -71,27 +71,14 @@
   animation-delay: 0.5s;
 }
 
-/* Dark mode support for indicators */
-@media (prefers-color-scheme: dark) {
-  .sidebar-trigger::after {
-    background-color: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 0 4px rgba(255, 255, 255, 0.1);
-  }
-  
-  .sidebar-trigger::before,
-  .sidebar-trigger .second-arrow {
-    color: rgba(255, 255, 255, 0.5);
-  }
-}
-
-/* Support for themed dark mode */
-:global([data-theme="dark"]) .sidebar-trigger::after {
+/* Dark mode support for indicators — uses theme tokens */
+[data-theme="dark"] .sidebar-trigger::after {
   background-color: rgba(255, 255, 255, 0.15);
   box-shadow: 0 0 4px rgba(255, 255, 255, 0.1);
 }
 
-:global([data-theme="dark"]) .sidebar-trigger::before,
-:global([data-theme="dark"]) .sidebar-trigger .second-arrow {
+[data-theme="dark"] .sidebar-trigger::before,
+[data-theme="dark"] .sidebar-trigger .second-arrow {
   color: rgba(255, 255, 255, 0.5);
 }
 
@@ -137,13 +124,7 @@
   }
   
   /* Dark mode support for the peeking shadow */
-  @media (prefers-color-scheme: dark) {
-    .collapsed.character-sidebar::after {
-      display: none;
-    }
-  }
-  
-  :global([data-theme="dark"]) .collapsed.character-sidebar::after {
+  [data-theme="dark"] .collapsed.character-sidebar::after {
     display: none;
   }
 }

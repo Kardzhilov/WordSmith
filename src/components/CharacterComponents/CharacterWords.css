@@ -50,17 +50,15 @@
   }
 } 
 
-/* Dark mode scrollbar styles */
-@media (prefers-color-scheme: dark) {
-  .words-grid::-webkit-scrollbar-track {
-    background: #333;
-  }
-  
-  .words-grid::-webkit-scrollbar-thumb {
-    background: #666;
-  }
-  
-  .words-grid::-webkit-scrollbar-thumb:hover {
-    background: #888;
-  }
+/* Scrollbar styles using theme tokens */
+.words-grid::-webkit-scrollbar-track {
+  background: var(--ws-scrollbar-track);
+}
+
+.words-grid::-webkit-scrollbar-thumb {
+  background: var(--ws-scrollbar-thumb);
+}
+
+.words-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--ws-scrollbar-thumb-hover);
 } 

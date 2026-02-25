@@ -1,19 +1,30 @@
 export interface UserPreferences {
     id: string;
-    theme: 'light' | 'dark';
+    theme: 'light' | 'dark' | 'custom';
     fontSize: 'small' | 'medium' | 'large';
+    fontFamily: 'default' | 'dyslexic';
     sidebarPosition: 'left' | 'right';
     notificationsEnabled: boolean;
     autoSave: boolean;
-    customSettings: Record<string, any>;
+    /** Base mode for the custom theme (light or dark backgrounds). */
+    customThemeBase: 'light' | 'dark';
+    /** User-chosen primary color hex (e.g. `#2a7a6e`). */
+    customPrimary: string;
+    /** User-chosen secondary color hex (e.g. `#8b4c70`). */
+    customSecondary: string;
+    customSettings: Record<string, unknown>;
 }
 
 export const defaultUserPreferences: UserPreferences = {
     id: '',
     theme: 'light',
     fontSize: 'medium',
+    fontFamily: 'default',
     sidebarPosition: 'right',
     notificationsEnabled: true,
     autoSave: true,
-    customSettings: {}
+    customThemeBase: 'light',
+    customPrimary: '#2a7a6e',
+    customSecondary: '#8b4c70',
+    customSettings: {},
 }; 

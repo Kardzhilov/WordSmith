@@ -6,6 +6,16 @@ import { LinkedCharacter, LinkedCharactersData } from '../../types/LinkedCharact
 import { SharedStats } from '../../types/SharedStats';
 import { handleApiRequest, ensureGameMasterFolderExists } from './index';
 
+/** Typed response shape from gapi client calls */
+interface GapiResponse {
+  result: Record<string, unknown> & {
+    files?: Array<{ id: string; name?: string; mimeType?: string }>;
+    mimeType?: string;
+  };
+  body: string;
+  status: number;
+}
+
 const LINKED_CHARACTERS_FILE = 'linked-characters.json';
 const LINKED_CHARACTERS_VERSION = '1.0';
 
@@ -54,7 +64,7 @@ export async function validateShareLink(shareLink: string): Promise<{ valid: boo
   
   try {
     // Try to get file metadata
-    const response: any = await handleApiRequest(() =>
+    const response = await handleApiRequest<GapiResponse>(() =>
       window.gapi.client.drive.files.get({
         fileId: fileId,
         fields: 'id,name,mimeType'
@@ -67,12 +77,12 @@ export async function validateShareLink(shareLink: string): Promise<{ valid: boo
     
     console.log('[LinkedChars] Share link validated successfully');
     return { valid: true, fileId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[LinkedChars] Error validating link:', error);
-    
-    if (error.status === 404) {
+    const apiError = error as { status?: number };
+    if (apiError.status === 404) {
       return { valid: false, error: 'File not found. The link may be invalid or the file was deleted.' };
-    } else if (error.status === 403) {
+    } else if (apiError.status === 403) {
       return { valid: false, error: 'Cannot access file. Make sure the link has "Anyone with link can view" permissions.' };
     } else {
       return { valid: false, error: 'Network error. Please check your connection and try again.' };
@@ -87,7 +97,7 @@ export async function fetchSharedStats(fileId: string): Promise<SharedStats> {
   console.log('[LinkedChars] Fetching shared stats for file:', fileId);
   
   try {
-    const response: any = await handleApiRequest(() =>
+    const response = await handleApiRequest<GapiResponse>(() =>
       window.gapi.client.drive.files.get({
         fileId: fileId,
         alt: 'media'
@@ -131,7 +141,7 @@ export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
     const gmFolderId = await ensureGameMasterFolderExists();
     
     // Search for linked-characters.json
-    const searchResponse: any = await handleApiRequest(() =>
+    const searchResponse = await handleApiRequest<GapiResponse>(() =>
       window.gapi.client.drive.files.list({
         q: `name='${LINKED_CHARACTERS_FILE}' and '${gmFolderId}' in parents and trashed=false`,
         fields: 'files(id, name)',
@@ -144,7 +154,7 @@ export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
       console.log('[LinkedChars] Found existing file:', fileId);
       
       // Fetch file content
-      const contentResponse: any = await handleApiRequest(() =>
+      const contentResponse = await handleApiRequest<GapiResponse>(() =>
         window.gapi.client.drive.files.get({
           fileId: fileId,
           alt: 'media'
@@ -206,7 +216,7 @@ export async function saveLinkedCharacters(data: LinkedCharactersData): Promise<
     const fileContent = JSON.stringify(data, null, 2);
     
     // Check if file exists
-    const searchResponse: any = await handleApiRequest(() =>
+    const searchResponse = await handleApiRequest<GapiResponse>(() =>
       window.gapi.client.drive.files.list({
         q: `name='${LINKED_CHARACTERS_FILE}' and '${gmFolderId}' in parents and trashed=false`,
         fields: 'files(id)',

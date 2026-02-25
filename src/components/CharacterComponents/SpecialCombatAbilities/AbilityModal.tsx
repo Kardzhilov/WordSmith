@@ -37,7 +37,9 @@ import {
   getComponentSubType,
   getZeroCostComponentsForCategory,
   getComponentCategory,
-  getRangeOptionsForCategory
+  getRangeOptionsForCategory,
+  AbilityOptions,
+  AbilityComponent,
 } from './utils/abilityUtils';
 import { GiSwordWound } from 'react-icons/gi';
 import { MdOutlineAutoFixHigh } from 'react-icons/md';
@@ -319,7 +321,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       
       if (newRangeComponentId) {
         // Remove any existing range components for this category
-        let updatedComponentIds = [...selectedComponentIds].filter(id => {
+        const updatedComponentIds = [...selectedComponentIds].filter(id => {
           const component = categoryComponents[id];
           return !(component && component.subType === 'range');
         });
@@ -379,10 +381,10 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   };
   
   // Group components by subType for better organization
-  const groupComponentsBySubType = (components: any) => {
-    const grouped: Record<string, any[]> = {};
+  const groupComponentsBySubType = (components: AbilityOptions) => {
+    const grouped: Record<string, Array<{ id: string } & AbilityComponent>> = {};
     
-    Object.entries(components).forEach(([id, component]: [string, any]) => {
+    Object.entries(components).forEach(([id, component]: [string, AbilityComponent]) => {
       const subType = component.subType;
       if (!grouped[subType]) {
         grouped[subType] = [];

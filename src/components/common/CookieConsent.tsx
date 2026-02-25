@@ -42,14 +42,14 @@ const CookieConsent: React.FC<CookieConsentProps> = ({ onAccept, onDecline }) =>
   return (
     <Dialog
       open={open}
+      onClose={handleDecline}
       aria-labelledby="cookie-consent-dialog-title"
       maxWidth="sm"
       fullWidth
-      disableEscapeKeyDown
       sx={{ 
         '& .MuiDialog-paper': { 
           borderRadius: 2,
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)'
+          boxShadow: 'var(--ws-shadow-light)'
         } 
       }}
     >
@@ -82,11 +82,11 @@ const CookieConsent: React.FC<CookieConsentProps> = ({ onAccept, onDecline }) =>
         
         <Box 
           sx={{
-            backgroundColor: 'rgba(25, 118, 210, 0.08)',
+            backgroundColor: 'var(--ws-info-bg)',
             p: 2,
             borderRadius: 1,
             mt: 2,
-            border: '1px solid rgba(25, 118, 210, 0.2)',
+            border: '1px solid var(--ws-border-focus)',
           }}
         >
           <Typography variant="body2" sx={{ fontStyle: 'italic' }}>

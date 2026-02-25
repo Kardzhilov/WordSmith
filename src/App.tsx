@@ -2,6 +2,7 @@ import './App.css';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import NavBar from './components/common/NavBar';
+import RouteAnnouncer from './components/common/RouteAnnouncer';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
@@ -24,20 +25,7 @@ const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 const TermsOfService = lazy(() => import('./components/TermsOfService'));
 
-const navHeight = '64px';
-
-// Define styles to be used in UserPreferencesContext
-export const appStyles = {
-  frame: {
-    height: '100%', 
-    width: '100vw', 
-    marginTop: navHeight,
-    overflow: 'hidden',
-  },
-  appBar: {
-    minHeight: navHeight,
-  }
-};
+const navBarHeight = '64px';
 
 const App = () => {
   return (
@@ -47,8 +35,10 @@ const App = () => {
           <PartyProvider>
             <CacheProvider>
               <Router>
+              <a href="#main-content" className="skip-link">Skip to main content</a>
+              <RouteAnnouncer />
               <NavBar />
-              <Box className='frame' id='frame' sx={appStyles.frame}>
+              <Box component="main" id="main-content" tabIndex={-1} className='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden', outline: 'none' }}>
                 <ErrorBoundary>
                   <Suspense fallback={<LazyLoadFallback />}>
                     <Routes>

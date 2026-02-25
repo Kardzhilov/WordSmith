@@ -1,16 +1,17 @@
 import { triggerAuthError, setGlobalRefreshHandler } from "../../components/common/AuthErrorNotification";
-import { getGlobalTokenClient } from "./types";
+import { getGlobalTokenClient, TokenResponse } from "./types";
 
 // Higher-order function to handle API request errors
 export const handleApiRequest = async <T>(requestFunction: () => Promise<T>): Promise<T> => {
     try {
         return await requestFunction();
-    } catch (error: any) {
+    } catch (error: unknown) {
+        const apiError = error as { result?: { error?: string }; status?: number };
         // Check if this is a token error (authorization issue)
-        if (error.result && (error.result.error === "invalid_grant" || 
-                            error.result.error === "unauthorized_client" ||
-                            error.result.error === "interaction_required" ||
-                            error.status === 401 || error.status === 403)) {
+        if (apiError.result && (apiError.result.error === "invalid_grant" || 
+                            apiError.result.error === "unauthorized_client" ||
+                            apiError.result.error === "interaction_required" ||
+                            apiError.status === 401 || apiError.status === 403)) {
             console.log("Token expired or authorization error, attempting to refresh...");
             try {
                 // If token refresh mechanism is available
@@ -22,7 +23,7 @@ export const handleApiRequest = async <T>(requestFunction: () => Promise<T>): Pr
                             console.log("Attempting silent token refresh...");
                             globalTokenClient.requestAccessToken({
                                 prompt: 'none',  // Try silently first
-                                callback: (tokenResponse: any) => {
+                                callback: (tokenResponse: TokenResponse) => {
                                     if (tokenResponse.error) {
                                         // Check for interaction_required error
                                         console.warn("Silent refresh failed:", tokenResponse.error);
@@ -51,9 +52,10 @@ export const handleApiRequest = async <T>(requestFunction: () => Promise<T>): Pr
                             console.error("Failed retry with new token:", retryError);
                             throw retryError;
                         }
-                    } catch (silentRefreshError: any) {
+                    } catch (silentRefreshError: unknown) {
+                        const refreshErr = silentRefreshError as Error;
                         // Check if this was an interaction_required error
-                        if (silentRefreshError.message === 'interaction_required') {
+                        if (refreshErr.message === 'interaction_required') {
                             console.log("Need user interaction for token refresh");
                             
                             // Set up the refresh handler that will refresh the token when called

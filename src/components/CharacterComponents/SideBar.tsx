@@ -86,18 +86,19 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         justifyContent: 'center',
         backgroundColor: isActive 
             ? 'primary.main' 
-            : theme.palette.mode === 'dark' 
-                ? 'rgba(30, 30, 30, 0.8)' 
-                : 'rgba(255, 255, 255, 0.8)', // Different background for dark mode
-        boxShadow: theme.palette.mode === 'dark' 
-            ? '0 1px 4px rgba(0,0,0,0.3)' 
-            : '0 1px 4px rgba(0,0,0,0.1)', // Adjusted shadow for dark mode
+            : 'var(--ws-sidebar-bg)',
+        borderColor: isActive
+            ? 'primary.dark'
+            : 'var(--ws-border-strong)',
+        boxShadow: '0 1px 4px var(--ws-shadow-light)',
         zIndex: 999, // Lower than navbar (9000) but higher than content
         padding: isMobile ? '6px' : '8px',
         margin: isMobile ? '1px 0' : '2px 0',
         '& svg': {
             fontSize: isMobile ? (isSmallMobile ? '1.5rem' : '1.8rem') : '3rem', // Set the scale of the icon
-            color: theme.palette.mode === 'dark' && !isActive ? 'rgba(255, 255, 255, 0.8)' : undefined, // Light icons in dark mode
+            color: isActive
+                ? 'var(--ws-text-inverse)'   // Contrasting icon on primary bg
+                : 'var(--ws-sidebar-text)',   // Visible icon on sidebar bg
         },
     });
 
@@ -282,7 +283,11 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             {isSmallMobile && isCollapsed && (
                 <Box 
                     ref={triggerRef}
+                    role="button"
+                    tabIndex={0}
                     onClick={handleTriggerClick}
+                    onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTriggerClick(); } }}
+                    aria-label="Expand sidebar"
                     className="sidebar-trigger"
                     sx={{
                         position: 'fixed',
@@ -300,6 +305,8 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             )}
             
             <Box 
+                component="nav"
+                aria-label="Character page sections"
                 className={`character-sidebar ${isMobile ? 'mobile-sidebar' : ''} ${isSmallMobile ? 'small-mobile-sidebar' : ''} ${isCollapsed ? 'collapsed' : ''}`}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
@@ -324,11 +331,11 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         width: isMobile ? '3px' : '6px',
                     },
                     '&::-webkit-scrollbar-thumb': {
-                        backgroundColor: 'rgba(0,0,0,0.2)',
+                        backgroundColor: 'var(--ws-scrollbar-thumb)',
                         borderRadius: '3px',
                     },
                     '&::-webkit-scrollbar-track': {
-                        backgroundColor: 'rgba(0,0,0,0.05)',
+                        backgroundColor: 'var(--ws-scrollbar-track)',
                     },
                     '@media (max-height: 600px)': {
                         gap: '8px',
@@ -354,20 +361,14 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                             width: '20px',
                             height: '20px',
                             padding: 0,
-                            backgroundColor: theme.palette.mode === 'dark' 
-                                ? 'rgba(30, 30, 30, 0.8)' 
-                                : 'rgba(255, 255, 255, 0.8)',
+                            backgroundColor: 'var(--ws-sidebar-bg)',
                             color: theme.palette.mode === 'dark' 
-                                ? 'rgba(255, 255, 255, 0.8)' 
+                                ? 'var(--ws-sidebar-text)' 
                                 : undefined,
                             borderRadius: side === 'right' ? '50% 0 0 50%' : '0 50% 50% 0',
-                            boxShadow: theme.palette.mode === 'dark' 
-                                ? '0 1px 3px rgba(0,0,0,0.3)' 
-                                : '0 1px 3px rgba(0,0,0,0.1)',
+                            boxShadow: '0 1px 3px var(--ws-shadow-light)',
                             '&:hover': {
-                                backgroundColor: theme.palette.mode === 'dark' 
-                                    ? 'rgba(40, 40, 40, 0.9)' 
-                                    : 'rgba(255, 255, 255, 0.9)',
+                                backgroundColor: 'var(--ws-surface-hover)',
                             }
                         }}
                     >
@@ -394,65 +395,72 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                 
                 <Tooltip title="Character" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Character"
                         sx={buttonStyle(activePage === 'character')} 
                         onClick={() => handleButtonClick('character')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiBarbute />
+                        <GiBarbute aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Inventory" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Inventory"
                         sx={buttonStyle(activePage === 'inventory')} 
                         onClick={() => handleButtonClick('inventory')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiKnapsack />
+                        <GiKnapsack aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Notes" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Notes"
                         sx={buttonStyle(activePage === 'notes')} 
                         onClick={() => handleButtonClick('notes')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiScrollQuill />
+                        <GiScrollQuill aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Combat" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Combat"
                         sx={buttonStyle(activePage === 'combat')} 
                         onClick={() => handleButtonClick('combat')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiCrossedSwords />
+                        <GiCrossedSwords aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Skills" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Skills"
                         sx={buttonStyle(activePage === 'skills')} 
                         onClick={() => handleButtonClick('skills')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiInspiration />
+                        <GiInspiration aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Party" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Party"
                         sx={buttonStyle(activePage === 'party')} 
                         onClick={() => handleButtonClick('party')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <FaUsers />
+                        <FaUsers aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Settings" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Settings"
                         sx={buttonStyle(false)} // Always false to not show active state
                         onClick={handleModsClick}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <FaCog />
+                        <FaCog aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Menu
@@ -496,6 +504,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                 <Modal
                     open={isModalOpen}
                     onClose={handleModalClose}
+                    aria-labelledby="modify-values-title"
                 >
                     <Box sx={{ 
                         position: 'absolute', 
@@ -505,14 +514,14 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         width: isMobile ? '90vw' : '60vw', 
                         maxWidth: '800px',
                         maxHeight: '90vh',
-                        bgcolor: theme.palette.mode === 'dark' ? '#1a1a1a' : 'background.paper', 
+                        bgcolor: 'var(--ws-modal-bg)', 
                         boxShadow: 24, 
                         p: isMobile ? 2 : 3,
                         borderRadius: 2,
                         display: 'flex',
                         flexDirection: 'column'
                     }}>
-                        <Typography variant="h5" component="h2" gutterBottom sx={{ textAlign: 'center' }}>
+                        <Typography id="modify-values-title" variant="h5" component="h2" gutterBottom sx={{ textAlign: 'center' }}>
                             Modify Character Values
                         </Typography>
                         <Box sx={{ overflowY: 'auto', flexGrow: 1 }}> {/* Scrollable content area */}
@@ -572,7 +581,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
                         width: isMobile ? '80vw' : '400px',
-                        bgcolor: theme.palette.mode === 'dark' ? '#2c2c2c' : 'background.paper',
+                        bgcolor: 'var(--ws-bg-input)',
                         boxShadow: 24,
                         p: 3,
                         borderRadius: 2,
@@ -620,8 +629,8 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         margin: 'auto', 
                         mt: '20%', 
                         p: 2, 
-                        backgroundColor: theme => theme.palette.mode === 'dark' ? '#333' : 'white', 
-                        color: theme => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.87)' : 'inherit',
+                        backgroundColor: 'var(--ws-modal-bg)', 
+                        color: 'var(--ws-text-primary)',
                         borderRadius: 1, 
                         textAlign: 'center' 
                     }}>

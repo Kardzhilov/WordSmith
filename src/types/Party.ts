@@ -1,3 +1,5 @@
+import { SharedStats } from './SharedStats';
+
 // Basic party member information
 export interface PartyMember {
     id: string;          // Character ID
@@ -5,7 +7,7 @@ export interface PartyMember {
     owner?: string;      // User email (optional for privacy)
     joinedAt: string;    // ISO date string
     // Optional linked stats from GM's People/Parties
-    linkedStats?: any;   // Cached stats from player's shared file
+    linkedStats?: SharedStats | null;   // Cached stats from player's shared file
     shareFileId?: string; // File ID for refreshing stats
     lastFetched?: string; // ISO timestamp of last stats fetch
 }

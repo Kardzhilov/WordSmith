@@ -13,7 +13,6 @@ const PartyPage = lazy(() => import('./PartyPage'));
 const SubPageSkills = lazy(() => import('./CharacterComponents/SubPageSkills'));
 
 import { processXpGain } from '../services/characterService';
-// import { forceTokenExpiration } from "../logic/utils/gapiUtils";
 import { SpeciesStatsData } from '../types/speciesType';
 import speciesData from '../data/speciesStartStats.json';
 import { calculateFinalStats, updateCharacterShieldStatus, updateProficientWeapons } from '../utils/characterStatsUtils';
@@ -115,6 +114,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 setCharacter(updatedCharacter);
             }
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally runs only when inventory changes; adding full character would trigger on every character update
     }, [character.inventory, setCharacter]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -188,10 +188,10 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             // Handle different property types
             if (numericProps.includes(name as NumericPropKey)) {
                 // Handle numeric values (parse as number or default to 0)
-                (updatedCharacter as any)[name] = value === '' ? 0 : parseInt(value) || 0;
+                (updatedCharacter as Record<string, unknown>)[name] = value === '' ? 0 : parseInt(value) || 0;
             } else {
                 // Handle string values (use empty string if undefined)
-                (updatedCharacter as any)[name] = value || '';
+                (updatedCharacter as Record<string, unknown>)[name] = value || '';
             }
             
             // Handle XP changes (calculate level ups)
@@ -392,26 +392,30 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 )}
                 
                 {/* Small saving indicator (only visible when saving) */}
-                {isSaving && (
-                    <Box 
-                        sx={{
-                            position: 'fixed',
-                            bottom: '20px',
-                            right: '20px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                            color: 'white',
-                            padding: '8px 16px',
-                            borderRadius: '20px',
-                            boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
-                            zIndex: 1000
-                        }}
-                    >
-                        <CircularProgress size={20} sx={{ color: 'white', marginRight: '10px' }} />
-                        <span>Saving...</span>
-                    </Box>
-                )}
+                <Box 
+                    role="status"
+                    aria-live="polite"
+                    sx={{
+                        position: 'fixed',
+                        bottom: '20px',
+                        right: '20px',
+                        display: isSaving ? 'flex' : 'none',
+                        alignItems: 'center',
+                        backgroundColor: 'var(--ws-bg-overlay)',
+                        color: 'var(--ws-text-inverse)',
+                        padding: '8px 16px',
+                        borderRadius: '20px',
+                        boxShadow: '0 2px 10px var(--ws-shadow-medium)',
+                        zIndex: 1000
+                    }}
+                >
+                    {isSaving && (
+                        <>
+                            <CircularProgress size={20} sx={{ color: 'var(--ws-text-inverse)', marginRight: '10px' }} aria-hidden="true" />
+                            <span>Saving...</span>
+                        </>
+                    )}
+                </Box>
                 
                 {/* Snackbar for save notifications */}
                 <Snackbar 

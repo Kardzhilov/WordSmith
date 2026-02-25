@@ -1,12 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import NavBar from './common/NavBar';
 import styles from './AttributionsPage.module.css';
 
 const AttributionsPage: React.FC = () => {
   return (
     <div>
-      <NavBar />
       <div className={styles.container}>
         <h1 className={styles.title}>Third-Party Attributions</h1>
         <p className={styles.intro}>

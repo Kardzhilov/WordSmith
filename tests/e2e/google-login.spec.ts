@@ -19,20 +19,20 @@ let credentials: { google: { email: string; password: string } };
 try {
   const credentialsFile = readFileSync(credentialsPath, 'utf-8');
   credentials = JSON.parse(credentialsFile);
-} catch (error) {
+} catch (_error) {
   throw new Error(
     'Test credentials file not found. Please create tests/e2e/test-credentials.json based on test-credentials.example.json'
   );
 }
 
-test('Complete Google Login Flow', async ({ page, context }) => {
+test('Complete Google Login Flow', async ({ page, context: _context }) => {
   const GOOGLE_EMAIL = credentials.google.email;
   const GOOGLE_PASSWORD = credentials.google.password;
   
   console.log('\n🚀 Testing complete Google OAuth login flow\n');
 
   // Monitor network requests
-  const networkLogs: any[] = [];
+  const networkLogs: { url: string; status: number }[] = [];
   page.on('response', async (response) => {
     const url = response.url();
     const status = response.status();
@@ -62,7 +62,7 @@ test('Complete Google Login Flow', async ({ page, context }) => {
     await acceptButton.click({ timeout: 3000 });
     console.log('✓ Accepted cookies');
     await page.waitForTimeout(1000);
-  } catch (e) {
+  } catch (_e) {
     console.log('ℹ️  No cookie consent needed');
   }
 
@@ -116,7 +116,7 @@ test('Complete Google Login Flow', async ({ page, context }) => {
       console.log('✓ Clicked Continue on unverified app screen');
       await page.waitForTimeout(2000);
     }
-  } catch (e) {
+  } catch (_e) {
     console.log('ℹ️  No unverified app screen');
   }
 
@@ -130,7 +130,7 @@ test('Complete Google Login Flow', async ({ page, context }) => {
       console.log('✓ Clicked Continue on consent screen');
       await page.waitForTimeout(2000);
     }
-  } catch (e) {
+  } catch (_e) {
     console.log('⚠️  Could not find consent screen Continue button');
   }
 
