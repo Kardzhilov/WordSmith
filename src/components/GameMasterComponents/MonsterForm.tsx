@@ -25,6 +25,35 @@ import {
 import { Monster, Attack, getMonsterThreatLevel } from '../../types/Monster';
 import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
 
+/** Shape of rank generation parameter JSON files */
+interface MinMax { min: number; max: number }
+interface RankParams {
+  health: MinMax;
+  defense: MinMax;
+  actions: MinMax;
+  speed: MinMax;
+  restCheck: MinMax;
+  sizes: string[];
+  movementTypes: string[][];
+  types: string[][];
+  attitudes: string[];
+  attacks: {
+    count: MinMax;
+    templates: Attack[];
+  };
+  abilities: {
+    count: MinMax;
+    table?: string;
+  };
+  immunities: {
+    count: MinMax;
+    options: string[];
+  };
+  namePatterns: string[];
+  creatureTypes: string[];
+  descriptionTemplates: string[];
+}
+
 interface MonsterFormProps {
   monster?: Monster | GoogleDriveMonster | null;
   onSave: (monster: Monster) => void;
@@ -223,7 +252,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         }
       };
 
-      const generateFromParams = async (params: Record<string, Record<string, unknown> & { min?: number; max?: number }>) => {
+      const generateFromParams = async (params: RankParams) => {
         const health = getRandomInt(params.health.min, params.health.max);
         const defense = getRandomInt(params.defense.min, params.defense.max);
         const actions = getRandomInt(params.actions.min, params.actions.max);
@@ -239,7 +268,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         const attackCount = getRandomInt(params.attacks.count.min, params.attacks.count.max);
         const attacks = [];
         for (let i = 0; i < attackCount; i++) {
-          const template = getRandomElement(params.attacks.templates) as Attack;
+          const template = getRandomElement(params.attacks.templates);
           attacks.push({
             name: template.name,
             toHit: template.toHit,
@@ -256,7 +285,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           try {
             const abilitiesData = await import(`../../data/generation/${params.abilities.table}.json`);
             const abilityCount = getRandomInt(params.abilities.count.min, params.abilities.count.max);
-            abilities = getRandomElements(abilitiesData.default, abilityCount);
+            abilities = getRandomElements(abilitiesData.default as string[], abilityCount);
           } catch (_error) {
             console.warn(`Could not load abilities table: ${params.abilities.table}`);
           }
@@ -267,19 +296,18 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         const immunities = getRandomElements(params.immunities.options, immunityCount);
 
         // Generate name
-        const namePattern = getRandomElement(params.namePatterns) as string;
-        const creatureType = getRandomElement(params.creatureTypes) as string;
+        const namePattern = getRandomElement(params.namePatterns);
+        const creatureType = getRandomElement(params.creatureTypes);
         const name = namePattern.replace('{creature}', creatureType);
 
         // Generate description
-        const descTemplate = getRandomElement(params.descriptionTemplates) as string;
-        const typesArray = types as string[];
-        const description = descTemplate.replace('{type}', typesArray.join(' '));
+        const descTemplate = getRandomElement(params.descriptionTemplates);
+        const description = descTemplate.replace('{type}', types.join(' '));
 
         return {
           name,
           size,
-          types: typesArray,
+          types,
           attitude,
           health,
           defense,

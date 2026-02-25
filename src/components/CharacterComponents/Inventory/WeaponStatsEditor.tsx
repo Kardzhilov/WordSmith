@@ -25,12 +25,12 @@ const WeaponStatsEditor: React.FC<WeaponStatsEditorProps> = ({ weaponStats, onWe
         weapon: weapon
     }));
 
-    const handleWeaponSelect = (weapon: { hit: string; damage: string; description?: string; type: string; name: string }) => {
+    const handleWeaponSelect = (weapon: typeof allWeapons[number] | undefined) => {
         if (weapon) {
             const newStats = {
                 hit: weapon.hit,
                 damage: weapon.damage,
-                description: weapon.description || `${weapon.type} weapon`
+                description: `${weapon.type} weapon`
             };
             setCustomStats(newStats);
             onWeaponStatsChange(newStats);

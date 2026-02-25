@@ -24,7 +24,7 @@ interface InventoryListProps {
     onToggleMultiDeleteMode: () => void;
     onAccordionChange: (index: number) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
     onSelectItem: (index: number) => void;
-    onItemChange: (index: number, field: keyof Item, value: string | number | boolean) => void;
+    onItemChange: (index: number, field: keyof Item, value: Item[keyof Item]) => void;
     onCreatureChange: (index: number, field: keyof Creature, value: string | number | boolean) => void;
     onRemoveItem: (index: number) => void;
     onRemoveCreature: (index: number) => void;

@@ -72,7 +72,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
     };
 
-    const handleChange = (index: number, field: keyof Item, value: string | number | boolean) => {
+    const handleChange = (index: number, field: keyof Item, value: Item[keyof Item]) => {
         const updatedInventory = [...inventory];
         updatedInventory[index] = { ...updatedInventory[index], [field]: value };
         setInventory(updatedInventory);

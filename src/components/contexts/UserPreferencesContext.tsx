@@ -170,7 +170,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                 if (preferencesFiles.length > 0) {
                     // Sort by modifiedTime in descending order to get the most recent file
                     preferencesFiles.sort((a: DriveFile, b: DriveFile) => {
-                        return new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime();
+                        return new Date(b.modifiedTime ?? 0).getTime() - new Date(a.modifiedTime ?? 0).getTime();
                     });
                     
                     // Use the most recent file
