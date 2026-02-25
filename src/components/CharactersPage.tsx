@@ -114,6 +114,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 setCharacter(updatedCharacter);
             }
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally runs only when inventory changes; adding full character would trigger on every character update
     }, [character.inventory, setCharacter]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -187,10 +188,10 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             // Handle different property types
             if (numericProps.includes(name as NumericPropKey)) {
                 // Handle numeric values (parse as number or default to 0)
-                (updatedCharacter as any)[name] = value === '' ? 0 : parseInt(value) || 0;
+                (updatedCharacter as Record<string, unknown>)[name] = value === '' ? 0 : parseInt(value) || 0;
             } else {
                 // Handle string values (use empty string if undefined)
-                (updatedCharacter as any)[name] = value || '';
+                (updatedCharacter as Record<string, unknown>)[name] = value || '';
             }
             
             // Handle XP changes (calculate level ups)

@@ -87,14 +87,14 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
   const [newSpecialAbility, setNewSpecialAbility] = useState('');
   const [newRelation, setNewRelation] = useState('');
 
-  const handleInputChange = (field: keyof Monster, value: any) => {
+  const handleInputChange = (field: keyof Monster, value: Monster[keyof Monster]) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
     }));
   };
 
-  const handleAttackChange = (index: number, field: keyof Attack, value: any) => {
+  const handleAttackChange = (index: number, field: keyof Attack, value: string | number) => {
     setFormData(prev => ({
       ...prev,
       attacks: prev.attacks.map((attack, i) => 
@@ -217,13 +217,13 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           // Try to load rank-specific parameters
           const rankParams = await import(`../../data/generation/rank${rank}.json`);
           return await generateFromParams(rankParams.default);
-        } catch (error) {
+        } catch (_error) {
           console.warn(`Could not load parameters for rank ${rank}, using F-rank as fallback`);
           return generateFRankMonster();
         }
       };
 
-      const generateFromParams = async (params: any) => {
+      const generateFromParams = async (params: Record<string, Record<string, unknown> & { min?: number; max?: number }>) => {
         const health = getRandomInt(params.health.min, params.health.max);
         const defense = getRandomInt(params.defense.min, params.defense.max);
         const actions = getRandomInt(params.actions.min, params.actions.max);
@@ -239,7 +239,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         const attackCount = getRandomInt(params.attacks.count.min, params.attacks.count.max);
         const attacks = [];
         for (let i = 0; i < attackCount; i++) {
-          const template = getRandomElement(params.attacks.templates) as any;
+          const template = getRandomElement(params.attacks.templates) as Attack;
           attacks.push({
             name: template.name,
             toHit: template.toHit,
@@ -257,7 +257,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
             const abilitiesData = await import(`../../data/generation/${params.abilities.table}.json`);
             const abilityCount = getRandomInt(params.abilities.count.min, params.abilities.count.max);
             abilities = getRandomElements(abilitiesData.default, abilityCount);
-          } catch (error) {
+          } catch (_error) {
             console.warn(`Could not load abilities table: ${params.abilities.table}`);
           }
         }
@@ -387,7 +387,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         };
       };
 
-      // @ts-ignore
+      // @ts-expect-error - E-rank generator is defined for future use
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const generateERankMonster = () => {
         const health = getRandomInt(12, 25);
@@ -487,7 +487,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         };
       };
 
-      // @ts-ignore
+      // @ts-expect-error - D-rank generator is defined for future use
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const generateDRankMonster = () => {
         const health = getRandomInt(20, 40);
@@ -596,26 +596,26 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
       const generatedData = await generateByRank(currentRank);
 
       // Update form data with proper type mapping
-      const data = generatedData as any;
+      const data = generatedData as Record<string, unknown>;
       setFormData(prev => ({
         ...prev,
-        name: data.name || prev.name,
-        description: data.description || prev.description,
-        health: data.health || prev.health,
-        defense: data.defense || prev.defense,
-        actions: data.actions || prev.actions,
-        speed: data.speed || prev.speed,
-        movement_types: (data.movementTypes || data.movement_types || prev.movement_types) as Monster["movement_types"],
-        attacks: data.attacks ? data.attacks.map((attack: any) => ({
-          name: attack.name,
-          toHit: attack.toHit,
-          damage: attack.damage,
-          range: attack.range,
-          target: attack.target,
-          exertion: attack.exertion
+        name: (data.name as string) || prev.name,
+        description: (data.description as string) || prev.description,
+        health: (data.health as number) || prev.health,
+        defense: (data.defense as number) || prev.defense,
+        actions: (data.actions as number) || prev.actions,
+        speed: (data.speed as number) || prev.speed,
+        movement_types: ((data.movementTypes || data.movement_types || prev.movement_types) as Monster["movement_types"]),
+        attacks: data.attacks ? (data.attacks as Array<Record<string, unknown>>).map((attack) => ({
+          name: attack.name as string,
+          toHit: attack.toHit as string,
+          damage: attack.damage as string,
+          range: attack.range as string,
+          target: attack.target as string,
+          exertion: attack.exertion as number
         })) : prev.attacks,
         specialAbilities: (data.abilities || data.specialAbilities || prev.specialAbilities) as string[],
-        restCheck: data.restCheck || prev.restCheck,
+        restCheck: (data.restCheck as number) || prev.restCheck,
         immunities: (data.immunities || prev.immunities) as string[],
         size: (data.size || prev.size) as Monster["size"],
         type: (data.types || data.type || prev.type) as string[],

@@ -127,6 +127,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       clearInterval(interval);
       setPollInterval(null);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- party/pollInterval/refreshParty excluded to avoid infinite polling restart loops
   }, [party?.id, isSignedIn, isPartyPageActive]);
   
   // Load party data by ID
@@ -662,6 +663,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 };
 
 // Hook to use the party context
+// eslint-disable-next-line react-refresh/only-export-components
 export const useParty = () => {
   const context = useContext(PartyContext);
   if (context === undefined) {

@@ -128,9 +128,10 @@ export function OAuth2Callback() {
         // This ensures the session check useEffect runs again
         window.location.href = '/characters';
         
-      } catch (err: any) {
-        console.error('[OAuth2Callback] Error during callback:', err);
-        setError(err.message || 'An unknown error occurred during authentication');
+      } catch (err: unknown) {
+        const error = err as Error;
+        console.error('[OAuth2Callback] Error during callback:', error);
+        setError(error.message || 'An unknown error occurred during authentication');
         // Note: We don't reset hasProcessedRef here - if there's an error, we don't want to retry automatically
       }
     };

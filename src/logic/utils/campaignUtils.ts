@@ -70,7 +70,7 @@ export const loadCampaignsFromDrive = async (): Promise<Campaign[]> => {
       
       // Filter out monster rank folders (S, E, F, D, C, B, A) and only process campaign folders
       const monsterRankFolders = ['S', 'E', 'F', 'D', 'C', 'B', 'A'];
-      const campaignFolders = foldersResponse.result.files.filter((folder: any) => 
+      const campaignFolders = foldersResponse.result.files.filter((folder: { name?: string; id?: string }) => 
         folder.name && !monsterRankFolders.includes(folder.name)
       );
       

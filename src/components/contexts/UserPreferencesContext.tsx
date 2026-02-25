@@ -10,11 +10,13 @@ import {
     ensureMainFolderExists,
     deleteFile
 } from '../../logic/utils';
+import type { DriveFile } from '../../logic/utils/types';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { buildMuiTheme, lightColors, darkColors, injectThemeTokens } from '../../theme';
 import { generateLightTokens, generateDarkTokens } from '../../utils/colorUtils';
 import '../../ThemeStyles.css';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const UserPreferencesContext = createContext<{
     preferences: UserPreferences;
     setPreferences: React.Dispatch<React.SetStateAction<UserPreferences>>;
@@ -163,11 +165,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                 const files = await fetchFilesFromFolder(miscFolderId);
                 
                 // Find all userPreferences files (might be multiple due to duplication)
-                const preferencesFiles = files.filter((file: any) => file.name === 'userPreferences');
+                const preferencesFiles = files.filter((file: DriveFile) => file.name === 'userPreferences');
                 
                 if (preferencesFiles.length > 0) {
                     // Sort by modifiedTime in descending order to get the most recent file
-                    preferencesFiles.sort((a: any, b: any) => {
+                    preferencesFiles.sort((a: DriveFile, b: DriveFile) => {
                         return new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime();
                     });
                     
@@ -253,7 +255,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             // Check if a userPreferences file already exists in the misc folder
             try {
                 const files = await fetchFilesFromFolder(miscFolderId);
-                const existingPrefFile = files.find((file: any) => file.name === 'userPreferences');
+                const existingPrefFile = files.find((file: DriveFile) => file.name === 'userPreferences');
                 
                 if (existingPrefFile) {
                     // Use the existing file instead of creating a new one

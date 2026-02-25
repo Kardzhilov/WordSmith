@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -55,7 +55,7 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     cacheDuration: 5 * 60 * 1000
   });
 
-  const peoples = (peopleData as PeopleData) || { npcs: [], parties: [] };
+  const peoples = useMemo(() => (peopleData as PeopleData) || { npcs: [], parties: [] }, [peopleData]);
 
   // Manual refresh function
   const handleManualRefresh = async () => {

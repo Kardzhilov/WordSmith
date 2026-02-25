@@ -58,6 +58,7 @@ const defaultCharacter: Character = {
     }
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const ActiveCharacterContext = createContext<{
     character: Character;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
@@ -133,7 +134,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     };
 
     // Function to safely set character data
-    const safeSetCharacter = (newCharacterData: any) => {
+    const safeSetCharacter = (newCharacterData: Character | ((prev: Character) => Character)) => {
         if (!newCharacterData) {
             console.warn("Attempted to set character with null or undefined data");
             return;
@@ -332,6 +333,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 setIsLoading(false);
             });
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- safeSetCharacter is a local validation wrapper using only stable setCharacter; intentionally runs based on auth/file state
     }, [isSignedIn, isGapiReady, selectedFileId, isLoading, isCreatingNewCharacter]);
 
     // Add a function to get the WordSmith folder ID
@@ -412,7 +414,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 // Check if a file with the same name already exists in the WordSmith folder
                 try {
                     if (characterToSave.name) {
-                        const files = await fetchFiles(`name=\'${characterToSave.name}.txt\' and \'${wordsmithFolderId}\' in parents and trashed=false`);
+                        const files = await fetchFiles(`name='${characterToSave.name}.txt' and '${wordsmithFolderId}' in parents and trashed=false`);
                         if (files && files.length > 0) {
                             console.log(`Found existing file with name "${characterToSave.name}" in WordSmith folder, updating instead of creating`);
                             const existingFileId = files[0].id;
@@ -489,6 +491,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             clearTimeout(saveTimeout);
             setIsSaving(false);
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- isSaving is a runtime guard read at call time; adding it would disrupt debounce by recreating callback on every save state toggle
     }, [character, selectedFileId, isCreatingNewCharacter, getWordsmithFolderId, setCharacter, finishCreatingCharacter, setIsSaving, setSelectedFileId]);
 
     // Global debounced save for any character changes
@@ -543,6 +546,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 clearTimeout(characterDebounceRef.current);
             }
         };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- JSON.stringify(character) intentionally deep-compares the full character object; individual properties are redundant
     }, [JSON.stringify(character), isSignedIn, isCreatingNewCharacter, saveCharacter]);
 
     return (

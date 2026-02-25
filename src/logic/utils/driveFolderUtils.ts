@@ -88,7 +88,7 @@ export const fetchFiles = async (query?: string) => {
             const miscFolderId = miscFolderResponse.result.files?.[0]?.id;
             
             // Build the query to exclude files from misc folder
-            let queryToUse = query || `mimeType != 'application/vnd.google-apps.folder' and trashed=false and '${mainFolderId}' in parents`;
+            const queryToUse = query || `mimeType != 'application/vnd.google-apps.folder' and trashed=false and '${mainFolderId}' in parents`;
             
             // If misc folder exists, exclude its contents using the correct syntax
             if (miscFolderId) {
@@ -106,10 +106,10 @@ export const fetchFiles = async (query?: string) => {
                 console.log("Files fetched response:", response);
                 
                 // Filter out files that are in misc folder using their IDs
-                const miscFileIds = new Set(miscFiles.map((file: any) => file.id));
+                const miscFileIds = new Set(miscFiles.map((file: { id: string }) => file.id));
                 const files = response.result.files
-                    .filter((file: any) => !miscFileIds.has(file.id))
-                    .map((file: any) => ({
+                    .filter((file: { id: string }) => !miscFileIds.has(file.id))
+                    .map((file: { name: string; [key: string]: unknown }) => ({
                         ...file,
                         name: file.name.replace(/\.txt$/, '') // Remove .txt extension
                     }));
@@ -127,7 +127,7 @@ export const fetchFiles = async (query?: string) => {
                 console.log("Files fetched response:", response);
                 
                 const files = response.result.files
-                    .map((file: any) => ({
+                    .map((file: { name: string; [key: string]: unknown }) => ({
                         ...file,
                         name: file.name.replace(/\.txt$/, '') // Remove .txt extension
                     }));

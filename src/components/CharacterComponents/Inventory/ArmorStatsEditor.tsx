@@ -32,7 +32,7 @@ const ArmorStatsEditor: React.FC<ArmorStatsEditorProps> = ({ armorStats, onArmor
         armor: armor
     }));
 
-    const handleArmorSelect = (armor: any) => {
+    const handleArmorSelect = (armor: { defense_bonus: number; max_existing_defense: string | number; type: string; name: string }) => {
         if (armor) {
             const newStats = {
                 defense: armor.defense_bonus,

@@ -28,6 +28,7 @@ interface AuthContextProps {
     isGapiReady: boolean;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextProps>({
     isSignedIn: false,
     setIsSignedIn: () => null,
@@ -172,6 +173,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
         };
 
         initializeSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Mount-only initialization; refreshSession is defined later and adding it would create re-initialization loops
     }, []);
 
     // Auto-refresh timer (check every minute, refresh 5 minutes before expiry)
@@ -190,6 +192,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
         }, 60000); // Check every minute
 
         return () => clearInterval(checkInterval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshSession changes when isRefreshing toggles; adding it would restart the interval on every refresh cycle
     }, [isSignedIn]);
 
     /**
@@ -239,7 +242,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
         } finally {
             setIsRefreshing(false);
         }
-    }, [isRefreshing]);
+    }, [isRefreshing, signOut]);
 
     /**
      * Get valid access token (refresh if needed)
@@ -421,6 +424,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             setUserEmail(null);
             setUserProfile(null);
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshUserEmail is not memoized; adding it would re-trigger on every render. Effect intentionally runs based on auth state changes only.
     }, [isSignedIn, userEmail, isInitializing]);
 
     return (

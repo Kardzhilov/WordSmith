@@ -52,6 +52,7 @@ export function useCachedData<T>(
       // No cached data, load fresh data
       loadFreshData(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Initialization effect; loadFreshData/getCache are defined after this hook and adding them would cause redundant re-initialization
   }, [cacheKey]);
 
   const loadFreshData = useCallback(async (isBackgroundLoad = false) => {

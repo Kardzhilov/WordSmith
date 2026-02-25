@@ -12,10 +12,21 @@ export interface DriveFolder {
   mimeType: string;
 }
 
-// Global token client for token refreshing
-export let globalTokenClient: any = null;
+// Token client interface for Google OAuth token refreshing
+export interface TokenClient {
+  requestAccessToken: (options?: { prompt?: string; callback?: (response: TokenResponse) => void }) => void;
+}
 
-export const setGlobalTokenClient = (client: any) => {
+export interface TokenResponse {
+  access_token?: string;
+  error?: string;
+  [key: string]: unknown;
+}
+
+// Global token client for token refreshing
+export let globalTokenClient: TokenClient | null = null;
+
+export const setGlobalTokenClient = (client: TokenClient | null) => {
   globalTokenClient = client;
 };
 

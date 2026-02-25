@@ -3,6 +3,7 @@ import { Box, Paper, Typography, Button } from '@mui/material';
 import { FaRegCircle, FaCircle } from 'react-icons/fa';
 import CharacterStats from './CharacterStats';
 import { Character } from '../../types/Character';
+import { FinalStats } from '../../utils/characterStatsUtils';
 import actionCount from '../../data/combat/actionCount.json';
 import CharacterBasicActions from './CharacterBasicActions';
 import CharacterFreeActions from './CharacterFreeActions';
@@ -11,7 +12,7 @@ import CharacterSpecialCombatAbilities from './SpecialCombatAbilities';
 
 interface SubPageCombatProps {
     character: Character;
-    finalStats: any;
+    finalStats: FinalStats;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
 }
 

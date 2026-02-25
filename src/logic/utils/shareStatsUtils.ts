@@ -8,6 +8,17 @@ import { SharedStats, CharacterSharingInfo } from '../../types/SharedStats';
 import { ensureMainFolderExists } from './mainFolderUtils';
 import { handleApiRequest } from './apiRequestHandler';
 
+/** Typed response shape from gapi client calls */
+interface GapiResponse {
+  result: Record<string, unknown> & {
+    files?: Array<{ id: string; name?: string }>;
+    id?: string;
+    name?: string;
+  };
+  body: string;
+  status: number;
+}
+
 const SHARE_FOLDER_NAME = 'share';
 const SHARE_FOLDER_CACHE_KEY = 'wordsmith_share_folder_id';
 
@@ -29,7 +40,7 @@ export async function ensureShareFolderExists(): Promise<string> {
       });
       console.log('[ShareStats] Using cached share folder ID:', cachedId);
       return cachedId;
-    } catch (error) {
+    } catch (_error) {
       console.log('[ShareStats] Cached folder not found, will create new one');
       localStorage.removeItem(SHARE_FOLDER_CACHE_KEY);
     }
@@ -39,7 +50,7 @@ export async function ensureShareFolderExists(): Promise<string> {
   const mainFolderId = await ensureMainFolderExists();
 
   // Search for existing share folder
-  const searchResponse: any = await handleApiRequest(() =>
+  const searchResponse = await handleApiRequest<GapiResponse>(() =>
     window.gapi.client.drive.files.list({
       q: `name='${SHARE_FOLDER_NAME}' and '${mainFolderId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`,
       fields: 'files(id, name)',
@@ -56,7 +67,7 @@ export async function ensureShareFolderExists(): Promise<string> {
 
   // Create new share folder
   console.log('[ShareStats] Creating new share folder...');
-  const createResponse: any = await handleApiRequest(() =>
+  const createResponse = await handleApiRequest<GapiResponse>(() =>
     window.gapi.client.drive.files.create({
       resource: {
         name: SHARE_FOLDER_NAME,
@@ -142,7 +153,7 @@ export async function enableStatSharing(character: Character): Promise<Character
     close_delim;
 
   console.log('[ShareStats] Creating shared stats file...');
-  const createResponse: any = await handleApiRequest(() =>
+  const createResponse = await handleApiRequest<GapiResponse>(() =>
     window.gapi.client.request({
       path: '/upload/drive/v3/files',
       method: 'POST',
@@ -249,7 +260,7 @@ export async function updateSharedStats(
   try {
     // Check if character name has changed and update file name
     const expectedFileName = `${character.name}-stats.json`;
-    const fileMetadata: any = await handleApiRequest(() =>
+    const fileMetadata = await handleApiRequest<GapiResponse>(() =>
       window.gapi.client.drive.files.get({
         fileId: sharingInfo.shareFileId!,
         fields: 'name'

@@ -24,7 +24,7 @@ interface InventoryListProps {
     onToggleMultiDeleteMode: () => void;
     onAccordionChange: (index: number) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
     onSelectItem: (index: number) => void;
-    onItemChange: (index: number, field: keyof Item, value: any) => void;
+    onItemChange: (index: number, field: keyof Item, value: string | number | boolean) => void;
     onCreatureChange: (index: number, field: keyof Creature, value: string | number | boolean) => void;
     onRemoveItem: (index: number) => void;
     onRemoveCreature: (index: number) => void;
@@ -171,7 +171,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
     
     // Helper function to use item charges
-    const useItemCharge = (index: number) => {
+    const consumeItemCharge = (index: number) => {
         const item = inventory[index];
         if (item.charges && item.charges > 0) {
             onItemChange(index, 'charges', item.charges - 1);
@@ -179,7 +179,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
     
     const modalStyle = {
-        position: 'absolute' as 'absolute',
+        position: 'absolute' as const,
         top: '50%',
         left: '50%',
         transform: 'translate(-50%, -50%)',
@@ -313,7 +313,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                         variant="outlined" 
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            useItemCharge(index);
+                                                            consumeItemCharge(index);
                                                         }}
                                                         sx={{ ml: 1 }}
                                                     >

@@ -6,7 +6,7 @@ import effectAbilities from '../../../../data/combat/specialAbility/effectAbilit
 import movementAbilities from '../../../../data/combat/specialAbility/movementAbilities.json';
 
 // Define component type for type safety
-interface AbilityComponent {
+export interface AbilityComponent {
   name: string;
   description: string;
   type: string;
@@ -16,8 +16,27 @@ interface AbilityComponent {
   exclusive?: boolean;
 }
 
+/** Component info for display purposes */
+export interface ComponentInfo {
+  id: string;
+  name: string;
+  description: string;
+  subType: string;
+  value: string;
+  cost: number;
+  exclusive?: boolean;
+}
+
+/** Return type of getComponentsForDisplay */
+export interface ComponentsForDisplay {
+  damage: ComponentInfo[];
+  effect: ComponentInfo[];
+  movement: ComponentInfo[];
+  totalCost: number;
+}
+
 // Define options type for type safety
-interface AbilityOptions {
+export interface AbilityOptions {
   [key: string]: AbilityComponent;
 }
 
@@ -505,10 +524,10 @@ export const getComponentsForDisplay = (componentIds: string[] = []) => {
     ...movementAbilities.options
   } as AbilityOptions;
   
-  const result = {
-    damage: [] as any[],
-    effect: [] as any[],
-    movement: [] as any[],
+  const result: ComponentsForDisplay = {
+    damage: [] as ComponentInfo[],
+    effect: [] as ComponentInfo[],
+    movement: [] as ComponentInfo[],
     totalCost: 0
   };
   
@@ -554,8 +573,8 @@ export const getRangeOptionsForCategory = (category: 'damage' | 'effect' | 'move
   
   // Extract just the range options
   const rangeOptions = Object.entries(options)
-    .filter(([_, component]) => component.subType === 'range')
-    .map(([_, component]) => `${component.name} (Cost: ${component.cost})`)
+    .filter(([_key, component]) => component.subType === 'range')
+    .map(([_id, component]) => `${component.name} (Cost: ${component.cost})`)
     .sort((a, b) => {
       // Sort by cost (extract cost number from string)
       const costA = parseInt(a.match(/Cost: (\d+)/)?.[1] || '0');

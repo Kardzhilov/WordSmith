@@ -14,6 +14,7 @@ const PartyNotes: React.FC = () => {
       setNotes(party.notes || '');
       setIsDirty(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- party?.x optional chaining correctly narrows dependencies; ESLint cannot statically verify this pattern
   }, [party?.id, party?.notes]);
   
   // Handle notes change

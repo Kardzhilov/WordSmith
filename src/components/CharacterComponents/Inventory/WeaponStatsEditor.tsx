@@ -25,7 +25,7 @@ const WeaponStatsEditor: React.FC<WeaponStatsEditorProps> = ({ weaponStats, onWe
         weapon: weapon
     }));
 
-    const handleWeaponSelect = (weapon: any) => {
+    const handleWeaponSelect = (weapon: { hit: string; damage: string; description?: string; type: string; name: string }) => {
         if (weapon) {
             const newStats = {
                 hit: weapon.hit,

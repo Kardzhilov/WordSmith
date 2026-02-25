@@ -12,6 +12,8 @@ interface IncreaseStatsSectionProps {
     onClose?: () => void; // Optional onClose function for the modal
 }
 
+const spendableStats: Extract<LevelStatKeys, "health" | "stamina" | "regeneration" | "speed" | "defense">[] = ["health", "stamina", "regeneration", "speed", "defense"];
+
 const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStatsSectionProps) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -33,7 +35,6 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
     const speciesStatsData = speciesData as SpeciesStatsData;
 
     type SpendableStat = Extract<LevelStatKeys, "health" | "stamina" | "regeneration" | "speed" | "defense">;
-    const spendableStats: SpendableStat[] = ["health", "stamina", "regeneration", "speed", "defense"];
 
     const spendableStatToCharPropMap: Record<SpendableStat, keyof Character> = {
         health: 'maxHealth',
@@ -61,7 +62,7 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
             }
         });
         setTotalPendingCost(currentTotalCost);
-    }, [pendingIncrements, character.species, character.modifiers, speciesStatsData, spendableStats]);
+    }, [pendingIncrements, character.species, character.modifiers, speciesStatsData]);
     
     const handleIncrementChange = (stat: SpendableStat, change: number) => {
         const currentIncrements = pendingIncrements[stat] || 0;

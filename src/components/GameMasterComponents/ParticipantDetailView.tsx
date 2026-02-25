@@ -199,8 +199,9 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
       onUpdateParticipant(updatedParticipant);
       
       // Then end the turn normally, but skip rest increment since we already reset
-      if ((window as any).initiativeTrackerNextTurn) {
-        (window as any).initiativeTrackerNextTurn(true); // skipRestIncrement = true
+      const win = window as unknown as Record<string, ((skipRest: boolean) => void) | undefined>;
+      if (win.initiativeTrackerNextTurn) {
+        win.initiativeTrackerNextTurn(true); // skipRestIncrement = true
       }
     }
   };

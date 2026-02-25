@@ -18,6 +18,7 @@ declare global {
 window.refreshTokenHandler = null;
 
 // Function to trigger auth error notification from anywhere in the app
+// eslint-disable-next-line react-refresh/only-export-components
 export const triggerAuthError = (message?: string, needsInteraction: boolean = false) => {
   authErrorOccurred = true;
   if (message) {
@@ -29,6 +30,7 @@ export const triggerAuthError = (message?: string, needsInteraction: boolean = f
 };
 
 // Set the refresh handler that will be called when user clicks refresh
+// eslint-disable-next-line react-refresh/only-export-components
 export const setGlobalRefreshHandler = (handler: () => void) => {
   window.refreshTokenHandler = handler;
 };

@@ -1,3 +1,5 @@
+import { SharedStats } from './SharedStats';
+
 export interface NPC {
   id: string;
   name: string;
@@ -40,7 +42,7 @@ export interface Party {
     notes?: string;
     shareLink?: string; // Google Drive share link for live stats
     shareFileId?: string; // Extracted file ID from share link
-    linkedStats?: any; // Cached stats from shared file
+    linkedStats?: SharedStats | null; // Cached stats from shared file
     lastFetched?: string; // ISO timestamp of last stats fetch
   }>;
   tags?: string[];

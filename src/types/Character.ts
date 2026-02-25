@@ -66,11 +66,3 @@ export interface Character {
 }
 
 export type LevelStatKeys = 'growth' | 'growthGain' | 'health' | 'stamina' | 'regeneration' | 'speed' | 'defense';
-
-export interface LevelingChoice {
-    // ... existing code ...
-}
-
-export type CharacterContextType = {
-    // ... existing code ...
-}

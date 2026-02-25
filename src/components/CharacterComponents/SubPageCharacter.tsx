@@ -8,6 +8,7 @@ import CharacterWords from './CharacterWords.tsx';
 import IncreaseStatsSection from './IncreaseStatsSection.tsx';
 import { Unstable_RadarChart as RadarChart } from '@mui/x-charts/RadarChart';
 import { Character } from '../../types/Character';
+import { FinalStats } from '../../utils/characterStatsUtils';
 import levelingData from '../../data/leveling.json';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
 
@@ -68,7 +69,7 @@ const calculateLevelProgression = (currentLevel: number, currentXp: number, addi
 
 interface SubPageCharacterProps {
     character: Character;
-    finalStats: any;
+    finalStats: FinalStats;
     handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
     handleWordChange: (index: number, value: string) => void;

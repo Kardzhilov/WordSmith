@@ -27,6 +27,7 @@ const CombatSubPage: React.FC = () => {
     setTimeout(() => setExternalParticipantUpdate(null), 100);
     // Call the original update handler to update the tracker
     handleParticipantUpdate(updatedParticipant);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- handleParticipantUpdate is a non-memoized handler; the callback's state setters above already handle the critical updates
   }, []);
 
   // Use party context to ensure party data is loaded and refreshed when this page is active

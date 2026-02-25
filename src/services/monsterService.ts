@@ -2,7 +2,7 @@ import { Monster } from '../types/Monster';
 import { GoogleDriveMonster, loadMonstersFromDrive } from '../logic/utils/monsterDriveUtils';
 
 // Import all monster JSON files
-const monsterFiles = import.meta.glob('../data/monsters/**/*.json', { eager: true }) as Record<string, { default: any }>;
+const monsterFiles = import.meta.glob('../data/monsters/**/*.json', { eager: true }) as Record<string, { default: Monster }>;
 
 export interface MonsterWithSource extends Monster {
   _sourceFile: string;

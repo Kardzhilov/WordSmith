@@ -72,7 +72,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
     };
 
-    const handleChange = (index: number, field: keyof Item, value: any) => {
+    const handleChange = (index: number, field: keyof Item, value: string | number | boolean) => {
         const updatedInventory = [...inventory];
         updatedInventory[index] = { ...updatedInventory[index], [field]: value };
         setInventory(updatedInventory);
@@ -267,7 +267,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         if (isDifferent) {
             setInventory(characterInventory);
         }
-    }, [character.inventory]); // Only depend on character.inventory, not the full character object
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally syncs from external character.inventory only; adding local inventory state would cause unnecessary reruns
+    }, [character.inventory]);
 
     useEffect(() => {
         // Only update creatures when character prop changes from external source
@@ -289,7 +290,8 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         if (isDifferent) {
             setCreatures(characterCreatures);
         }
-    }, [character.creatures]); // Only depend on character.creatures, not the full character object
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally syncs from external character.creatures only; adding local creatures state would cause unnecessary reruns
+    }, [character.creatures]);
 
     // Cleanup effect to save any pending changes when component unmounts
     useEffect(() => {

@@ -1,4 +1,5 @@
 // Combat-related types for the initiative tracker and combat management
+import { SharedStats } from './SharedStats';
 
 export interface StatusEffect {
   id: string;
@@ -23,7 +24,7 @@ export interface InitiativeEntry {
   
   // For characters
   characterId?: string;
-  linkedStats?: any; // Cached stats from player's shared file
+  linkedStats?: SharedStats | null; // Cached stats from player's shared file
   shareFileId?: string; // File ID for refreshing stats
   lastFetched?: string; // ISO timestamp of last stats fetch
   

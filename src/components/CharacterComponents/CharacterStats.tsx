@@ -86,6 +86,7 @@ const CharacterStats = ({
         animateStatChange('defense', finalStats.defense);
         animateStatChange('regenerationRate', finalStats.regenerationRate);
         animateStatChange('speed', finalStats.speed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- displayStats is read for animation delta; adding it would cause infinite loop since the effect sets displayStats
     }, [finalStats]);
 
     const handleHealthChange = (e: React.ChangeEvent<HTMLInputElement>) => {

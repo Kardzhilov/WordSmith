@@ -3,10 +3,11 @@ import { useContext, useEffect, useState } from 'react';
 import { fetchFiles, handleFileSelect } from '../../logic/utils';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { useNavigate } from 'react-router-dom';
+import { DriveFile } from '../../logic/utils/types';
 import './CharacterFileSelector.css'; // Import the CSS file
 
 // Helper function to identify character files
-const isCharacterFile = (file: any) => {
+const isCharacterFile = (file: DriveFile) => {
     // Check for known non-character files
     if (file.name === 'userPreferences') {
         return false;
@@ -32,7 +33,7 @@ const isCharacterFile = (file: any) => {
 
 const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: boolean) => void }) => {
     const { setCharacter, setSelectedFileId, selectedFileId } = useContext(ActiveCharacterContext);
-    const [files, setFiles] = useState<any>([]);
+    const [files, setFiles] = useState<DriveFile[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const nav = useNavigate();
 
@@ -54,7 +55,7 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
             console.error("Error fetching character files:", error);
             setIsLoading(false);
         });
-    }, [open]);
+    }, [open, setSelectedFileId]);
 
     const handleFileSelectWrapper = (fileId: string) => {
         setSelectedFileId(fileId);
@@ -114,7 +115,7 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
                             },
                         }}
                     >
-                        {files.map((file: any) => (
+                        {files.map((file: DriveFile) => (
                             <MenuItem key={file.id} value={file.id}>
                                 {file.name}
                             </MenuItem>

@@ -246,7 +246,7 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
     // Remove any existing range components for this category
     updatedComponentIds = updatedComponentIds.filter(id => {
       // Type assertion to fix the TypeScript error
-      const component = (categoryComponents as any)[id];
+      const component = (categoryComponents as Record<string, { subType: string }>)[id];
       return !(component && component.subType === 'range');
     });
     

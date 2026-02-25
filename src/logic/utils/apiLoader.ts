@@ -72,7 +72,7 @@ export const loadApis = async (
                     console.log('Gapi client loaded');
                     resolve();
                 },
-                onerror: (error: any) => {
+                onerror: (error: unknown) => {
                     console.error('Error loading gapi client:', error);
                     if (onCancelled) onCancelled();
                     reject(new Error('Error loading gapi client'));

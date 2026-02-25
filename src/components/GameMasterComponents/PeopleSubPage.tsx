@@ -204,7 +204,7 @@ const PeopleSubPage: React.FC = () => {
     try {
       const generatedNPC = await generateRandomNPC(selectedLocation || undefined, selectedGender);
       setNPCForm(generatedNPC);
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to generate NPC');
     }
   };
@@ -336,8 +336,9 @@ const PeopleSubPage: React.FC = () => {
           linkedStats: stats,
           lastFetched: new Date().toISOString()
         };
-      } catch (error: any) {
-        setError(error.message || 'Failed to fetch linked stats');
+      } catch (error: unknown) {
+        const err = error as Error;
+        setError(err.message || 'Failed to fetch linked stats');
         return;
       }
     } else {
@@ -348,7 +349,7 @@ const PeopleSubPage: React.FC = () => {
     }
 
     const updatedMembers = [...partyMembers];
-    const existingIndex = updatedMembers.findIndex((m: any) => m.id === memberToSave.id);
+    const existingIndex = updatedMembers.findIndex((m) => m.id === memberToSave.id);
     
     if (existingIndex >= 0) {
       updatedMembers[existingIndex] = memberToSave;
@@ -430,13 +431,14 @@ const PeopleSubPage: React.FC = () => {
       switch (sortBy) {
         case 'alphabetical':
           return a.name.localeCompare(b.name);
-        case 'country':
+        case 'country': {
           const locationA = a.location || '';
           const locationB = b.location || '';
           if (locationA === locationB) {
             return a.name.localeCompare(b.name);
           }
           return locationA.localeCompare(locationB);
+        }
         case 'lastCreated':
         default:
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();

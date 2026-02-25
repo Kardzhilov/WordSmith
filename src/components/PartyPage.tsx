@@ -90,7 +90,7 @@ const PartyPage: React.FC = () => {
         setAuthRefreshStatus('failed');
         setTimeout(() => setAuthRefreshStatus(null), 5000);
       }
-    } catch (error) {
+    } catch (_error) {
       setAuthRefreshStatus('failed');
       setTimeout(() => setAuthRefreshStatus(null), 5000);
     }

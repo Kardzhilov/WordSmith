@@ -144,7 +144,7 @@ export const loadCombatSession = async (): Promise<CombatSession | null> => {
     // Ensure backward compatibility - migrate old format
     if ('currentTurnIndex' in session && !session.currentParticipantId) {
       // Old format: try to derive current participant from index
-      const oldIndex = (session as any).currentTurnIndex || 0;
+      const oldIndex = (session as unknown as Record<string, number>).currentTurnIndex || 0;
       const activeParticipants = session.participants.filter(p => !p.isDown);
       if (activeParticipants.length > 0 && oldIndex < activeParticipants.length) {
         session.currentParticipantId = activeParticipants[oldIndex].id;
