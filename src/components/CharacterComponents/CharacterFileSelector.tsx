@@ -74,11 +74,10 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
         <Modal
             open={open}
             onClose={() => setOpen(false)}
-            aria-labelledby="load-character-modal"
-            aria-describedby="load-character-modal"
+            aria-labelledby="load-character-modal-title"
         >
             <Box className="modal">
-                <h2 id="load-character-modal">Load Character</h2>
+                <h2 id="load-character-modal-title">Load Character</h2>
 
                 {isLoading ? (
                     <Typography sx={{ color: 'var(--ws-text-primary)', my: 2 }}>Loading characters...</Typography>

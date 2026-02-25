@@ -54,9 +54,9 @@
 .pageWrapper::before {
   --rotation: 15deg;
   background-image: 
-    radial-gradient(circle at 23% 12%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1.5px, transparent 2px),
-    radial-gradient(circle at 95% 88%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px),
-    radial-gradient(circle at 48% 67%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px);
+    radial-gradient(circle at 23% 12%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1.5px, transparent 2px),
+    radial-gradient(circle at 95% 88%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 2px, transparent 2.5px),
+    radial-gradient(circle at 48% 67%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1px, transparent 1.5px);
   background-size: 267px 237px;
   animation: twinkle1 4s ease-in-out infinite;
 }
@@ -64,9 +64,9 @@
 .pageWrapper::after {
   --rotation: -12deg;
   background-image: 
-    radial-gradient(circle at 84% 21%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px),
-    radial-gradient(circle at 15% 91%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px),
-    radial-gradient(circle at 56% 34%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1.5px, transparent 2px);
+    radial-gradient(circle at 84% 21%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1px, transparent 1.5px),
+    radial-gradient(circle at 15% 91%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 2px, transparent 2.5px),
+    radial-gradient(circle at 56% 34%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1.5px, transparent 2px);
   background-size: 223px 283px;
   animation: twinkle2 3.5s ease-in-out infinite 0.5s;
 }
@@ -74,8 +74,8 @@
 .pageWrapper .dots {
   --rotation: 8deg;
   background-image: 
-    radial-gradient(circle at 67% 85%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px),
-    radial-gradient(circle at 32% 14%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px);
+    radial-gradient(circle at 67% 85%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1px, transparent 1.5px),
+    radial-gradient(circle at 32% 14%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 2px, transparent 2.5px);
   background-size: 313px 247px;
   animation: twinkle3 5s ease-in-out infinite 1s;
 }
@@ -83,8 +83,8 @@
 .pageWrapper .dots2 {
   --rotation: -20deg;
   background-image: 
-    radial-gradient(circle at 41% 74%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1.5px, transparent 2px),
-    radial-gradient(circle at 92% 23%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px);
+    radial-gradient(circle at 41% 74%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1.5px, transparent 2px),
+    radial-gradient(circle at 92% 23%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1px, transparent 1.5px);
   background-size: 337px 373px;
   animation: twinkle4 4.5s ease-in-out infinite 1.5s;
 }
@@ -92,8 +92,8 @@
 .pageWrapper .dots3 {
   --rotation: 25deg;
   background-image: 
-    radial-gradient(circle at 76% 51%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 1px, transparent 1.5px),
-    radial-gradient(circle at 19% 82%, rgba(66, 165, 245, 0.2) 0%, rgba(66, 165, 245, 0.2) 2px, transparent 2.5px);
+    radial-gradient(circle at 76% 51%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 1px, transparent 1.5px),
+    radial-gradient(circle at 19% 82%, rgba(42, 122, 110, 0.2) 0%, rgba(42, 122, 110, 0.2) 2px, transparent 2.5px);
   background-size: 271px 293px;
   animation: twinkle5 3.8s ease-in-out infinite 2s;
 }
@@ -106,9 +106,9 @@
 :global([data-theme="dark"]) .pageWrapper::before {
   --rotation: 15deg;
   background-image: 
-    radial-gradient(circle at 23% 12%, rgba(144, 202, 249, 0.6) 0%, rgba(144, 202, 249, 0.6) 2px, transparent 3px),
-    radial-gradient(circle at 95% 88%, rgba(144, 202, 249, 0.5) 0%, rgba(144, 202, 249, 0.5) 2.5px, transparent 3.5px),
-    radial-gradient(circle at 48% 67%, rgba(144, 202, 249, 0.7) 0%, rgba(144, 202, 249, 0.7) 1.5px, transparent 2.5px);
+    radial-gradient(circle at 23% 12%, rgba(91, 191, 173, 0.6) 0%, rgba(91, 191, 173, 0.6) 2px, transparent 3px),
+    radial-gradient(circle at 95% 88%, rgba(212, 160, 60, 0.4) 0%, rgba(212, 160, 60, 0.4) 2.5px, transparent 3.5px),
+    radial-gradient(circle at 48% 67%, rgba(91, 191, 173, 0.7) 0%, rgba(91, 191, 173, 0.7) 1.5px, transparent 2.5px);
   background-size: 267px 237px;
   animation: darkTwinkle1 4s ease-in-out infinite;
 }
@@ -116,9 +116,9 @@
 :global([data-theme="dark"]) .pageWrapper::after {
   --rotation: -12deg;
   background-image: 
-    radial-gradient(circle at 84% 21%, rgba(144, 202, 249, 0.5) 0%, rgba(144, 202, 249, 0.5) 1.5px, transparent 2.5px),
-    radial-gradient(circle at 15% 91%, rgba(144, 202, 249, 0.6) 0%, rgba(144, 202, 249, 0.6) 2.5px, transparent 3.5px),
-    radial-gradient(circle at 56% 34%, rgba(144, 202, 249, 0.7) 0%, rgba(144, 202, 249, 0.7) 2px, transparent 3px);
+    radial-gradient(circle at 84% 21%, rgba(91, 191, 173, 0.5) 0%, rgba(91, 191, 173, 0.5) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 15% 91%, rgba(212, 160, 60, 0.4) 0%, rgba(212, 160, 60, 0.4) 2.5px, transparent 3.5px),
+    radial-gradient(circle at 56% 34%, rgba(91, 191, 173, 0.7) 0%, rgba(91, 191, 173, 0.7) 2px, transparent 3px);
   background-size: 223px 283px;
   animation: darkTwinkle2 3.5s ease-in-out infinite 0.5s;
 }
@@ -126,8 +126,8 @@
 :global([data-theme="dark"]) .pageWrapper .dots {
   --rotation: 8deg;
   background-image: 
-    radial-gradient(circle at 67% 85%, rgba(144, 202, 249, 0.6) 0%, rgba(144, 202, 249, 0.6) 1.5px, transparent 2.5px),
-    radial-gradient(circle at 32% 14%, rgba(144, 202, 249, 0.7) 0%, rgba(144, 202, 249, 0.7) 2.5px, transparent 3.5px);
+    radial-gradient(circle at 67% 85%, rgba(91, 191, 173, 0.6) 0%, rgba(91, 191, 173, 0.6) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 32% 14%, rgba(212, 160, 60, 0.5) 0%, rgba(212, 160, 60, 0.5) 2.5px, transparent 3.5px);
   background-size: 313px 247px;
   animation: darkTwinkle3 5s ease-in-out infinite 1s;
 }
@@ -135,8 +135,8 @@
 :global([data-theme="dark"]) .pageWrapper .dots2 {
   --rotation: -20deg;
   background-image: 
-    radial-gradient(circle at 41% 74%, rgba(144, 202, 249, 0.6) 0%, rgba(144, 202, 249, 0.6) 2px, transparent 3px),
-    radial-gradient(circle at 92% 23%, rgba(144, 202, 249, 0.7) 0%, rgba(144, 202, 249, 0.7) 1.5px, transparent 2.5px);
+    radial-gradient(circle at 41% 74%, rgba(91, 191, 173, 0.6) 0%, rgba(91, 191, 173, 0.6) 2px, transparent 3px),
+    radial-gradient(circle at 92% 23%, rgba(91, 191, 173, 0.7) 0%, rgba(91, 191, 173, 0.7) 1.5px, transparent 2.5px);
   background-size: 337px 373px;
   animation: darkTwinkle4 4.5s ease-in-out infinite 1.5s;
 }
@@ -144,8 +144,8 @@
 :global([data-theme="dark"]) .pageWrapper .dots3 {
   --rotation: 25deg;
   background-image: 
-    radial-gradient(circle at 76% 51%, rgba(144, 202, 249, 0.7) 0%, rgba(144, 202, 249, 0.7) 1.5px, transparent 2.5px),
-    radial-gradient(circle at 19% 82%, rgba(144, 202, 249, 0.6) 0%, rgba(144, 202, 249, 0.6) 2.5px, transparent 3.5px);
+    radial-gradient(circle at 76% 51%, rgba(91, 191, 173, 0.7) 0%, rgba(91, 191, 173, 0.7) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 19% 82%, rgba(212, 160, 60, 0.4) 0%, rgba(212, 160, 60, 0.4) 2.5px, transparent 3.5px);
   background-size: 271px 293px;
   animation: darkTwinkle5 3.8s ease-in-out infinite 2s;
 }
@@ -161,6 +161,18 @@
   min-height: calc(100vh - 64px);
 }
 
+/* Hero entrance animation */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .hero {
   margin: 4rem 0;
   display: flex;
@@ -171,33 +183,51 @@
 }
 
 .title {
-  font-size: 2.5rem;
-  font-weight: 600;
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 3rem;
+  font-weight: 700;
   color: var(--ws-text-primary);
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.06em;
+  animation: heroFadeUp 0.8s ease-out both;
+}
+
+/* Decorative gold divider below the title */
+.title::after {
+  content: '\2726  \2726  \2726';
+  display: block;
+  margin-top: 1rem;
+  font-size: 1rem;
+  color: var(--ws-accent-gold);
+  letter-spacing: 0.5em;
+  opacity: 0.7;
 }
 
 .subtitle {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: var(--ws-text-secondary);
   max-width: 600px;
-  margin: 0 auto 3rem;
-  line-height: 1.6;
+  margin: 1rem auto 3rem;
+  line-height: 1.7;
+  animation: heroFadeUp 0.8s ease-out 0.15s both;
 }
 
 .actionButtons {
   display: flex;
-  gap: 1rem;
+  gap: 1.25rem;
   justify-content: center;
   margin-top: 2rem;
+  animation: heroFadeUp 0.8s ease-out 0.3s both;
 }
 
 .button {
-  padding: 0.8rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
+  padding: 0.85rem 2rem;
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.95rem;
+  font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
+  letter-spacing: 0.04em;
   transition: all 0.2s ease;
   background-color: transparent;
   border: 2px solid var(--ws-primary);
@@ -207,8 +237,13 @@
 .button:hover {
   background-color: var(--ws-primary);
   color: var(--ws-text-inverse);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px var(--ws-shadow-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--ws-shadow-medium);
+}
+
+.button:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px var(--ws-shadow-light);
 }
 
 /* Dark theme support — button weight adjustment */
@@ -227,6 +262,12 @@
   cursor: pointer;
   position: relative;
   width: fit-content;
+  background: none;
+  border: none;
+  padding: 0.5rem 1rem;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
 }
 
 .scrollIndicator:hover {
@@ -293,10 +334,12 @@
 }
 
 .licenseTitle {
+  font-family: var(--ws-font-display, 'Cinzel', serif);
   font-size: 1.8rem;
   color: var(--ws-text-primary);
   margin-bottom: 1.5rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .licenseContent {
@@ -370,37 +413,37 @@
 /* Enhance light mode dots */
 :global([data-theme="light"]) .pageWrapper::before {
   background-image: 
-    radial-gradient(circle at 23% 12%, rgba(66, 165, 245, 0.4) 0%, rgba(66, 165, 245, 0.4) 2px, transparent 2.5px),
-    radial-gradient(circle at 95% 88%, rgba(66, 165, 245, 0.35) 0%, rgba(66, 165, 245, 0.35) 2.5px, transparent 3px),
-    radial-gradient(circle at 48% 67%, rgba(66, 165, 245, 0.45) 0%, rgba(66, 165, 245, 0.45) 1.5px, transparent 2px);
+    radial-gradient(circle at 23% 12%, rgba(42, 122, 110, 0.35) 0%, rgba(42, 122, 110, 0.35) 2px, transparent 2.5px),
+    radial-gradient(circle at 95% 88%, rgba(184, 134, 11, 0.25) 0%, rgba(184, 134, 11, 0.25) 2.5px, transparent 3px),
+    radial-gradient(circle at 48% 67%, rgba(42, 122, 110, 0.4) 0%, rgba(42, 122, 110, 0.4) 1.5px, transparent 2px);
   animation: lightTwinkle1 4s ease-in-out infinite;
 }
 
 :global([data-theme="light"]) .pageWrapper::after {
   background-image: 
-    radial-gradient(circle at 84% 21%, rgba(66, 165, 245, 0.35) 0%, rgba(66, 165, 245, 0.35) 1.5px, transparent 2px),
-    radial-gradient(circle at 15% 91%, rgba(66, 165, 245, 0.4) 0%, rgba(66, 165, 245, 0.4) 2.5px, transparent 3px),
-    radial-gradient(circle at 56% 34%, rgba(66, 165, 245, 0.45) 0%, rgba(66, 165, 245, 0.45) 2px, transparent 2.5px);
+    radial-gradient(circle at 84% 21%, rgba(42, 122, 110, 0.3) 0%, rgba(42, 122, 110, 0.3) 1.5px, transparent 2px),
+    radial-gradient(circle at 15% 91%, rgba(184, 134, 11, 0.25) 0%, rgba(184, 134, 11, 0.25) 2.5px, transparent 3px),
+    radial-gradient(circle at 56% 34%, rgba(42, 122, 110, 0.4) 0%, rgba(42, 122, 110, 0.4) 2px, transparent 2.5px);
   animation: lightTwinkle2 3.5s ease-in-out infinite 0.5s;
 }
 
 :global([data-theme="light"]) .pageWrapper .dots {
   background-image: 
-    radial-gradient(circle at 67% 85%, rgba(66, 165, 245, 0.4) 0%, rgba(66, 165, 245, 0.4) 1.5px, transparent 2px),
-    radial-gradient(circle at 32% 14%, rgba(66, 165, 245, 0.45) 0%, rgba(66, 165, 245, 0.45) 2.5px, transparent 3px);
+    radial-gradient(circle at 67% 85%, rgba(42, 122, 110, 0.35) 0%, rgba(42, 122, 110, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at 32% 14%, rgba(184, 134, 11, 0.3) 0%, rgba(184, 134, 11, 0.3) 2.5px, transparent 3px);
   animation: lightTwinkle3 5s ease-in-out infinite 1s;
 }
 
 :global([data-theme="light"]) .pageWrapper .dots2 {
   background-image: 
-    radial-gradient(circle at 41% 74%, rgba(66, 165, 245, 0.4) 0%, rgba(66, 165, 245, 0.4) 2px, transparent 2.5px),
-    radial-gradient(circle at 92% 23%, rgba(66, 165, 245, 0.45) 0%, rgba(66, 165, 245, 0.45) 1.5px, transparent 2px);
+    radial-gradient(circle at 41% 74%, rgba(42, 122, 110, 0.35) 0%, rgba(42, 122, 110, 0.35) 2px, transparent 2.5px),
+    radial-gradient(circle at 92% 23%, rgba(42, 122, 110, 0.4) 0%, rgba(42, 122, 110, 0.4) 1.5px, transparent 2px);
   animation: lightTwinkle4 4.5s ease-in-out infinite 1.5s;
 }
 
 :global([data-theme="light"]) .pageWrapper .dots3 {
   background-image: 
-    radial-gradient(circle at 76% 51%, rgba(66, 165, 245, 0.45) 0%, rgba(66, 165, 245, 0.45) 1.5px, transparent 2px),
-    radial-gradient(circle at 19% 82%, rgba(66, 165, 245, 0.4) 0%, rgba(66, 165, 245, 0.4) 2.5px, transparent 3px);
+    radial-gradient(circle at 76% 51%, rgba(42, 122, 110, 0.4) 0%, rgba(42, 122, 110, 0.4) 1.5px, transparent 2px),
+    radial-gradient(circle at 19% 82%, rgba(184, 134, 11, 0.25) 0%, rgba(184, 134, 11, 0.25) 2.5px, transparent 3px);
   animation: lightTwinkle5 3.8s ease-in-out infinite 2s;
 } 

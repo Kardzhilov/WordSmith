@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { 
   Box, 
   Button, 
@@ -8,6 +8,7 @@ import {
   Modal, 
   Radio, 
   RadioGroup, 
+  Switch,
   Typography
 } from '@mui/material';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
@@ -25,7 +26,9 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     savePreferences,
     applyTheme,
     applyFontSize,
-    applySidebarPosition
+    applyFontFamily,
+    applySidebarPosition,
+    applyCustomColors,
   } = useContext(UserPreferencesContext);
   
   const [localPreferences, setLocalPreferences] = useState({ ...preferences });
@@ -45,7 +48,13 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     // Revert to original preferences when closing without saving
     applyTheme(preferences.theme);
     applyFontSize(preferences.fontSize);
+    applyFontFamily(preferences.fontFamily ?? 'default');
     applySidebarPosition(preferences.sidebarPosition);
+    applyCustomColors(
+      preferences.customPrimary ?? '#2a7a6e',
+      preferences.customSecondary ?? '#8b4c70',
+      preferences.customThemeBase ?? 'light',
+    );
     setOpen(false);
   };
 
@@ -53,7 +62,13 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     // Apply all settings
     applyTheme(localPreferences.theme);
     applyFontSize(localPreferences.fontSize);
+    applyFontFamily(localPreferences.fontFamily ?? 'default');
     applySidebarPosition(localPreferences.sidebarPosition);
+    applyCustomColors(
+      localPreferences.customPrimary ?? '#2a7a6e',
+      localPreferences.customSecondary ?? '#8b4c70',
+      localPreferences.customThemeBase ?? 'light',
+    );
     
     // Then set the preferences and save
     setPreferences(localPreferences);
@@ -62,56 +77,91 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
   };
 
   const handleThemeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newTheme = event.target.value as 'light' | 'dark';
+    const newTheme = event.target.value as 'light' | 'dark' | 'custom';
     
     // Apply theme in real-time for preview
     applyTheme(newTheme);
+    if (newTheme === 'custom') {
+      applyCustomColors(
+        localPreferences.customPrimary ?? '#2a7a6e',
+        localPreferences.customSecondary ?? '#8b4c70',
+        localPreferences.customThemeBase ?? 'light',
+      );
+    }
     
     setLocalPreferences({
       ...localPreferences,
-      theme: newTheme
+      theme: newTheme,
     });
   };
 
   const handleFontSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newFontSize = event.target.value as 'small' | 'medium' | 'large';
-    
-    // Apply font size in real-time for preview
     applyFontSize(newFontSize);
-    
-    setLocalPreferences({
-      ...localPreferences,
-      fontSize: newFontSize
-    });
+    setLocalPreferences({ ...localPreferences, fontSize: newFontSize });
+  };
+
+  const handleFontFamilyChange = (_event: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
+    const newFamily = checked ? 'dyslexic' : 'default';
+    applyFontFamily(newFamily);
+    setLocalPreferences({ ...localPreferences, fontFamily: newFamily });
   };
 
   const handleSidebarPositionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newPosition = event.target.value as 'left' | 'right';
-    
-    // Apply sidebar position in real-time for preview
     applySidebarPosition(newPosition);
-    
-    setLocalPreferences({
-      ...localPreferences,
-      sidebarPosition: newPosition
-    });
+    setLocalPreferences({ ...localPreferences, sidebarPosition: newPosition });
+  };
+
+  /** Debounced color preview so the theme regenerates smoothly while dragging. */
+  const handleCustomColorChange = useCallback(
+    (field: 'customPrimary' | 'customSecondary', value: string) => {
+      const updated = { ...localPreferences, [field]: value };
+      setLocalPreferences(updated);
+      applyCustomColors(
+        updated.customPrimary ?? '#2a7a6e',
+        updated.customSecondary ?? '#8b4c70',
+        updated.customThemeBase ?? 'light',
+      );
+    },
+    [localPreferences, applyCustomColors],
+  );
+
+  const handleCustomBaseChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newBase = event.target.value as 'light' | 'dark';
+    setLocalPreferences({ ...localPreferences, customThemeBase: newBase });
+    applyCustomColors(
+      localPreferences.customPrimary ?? '#2a7a6e',
+      localPreferences.customSecondary ?? '#8b4c70',
+      newBase,
+    );
   };
 
   const handleResetToDefaults = () => {
-    const defaultTheme = 'light';
-    const defaultFontSize = 'medium';
-    const defaultSidebarPosition = 'right';
+    const defaultTheme = 'light' as const;
+    const defaultFontSize = 'medium' as const;
+    const defaultFontFamily = 'default' as const;
+    const defaultSidebarPosition = 'right' as const;
+    const defaultCustomBase = 'light' as const;
+    const defaultPrimary = '#2a7a6e';
+    const defaultSecondary = '#8b4c70';
     
     // Apply defaults for preview
     applyTheme(defaultTheme);
     applyFontSize(defaultFontSize);
+    applyFontFamily(defaultFontFamily);
     applySidebarPosition(defaultSidebarPosition);
+    applyCustomColors(defaultPrimary, defaultSecondary, defaultCustomBase);
     
     setLocalPreferences({
       ...localPreferences,
       theme: defaultTheme,
       fontSize: defaultFontSize,
-      sidebarPosition: defaultSidebarPosition
+      fontFamily: defaultFontFamily,
+      sidebarPosition: defaultSidebarPosition,
+      customThemeBase: defaultCustomBase,
+      customPrimary: defaultPrimary,
+      customSecondary: defaultSecondary,
     });
   };
 
@@ -148,8 +198,49 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
               >
                 <FormControlLabel value="light" control={<Radio />} label="Light" />
                 <FormControlLabel value="dark" control={<Radio />} label="Dark" />
+                <FormControlLabel value="custom" control={<Radio />} label="Custom" />
               </RadioGroup>
             </FormControl>
+
+            {/* Custom theme colour pickers — shown only when "Custom" is selected */}
+            {localPreferences.theme === 'custom' && (
+              <Box sx={{ mt: 2, pl: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                <FormControl component="fieldset" size="small">
+                  <FormLabel component="legend">Base Mode</FormLabel>
+                  <RadioGroup
+                    row
+                    name="customThemeBase"
+                    value={localPreferences.customThemeBase ?? 'light'}
+                    onChange={handleCustomBaseChange}
+                  >
+                    <FormControlLabel value="light" control={<Radio size="small" />} label="Light" />
+                    <FormControlLabel value="dark" control={<Radio size="small" />} label="Dark" />
+                  </RadioGroup>
+                </FormControl>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Typography variant="body2">Primary</Typography>
+                  <input
+                    type="color"
+                    aria-label="Custom primary color"
+                    value={localPreferences.customPrimary ?? '#2a7a6e'}
+                    onChange={(e) => handleCustomColorChange('customPrimary', e.target.value)}
+                    style={{ width: 40, height: 32, border: 'none', cursor: 'pointer', background: 'none' }}
+                  />
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Typography variant="body2">Secondary</Typography>
+                  <input
+                    type="color"
+                    aria-label="Custom secondary color"
+                    value={localPreferences.customSecondary ?? '#8b4c70'}
+                    onChange={(e) => handleCustomColorChange('customSecondary', e.target.value)}
+                    style={{ width: 40, height: 32, border: 'none', cursor: 'pointer', background: 'none' }}
+                  />
+                </Box>
+              </Box>
+            )}
           </Box>
 
           <Box className="preferences-section">
@@ -163,20 +254,41 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
                 <FormControlLabel 
                   value="small" 
                   control={<Radio />} 
-                  label={<span style={{ fontSize: '12px' }}>Small</span>}
+                  label={<span style={{ fontSize: '14px' }}>Small</span>}
                 />
                 <FormControlLabel 
                   value="medium" 
                   control={<Radio />} 
-                  label={<span style={{ fontSize: '14px' }}>Medium</span>}
+                  label={<span style={{ fontSize: '16px' }}>Medium</span>}
                 />
                 <FormControlLabel 
                   value="large" 
                   control={<Radio />} 
-                  label={<span style={{ fontSize: '16px' }}>Large</span>}
+                  label={<span style={{ fontSize: '18px' }}>Large</span>}
                 />
               </RadioGroup>
             </FormControl>
+
+            <FormControlLabel
+              sx={{ mt: 1.5 }}
+              control={
+                <Switch
+                  checked={localPreferences.fontFamily === 'dyslexic'}
+                  onChange={handleFontFamilyChange}
+                  inputProps={{ 'aria-label': 'Enable easy-read font' }}
+                />
+              }
+              label={
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: "'Lexend', sans-serif",
+                  }}
+                >
+                  Easy-Read / Dyslexia Font
+                </Typography>
+              }
+            />
           </Box>
 
           <Box className="preferences-section">

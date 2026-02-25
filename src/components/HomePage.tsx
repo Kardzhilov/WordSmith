@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import { useRef } from 'react';
-import NavBar from './common/NavBar';
 import styles from './HomePage.module.css';
 import { Link } from 'react-router-dom';
 
@@ -25,7 +24,6 @@ const HomePage = () => {
 
   return (
     <div className={styles.fullPage}>
-      <NavBar />
       <div className={styles.pageWrapper}>
         <div className={styles.dots}></div>
         <div className={styles.dots2}></div>
@@ -52,10 +50,15 @@ const HomePage = () => {
               </button>
             </div>
             
-            <div className={styles.scrollIndicator} onClick={scrollToLicense}>
-              <div className={styles.scrollText}>Scroll for license information</div>
-              <div className={styles.scrollArrow}></div>
-            </div>
+            <button
+              type="button"
+              className={styles.scrollIndicator}
+              onClick={scrollToLicense}
+              aria-label="Scroll to license information"
+            >
+              <span className={styles.scrollText}>Scroll for license information</span>
+              <span className={styles.scrollArrow} aria-hidden="true"></span>
+            </button>
           </section>
         </main>
         
@@ -110,10 +113,15 @@ const HomePage = () => {
               </Link>
             </div>
             
-            <div className={styles.scrollIndicator} onClick={scrollToTop}>
-              <div className={styles.scrollText}>Back to top</div>
-              <div className={`${styles.scrollArrow} ${styles.scrollArrowUp}`}></div>
-            </div>
+            <button
+              type="button"
+              className={styles.scrollIndicator}
+              onClick={scrollToTop}
+              aria-label="Back to top"
+            >
+              <span className={styles.scrollText}>Back to top</span>
+              <span className={`${styles.scrollArrow} ${styles.scrollArrowUp}`} aria-hidden="true"></span>
+            </button>
           </div>
         </section>
       </div>

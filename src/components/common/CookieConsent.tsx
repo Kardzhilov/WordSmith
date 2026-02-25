@@ -42,10 +42,10 @@ const CookieConsent: React.FC<CookieConsentProps> = ({ onAccept, onDecline }) =>
   return (
     <Dialog
       open={open}
+      onClose={handleDecline}
       aria-labelledby="cookie-consent-dialog-title"
       maxWidth="sm"
       fullWidth
-      disableEscapeKeyDown
       sx={{ 
         '& .MuiDialog-paper': { 
           borderRadius: 2,

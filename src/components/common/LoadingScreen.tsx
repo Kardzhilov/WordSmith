@@ -8,6 +8,9 @@ interface LoadingScreenProps {
 const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' }) => {
   return (
     <Box
+      role="alert"
+      aria-live="assertive"
+      aria-busy="true"
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -61,15 +64,16 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
             }}
           />
           <Typography 
-            variant="h6" 
+            variant="body1" 
             color="text.primary"
             sx={{
               position: 'relative',
               zIndex: 2,
               textAlign: 'center',
-              maxWidth: '70%',
-              px: 2,
-              wordBreak: 'break-word'
+              maxWidth: '75%',
+              px: 1,
+              wordBreak: 'normal',
+              overflowWrap: 'normal',
             }}
           >
             {message}

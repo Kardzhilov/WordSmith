@@ -15,23 +15,37 @@
 import { useContext, useMemo } from 'react';
 import { UserPreferencesContext } from '../components/contexts/UserPreferencesContext';
 import { lightColors, darkColors, colorSchemes, type ColorTokens } from './tokens';
+import { generateLightTokens, generateDarkTokens } from '../utils/colorUtils';
 
 /**
  * Returns the resolved color tokens for the current active theme.
  *
- * Falls back to the built-in light/dark palettes when no custom color
- * scheme is active.
+ * Supports built-in light/dark palettes, registered color schemes, and
+ * fully custom user-chosen palettes generated at runtime.
  */
 export function useThemeTokens(): ColorTokens {
   const { preferences } = useContext(UserPreferencesContext);
-  const mode = preferences.theme;
+  const themeMode = preferences.theme;
   const schemeName = (preferences.customSettings?.colorScheme as string) ?? 'default';
+  const customBase = preferences.customThemeBase ?? 'light';
+  const customPrimary = preferences.customPrimary ?? '#2a7a6e';
+  const customSecondary = preferences.customSecondary ?? '#8b4c70';
 
   return useMemo(() => {
+    /* Custom user-defined palette */
+    if (themeMode === 'custom') {
+      return customBase === 'dark'
+        ? generateDarkTokens(customPrimary, customSecondary)
+        : generateLightTokens(customPrimary, customSecondary);
+    }
+
+    /* Named color scheme from the registry */
     const scheme = colorSchemes[schemeName];
     if (scheme) {
-      return mode === 'dark' ? scheme.dark : scheme.light;
+      return themeMode === 'dark' ? scheme.dark : scheme.light;
     }
-    return mode === 'dark' ? darkColors : lightColors;
-  }, [mode, schemeName]);
+
+    /* Default built-in palettes */
+    return themeMode === 'dark' ? darkColors : lightColors;
+  }, [themeMode, schemeName, customBase, customPrimary, customSecondary]);
 }

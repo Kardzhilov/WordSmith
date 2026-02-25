@@ -33,3 +33,31 @@ html {
   box-sizing: border-box !important;
   overflow-x: hidden !important;
 }
+
+/* Skip-to-main-content link — WCAG 2.4.1 Bypass Blocks */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  z-index: 10000;
+  background-image: none;
+}
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  width: auto;
+  height: auto;
+  padding: 8px 16px;
+  background: var(--ws-primary);
+  color: var(--ws-text-inverse);
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  z-index: 10000;
+  text-decoration: none;
+  box-shadow: 0 2px 8px var(--ws-shadow-medium);
+}

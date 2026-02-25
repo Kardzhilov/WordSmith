@@ -85,16 +85,22 @@ const GameMasterPage: React.FC = () => {
             value={currentTab} 
             onChange={handleTabChange} 
             centered
+            aria-label="Game Master sections"
             sx={{ borderBottom: 1, borderColor: 'divider' }}
           >
-            <Tab label="Bestiary" />
-            <Tab label="Notes" />
-            <Tab label="People" />
-            <Tab label="Combat" />
+            <Tab label="Bestiary" id="gm-tab-0" aria-controls="gm-tabpanel-0" />
+            <Tab label="Notes" id="gm-tab-1" aria-controls="gm-tabpanel-1" />
+            <Tab label="People" id="gm-tab-2" aria-controls="gm-tabpanel-2" />
+            <Tab label="Combat" id="gm-tab-3" aria-controls="gm-tabpanel-3" />
           </Tabs>
         </Paper>
 
-        <Box className={styles.subPageContainer}>
+        <Box
+          role="tabpanel"
+          id={`gm-tabpanel-${currentTab}`}
+          aria-labelledby={`gm-tab-${currentTab}`}
+          className={styles.subPageContainer}
+        >
           {renderSubPage()}
         </Box>
       </Box>

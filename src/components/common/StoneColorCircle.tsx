@@ -25,6 +25,8 @@ export const StoneColorCircle: React.FC<StoneColorCircleProps> = ({
   
   return (
     <span
+      role="img"
+      aria-label={`${color} channeling stone`}
       style={{
         display: 'inline-block',
         width: size,

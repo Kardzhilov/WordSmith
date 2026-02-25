@@ -87,13 +87,18 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
         backgroundColor: isActive 
             ? 'primary.main' 
             : 'var(--ws-sidebar-bg)',
+        borderColor: isActive
+            ? 'primary.dark'
+            : 'var(--ws-border-strong)',
         boxShadow: '0 1px 4px var(--ws-shadow-light)',
         zIndex: 999, // Lower than navbar (9000) but higher than content
         padding: isMobile ? '6px' : '8px',
         margin: isMobile ? '1px 0' : '2px 0',
         '& svg': {
             fontSize: isMobile ? (isSmallMobile ? '1.5rem' : '1.8rem') : '3rem', // Set the scale of the icon
-            color: theme.palette.mode === 'dark' && !isActive ? 'var(--ws-sidebar-text)' : undefined, // Light icons in dark mode
+            color: isActive
+                ? 'var(--ws-text-inverse)'   // Contrasting icon on primary bg
+                : 'var(--ws-sidebar-text)',   // Visible icon on sidebar bg
         },
     });
 
@@ -278,7 +283,11 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             {isSmallMobile && isCollapsed && (
                 <Box 
                     ref={triggerRef}
+                    role="button"
+                    tabIndex={0}
                     onClick={handleTriggerClick}
+                    onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTriggerClick(); } }}
+                    aria-label="Expand sidebar"
                     className="sidebar-trigger"
                     sx={{
                         position: 'fixed',
@@ -296,6 +305,8 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
             )}
             
             <Box 
+                component="nav"
+                aria-label="Character page sections"
                 className={`character-sidebar ${isMobile ? 'mobile-sidebar' : ''} ${isSmallMobile ? 'small-mobile-sidebar' : ''} ${isCollapsed ? 'collapsed' : ''}`}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
@@ -384,65 +395,72 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                 
                 <Tooltip title="Character" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Character"
                         sx={buttonStyle(activePage === 'character')} 
                         onClick={() => handleButtonClick('character')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiBarbute />
+                        <GiBarbute aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Inventory" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Inventory"
                         sx={buttonStyle(activePage === 'inventory')} 
                         onClick={() => handleButtonClick('inventory')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiKnapsack />
+                        <GiKnapsack aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Notes" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Notes"
                         sx={buttonStyle(activePage === 'notes')} 
                         onClick={() => handleButtonClick('notes')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiScrollQuill />
+                        <GiScrollQuill aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Combat" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Combat"
                         sx={buttonStyle(activePage === 'combat')} 
                         onClick={() => handleButtonClick('combat')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiCrossedSwords />
+                        <GiCrossedSwords aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Skills" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Skills"
                         sx={buttonStyle(activePage === 'skills')} 
                         onClick={() => handleButtonClick('skills')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <GiInspiration />
+                        <GiInspiration aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Party" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Party"
                         sx={buttonStyle(activePage === 'party')} 
                         onClick={() => handleButtonClick('party')}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <FaUsers />
+                        <FaUsers aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="Settings" placement={side === 'right' ? 'left' : 'right'}>
                     <IconButton 
+                        aria-label="Settings"
                         sx={buttonStyle(false)} // Always false to not show active state
                         onClick={handleModsClick}
                         size={isMobile ? 'small' : 'medium'}
                     > 
-                        <FaCog />
+                        <FaCog aria-hidden="true" />
                     </IconButton>
                 </Tooltip>
                 <Menu
@@ -486,6 +504,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                 <Modal
                     open={isModalOpen}
                     onClose={handleModalClose}
+                    aria-labelledby="modify-values-title"
                 >
                     <Box sx={{ 
                         position: 'absolute', 
@@ -502,7 +521,7 @@ const SideBar = ({ character, setCharacter, setActivePage, activePage, onCollaps
                         display: 'flex',
                         flexDirection: 'column'
                     }}>
-                        <Typography variant="h5" component="h2" gutterBottom sx={{ textAlign: 'center' }}>
+                        <Typography id="modify-values-title" variant="h5" component="h2" gutterBottom sx={{ textAlign: 'center' }}>
                             Modify Character Values
                         </Typography>
                         <Box sx={{ overflowY: 'auto', flexGrow: 1 }}> {/* Scrollable content area */}

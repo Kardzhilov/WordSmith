@@ -2,6 +2,7 @@ import './App.css';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import NavBar from './components/common/NavBar';
+import RouteAnnouncer from './components/common/RouteAnnouncer';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
@@ -34,8 +35,10 @@ const App = () => {
           <PartyProvider>
             <CacheProvider>
               <Router>
+              <a href="#main-content" className="skip-link">Skip to main content</a>
+              <RouteAnnouncer />
               <NavBar />
-              <Box className='frame' id='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden' }}>
+              <Box component="main" id="main-content" tabIndex={-1} className='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden', outline: 'none' }}>
                 <ErrorBoundary>
                   <Suspense fallback={<LazyLoadFallback />}>
                     <Routes>

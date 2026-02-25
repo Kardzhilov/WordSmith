@@ -391,26 +391,30 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 )}
                 
                 {/* Small saving indicator (only visible when saving) */}
-                {isSaving && (
-                    <Box 
-                        sx={{
-                            position: 'fixed',
-                            bottom: '20px',
-                            right: '20px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            backgroundColor: 'var(--ws-bg-overlay)',
-                            color: 'var(--ws-text-inverse)',
-                            padding: '8px 16px',
-                            borderRadius: '20px',
-                            boxShadow: '0 2px 10px var(--ws-shadow-medium)',
-                            zIndex: 1000
-                        }}
-                    >
-                        <CircularProgress size={20} sx={{ color: 'var(--ws-text-inverse)', marginRight: '10px' }} />
-                        <span>Saving...</span>
-                    </Box>
-                )}
+                <Box 
+                    role="status"
+                    aria-live="polite"
+                    sx={{
+                        position: 'fixed',
+                        bottom: '20px',
+                        right: '20px',
+                        display: isSaving ? 'flex' : 'none',
+                        alignItems: 'center',
+                        backgroundColor: 'var(--ws-bg-overlay)',
+                        color: 'var(--ws-text-inverse)',
+                        padding: '8px 16px',
+                        borderRadius: '20px',
+                        boxShadow: '0 2px 10px var(--ws-shadow-medium)',
+                        zIndex: 1000
+                    }}
+                >
+                    {isSaving && (
+                        <>
+                            <CircularProgress size={20} sx={{ color: 'var(--ws-text-inverse)', marginRight: '10px' }} aria-hidden="true" />
+                            <span>Saving...</span>
+                        </>
+                    )}
+                </Box>
                 
                 {/* Snackbar for save notifications */}
                 <Snackbar 

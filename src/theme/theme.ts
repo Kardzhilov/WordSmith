@@ -12,20 +12,37 @@ import { navHeight } from './tokens';
 
 /** Font size in `rem` per user preference. */
 const fontSizeMap = {
-  small: { base: 12, body: '0.875rem', button: '0.8rem', menu: '0.875rem' },
-  medium: { base: 14, body: '1rem', button: '0.875rem', menu: '1rem' },
-  large: { base: 16, body: '1.125rem', button: '1rem', menu: '1.125rem' },
+  small: { base: 14, body: '1rem', button: '0.9rem', menu: '1rem' },
+  medium: { base: 16, body: '1.125rem', button: '1rem', menu: '1.125rem' },
+  large: { base: 18, body: '1.25rem', button: '1.125rem', menu: '1.25rem' },
+} as const;
+
+/** Font family stacks per user preference. */
+const fontFamilyMap = {
+  default: {
+    body: "'Alegreya', Georgia, 'Times New Roman', serif",
+    heading: "'Cinzel', 'Palatino Linotype', serif",
+    button: "'Alegreya', Georgia, serif",
+  },
+  dyslexic: {
+    body: "'Lexend', 'Verdana', 'Arial', sans-serif",
+    heading: "'Lexend', 'Verdana', 'Arial', sans-serif",
+    button: "'Lexend', 'Verdana', sans-serif",
+  },
 } as const;
 
 /**
- * Build a complete MUI theme from the active color tokens and font size pref.
+ * Build a complete MUI theme from the active color tokens, font size, and
+ * font family preferences.
  */
 export function buildMuiTheme(
   mode: 'light' | 'dark',
   tokens: ColorTokens,
   fontSize: 'small' | 'medium' | 'large',
+  fontFamily: 'default' | 'dyslexic' = 'default',
 ): Theme {
   const fs = fontSizeMap[fontSize];
+  const ff = fontFamilyMap[fontFamily];
 
   return createTheme({
     palette: {
@@ -47,7 +64,17 @@ export function buildMuiTheme(
         disabledBackground: tokens.surfaceDisabled,
       },
     },
-    typography: { fontSize: fs.base },
+    typography: {
+      fontSize: fs.base,
+      fontFamily: ff.body,
+      h1: { fontFamily: ff.heading, fontWeight: 600, letterSpacing: '0.03em' },
+      h2: { fontFamily: ff.heading, fontWeight: 600, letterSpacing: '0.02em' },
+      h3: { fontFamily: ff.heading, fontWeight: 500, letterSpacing: '0.02em' },
+      h4: { fontFamily: ff.heading, fontWeight: 500, letterSpacing: '0.01em' },
+      h5: { fontFamily: ff.heading, fontWeight: 500 },
+      h6: { fontFamily: ff.heading, fontWeight: 500 },
+      button: { fontFamily: ff.button, fontWeight: 600, letterSpacing: '0.03em' },
+    },
     components: {
       MuiCssBaseline: {
         styleOverrides: {

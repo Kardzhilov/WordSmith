@@ -65,3 +65,41 @@ body[data-font-size="large"] h2 { font-size: 2rem; }
 body, .navbar, a, button, .menu-button {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
+
+/* ---- Selection color ---- */
+::selection {
+  background-color: var(--ws-accent-gold-bg, rgba(184, 134, 11, 0.2));
+  color: var(--ws-text-primary);
+}
+
+/* ---- Custom scrollbar (Webkit) ---- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ws-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ws-scrollbar-thumb);
+  border-radius: 5px;
+  border: 2px solid var(--ws-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ws-scrollbar-thumb-hover);
+}
+
+/* ---- Firefox scrollbar ---- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-scrollbar-thumb) var(--ws-scrollbar-track);
+}
+
+/* ---- Focus ring — gold accent ---- */
+:focus-visible {
+  outline: 2px solid var(--ws-accent-gold, #b8860b);
+  outline-offset: 2px;
+}

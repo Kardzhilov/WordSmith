@@ -1,4 +1,4 @@
-import React, { createContext, useState, ReactNode, useContext, useEffect } from 'react';
+import React, { createContext, useState, ReactNode, useContext, useEffect, useMemo } from 'react';
 import { UserPreferences, defaultUserPreferences } from '../../types/UserPreferences';
 import { AuthContext } from './AuthContextProvider';
 import { 
@@ -12,6 +12,7 @@ import {
 } from '../../logic/utils';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { buildMuiTheme, lightColors, darkColors, injectThemeTokens } from '../../theme';
+import { generateLightTokens, generateDarkTokens } from '../../utils/colorUtils';
 import '../../ThemeStyles.css';
 
 export const UserPreferencesContext = createContext<{
@@ -21,9 +22,11 @@ export const UserPreferencesContext = createContext<{
     setPreferencesFileId: React.Dispatch<React.SetStateAction<string>>;
     resetPreferences: () => void;
     savePreferences: () => Promise<void>;
-    applyTheme: (theme: 'light' | 'dark') => void;
+    applyTheme: (theme: 'light' | 'dark' | 'custom') => void;
     applyFontSize: (fontSize: 'small' | 'medium' | 'large') => void;
+    applyFontFamily: (fontFamily: 'default' | 'dyslexic') => void;
     applySidebarPosition: (position: 'left' | 'right') => void;
+    applyCustomColors: (primary: string, secondary: string, base: 'light' | 'dark') => void;
 }>({
     preferences: defaultUserPreferences,
     setPreferences: () => {},
@@ -33,7 +36,9 @@ export const UserPreferencesContext = createContext<{
     savePreferences: async () => {},
     applyTheme: () => {},
     applyFontSize: () => {},
-    applySidebarPosition: () => {}
+    applyFontFamily: () => {},
+    applySidebarPosition: () => {},
+    applyCustomColors: () => {},
 });
 
 interface UserPreferencesProviderProps {
@@ -43,52 +48,94 @@ interface UserPreferencesProviderProps {
 export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = ({ children }) => {
     const [preferences, setPreferences] = useState<UserPreferences>(defaultUserPreferences);
     const [preferencesFileId, setPreferencesFileId] = useState<string>('');
-    const [theme, setTheme] = useState<'light' | 'dark'>(defaultUserPreferences.theme);
+    const [theme, setTheme] = useState<'light' | 'dark' | 'custom'>(defaultUserPreferences.theme);
     const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>(defaultUserPreferences.fontSize);
+    const [fontFamily, setFontFamily] = useState<'default' | 'dyslexic'>(defaultUserPreferences.fontFamily);
     const [sidebarPosition, setSidebarPosition] = useState<'left' | 'right'>(defaultUserPreferences.sidebarPosition);
+    const [customThemeBase, setCustomThemeBase] = useState<'light' | 'dark'>(defaultUserPreferences.customThemeBase);
+    const [customPrimary, setCustomPrimary] = useState<string>(defaultUserPreferences.customPrimary);
+    const [customSecondary, setCustomSecondary] = useState<string>(defaultUserPreferences.customSecondary);
     const { isSignedIn, isGapiReady } = useContext(AuthContext);
     
     // Add data attributes to the body element for CSS styling
     useEffect(() => {
-        document.body.setAttribute('data-theme', theme);
+        const effectiveMode = theme === 'custom' ? customThemeBase : theme;
+        document.body.setAttribute('data-theme', effectiveMode);
         document.body.setAttribute('data-font-size', fontSize);
+        document.body.setAttribute('data-font-family', fontFamily);
         document.body.setAttribute('data-sidebar-position', sidebarPosition);
-    }, [theme, fontSize, sidebarPosition]);
+    }, [theme, customThemeBase, fontSize, fontFamily, sidebarPosition]);
     
-    // Inject CSS custom-property tokens into <head> on first render
+    // Inject CSS custom-property tokens into <head> whenever theme changes
     useEffect(() => {
-        injectThemeTokens(lightColors, darkColors);
-    }, []);
+        if (theme === 'custom') {
+            const customLight = generateLightTokens(customPrimary, customSecondary);
+            const customDark = generateDarkTokens(customPrimary, customSecondary);
+            injectThemeTokens(customLight, customDark);
+        } else {
+            injectThemeTokens(lightColors, darkColors);
+        }
+    }, [theme, customPrimary, customSecondary]);
     
     // Build the MUI theme from the shared design tokens
-    const activeTokens = theme === 'dark' ? darkColors : lightColors;
-    const muiTheme = buildMuiTheme(theme, activeTokens, fontSize);
+    const activeTokens = useMemo(() => {
+        if (theme === 'custom') {
+            return customThemeBase === 'dark'
+                ? generateDarkTokens(customPrimary, customSecondary)
+                : generateLightTokens(customPrimary, customSecondary);
+        }
+        return theme === 'dark' ? darkColors : lightColors;
+    }, [theme, customThemeBase, customPrimary, customSecondary]);
+
+    const effectiveMode: 'light' | 'dark' = theme === 'custom' ? customThemeBase : theme;
+    const muiTheme = useMemo(
+        () => buildMuiTheme(effectiveMode, activeTokens, fontSize, fontFamily),
+        [effectiveMode, activeTokens, fontSize, fontFamily],
+    );
     
     const resetPreferences = () => {
         setPreferences(defaultUserPreferences);
         setPreferencesFileId('');
         setTheme(defaultUserPreferences.theme);
         setFontSize(defaultUserPreferences.fontSize);
+        setFontFamily(defaultUserPreferences.fontFamily);
         setSidebarPosition(defaultUserPreferences.sidebarPosition);
+        setCustomThemeBase(defaultUserPreferences.customThemeBase);
+        setCustomPrimary(defaultUserPreferences.customPrimary);
+        setCustomSecondary(defaultUserPreferences.customSecondary);
     };
     
-    const applyTheme = (newTheme: 'light' | 'dark') => {
+    const applyTheme = (newTheme: 'light' | 'dark' | 'custom') => {
         setTheme(newTheme);
     };
     
     const applyFontSize = (newFontSize: 'small' | 'medium' | 'large') => {
         setFontSize(newFontSize);
     };
+
+    const applyFontFamily = (newFontFamily: 'default' | 'dyslexic') => {
+        setFontFamily(newFontFamily);
+    };
     
     const applySidebarPosition = (position: 'left' | 'right') => {
         setSidebarPosition(position);
+    };
+
+    const applyCustomColors = (primary: string, secondary: string, base: 'light' | 'dark') => {
+        setCustomPrimary(primary);
+        setCustomSecondary(secondary);
+        setCustomThemeBase(base);
     };
     
     // Update internal state when preferences change
     useEffect(() => {
         setTheme(preferences.theme);
         setFontSize(preferences.fontSize);
+        setFontFamily(preferences.fontFamily ?? 'default');
         setSidebarPosition(preferences.sidebarPosition);
+        setCustomThemeBase(preferences.customThemeBase ?? 'light');
+        setCustomPrimary(preferences.customPrimary ?? '#2a7a6e');
+        setCustomSecondary(preferences.customSecondary ?? '#8b4c70');
     }, [preferences]);
     
     // Load user preferences when signed in
@@ -164,7 +211,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             ...preferences,
             theme,
             fontSize,
-            sidebarPosition
+            fontFamily,
+            sidebarPosition,
+            customThemeBase,
+            customPrimary,
+            customSecondary,
         });
         
         // First ensure the main WordSmith folder exists
@@ -183,12 +234,16 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     miscFolderId
                 );
                 
-                // Update preferences state with current theme and fontSize
+                // Update preferences state with current values
                 setPreferences(prev => ({
                     ...prev,
                     theme,
                     fontSize,
-                    sidebarPosition
+                    fontFamily,
+                    sidebarPosition,
+                    customThemeBase,
+                    customPrimary,
+                    customSecondary,
                 }));
             } catch (error) {
                 console.error("Error updating preferences file:", error);
@@ -214,7 +269,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                         id: existingPrefFile.id,
                         theme,
                         fontSize,
-                        sidebarPosition
+                        fontFamily,
+                        sidebarPosition,
+                        customThemeBase,
+                        customPrimary,
+                        customSecondary,
                     }));
                 } else {
                     // Create new preferences file only if none exists
@@ -229,7 +288,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                         id: newFileId,
                         theme,
                         fontSize,
-                        sidebarPosition
+                        fontFamily,
+                        sidebarPosition,
+                        customThemeBase,
+                        customPrimary,
+                        customSecondary,
                     }));
                 }
             } catch (error) {
@@ -248,7 +311,9 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             savePreferences,
             applyTheme,
             applyFontSize,
-            applySidebarPosition
+            applyFontFamily,
+            applySidebarPosition,
+            applyCustomColors,
         }}>
             <ThemeProvider theme={muiTheme}>
                 <CssBaseline />
