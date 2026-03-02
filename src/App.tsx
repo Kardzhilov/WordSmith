@@ -24,6 +24,7 @@ const GameMasterPage = lazy(() => import('./components/GameMasterPage'));
 const AttributionsPage = lazy(() => import('./components/AttributionsPage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 const TermsOfService = lazy(() => import('./components/TermsOfService'));
+const TestPage = lazy(() => import('./components/TestPage'));
 
 const navBarHeight = '64px';
 
@@ -52,6 +53,9 @@ const App = () => {
                       <Route path="/attributions" element={<AttributionsPage />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />
                       <Route path="/tos" element={<TermsOfService />} />
+                      {window.location.hostname === 'localhost' && (
+                        <Route path="/test" element={<TestPage />} />
+                      )}
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </Suspense>

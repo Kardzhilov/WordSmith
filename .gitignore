@@ -7,11 +7,6 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -37,3 +32,10 @@ tests/e2e/test-credentials.json
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Other
+node_modules
+dist
+dist-ssr
+*.local
+/tmp/

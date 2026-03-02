@@ -179,9 +179,12 @@ const NavBar = () => {
               )}
               <MenuItem onClick={openUserPreferences}>User Preferences</MenuItem>
               <MenuItem onClick={handleSignoutClickCallback}>Logout</MenuItem>
-              {/* Only show Debug option in development (localhost) */}
+              {/* Only show Debug & Test options in development (localhost) */}
               {window.location.hostname === 'localhost' && (
-                <MenuItem onClick={openDebugPanel}>Debug</MenuItem>
+                <>
+                  <MenuItem onClick={openDebugPanel}>Debug</MenuItem>
+                  <MenuItem component={Link} to="/test" onClick={() => setIsOpen(false)}>Test Page</MenuItem>
+                </>
               )}
             </>
           ) : (
