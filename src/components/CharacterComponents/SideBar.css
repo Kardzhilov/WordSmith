@@ -1,24 +1,56 @@
-.character-sidebar {
-  transition: all 0.3s ease;
-  z-index: 9000;
+.revolver-sidebar {
+  z-index: 1000;
   background-color: transparent !important;
   box-shadow: none !important;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.character-sidebar button {
-  transition: all 0.2s ease;
+/* Kill all MUI ripple/touch-ripple effects inside the revolver */
+.revolver-sidebar .MuiTouchRipple-root {
+  display: none !important;
 }
 
-.character-sidebar button:hover {
-  filter: brightness(1.1);
+.revolver-sidebar button {
+  cursor: pointer;
 }
 
-.mobile-sidebar button {
-  margin: 5px 0;
+/* No filter on hover — the sx hover style handles border-color only */
+.revolver-sidebar button:hover {
+  /* Intentionally empty: prevents any browser default hover shift */
 }
 
-.mobile-sidebar button:hover {
-  filter: brightness(1.1);
+/* Text labels between bubble and edge */
+.revolver-label {
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* Smooth transitions when not dragging */
+.revolver-item {
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease;
+  will-change: transform, opacity;
+}
+
+.revolver-item button {
+  transition: border-color 0.2s ease;
+}
+
+/* During drag: disable all transitions for instant response */
+.revolver-sidebar.is-dragging {
+  cursor: grabbing !important;
+}
+
+.revolver-sidebar.is-dragging .revolver-item {
+  transition: none !important;
+}
+
+.revolver-sidebar.is-dragging .revolver-item button {
+  transition: none !important;
+}
+
+.revolver-sidebar.is-dragging .revolver-label {
+  transition: none !important;
 }
 
 /* Sidebar trigger area styles */
@@ -90,18 +122,9 @@
 }
 
 /* Small mobile specific styles */
-.small-mobile-sidebar {
-  box-shadow: none !important;
-  background-color: transparent !important;
-}
-
-.sidebar-collapse-toggle {
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-}
-
-.sidebar-collapse-toggle:hover {
-  opacity: 1;
+.collapsed.revolver-sidebar {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Adjust main content when sidebar is collapsed */
@@ -110,41 +133,12 @@
     margin-right: 0 !important;
     width: 100% !important;
   }
-  
-  /* Style for the collapsed sidebar with peek effect */
-  .collapsed.character-sidebar {
-    opacity: 0.95;
-    background-color: transparent !important;
-    box-shadow: none !important;
-  }
-  
-  /* Remove shadow from the peeking edge */
-  .collapsed.character-sidebar::after {
-    display: none; /* Hide the gradient shadow entirely */
-  }
-  
-  /* Dark mode support for the peeking shadow */
-  [data-theme="dark"] .collapsed.character-sidebar::after {
-    display: none;
-  }
 }
 
 /* Improve tooltip visibility on mobile */
 @media (max-width: 600px) {
   .MuiTooltip-tooltip {
     font-size: 0.7rem !important;
-  }
-  
-  .mobile-sidebar button svg {
-    font-size: 1.5rem !important;
-  }
-  
-  .character-sidebar {
-    width: 42px;
-  }
-  
-  .small-mobile-sidebar {
-    width: 38px;
   }
 }
 
