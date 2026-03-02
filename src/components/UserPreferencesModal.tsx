@@ -5,13 +5,19 @@ import {
   FormControl, 
   FormControlLabel, 
   FormLabel, 
+  MenuItem,
   Modal, 
   Radio, 
   RadioGroup, 
+  Select,
   Switch,
   Typography
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
+import { VARIANT_CONFIG } from './CharacterComponents/ScrollNav';
+import ScrollNavTriggerPreview from './CharacterComponents/ScrollNavTriggerPreview';
+import type { MenuStyleVariant } from '../types/UserPreferences';
 import './UserPreferencesModal.css';
 
 interface UserPreferencesModalProps {
@@ -27,7 +33,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     applyTheme,
     applyFontSize,
     applyFontFamily,
-    applySidebarPosition,
+    applyMenuStyle,
     applyCustomColors,
   } = useContext(UserPreferencesContext);
   
@@ -49,7 +55,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     applyTheme(preferences.theme);
     applyFontSize(preferences.fontSize);
     applyFontFamily(preferences.fontFamily ?? 'default');
-    applySidebarPosition(preferences.sidebarPosition);
+    applyMenuStyle(preferences.menuStyle ?? 1);
     applyCustomColors(
       preferences.customPrimary ?? '#2a7a6e',
       preferences.customSecondary ?? '#8b4c70',
@@ -63,7 +69,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     applyTheme(localPreferences.theme);
     applyFontSize(localPreferences.fontSize);
     applyFontFamily(localPreferences.fontFamily ?? 'default');
-    applySidebarPosition(localPreferences.sidebarPosition);
+    applyMenuStyle(localPreferences.menuStyle ?? 1);
     applyCustomColors(
       localPreferences.customPrimary ?? '#2a7a6e',
       localPreferences.customSecondary ?? '#8b4c70',
@@ -107,10 +113,10 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     setLocalPreferences({ ...localPreferences, fontFamily: newFamily });
   };
 
-  const handleSidebarPositionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newPosition = event.target.value as 'left' | 'right';
-    applySidebarPosition(newPosition);
-    setLocalPreferences({ ...localPreferences, sidebarPosition: newPosition });
+  const handleMenuStyleChange = (event: SelectChangeEvent<number>) => {
+    const newStyle = Number(event.target.value) as MenuStyleVariant;
+    applyMenuStyle(newStyle);
+    setLocalPreferences({ ...localPreferences, menuStyle: newStyle });
   };
 
   /** Debounced color preview so the theme regenerates smoothly while dragging. */
@@ -141,7 +147,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     const defaultTheme = 'light' as const;
     const defaultFontSize = 'medium' as const;
     const defaultFontFamily = 'default' as const;
-    const defaultSidebarPosition = 'right' as const;
+    const defaultMenuStyle: MenuStyleVariant = 1;
     const defaultCustomBase = 'light' as const;
     const defaultPrimary = '#2a7a6e';
     const defaultSecondary = '#8b4c70';
@@ -150,7 +156,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     applyTheme(defaultTheme);
     applyFontSize(defaultFontSize);
     applyFontFamily(defaultFontFamily);
-    applySidebarPosition(defaultSidebarPosition);
+    applyMenuStyle(defaultMenuStyle);
     applyCustomColors(defaultPrimary, defaultSecondary, defaultCustomBase);
     
     setLocalPreferences({
@@ -158,7 +164,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
       theme: defaultTheme,
       fontSize: defaultFontSize,
       fontFamily: defaultFontFamily,
-      sidebarPosition: defaultSidebarPosition,
+      menuStyle: defaultMenuStyle,
       customThemeBase: defaultCustomBase,
       customPrimary: defaultPrimary,
       customSecondary: defaultSecondary,
@@ -292,17 +298,23 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           </Box>
 
           <Box className="preferences-section">
-            <FormControl component="fieldset">
-              <FormLabel component="legend">Sidebar Position</FormLabel>
-              <RadioGroup
-                name="sidebarPosition"
-                value={localPreferences.sidebarPosition}
-                onChange={handleSidebarPositionChange}
+            <FormControl component="fieldset" fullWidth>
+              <FormLabel component="legend">Menu Style</FormLabel>
+              <Select
+                value={localPreferences.menuStyle ?? 1}
+                onChange={handleMenuStyleChange}
+                size="small"
+                sx={{ mt: 1 }}
+                inputProps={{ 'aria-label': 'Menu style' }}
               >
-                <FormControlLabel value="right" control={<Radio />} label="Right Side" />
-                <FormControlLabel value="left" control={<Radio />} label="Left Side" />
-              </RadioGroup>
+                {Object.entries(VARIANT_CONFIG).map(([id, cfg]) => (
+                  <MenuItem key={id} value={Number(id)}>
+                    {cfg.name}
+                  </MenuItem>
+                ))}
+              </Select>
             </FormControl>
+            <ScrollNavTriggerPreview variant={localPreferences.menuStyle ?? 1} />
           </Box>
         </Box>
 

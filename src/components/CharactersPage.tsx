@@ -1,5 +1,15 @@
-import { useEffect, useState, useRef, useContext, lazy, Suspense } from "react";
-import SideBar from './CharacterComponents/SideBar.tsx';
+import { useEffect, useState, useRef, useContext, lazy, Suspense, useMemo } from "react";
+import { FaCog, FaUsers } from 'react-icons/fa';
+import {
+    GiKnapsack,
+    GiScrollQuill,
+    GiBarbute,
+    GiCrossedSwords,
+    GiInspiration,
+} from 'react-icons/gi';
+import ScrollNav from './CharacterComponents/ScrollNav';
+import type { ScrollNavItem } from './CharacterComponents/ScrollNav';
+import CharacterSettingsPanel from './CharacterComponents/CharacterSettingsPanel';
 import CharacterNameBar from './CharacterComponents/CharacterNameBar.tsx';
 import LazyLoadFallback from './common/LazyLoadFallback';
 import PassTimeModal from './CharacterComponents/PassTimeModal.tsx';
@@ -18,11 +28,11 @@ import speciesData from '../data/speciesStartStats.json';
 import { calculateFinalStats, updateCharacterShieldStatus, updateProficientWeapons } from '../utils/characterStatsUtils';
 
 import { ActiveCharacterContext } from './contexts/ActiveCharacter.tsx';
+import { UserPreferencesContext } from './contexts/UserPreferencesContext';
 import styles from './CharactersPage.module.css';
 
 import {
     Box,
-    useMediaQuery,
     Alert,
     Snackbar,
     CircularProgress
@@ -53,9 +63,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         "character" | "inventory" | "notes" | "combat" | "party" | "skills"
     >(subpage === "party" ? "party" : "character");
 
-    // Add state to track sidebar collapse state
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-    const isSmallMobile = useMediaQuery('(max-width:480px)');
+    const { preferences } = useContext(UserPreferencesContext);
 
     // Track previous party ID to detect changes
     const prevPartyIdRef = useRef<string | undefined>(undefined);
@@ -233,8 +241,21 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         setSaveMessage(null);
     };
 
-    const handleSidebarCollapseChange = (collapsed: boolean) => {
-        setIsSidebarCollapsed(collapsed);
+    /** Navigation items for the ScrollNav table of contents. */
+    const NAV_ITEMS: ScrollNavItem[] = useMemo(() => [
+        { key: 'character', Icon: GiBarbute, label: 'Character' },
+        { key: 'inventory', Icon: GiKnapsack, label: 'Inventory' },
+        { key: 'notes', Icon: GiScrollQuill, label: 'Notes' },
+        { key: 'combat', Icon: GiCrossedSwords, label: 'Combat' },
+        { key: 'skills', Icon: GiInspiration, label: 'Skills' },
+        { key: 'party', Icon: FaUsers, label: 'Party' },
+        { key: 'settings', Icon: FaCog, label: 'Settings' },
+    ], []);
+
+    const handleNavSelect = (key: string) => {
+        if (key !== 'settings') {
+            setActivePage(key as typeof activePage);
+        }
     };
 
     // Effect to set active page based on subpage prop
@@ -304,28 +325,19 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     return (
         <div className={styles.charactersPageWrapper}>
             <div className={styles.content}>
-                <SideBar 
-                    character={character} 
-                    setCharacter={setCharacter} 
-                    setActivePage={setActivePage} 
-                    activePage={activePage}
-                    onCollapseChange={handleSidebarCollapseChange} 
+                <ScrollNav
+                    items={NAV_ITEMS}
+                    activeItem={activePage}
+                    onItemSelect={handleNavSelect}
+                    variant={preferences.menuStyle}
+                    settingsContent={
+                        <CharacterSettingsPanel
+                            character={character}
+                            setCharacter={setCharacter}
+                        />
+                    }
                 />
-                <Box 
-                    className={`main-content ${styles.mainContentArea}`}
-                    sx={{ 
-                        marginRight: { 
-                            xs: isSmallMobile && isSidebarCollapsed ? '0' : '60px', 
-                            sm: '80px', 
-                            md: '100px' 
-                        }, // Responsive margin based on sidebar state
-                        marginLeft: {
-                            xs: '0',
-                            sm: '0',
-                            md: '0'
-                        }, // No left margin needed
-                        transition: 'all 0.3s ease', // Smooth transition when sidebar collapses
-                    }}>
+                <Box className={`main-content ${styles.mainContentArea}`}>
                     {activePage !== "party" && (
                         <CharacterNameBar 
                             character={character} 

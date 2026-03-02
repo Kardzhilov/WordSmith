@@ -44,9 +44,9 @@ const PAGE_DESCRIPTIONS: Record<PageKey, string> = {
 const VARIANT_IDS = Object.keys(VARIANT_CONFIG).map(Number);
 
 /**
- * Dev-only test page for prototyping the ScrollNav component.
+ * Dev-only test page for comparing ScrollNav visual variants.
  *
- * Renders a variant selector bar at the top so each of the 10 distinct
+ * Renders a variant selector bar at the top so each of the 9 distinct
  * visual styles can be compared quickly. Uses dummy data so there is no
  * dependency on authentication or character state.
  *
@@ -90,12 +90,12 @@ const TestPage = () => {
         <div className={styles.mainContentArea}>
           <div className={styles.header}>
             <h1>
-              ScrollNav Prototype
+              ScrollNav Variants
               <span className={styles.badge}>Dev Only</span>
             </h1>
             <p>
-              Use the numbered buttons above to switch between 10 visual
-              variants, then click the trigger at the edge of the screen to
+              Use the numbered buttons above to switch between 9 visual
+              variants, then click the trigger at the bottom of the screen to
               open the navigation panel.
             </p>
           </div>

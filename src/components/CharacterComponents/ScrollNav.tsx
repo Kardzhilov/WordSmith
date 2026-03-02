@@ -21,11 +21,17 @@ interface ScrollNavProps {
    * @default 1
    */
   variant?: number;
+  /**
+   * Custom content rendered inside the inline settings panel.
+   * When a "settings" item is present in `items` and toggled open,
+   * this ReactNode replaces the default placeholder controls.
+   */
+  settingsContent?: React.ReactNode;
 }
 
-/** Variant metadata used to compute overlay/panel alignment and animation. */
+/** Variant metadata used for overlay/panel alignment and the style dropdown. */
 interface VariantConfig {
-  /** Label shown on the test page selector. */
+  /** Human-readable label for this variant style. */
   name: string;
   /** Where the overlay aligns the panel: bottom (default), top, or center. */
   align: 'bottom' | 'top' | 'center';
@@ -39,7 +45,7 @@ const VARIANT_CONFIG: Record<number, VariantConfig> = {
   5: { name: 'Arcane Tome', align: 'center' },
   6: { name: 'Tied Scroll', align: 'center' },
   7: { name: 'Potion Bottle', align: 'center' },
-  8: { name: 'Dragon Tablet', align: 'center' },
+  8: { name: 'Stone Tablet', align: 'center' },
   9: { name: 'Beer Mug', align: 'center' },
 };
 
@@ -50,7 +56,7 @@ const VARIANT_CONFIG: Record<number, VariantConfig> = {
  *
  * Keyboard accessible — Escape closes, Tab cycles items, Enter/Space selects.
  */
-const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1 }: ScrollNavProps) => {
+const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsContent }: ScrollNavProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [overlayVisible, setOverlayVisible] = useState(false);
@@ -163,21 +169,7 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1 }: ScrollNavPr
             </button>
             {isSettings && settingsOpen && (
               <div className={styles.settingsPanel}>
-                <div className={styles.settingRow}>
-                  <label htmlFor="setting-theme">Theme</label>
-                  <select id="setting-theme">
-                    <option>Parchment</option>
-                    <option>Dark Mode</option>
-                  </select>
-                </div>
-                <div className={styles.settingRow}>
-                  <label htmlFor="setting-sound">Sound Effects</label>
-                  <input type="checkbox" id="setting-sound" defaultChecked />
-                </div>
-                <div className={styles.settingRow}>
-                  <label htmlFor="setting-anim">Animations</label>
-                  <input type="checkbox" id="setting-anim" defaultChecked />
-                </div>
+                {settingsContent}
               </div>
             )}
           </li>
@@ -484,4 +476,5 @@ function toRoman(num: number): string {
 }
 
 export { VARIANT_CONFIG };
+export type { ScrollNavItem };
 export default ScrollNav;
