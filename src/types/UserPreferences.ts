@@ -1,9 +1,13 @@
+/** Valid menu style variant IDs (1–9). Each maps to a themed ScrollNav trigger. */
+export type MenuStyleVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
 export interface UserPreferences {
     id: string;
     theme: 'light' | 'dark' | 'custom';
     fontSize: 'small' | 'medium' | 'large';
     fontFamily: 'default' | 'dyslexic';
-    sidebarPosition: 'left' | 'right';
+    /** ScrollNav visual variant (1–9). Replaces the old sidebar position setting. */
+    menuStyle: MenuStyleVariant;
     notificationsEnabled: boolean;
     autoSave: boolean;
     /** Base mode for the custom theme (light or dark backgrounds). */
@@ -20,7 +24,7 @@ export const defaultUserPreferences: UserPreferences = {
     theme: 'light',
     fontSize: 'medium',
     fontFamily: 'default',
-    sidebarPosition: 'right',
+    menuStyle: 1,
     notificationsEnabled: true,
     autoSave: true,
     customThemeBase: 'light',

@@ -1,5 +1,5 @@
 import React, { createContext, useState, ReactNode, useContext, useEffect, useMemo } from 'react';
-import { UserPreferences, defaultUserPreferences } from '../../types/UserPreferences';
+import { UserPreferences, defaultUserPreferences, MenuStyleVariant } from '../../types/UserPreferences';
 import { AuthContext } from './AuthContextProvider';
 import { 
     createFileInFolder, 
@@ -27,7 +27,7 @@ export const UserPreferencesContext = createContext<{
     applyTheme: (theme: 'light' | 'dark' | 'custom') => void;
     applyFontSize: (fontSize: 'small' | 'medium' | 'large') => void;
     applyFontFamily: (fontFamily: 'default' | 'dyslexic') => void;
-    applySidebarPosition: (position: 'left' | 'right') => void;
+    applyMenuStyle: (style: MenuStyleVariant) => void;
     applyCustomColors: (primary: string, secondary: string, base: 'light' | 'dark') => void;
 }>({
     preferences: defaultUserPreferences,
@@ -39,7 +39,7 @@ export const UserPreferencesContext = createContext<{
     applyTheme: () => {},
     applyFontSize: () => {},
     applyFontFamily: () => {},
-    applySidebarPosition: () => {},
+    applyMenuStyle: () => {},
     applyCustomColors: () => {},
 });
 
@@ -53,7 +53,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const [theme, setTheme] = useState<'light' | 'dark' | 'custom'>(defaultUserPreferences.theme);
     const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>(defaultUserPreferences.fontSize);
     const [fontFamily, setFontFamily] = useState<'default' | 'dyslexic'>(defaultUserPreferences.fontFamily);
-    const [sidebarPosition, setSidebarPosition] = useState<'left' | 'right'>(defaultUserPreferences.sidebarPosition);
+    const [menuStyle, setMenuStyle] = useState<MenuStyleVariant>(defaultUserPreferences.menuStyle);
     const [customThemeBase, setCustomThemeBase] = useState<'light' | 'dark'>(defaultUserPreferences.customThemeBase);
     const [customPrimary, setCustomPrimary] = useState<string>(defaultUserPreferences.customPrimary);
     const [customSecondary, setCustomSecondary] = useState<string>(defaultUserPreferences.customSecondary);
@@ -65,8 +65,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         document.body.setAttribute('data-theme', effectiveMode);
         document.body.setAttribute('data-font-size', fontSize);
         document.body.setAttribute('data-font-family', fontFamily);
-        document.body.setAttribute('data-sidebar-position', sidebarPosition);
-    }, [theme, customThemeBase, fontSize, fontFamily, sidebarPosition]);
+    }, [theme, customThemeBase, fontSize, fontFamily]);
     
     // Inject CSS custom-property tokens into <head> whenever theme changes
     useEffect(() => {
@@ -101,7 +100,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setTheme(defaultUserPreferences.theme);
         setFontSize(defaultUserPreferences.fontSize);
         setFontFamily(defaultUserPreferences.fontFamily);
-        setSidebarPosition(defaultUserPreferences.sidebarPosition);
+        setMenuStyle(defaultUserPreferences.menuStyle);
         setCustomThemeBase(defaultUserPreferences.customThemeBase);
         setCustomPrimary(defaultUserPreferences.customPrimary);
         setCustomSecondary(defaultUserPreferences.customSecondary);
@@ -119,8 +118,8 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setFontFamily(newFontFamily);
     };
     
-    const applySidebarPosition = (position: 'left' | 'right') => {
-        setSidebarPosition(position);
+    const applyMenuStyle = (style: MenuStyleVariant) => {
+        setMenuStyle(style);
     };
 
     const applyCustomColors = (primary: string, secondary: string, base: 'light' | 'dark') => {
@@ -134,7 +133,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setTheme(preferences.theme);
         setFontSize(preferences.fontSize);
         setFontFamily(preferences.fontFamily ?? 'default');
-        setSidebarPosition(preferences.sidebarPosition);
+        setMenuStyle(preferences.menuStyle ?? 1);
         setCustomThemeBase(preferences.customThemeBase ?? 'light');
         setCustomPrimary(preferences.customPrimary ?? '#2a7a6e');
         setCustomSecondary(preferences.customSecondary ?? '#8b4c70');
@@ -193,8 +192,17 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     }
                     
                     // Use the updated function with token refresh handling
-                    const loadedPreferences = await loadUserPreferences(mostRecentFile.id);
-                    setPreferences(loadedPreferences);
+                    const loaded = await loadUserPreferences(mostRecentFile.id);
+                    // Migrate legacy preferences: map old sidebarPosition to menuStyle
+                    const migrated: UserPreferences = {
+                        ...defaultUserPreferences,
+                        ...loaded,
+                        menuStyle: (loaded as UserPreferences).menuStyle
+                            ?? defaultUserPreferences.menuStyle,
+                    };
+                    // Strip the removed sidebarPosition field if present
+                    delete (migrated as Record<string, unknown>)['sidebarPosition'];
+                    setPreferences(migrated);
                     setPreferencesFileId(mostRecentFile.id);
                 }
             } catch (error) {
@@ -214,7 +222,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             theme,
             fontSize,
             fontFamily,
-            sidebarPosition,
+            menuStyle,
             customThemeBase,
             customPrimary,
             customSecondary,
@@ -242,7 +250,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     theme,
                     fontSize,
                     fontFamily,
-                    sidebarPosition,
+                    menuStyle,
                     customThemeBase,
                     customPrimary,
                     customSecondary,
@@ -272,7 +280,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                         theme,
                         fontSize,
                         fontFamily,
-                        sidebarPosition,
+                        menuStyle,
                         customThemeBase,
                         customPrimary,
                         customSecondary,
@@ -291,7 +299,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                         theme,
                         fontSize,
                         fontFamily,
-                        sidebarPosition,
+                        menuStyle,
                         customThemeBase,
                         customPrimary,
                         customSecondary,
@@ -314,7 +322,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             applyTheme,
             applyFontSize,
             applyFontFamily,
-            applySidebarPosition,
+            applyMenuStyle,
             applyCustomColors,
         }}>
             <ThemeProvider theme={muiTheme}>
