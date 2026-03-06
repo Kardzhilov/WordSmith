@@ -107,6 +107,7 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
             <Paper elevation={2} sx={{ p: 1, mb: 1 }}>
             <Typography variant="h6">Actions</Typography>
             <Box display="flex" justifyContent="center" alignItems="center" mb={2} position="relative">
+                <Button variant="contained" color="secondary" onClick={handleExitCombat} sx={{ position: 'absolute', left: 0 }}>Exit Combat</Button>
                 <Box display="flex" justifyContent="center" sx={{ gap: '8px' }}>
                     {Array.from({ length: actions }, (_, index) => (
                         index < spentActions ? <FaRegCircle key={index} /> : <FaCircle key={index} />
@@ -161,18 +162,6 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                     setCharacter={setCharacter}
                 />
             )}
-            
-            {/* Exit Combat Button */}
-            <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
-                <Button 
-                    variant="contained" 
-                    color="secondary" 
-                    onClick={handleExitCombat}
-                    sx={{ minWidth: 150 }}
-                >
-                    Exit Combat
-                </Button>
-            </Box>
         </Box>
     );
 };
