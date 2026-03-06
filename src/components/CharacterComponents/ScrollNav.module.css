@@ -247,7 +247,7 @@
   height: 40px;
   /* Main cylinder body - dark/light/dark for 3D volume */
   background:
-    url('/assets/textures/natural-paper.png'),
+    url('/assets/textures/cream-paper.png'),
     linear-gradient(
       to bottom,
       #bfa57d 0%,
@@ -256,6 +256,7 @@
       #e8dcc5 80%,
       #bfa57d 100%
     );
+  background-blend-mode: multiply;
   /* Slight border radius, but mostly rectangular to look like a tube */
   border-radius: 2px;
   position: relative;
@@ -281,6 +282,7 @@
   background:
     url('/assets/textures/purty-wood.png'),
     linear-gradient(to right, #5c3a1e, #8b5a2e 40%, #5c3a1e);
+  background-blend-mode: multiply;
   border-radius: 4px;
   box-shadow: 
     2px 0 5px rgba(0,0,0,0.5),
@@ -375,8 +377,9 @@
 
 .v1panel {
   background:
-    url('/assets/textures/natural-paper.png'),
+    url('/assets/textures/cream-paper.png'),
     linear-gradient(180deg, #f5e6c8, #ebd9b4 50%, #f0dfc0);
+  background-blend-mode: multiply;
   border-radius: 12px;
   box-shadow:
     0 4px 32px rgba(0, 0, 0, 0.3),
@@ -398,6 +401,7 @@
   background:
     url('/assets/textures/purty-wood.png'),
     linear-gradient(to bottom, #8b6f47, #a0845a 40%, #6b4f30);
+  background-blend-mode: multiply;
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -415,6 +419,7 @@
   background:
     url('/assets/textures/purty-wood.png'),
     radial-gradient(circle at 40% 35%, #a0845a, #6b4f30);
+  background-blend-mode: multiply;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .v1rod::before {
