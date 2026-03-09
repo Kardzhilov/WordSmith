@@ -13,6 +13,7 @@ import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import LazyLoadFallback from './components/common/LazyLoadFallback';
+import PrefetchManager from './components/common/PrefetchManager';
 
 // Lazy load components
 const HomePage = lazy(() => import('./components/HomePage'));
@@ -35,6 +36,7 @@ const App = () => {
         <ActiveCharacterProvider>
           <PartyProvider>
             <CacheProvider>
+              <PrefetchManager />
               <Router>
               <a href="#main-content" className="skip-link">Skip to main content</a>
               <RouteAnnouncer />
