@@ -16,10 +16,10 @@ import type {
   Side,
 } from './types.js';
 import { cloneCombatant } from './combatant.js';
-import { getActionCount, getCatchBreathAmount, ACTION_COSTS, UNARMED_ATTACK } from './actions.js';
+import { getCatchBreathAmount, ACTION_COSTS, UNARMED_ATTACK } from './actions.js';
 import { resolveAttack, resolveSpecialAbility, performDeathSave, tickStatusEffects, isIncapacitated } from './combat.js';
 import { decideTurnActions } from './ai.js';
-import { rollD100, rollDice } from './dice.js';
+import { rollD100 } from './dice.js';
 
 /** Maximum rounds before a battle is declared a draw. */
 const MAX_ROUNDS = 100;

@@ -201,7 +201,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                             ?? defaultUserPreferences.menuStyle,
                     };
                     // Strip the removed sidebarPosition field if present
-                    delete (migrated as Record<string, unknown>)['sidebarPosition'];
+                    delete (migrated as unknown as Record<string, unknown>)['sidebarPosition'];
                     setPreferences(migrated);
                     setPreferencesFileId(mostRecentFile.id);
                 }

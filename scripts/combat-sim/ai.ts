@@ -246,7 +246,7 @@ export function decideTurnActions(
   const primaryTargetIdx = selectTarget(livingEnemies, allCombatants);
   if (primaryTargetIdx === -1) return actions;
 
-  const primaryTarget = allCombatants[primaryTargetIdx];
+  const _primaryTarget = allCombatants[primaryTargetIdx];
 
   // --- Priority 1: Catch breath if stamina is critically low ---
   // If we'd have 0 or 1 actions next turn after spending minimum for one attack,
