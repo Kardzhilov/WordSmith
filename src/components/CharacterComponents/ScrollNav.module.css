@@ -155,6 +155,20 @@
   border-radius: 6px;
 }
 
+/* ── Mobile portrait: scale down the trigger to take up less screen space ── */
+@media (max-width: 480px) {
+  .trigger {
+    transform-origin: bottom center;
+    transform: scale(0.78);
+  }
+  .trigger:hover {
+    transform: scale(0.78);
+  }
+  .trigger:active {
+    transform: scale(0.75);
+  }
+}
+
 /* ================================================================
    PANEL: shared base for the opened panel
    ================================================================ */

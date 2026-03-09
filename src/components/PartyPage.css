@@ -76,6 +76,8 @@
   gap: 16px;
   max-width: 600px;
   margin: 0 auto;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 
 .party-id-display {

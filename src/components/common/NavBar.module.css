@@ -9,8 +9,8 @@
 
 .navButton {
   color: var(--ws-navbar-text) !important; 
-  margin-left: 0.25rem;
-  margin-right: 0.25rem;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
   padding-left: 1rem;
   padding-right: 1rem;
   padding-top: 0.5rem;
@@ -121,6 +121,36 @@
 
 .fullscreenButton svg {
   font-size: 20px;
+}
+
+/* ── Mobile portrait: scale down navbar items to fit narrow screens ── */
+@media (max-width: 480px) {
+  .brand {
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+  }
+
+  .navButton {
+    font-size: 0.78rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    margin-left: 0.125rem;
+    margin-right: 0.125rem;
+    min-height: 30px;
+  }
+
+  .menuButton,
+  .fullscreenButton {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    margin-left: 0.125rem;
+  }
+
+  .menuIcon {
+    font-size: 16px;
+  }
 }
 
 .dropdown {

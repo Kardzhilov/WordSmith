@@ -22,6 +22,8 @@
     transform: translate(-50%, -50%);
     width: min(800px, 90vw);
     max-width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
     background-color: var(--ws-modal-bg);
     border-radius: 8px;
     border: 1px solid var(--ws-modal-border);

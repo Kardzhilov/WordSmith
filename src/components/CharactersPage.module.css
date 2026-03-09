@@ -83,7 +83,7 @@
 @media (max-width: 600px) {
   .charactersPageWrapper {
     padding-top: 56px; /* Mobile navbar is typically 56px */
-    padding-bottom: 60px; /* Add bottom padding for scrolling */
+    padding-bottom: 80px; /* Add bottom padding to clear ScrollNav trigger (72px) */
     overflow-y: auto;
   }
   
@@ -106,12 +106,12 @@
   /* Ensure subpage content is scrollable */
   .content :global(.subpage-content) {
     overflow: visible;
-    padding-bottom: 40px;
+    padding-bottom: 80px; /* Clear ScrollNav trigger (72px) */
   }
 
   /* Ensure main-content can extend and be scrollable */
   .content :global(.main-content) {
     overflow: visible;
-    padding-bottom: 40px;
+    padding-bottom: 80px; /* Clear ScrollNav trigger (72px) */
   }
 } 

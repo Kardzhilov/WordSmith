@@ -29,6 +29,7 @@ const NavBar = () => {
     console.log("Creating new character - resetting to default");
     setIsCreatingNewCharacter(true);
     setCharacterToDefault();
+    setIsOpen(false);
     nav('/characters');
   }
 
@@ -70,16 +71,19 @@ const NavBar = () => {
   }, []);
   
   const handleSignoutClickCallback = () => {
+    setIsOpen(false);
     signOut();
     // Redirect to home page after sign out
     nav('/');
   };
 
   const openLoadCharacterModal = () => {
+    setIsOpen(false);
     setOpenLoadModal(true);
   }
 
   const openUserPreferences = () => {
+    setIsOpen(false);
     setOpenPreferencesModal(true);
   }
 
@@ -92,6 +96,14 @@ const NavBar = () => {
   useEffect(() => {
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setIsOpen(false);
+      };
+      document.addEventListener('keydown', handleEscape);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+        document.removeEventListener('keydown', handleEscape);
+      };
     } else {
       document.removeEventListener('mousedown', handleClickOutside);
     }
@@ -103,7 +115,7 @@ const NavBar = () => {
 
   return (
     <AppBar className={styles.navbar} ref={navbarRef}>
-      <Toolbar component="nav" aria-label="Main navigation">
+      <Toolbar component="nav" aria-label="Main navigation" sx={{ px: isMobile ? 1 : 2 }}>
         <Typography variant="h6" sx={{ color: 'var(--ws-navbar-text) !important' }}>
           <Link to="/" className={styles.brand}>WordSmith</Link>
         </Typography>
@@ -135,6 +147,7 @@ const NavBar = () => {
           to="/rules" 
           className={`${styles.navButton} ${location.pathname === '/rules' ? styles.active : ''}`}
           disableRipple
+          sx={{ mx: isMobile ? 0.25 : 1 }}
         >
           Rules
         </Button>
@@ -143,12 +156,12 @@ const NavBar = () => {
           to="/characters" 
           className={`${styles.navButton} ${location.pathname === '/characters' ? styles.active : ''}`}
           disableRipple
+          sx={{ mx: isMobile ? 0.25 : 1 }}
         >
           Characters
         </Button>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: '8px' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: isMobile ? '2px' : '8px' }}>
           <IconButton 
-            edge="end" 
             onClick={toggleMenu}
             className={styles.menuButton}
             aria-label="Navigation menu"
@@ -165,6 +178,7 @@ const NavBar = () => {
           className={styles.dropdown}
           role="menu"
           aria-label="Site menu"
+          tabIndex={0}
           onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); }}
         >
           {isSignedIn ? (

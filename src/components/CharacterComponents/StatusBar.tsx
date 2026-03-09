@@ -65,7 +65,7 @@ const Statusbar = ({ type, toggleInput, current, max }: StatusBarProps) => {
             <Typography
             sx={{
                 position: "absolute",
-                color: 'var(--ws-text-primary)',
+                color: 'rgba(0, 0, 0, 0.87)',
                 top: "-0%",
                 left: "50%",
                 transform: "translateX(-50%)",

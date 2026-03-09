@@ -223,7 +223,7 @@ const CharacterStats = ({
                                                 size="small"
                                                 sx={{ 
                                                     margin: isMobile ? '0 4px' : '0 10px',
-                                                    width: isMobile ? '60px' : 'auto' 
+                                                    width: isMobile ? '80px' : 'auto' 
                                                 }}
                                             />
                                             <Button 

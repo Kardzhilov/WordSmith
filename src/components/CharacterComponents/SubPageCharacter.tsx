@@ -192,7 +192,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     gap: '8px' // Gap between elements
                 }}
             >
-                <Typography variant="h6" component="span" sx={{ minWidth: '20px', textAlign: 'right'}}>
+                <Typography variant="h6" component="span" sx={{ minWidth: 'fit-content', textAlign: 'right', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     lvl {character.level || 1}
                 </Typography>
                 <Box sx={{ flexGrow: 1, position: 'relative' }}>
@@ -218,14 +218,16 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                             top: '50%',
                             left: '50%',
                             transform: 'translate(-50%, -50%)',
-                            color: theme.palette.getContrastText(theme.palette.primary.main),
+                            color: theme.palette.getContrastText(
+                                theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[300]
+                            ),
                             fontWeight: 'bold'
                         }}
                     >
                         {character.xp} XP
                     </Typography>
                 </Box>
-                <Typography variant="h6" component="span" sx={{ minWidth: '20px', textAlign: 'left'}}>
+                <Typography variant="h6" component="span" sx={{ minWidth: 'fit-content', textAlign: 'left', whiteSpace: 'nowrap', flexShrink: 0 }}>
                 lvl {(character.level || 1) + 1}
                 </Typography>
             </div>
@@ -523,7 +525,8 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     top: '50%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
-                    width: isMobile ? '90%' : 700, 
+                    width: isMobile ? '95%' : 700, 
+                    maxWidth: '100vw',
                     bgcolor: 'var(--ws-modal-bg)',
                     p: 2, 
                     borderRadius: 2,

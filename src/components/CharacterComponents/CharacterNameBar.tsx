@@ -146,7 +146,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
                     onChange={handleChange}
                     variant="standard"
                     error={!character.species}
-                    sx={{ minWidth: '120px' }}
+                    sx={{ minWidth: '120px', marginTop: '8px' }}
                 >
                     <MenuItem value="" disabled>Select Species</MenuItem>
                     {Object.keys(speciesData).map(species => (
