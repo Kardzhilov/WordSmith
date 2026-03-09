@@ -143,17 +143,20 @@ const CombatSubPage: React.FC = () => {
   };
 
   return (
-    <Box sx={{ height: 'calc(100vh - 200px)', display: 'flex', p: 2 }}>
+    <Box sx={{ height: 'calc(100vh - 200px)', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, p: 2, gap: { xs: 2, md: 0 } }}>
       {/* Initiative Tracker - Left Column */}
       <Paper 
         elevation={1} 
         sx={{ 
-          width: 400, 
-          height: '100%',
-          borderRadius: '8px 0 0 8px',
-          borderRight: 1,
+          width: { xs: '100%', md: 400 },
+          minWidth: { md: 360 },
+          height: { xs: 'auto', md: '100%' },
+          minHeight: { xs: 300, md: 'auto' },
+          borderRadius: { xs: '8px', md: '8px 0 0 8px' },
+          borderRight: { xs: 0, md: 1 },
           borderColor: 'divider',
-          p: 0
+          p: 0,
+          overflow: 'hidden'
         }}
       >
         <InitiativeTracker

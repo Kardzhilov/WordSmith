@@ -504,41 +504,57 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       </Snackbar>
 
       {/* Header */}
-      <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-          <Typography variant="h6">Round {session.round}</Typography>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+      <Paper elevation={1} sx={{ p: 1.5, mb: 1 }}>
+        {/* Round + icons row */}
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+          <Typography variant="h6" sx={{ whiteSpace: 'nowrap' }}>Round {session.round}</Typography>
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
             <Tooltip title="Roll Initiative">
               <span>
                 <IconButton
                   color="primary"
+                  size="small"
                   onClick={() => setRollDialogOpen(true)}
                   disabled={session.participants.length === 0}
                 >
-                  <RollIcon />
+                  <RollIcon fontSize="small" />
                 </IconButton>
               </span>
             </Tooltip>
             <Tooltip title={`Sort ${sortOrder === 'descending' ? 'Ascending' : 'Descending'}`}>
               <IconButton
                 color="primary"
+                size="small"
                 onClick={() => setSortOrder((prev) => (prev === 'descending' ? 'ascending' : 'descending'))}
               >
-                {sortOrder === 'descending' ? <SortDescIcon /> : <SortAscIcon />}
+                {sortOrder === 'descending' ? <SortDescIcon fontSize="small" /> : <SortAscIcon fontSize="small" />}
               </IconButton>
             </Tooltip>
-            <Button
-              variant="contained"
-              startIcon={<NextTurnIcon />}
-              onClick={nextTurn}
-              disabled={carouselParticipants.length === 0}
-            >
-              End Turn
-            </Button>
-            <Button variant="outlined" color="error" startIcon={<StopIcon />} onClick={deleteSession}>
-              End Combat
-            </Button>
           </Box>
+        </Box>
+
+        {/* Combat action buttons row */}
+        <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+          <Button
+            variant="contained"
+            startIcon={<NextTurnIcon />}
+            onClick={nextTurn}
+            disabled={carouselParticipants.length === 0}
+            size="small"
+            fullWidth
+          >
+            End Turn
+          </Button>
+          <Button
+            variant="outlined"
+            color="error"
+            startIcon={<StopIcon />}
+            onClick={deleteSession}
+            size="small"
+            fullWidth
+          >
+            End Combat
+          </Button>
         </Box>
 
         {/* Add Participants */}
