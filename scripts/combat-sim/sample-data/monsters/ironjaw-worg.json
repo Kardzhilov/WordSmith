@@ -1,0 +1,42 @@
+{
+  "name": "Ironjaw Worg",
+  "description": "A massive, wolf-like predator with iron-hard teeth and matted dark fur. Worgs are cunning pack hunters that coordinate attacks, flanking prey and dragging them down. This specimen has survived many battles, its hide scarred and tough.",
+  "health": 48,
+  "defense": 14,
+  "actions": 3,
+  "speed": 8,
+  "movement_types": ["Land"],
+  "attacks": [
+    {
+      "name": "Iron Bite",
+      "toHit": "+4",
+      "damage": "1d8+3",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 2
+    },
+    {
+      "name": "Pounce",
+      "toHit": "+2",
+      "damage": "1d6+2",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 2
+    },
+    {
+      "name": "Rending Claws",
+      "toHit": "+3",
+      "damage": "1d6+1",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 1
+    }
+  ],
+  "specialAbilities": ["Pack Tactics", "Darkvision"],
+  "restCheck": 14,
+  "immunities": ["Fear"],
+  "size": "Large",
+  "type": ["Beast", "Predator"],
+  "rank": "D",
+  "attitude": "Hostile"
+}

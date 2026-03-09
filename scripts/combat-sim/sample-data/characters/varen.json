@@ -1,0 +1,78 @@
+{
+  "name": "Varen",
+  "species": "Dwarf",
+  "level": 5,
+  "xp": 15,
+  "growth": 40,
+  "growthGain": 8,
+  "age": 87,
+  "currentHealth": 22,
+  "maxHealth": 22,
+  "defense": 55,
+  "regenerationRate": 2,
+  "currentStamina": 14,
+  "maxStamina": 14,
+  "speed": 8,
+  "shield": true,
+  "words": ["Stone", "Force", "Iron"],
+  "wordsNum": 5,
+  "favAbility": true,
+  "interjections": 0,
+  "vitalityChecks": [],
+  "proficientWeapons": [
+    { "name": "War Hammer", "hit": 18, "damage": "1d10", "cost": 3 },
+    { "name": "Hand Axe", "hit": 35, "damage": "1d6", "cost": 3 }
+  ],
+  "specialCombatAbilities": [
+    {
+      "id": "sca-varen-1",
+      "name": "Earthen Slam",
+      "description": "Varen slams the ground, sending a shockwave of stone at a target",
+      "characterId": "varen-1",
+      "optionIds": [],
+      "baseCost": 6,
+      "totalCost": 6,
+      "successChance": 45,
+      "damageBase": "2d8",
+      "range": "Melee",
+      "areaOfEffect": "3 targets",
+      "duration": "0",
+      "conditions": [],
+      "primaryCategory": "damage"
+    }
+  ],
+  "inventory": [
+    {
+      "name": "Half Plate",
+      "carrying": true,
+      "worn": true,
+      "isArmor": true,
+      "armorStats": {
+        "defense": 70,
+        "maxExistingDefense": 45,
+        "type": "medium"
+      }
+    },
+    {
+      "name": "Iron Buckler",
+      "carrying": true,
+      "worn": true,
+      "isShield": true,
+      "shieldStats": {
+        "defense": 10
+      }
+    },
+    {
+      "name": "Healing Potion",
+      "carrying": true,
+      "description": "Restores 2d4+2 health",
+      "count": 2
+    }
+  ],
+  "channelingStone": "Red",
+  "notes": {
+    "appearance": "Stocky, grey-bearded dwarf with rune-etched armor and a chipped war hammer.",
+    "backstory": "Former mine foreman from the Ironhold clan. Left after a tunnel collapse killed half his crew — now he fights on the surface.",
+    "other": ""
+  }
+}

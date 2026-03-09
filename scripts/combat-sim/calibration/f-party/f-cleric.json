@@ -1,0 +1,39 @@
+{
+  "id": "f-cleric",
+  "name": "F-Cleric",
+  "species": "Dwarf",
+  "level": 2,
+  "currentHealth": 18,
+  "maxHealth": 18,
+  "defense": 52,
+  "regenerationRate": 1,
+  "currentStamina": 6,
+  "maxStamina": 6,
+  "speed": 8,
+  "shield": false,
+  "channelingStone": "White",
+  "proficientWeapons": [
+    { "name": "Mace", "hit": 5, "damage": "1d6", "cost": 3 }
+  ],
+  "inventory": [],
+  "specialCombatAbilities": [
+    {
+      "id": "f-cleric-ability-1",
+      "characterId": "",
+      "name": "Smite",
+      "description": "",
+      "baseCost": 0,
+      "totalCost": 2,
+      "successChance": 50,
+      "optionIds": [],
+      "componentIds": [],
+      "selectedWords": [],
+      "primaryCategory": "damage",
+      "isFavoredAbility": false,
+      "damageBase": "2d4",
+      "areaOfEffect": "Single"
+    }
+  ],
+  "creatures": [],
+  "parties": { "joinedParties": [] }
+}

@@ -1,7 +1,7 @@
 {
-  "health": { "min": 5, "max": 15 },
-  "defense": { "min": 8, "max": 12 },
-  "actions": { "min": 1, "max": 2 },
+  "health": { "min": 16, "max": 18 },
+  "defense": { "min": 17, "max": 22 },
+  "actions": { "min": 3, "max": 3 },
   "speed": { "min": 2, "max": 6 },
   "restCheck": { "min": 10, "max": 14 },
   "sizes": ["Tiny", "Small"],
@@ -26,32 +26,32 @@
     "templates": [
       {
         "name": "Bite",
-        "toHit": "1d20+2",
-        "damage": "1d4+1",
+        "toHit": "+20",
+        "damage": "1d10+3",
         "range": "Melee",
         "target": "Single",
-        "exertion": 1
+        "exertion": 2
       },
       {
         "name": "Claw",
-        "toHit": "1d20+1",
-        "damage": "1d3+1",
+        "toHit": "+16",
+        "damage": "1d8+3",
         "range": "Melee",
         "target": "Single",
         "exertion": 1
       },
       {
         "name": "Peck",
-        "toHit": "1d20+1",
-        "damage": "1d2+1",
+        "toHit": "+12",
+        "damage": "1d6+2",
         "range": "Melee",
         "target": "Single",
         "exertion": 1
       },
       {
         "name": "Tackle",
-        "toHit": "1d20+0",
-        "damage": "1d4",
+        "toHit": "+18",
+        "damage": "1d10+3",
         "range": "Melee",
         "target": "Single",
         "exertion": 2

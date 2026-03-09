@@ -1,7 +1,7 @@
 {
-  "health": { "min": 35, "max": 60 },
-  "defense": { "min": 15, "max": 22 },
-  "actions": { "min": 3, "max": 5 },
+  "health": { "min": 36, "max": 46 },
+  "defense": { "min": 90, "max": 95 },
+  "actions": { "min": 6, "max": 6 },
   "speed": { "min": 5, "max": 12 },
   "restCheck": { "min": 16, "max": 20 },
   "sizes": ["Large", "Huge"],
@@ -30,40 +30,40 @@
     "templates": [
       {
         "name": "Multiattack",
-        "toHit": "1d20+6",
-        "damage": "2d8+4",
+        "toHit": "+65",
+        "damage": "3d8+6",
         "range": "Melee",
         "target": "Multiple",
         "exertion": 3
       },
       {
         "name": "Breath Weapon",
-        "toHit": "Auto",
-        "damage": "3d8",
+        "toHit": "+65",
+        "damage": "3d10+3",
         "range": "30ft Cone",
         "target": "Area",
         "exertion": 5
       },
       {
         "name": "Crushing Blow",
-        "toHit": "1d20+5",
-        "damage": "2d10+5",
+        "toHit": "+57",
+        "damage": "4d6+5",
         "range": "Melee",
         "target": "Single",
         "exertion": 4
       },
       {
         "name": "Energy Beam",
-        "toHit": "1d20+4",
-        "damage": "2d6+3",
+        "toHit": "+50",
+        "damage": "2d10+5",
         "range": "60ft Line",
         "target": "Line",
         "exertion": 3
       },
       {
         "name": "Wing Buffet",
-        "toHit": "1d20+3",
-        "damage": "1d12+4",
+        "toHit": "+43",
+        "damage": "2d8+5",
         "range": "Melee",
         "target": "Adjacent",
         "exertion": 2

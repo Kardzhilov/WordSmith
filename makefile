@@ -12,6 +12,9 @@ build:
 beasts:
 	npm run generate-bestiary
 
+sim:
+	npm run combat-sim -- $(ARGS)
+
 updateProd:
 	git pull origin main
 	npm run build

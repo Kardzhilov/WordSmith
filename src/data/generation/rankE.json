@@ -1,7 +1,7 @@
 {
-  "health": { "min": 12, "max": 25 },
-  "defense": { "min": 10, "max": 14 },
-  "actions": { "min": 2, "max": 3 },
+  "health": { "min": 18, "max": 24 },
+  "defense": { "min": 50, "max": 57 },
+  "actions": { "min": 4, "max": 4 },
   "speed": { "min": 3, "max": 8 },
   "restCheck": { "min": 12, "max": 16 },
   "sizes": ["Small", "Average"],
@@ -28,32 +28,32 @@
     "templates": [
       {
         "name": "Bite",
-        "toHit": "1d20+3",
-        "damage": "1d6+2",
+        "toHit": "+30",
+        "damage": "1d12+4",
         "range": "Melee",
         "target": "Single",
         "exertion": 2
       },
       {
         "name": "Claw",
-        "toHit": "1d20+2",
-        "damage": "1d4+2",
+        "toHit": "+24",
+        "damage": "1d10+3",
         "range": "Melee",
         "target": "Single",
         "exertion": 1
       },
       {
         "name": "Slam",
-        "toHit": "1d20+1",
-        "damage": "1d8+1",
+        "toHit": "+22",
+        "damage": "2d8+3",
         "range": "Melee",
         "target": "Single",
         "exertion": 3
       },
       {
         "name": "Stinger",
-        "toHit": "1d20+3",
-        "damage": "1d4+1",
+        "toHit": "+27",
+        "damage": "1d10+4",
         "range": "Melee",
         "target": "Single",
         "exertion": 2

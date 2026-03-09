@@ -1,0 +1,64 @@
+{
+  "id": "e-fighter",
+  "name": "E-Fighter",
+  "species": "Human",
+  "level": 5,
+  "currentHealth": 23,
+  "maxHealth": 23,
+  "defense": 49,
+  "regenerationRate": 1,
+  "currentStamina": 14,
+  "maxStamina": 14,
+  "speed": 10,
+  "shield": false,
+  "channelingStone": "White",
+  "proficientWeapons": [
+    { "name": "Longsword", "hit": 10, "damage": "1d8", "cost": 3 }
+  ],
+  "inventory": [
+    {
+      "name": "Light Armor",
+      "count": 1,
+      "carrying": true,
+      "worn": true,
+      "isArmor": true,
+      "armorStats": { "defense": 22, "maxExistingDefense": "*", "type": "light" }
+    }
+  ],
+  "specialCombatAbilities": [
+    {
+      "id": "e-fighter-ability-1",
+      "characterId": "",
+      "name": "Power Strike",
+      "description": "",
+      "baseCost": 0,
+      "totalCost": 3,
+      "successChance": 50,
+      "optionIds": [],
+      "componentIds": [],
+      "selectedWords": [],
+      "primaryCategory": "damage",
+      "isFavoredAbility": false,
+      "damageBase": "2d6",
+      "areaOfEffect": "Single"
+    },
+    {
+      "id": "e-fighter-ability-2",
+      "characterId": "",
+      "name": "Heavy Blow",
+      "description": "",
+      "baseCost": 0,
+      "totalCost": 5,
+      "successChance": 50,
+      "optionIds": [],
+      "componentIds": [],
+      "selectedWords": [],
+      "primaryCategory": "damage",
+      "isFavoredAbility": false,
+      "damageBase": "2d8",
+      "areaOfEffect": "Single"
+    }
+  ],
+  "creatures": [],
+  "parties": { "joinedParties": [] }
+}

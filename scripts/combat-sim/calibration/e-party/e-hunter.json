@@ -1,0 +1,62 @@
+{
+  "id": "e-hunter",
+  "name": "E-Hunter",
+  "species": "Beastkin",
+  "level": 5,
+  "currentHealth": 25,
+  "maxHealth": 25,
+  "defense": 65,
+  "regenerationRate": 2,
+  "currentStamina": 10,
+  "maxStamina": 10,
+  "speed": 8,
+  "shield": false,
+  "channelingStone": "White",
+  "proficientWeapons": [],
+  "inventory": [
+    {
+      "name": "Light Armor",
+      "count": 1,
+      "carrying": true,
+      "worn": true,
+      "isArmor": true,
+      "armorStats": { "defense": 18, "maxExistingDefense": "*", "type": "light" }
+    }
+  ],
+  "specialCombatAbilities": [
+    {
+      "id": "e-hunter-ability-1",
+      "characterId": "",
+      "name": "Savage Slash",
+      "description": "",
+      "baseCost": 0,
+      "totalCost": 3,
+      "successChance": 50,
+      "optionIds": [],
+      "componentIds": [],
+      "selectedWords": [],
+      "primaryCategory": "damage",
+      "isFavoredAbility": false,
+      "damageBase": "2d6",
+      "areaOfEffect": "Single"
+    },
+    {
+      "id": "e-hunter-ability-2",
+      "characterId": "",
+      "name": "Wild Fury",
+      "description": "",
+      "baseCost": 0,
+      "totalCost": 5,
+      "successChance": 50,
+      "optionIds": [],
+      "componentIds": [],
+      "selectedWords": [],
+      "primaryCategory": "damage",
+      "isFavoredAbility": false,
+      "damageBase": "2d8",
+      "areaOfEffect": "Single"
+    }
+  ],
+  "creatures": [],
+  "parties": { "joinedParties": [] }
+}
