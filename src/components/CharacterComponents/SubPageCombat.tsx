@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Paper, Typography, Button } from '@mui/material';
+import { Box, Paper, Typography, Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
 import { FaRegCircle, FaCircle } from 'react-icons/fa';
 import CharacterStats from './CharacterStats';
 import { Character } from '../../types/Character';
@@ -26,6 +26,7 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     const [persistentDefenseBonus, setPersistentDefenseBonus] = useState<number>(0);
     const [defenseBonusTurnsLeft, setDefenseBonusTurnsLeft] = useState<number>(0);
     const [turnStartStamina, setTurnStartStamina] = useState<number>(character.currentStamina);
+    const [exitCombatDialogOpen, setExitCombatDialogOpen] = useState<boolean>(false);
 
     // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
@@ -85,7 +86,8 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
         }
     };
 
-    const handleExitCombat = () => {
+    const handleExitCombatConfirmed = () => {
+        setExitCombatDialogOpen(false);
         handleEndTurn();
         setCharacter(prevCharacter => ({
             ...prevCharacter,
@@ -105,17 +107,50 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     return (
         <Box sx={boxSx} className="subpage-content">
             <Paper elevation={2} sx={{ p: 1, mb: 1 }}>
-            <Typography variant="h6">Actions</Typography>
-            <Box display="flex" justifyContent="center" alignItems="center" mb={2} position="relative">
-                <Button variant="contained" color="secondary" onClick={handleExitCombat} sx={{ position: 'absolute', left: 0 }}>Exit Combat</Button>
-                <Box display="flex" justifyContent="center" sx={{ gap: '8px' }}>
+                <Typography variant="h6" sx={{ mb: 0.5 }}>Actions</Typography>
+                <Box display="flex" justifyContent="center" alignItems="center" sx={{ mb: 1, gap: '8px', minHeight: 20 }}>
                     {Array.from({ length: actions }, (_, index) => (
                         index < spentActions ? <FaRegCircle key={index} /> : <FaCircle key={index} />
                     ))}
                 </Box>
-                <Button variant="contained" onClick={handleEndTurn} sx={{ position: 'absolute', right: 0 }}>End Turn</Button>
-            </Box>
+                <Box display="flex" justifyContent="space-between" alignItems="center">
+                    <Button
+                        variant="outlined"
+                        color="secondary"
+                        size="small"
+                        onClick={() => setExitCombatDialogOpen(true)}
+                    >
+                        Exit Combat
+                    </Button>
+                    <Button
+                        variant="contained"
+                        size="small"
+                        onClick={handleEndTurn}
+                    >
+                        End Turn
+                    </Button>
+                </Box>
             </Paper>
+
+            <Dialog
+                open={exitCombatDialogOpen}
+                onClose={() => setExitCombatDialogOpen(false)}
+                aria-labelledby="exit-combat-dialog-title"
+            >
+                <DialogTitle id="exit-combat-dialog-title">Exit Combat?</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        Stamina will be fully restored. Are you sure you want to exit combat?
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setExitCombatDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={handleExitCombatConfirmed} color="secondary" variant="contained" autoFocus>
+                        Exit Combat
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
             <CharacterStats 
                 character={character} 
                 finalStats={modifiedFinalStats} 
