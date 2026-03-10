@@ -20,6 +20,156 @@ Bugs
 - [ ] autoselec textfield when adding new item
 - [ ] Edit party rank and name
 
+Extra:
+# Remove All `console.log` / `console.error` from Production Code
+
+**Files:** `combatService.ts`, `driveService.ts`, `ActiveCharacter.tsx`, `InitiativeTracker/*.ts`, many others  
+**Issue:** Dozens of `console.log` and `console.error` statements leak internal state, file IDs, and error messages to browser DevTools.  
+**Fix:**
+- Create a lightweight logger module (`src/utils/logger.ts`) with levels (debug, info, warn, error).
+- Strip debug/info logs in production builds using Vite's `define` or a conditional.
+- Replace all bare `console.*` calls with the logger.
+
+# No Character File Schema Versioning
+
+**Files:** `src/types/Character.ts`, `src/components/contexts/ActiveCharacter.tsx`  
+**Issue:** Character JSON files are stored in Drive with no `version` or `schemaVersion` field. When the `Character` interface changes (new fields, renamed fields, removed fields), existing saved characters may silently break or lose data.  
+**Fix:**
+- Add a `schemaVersion: number` field to the Character type.
+- Write a `migrateCharacter(data: unknown): Character` function that upgrades old schemas to the latest version.
+- Run migration on every `loadCharacter()` call. If the version is outdated, auto-save the migrated version back.
+
+# Complete Auth Migration — Remove Legacy GIS Code
+
+**Files:** `authUtils.ts`, `pkceUtils.ts`, `tokenStorage.ts`, `AuthContextProvider.tsx`  
+**Issue:** The codebase has both the new PKCE flow AND remnants of the older Google Identity Services (GIS) implicit grant flow. Some functions reference both token formats.  
+**Fix:**
+- Complete the PKCE migration.
+- Remove any GIS-specific token handling (e.g., `gapi.auth.getToken()` patterns).
+- Ensure `refreshSession()` exclusively uses the PKCE refresh_token path.
+
+
+# Replace Direct `gapi.client.drive` Calls
+
+**Files:** Multiple services (`partyService.ts`, `combatService.ts`, `monsterService.ts`)  
+**Issue:** Some services call `gapi.client.drive.files.list/get/create` directly instead of going through `driveService.ts`. This means Drive API changes require updating multiple files.  
+**Fix:** Route ALL Drive API calls through `driveService.ts`. Services should never import `gapi` directly.
+
+
+# Move Business Logic Out of Components
+
+**Example Files:** `ActiveCharacter.tsx`, `PartyPage.tsx`, `CombatSubPage.tsx`  
+**Issue:** Business logic (XP calculation, leveling, combat session management) is embedded inside React components and context providers. This makes it untestable with simple unit tests.  
+**Fix:** Extract pure functions into `src/logic/` modules. Components only dispatch actions and render results.
+
+
+# Add Unit Tests for Core Logic
+
+**Current state:** Zero unit tests. The only test file is a barely-functional Playwright E2E spec that's commented out in CI.  
+**Priority functions to test:**
+- `processXpGain()` and `applyLevelUpRewards()` in characterService
+- `calculateThreatLevel()` in threatCalculation
+- PKCE code verifier/challenge generation
+- Character schema migration (once implemented)
+- Combat turn order resolution in combatEngine
+- `findOrCreateFolder()` caching logic
+
+
+# Onboarding / Tutorial Flow
+
+**Issue:** New users land on the home page with no guidance. They must figure out Google sign-in, character creation, and the entire game system on their own.  
+**Recommendation:**
+- Add a first-time user tour (e.g., `react-joyride`) highlighting key actions.
+- Show a "Create your first character" CTA on the home page when no characters exist.
+- Add tooltips on species selection explaining each species' strengths.
+
+# Character Import / Export
+
+**Issue:** Characters exist only in Google Drive. There's no way to share character builds, back up locally, or migrate between Google accounts.  
+**Recommendation:**
+- "Download as JSON" button on character page.
+- "Import from file" capability that validates and loads a character JSON.
+- Optional: Shareable URL with Base64-encoded minimal character data.
+
+# Magic Numbers Throughout
+- **Files:** Multiple
+  - [ActiveCharacter.tsx](src/components/contexts/ActiveCharacter.tsx#L326): `setTimeout(…, 3000)` — "3 seconds to be safe"
+  - [ActiveCharacter.tsx](src/components/contexts/ActiveCharacter.tsx#L373): `30000` ms save timeout
+  - [ActiveCharacter.tsx](src/components/contexts/ActiveCharacter.tsx#L515): `3000` / `5000` ms debounce
+  - [PartyContext.tsx](src/components/contexts/PartyContext.tsx#L108): `10000` ms poll interval
+  - [mainFolderUtils.ts](src/logic/utils/mainFolderUtils.ts#L42): `30000` ms stale lock threshold
+  - [AuthContextProvider.tsx](src/components/contexts/AuthContextProvider.tsx#L183): `60000` ms / `300` seconds refresh buffer
+  - [InitiativeTracker.tsx](src/components/GameMasterComponents/InitiativeTracker.tsx#L274): `30000` ms stats refresh
+- **Issue:** Timing values, thresholds, and buffer sizes are scattered as raw numbers throughout the code.
+- **Fix:** Centralize into a `config/constants.ts` file (e.g., `AUTO_SAVE_DEBOUNCE_MS`, `PARTY_POLL_INTERVAL_MS`, `TOKEN_REFRESH_BUFFER_S`).
+
+# `levelUp` Function Ignores Species Data File
+- **File:** [characterService.ts](src/services/characterService.ts#L163-L194)
+- **Issue:** `levelUp()` has a `getStatIncreasesForSpecies()` helper with *hardcoded* stat increases for human/elf/dwarf and a default fallback. Meanwhile, `processXpGain()` above it correctly reads from `speciesStartStats.json`. These functions serve overlapping purposes with different data sources.
+- **Why it matters:** Adding a new species to the JSON file won't affect `levelUp()` — it will get default values. Players of non-hardcoded species get wrong stat increases.
+- **Fix:** Delete `levelUp()` and `getStatIncreasesForSpecies()` — they appear to be dead code superseded by `processXpGain()` + `IncreaseStatsSection`. If still used, unify on the JSON data source.
+
+# Growth Gain Can Be Halved to Zero at High Levels
+- **File:** [characterService.ts](src/services/characterService.ts#L55-L58)
+- **Issue:** At level ≥ 21, even levels halve growth gain: `Math.floor(totalGrowthGain / 2)`. If `totalGrowthGain` is 1, this floors to 0 — the character receives zero growth points, permanently stalling progression.
+- **Why it matters:** Softlock: a character at high level with low base growthGain can never increase stats again.
+- **Fix:** Add `Math.max(1, Math.floor(totalGrowthGain / 2))` to ensure at least 1 growth point per level.
+
+
+# Dropdown Menu Items Lack `role="menuitem"`
+- **File:** [NavBar.tsx](src/components/common/NavBar.tsx#L162-L205)
+- **Issue:** The dropdown `<Box>` has `role="menu"` but the `<MenuItem>` components don't explicitly declare `role="menuitem"`. MUI's `MenuItem` *does* default to `role="menuitem"`, but the parent `Box` isn't an MUI `Menu`/`MenuList`, so keyboard navigation (arrow keys between items) is not implemented.
+- **Why it matters:** Screen reader users hear "menu" but can't navigate items with arrow keys as expected in the ARIA menu pattern.
+- **Fix:** Replace the `<Box role="menu">` + `<MenuItem>` pattern with MUI's `<Menu>` component which provides full ARIA keyboard navigation out of the box.
+
+# Hamburger Menu Icon Is a Text Character, Not an Icon
+- **File:** [NavBar.tsx](src/components/common/NavBar.tsx#L159)
+- **Issue:** `<span className={styles.menuIcon} aria-hidden="true">☰</span>` — the hamburger "icon" is the Unicode character ☰ (trigram for heaven). While `aria-hidden` is set on the span, its rendering depends on font support.
+- **Why it matters:** On systems without this Unicode glyph, the button appears empty. An SVG icon renders consistently.
+- **Fix:** Replace with `<MenuIcon />` from `@mui/icons-material`.
+
+# No `robots.txt` or `sitemap.xml`
+- **Files:** Not present in the project.
+- **Issue:** No guidance for search engine crawlers.
+- **Fix:** Add `public/robots.txt` and optionally a simple `sitemap.xml` for the public routes (`/`, `/login`, `/rules`, `/privacy`, `/tos`, `/attributions`).
+
+# Encounter Builder (GM Tool)
+
+**Issue:** The GM can run combat, but there's no way to pre-plan encounters.  
+**Recommendation:**
+- A new GM sub-page: "Encounter Builder."
+- Drag & drop monsters from the bestiary into an encounter.
+- Show calculated difficulty based on party level and monster threat levels.
+- Save encounters to Drive for reuse.
+- One-click "Start Combat" to load the encounter into InitiativeTracker.
+
+# Offline Support
+
+**Issue:** The app requires a constant internet connection (Google Drive). If Drive is down or the user is offline, the app is non-functional.  
+**Recommendation:**
+- Use a Service Worker to cache the SPA shell and static assets.
+- Cache the last-loaded character data in IndexedDB.
+- Show a "read-only offline mode" banner.
+- Sync changes back to Drive when connectivity returns.
+
+
+# Sound effects 
+- for level up
+- xp
+- end turn "Im Done!"
+- combat over "Phew that was tough"
+ Implementation Notes
+- **Audio format:** Use `.webm` (Opus) with `.mp3` fallback for browser compatibility.
+- **Library:** Consider `howler.js` (~7KB gzipped) for cross-browser audio with sprite support — bundle multiple short sounds into one file.
+- **User preference:** Add a **master volume slider** and **mute toggle** in UserPreferences. Some players will want silence.
+- **File size budget:** Keep total audio assets under ~500KB. Short sounds (0.5–2s) at 64kbps Opus stay small.
+- **Sound sprite:** Bundle related sounds (e.g., all combat sounds) into a single audio sprite file to reduce HTTP requests.
+
+
+# Mobile App (PWA)
+a save to homescreen type of feature?
+Would let us fullscreen easier.
+
 
 
 Fields default to 0, should maybe be blank by default
