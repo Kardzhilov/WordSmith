@@ -1,5 +1,7 @@
 import { handleApiRequest } from "./apiRequestHandler";
 import { getFolderInfo } from "./driveFolderUtils";
+import logger from '../../utils/logger';
+import { FOLDER_LOCK_STALE_THRESHOLD_MS, FOLDER_LOCK_RETRY_DELAY_MS } from '../../config/constants';
 
 // Ensure the main WordSmith folder exists, creating it if needed
 export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): Promise<string> => {
@@ -20,15 +22,15 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                     const folderInfo = await getFolderInfo(cachedFolderId);
                     
                     if (folderInfo && folderInfo.name === folderName) {
-                        console.log(`Using cached folder ID for '${folderName}'`);
+                        logger.debug(`Using cached folder ID for '${folderName}'`);
                         return cachedFolderId;
                     } else {
-                        console.log(`Cached folder ID is invalid or has a different name, fetching again`);
+                        logger.debug(`Cached folder ID is invalid or has a different name, fetching again`);
                         // Clear invalid cache
                         localStorage.removeItem(FOLDER_ID_CACHE_KEY);
                     }
                 } catch (error) {
-                    console.warn(`Cached folder ID is no longer valid, fetching again`, error);
+                    logger.warn(`Cached folder ID is no longer valid, fetching again`, error);
                     // Clear invalid cache
                     localStorage.removeItem(FOLDER_ID_CACHE_KEY);
                 }
@@ -40,13 +42,13 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                 // If the lock is older than 30 seconds, it's probably stale
                 const lockTime = parseInt(folderLock, 10);
                 const now = Date.now();
-                if (now - lockTime < 30000) {
-                    console.log('Another request is already creating the folder, waiting...');
-                    // Wait 1 second and check if the folder is created
-                    await new Promise(resolve => setTimeout(resolve, 1000));
+                if (now - lockTime < FOLDER_LOCK_STALE_THRESHOLD_MS) {
+                    logger.debug('Another request is already creating the folder, waiting...');
+                    // Wait and check if the folder is created
+                    await new Promise(resolve => setTimeout(resolve, FOLDER_LOCK_RETRY_DELAY_MS));
                     return ensureMainFolderExists(folderName);
                 } else {
-                    console.log('Found stale lock, clearing it');
+                    logger.debug('Found stale lock, clearing it');
                     localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
                 }
             }
@@ -67,11 +69,11 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                 const folders = response.result.files;
                 
                 if (folders && folders.length > 0) {
-                    console.log(`Found ${folders.length} folders named '${folderName}'`);
+                    logger.debug(`Found ${folders.length} folders named '${folderName}'`);
                     
                     // If multiple folders exist, we need to determine which one to use
                     if (folders.length > 1) {
-                        console.log(`Multiple '${folderName}' folders found, checking contents`);
+                        logger.debug(`Multiple '${folderName}' folders found, checking contents`);
                         
                         // First, try to find a folder that has a misc subfolder
                         for (const folder of folders) {
@@ -82,7 +84,7 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                             });
                             
                             if (miscResponse.result.files && miscResponse.result.files.length > 0) {
-                                console.log(`Using folder with misc subfolder: ${folder.id}`);
+                                logger.debug(`Using folder with misc subfolder: ${folder.id}`);
                                 // Cache this folder ID
                                 localStorage.setItem(FOLDER_ID_CACHE_KEY, folder.id);
                                 localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
@@ -99,7 +101,7 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                             });
                             
                             if (filesResponse.result.files && filesResponse.result.files.length > 0) {
-                                console.log(`Using folder with existing files: ${folder.id}`);
+                                logger.debug(`Using folder with existing files: ${folder.id}`);
                                 // Cache this folder ID
                                 localStorage.setItem(FOLDER_ID_CACHE_KEY, folder.id);
                                 localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
@@ -113,7 +115,7 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                         });
                         
                         const oldestFolderId = folders[0].id;
-                        console.log(`Using oldest folder: ${oldestFolderId}`);
+                        logger.debug(`Using oldest folder: ${oldestFolderId}`);
                         // Cache this folder ID
                         localStorage.setItem(FOLDER_ID_CACHE_KEY, oldestFolderId);
                         localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
@@ -122,7 +124,7 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                     
                     // If only one folder exists, use it
                     const folderId = folders[0].id;
-                    console.log(`Using folder: ${folderId}`);
+                    logger.debug(`Using folder: ${folderId}`);
                     // Cache this folder ID
                     localStorage.setItem(FOLDER_ID_CACHE_KEY, folderId);
                     localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
@@ -139,7 +141,7 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                         fields: 'id',
                     });
                     
-                    console.log(`Folder '${folderName}' created.`);
+                    logger.debug(`Folder '${folderName}' created.`);
                     
                     const newFolderId = folderResponse.result.id;
                     // Cache the new folder ID
@@ -152,7 +154,7 @@ export const ensureMainFolderExists = async (folderName: string = 'WordSmith'): 
                 localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
             }
         } catch (error) {
-            console.error(`Error ensuring folder '${folderName}' exists:`, error);
+            logger.error(`Error ensuring folder '${folderName}' exists:`, error);
             // Clear the lock on error
             localStorage.removeItem(FOLDER_CREATION_LOCK_KEY);
             throw error;

@@ -26,6 +26,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
 import { Quest } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
+import logger from '../../utils/logger';
 
 const PartyQuests: React.FC = () => {
   const { party, addPartyQuest, updatePartyQuest, partySaveInProgress } = useParty();
@@ -65,7 +66,7 @@ const PartyQuests: React.FC = () => {
       resetForm();
       setShowAddForm(false);
     } catch (err) {
-      console.error('Error adding quest:', err);
+      logger.error('Error adding quest:', err);
       setLocalError('Failed to add quest. Please try again.');
     }
   };
@@ -76,7 +77,7 @@ const PartyQuests: React.FC = () => {
     try {
       await updatePartyQuest(questId, { status: newStatus });
     } catch (err) {
-      console.error('Error updating quest status:', err);
+      logger.error('Error updating quest status:', err);
     }
   };
   
@@ -86,7 +87,7 @@ const PartyQuests: React.FC = () => {
     try {
       await updatePartyQuest(questId, { rank: newRank });
     } catch (err) {
-      console.error('Error updating quest rank:', err);
+      logger.error('Error updating quest rank:', err);
     }
   };
   
@@ -95,7 +96,7 @@ const PartyQuests: React.FC = () => {
     try {
       await updatePartyQuest(questId, { notes, updatedAt: new Date().toISOString() });
     } catch (err) {
-      console.error('Error updating quest notes:', err);
+      logger.error('Error updating quest notes:', err);
     }
   };
   
@@ -104,7 +105,7 @@ const PartyQuests: React.FC = () => {
     try {
       await updatePartyQuest(questId, { reward, updatedAt: new Date().toISOString() });
     } catch (err) {
-      console.error('Error updating quest reward:', err);
+      logger.error('Error updating quest reward:', err);
     }
   };
   

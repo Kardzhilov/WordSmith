@@ -16,6 +16,7 @@ import {
 
 // Import the styles for the buttons
 import './styles/GoogleButton.css';
+import logger from '../utils/logger';
 
 // Interface for the location state
 interface LocationState {
@@ -55,7 +56,7 @@ const LoginPage = () => {
         
         // Default to home page if no destination found
         const destination = from || "/";
-        console.log("Redirecting after login to:", destination);
+        logger.debug("Redirecting after login to:", destination);
         navigate(destination, { replace: true });
       }, 800);
       
@@ -73,7 +74,7 @@ const LoginPage = () => {
   const handleLogin = async (authType: AuthType) => {
     // Don't proceed if cookies aren't accepted
     if (!cookiesAccepted) {
-      console.log("[Login] Cannot login without cookie consent");
+      logger.debug("[Login] Cannot login without cookie consent");
       return;
     }
 
@@ -81,7 +82,7 @@ const LoginPage = () => {
       try {
         setIsRedirecting(true);
         
-        console.log('[Login] Starting PKCE OAuth flow...');
+        logger.debug('[Login] Starting PKCE OAuth flow...');
         
         // Generate PKCE codes
         const { code_verifier, code_challenge } = await generatePkceCodes();
@@ -104,16 +105,16 @@ const LoginPage = () => {
           state
         );
         
-        console.log('[Login] Redirecting to Google OAuth...', { redirectUri });
+        logger.debug('[Login] Redirecting to Google OAuth...', { redirectUri });
         
         // Redirect to Google OAuth consent screen
         window.location.href = authUrl;
       } catch (error) {
-        console.error('[Login] Error initiating OAuth flow:', error);
+        logger.error('[Login] Error initiating OAuth flow:', error);
         setIsRedirecting(false);
       }
     } else {
-      console.log("[Login] Auth type not yet implemented:", authType);
+      logger.debug("[Login] Auth type not yet implemented:", authType);
     }
   };
 

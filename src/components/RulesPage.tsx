@@ -1,6 +1,7 @@
 import { useEffect, useState, useContext, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
+import logger from '../utils/logger';
 
 const RulesPage = () => {
   const location = useLocation();
@@ -18,13 +19,13 @@ const RulesPage = () => {
   const sendThemeToIframe = useCallback((theme: string) => {
     const iframe = iframeElementRef.current;
     if (iframe && iframe.contentWindow) {
-       console.log(`[Parent App] Sending theme '${theme}' to iframe.`);
+       logger.debug(`[Parent App] Sending theme '${theme}' to iframe.`);
       iframe.contentWindow.postMessage({
         type: 'themeChange',
         theme: theme
       }, '*');
     } else {
-       console.warn('[Parent App] Iframe content window not ready when trying to send theme.');
+       logger.warn('[Parent App] Iframe content window not ready when trying to send theme.');
     }
   }, []);
 
@@ -56,17 +57,17 @@ const RulesPage = () => {
     const iframeElement = iframeElementRef.current;
 
     const handleLoad = () => {
-      console.log('[Parent App] Iframe loaded. Sending initial theme.');
+      logger.debug('[Parent App] Iframe loaded. Sending initial theme.');
       sendThemeToIframe(preferences.theme); 
     };
 
     if (iframeElement) {
       iframeElement.addEventListener('load', handleLoad);
-      console.log('[Parent App] Added load event listener to iframe.');
+      logger.debug('[Parent App] Added load event listener to iframe.');
 
       return () => {
         iframeElement.removeEventListener('load', handleLoad);
-        console.log('[Parent App] Removed load event listener from iframe.');
+        logger.debug('[Parent App] Removed load event listener from iframe.');
       };
     }
   }, [preferences.theme, sendThemeToIframe]);

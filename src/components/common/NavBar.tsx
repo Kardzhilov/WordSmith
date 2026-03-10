@@ -1,14 +1,16 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, AppBar, Toolbar, Typography, Box, IconButton, MenuItem, useTheme, useMediaQuery } from '@mui/material';
+import { Button, AppBar, Toolbar, Typography, Box, IconButton, MenuItem, Menu, useTheme, useMediaQuery } from '@mui/material';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
+import MenuIcon from '@mui/icons-material/Menu';
 import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import CharacterFileSelector from '../CharacterComponents/CharacterFileSelector';
 import UserPreferencesModal from '../UserPreferencesModal';
 import DebugModal from './DebugModal';
 import styles from './NavBar.module.css';
+import logger from '../../utils/logger';
 
 const NavBar = () => {
   const { isSignedIn, signOut } = useContext(AuthContext);
@@ -20,26 +22,32 @@ const NavBar = () => {
   const { setCharacterToDefault, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
   const location = useLocation();
   const nav = useNavigate();
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const navbarRef = useRef<HTMLDivElement>(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const handleNewCharacter = () => {
-    console.log("Creating new character - resetting to default");
+    logger.debug("Creating new character - resetting to default");
     setIsCreatingNewCharacter(true);
     setCharacterToDefault();
-    setIsOpen(false);
+    handleMenuClose();
     nav('/characters');
   }
 
   const openDebugPanel = () => {
-    setIsOpen(false);
+    handleMenuClose();
     setOpenDebugModal(true);
   }
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
+  const toggleMenu = (event: React.MouseEvent<HTMLElement>) => {
+    if (isOpen) {
+      setIsOpen(false);
+      setAnchorEl(null);
+    } else {
+      setIsOpen(true);
+      setAnchorEl(event.currentTarget);
+    }
   };
 
   const toggleFullscreen = () => {
@@ -47,13 +55,13 @@ const NavBar = () => {
       document.documentElement.requestFullscreen().then(() => {
         setIsFullscreen(true);
       }).catch((err) => {
-        console.error('Error attempting to enable fullscreen:', err);
+        logger.error('Error attempting to enable fullscreen:', err);
       });
     } else {
       document.exitFullscreen().then(() => {
         setIsFullscreen(false);
       }).catch((err) => {
-        console.error('Error attempting to exit fullscreen:', err);
+        logger.error('Error attempting to exit fullscreen:', err);
       });
     }
   };
@@ -71,47 +79,26 @@ const NavBar = () => {
   }, []);
   
   const handleSignoutClickCallback = () => {
-    setIsOpen(false);
+    handleMenuClose();
     signOut();
     // Redirect to home page after sign out
     nav('/');
   };
 
   const openLoadCharacterModal = () => {
-    setIsOpen(false);
+    handleMenuClose();
     setOpenLoadModal(true);
   }
 
   const openUserPreferences = () => {
-    setIsOpen(false);
+    handleMenuClose();
     setOpenPreferencesModal(true);
   }
 
-  const handleClickOutside = (event: MouseEvent) => {
-    if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-      setIsOpen(false);
-    }
+  const handleMenuClose = () => {
+    setIsOpen(false);
+    setAnchorEl(null);
   };
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setIsOpen(false);
-      };
-      document.addEventListener('keydown', handleEscape);
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-        document.removeEventListener('keydown', handleEscape);
-      };
-    } else {
-      document.removeEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen]);
 
   return (
     <AppBar className={styles.navbar} ref={navbarRef}>
@@ -168,44 +155,41 @@ const NavBar = () => {
             aria-expanded={isOpen}
             aria-haspopup="true"
           >
-            <span className={styles.menuIcon} aria-hidden="true">☰</span>
+            <MenuIcon className={styles.menuIcon} />
           </IconButton>
         </Box>
       </Toolbar>
-      {isOpen && (
-        <Box 
-          ref={dropdownRef}
-          className={styles.dropdown}
-          role="menu"
-          aria-label="Site menu"
-          tabIndex={0}
-          onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); }}
-        >
-          {isSignedIn ? (
-            <>
-              <MenuItem onClick={handleNewCharacter}>New Character</MenuItem>
-              <MenuItem onClick={openLoadCharacterModal}>Load Character</MenuItem>
-              {/* Show Game Master option in mobile dropdown */}
-              {isMobile && (
-                <MenuItem component={Link} to="/game-master" onClick={() => setIsOpen(false)}>
-                  Game Master
-                </MenuItem>
-              )}
-              <MenuItem onClick={openUserPreferences}>User Preferences</MenuItem>
-              <MenuItem onClick={handleSignoutClickCallback}>Logout</MenuItem>
-              {/* Only show Debug & Test options in development (localhost) */}
-              {window.location.hostname === 'localhost' && (
-                <>
-                  <MenuItem onClick={openDebugPanel}>Debug</MenuItem>
-                  <MenuItem component={Link} to="/test" onClick={() => setIsOpen(false)}>Test Page</MenuItem>
-                </>
-              )}
-            </>
-          ) : (
-            <MenuItem component={Link} to="/login">Login</MenuItem>
-          )}
-        </Box>
-      )}
+      <Menu
+        anchorEl={anchorEl}
+        open={isOpen}
+        onClose={handleMenuClose}
+        aria-label="Site menu"
+        slotProps={{
+          paper: {
+            className: styles.dropdown,
+          },
+        }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        {isSignedIn ? [
+          <MenuItem key="new" onClick={handleNewCharacter}>New Character</MenuItem>,
+          <MenuItem key="load" onClick={openLoadCharacterModal}>Load Character</MenuItem>,
+          ...(isMobile ? [
+            <MenuItem key="gm" component={Link} to="/game-master" onClick={handleMenuClose}>
+              Game Master
+            </MenuItem>,
+          ] : []),
+          <MenuItem key="prefs" onClick={openUserPreferences}>User Preferences</MenuItem>,
+          <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
+          ...(window.location.hostname === 'localhost' ? [
+            <MenuItem key="debug" onClick={openDebugPanel}>Debug</MenuItem>,
+            <MenuItem key="test" component={Link} to="/test" onClick={handleMenuClose}>Test Page</MenuItem>,
+          ] : []),
+        ] : [
+          <MenuItem key="login" component={Link} to="/login">Login</MenuItem>,
+        ]}
+      </Menu>
       <CharacterFileSelector open={openLoadModal} setOpen={setOpenLoadModal} />
       <UserPreferencesModal open={openPreferencesModal} setOpen={setOpenPreferencesModal} />
       <DebugModal open={openDebugModal} setOpen={setOpenDebugModal} />

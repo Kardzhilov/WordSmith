@@ -24,6 +24,7 @@ import {
 } from '@mui/icons-material';
 import { Monster, Attack, getMonsterThreatLevel } from '../../types/Monster';
 import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
+import logger from '../../utils/logger';
 
 /** Shape of rank generation parameter JSON files */
 interface MinMax { min: number; max: number }
@@ -247,7 +248,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           const rankParams = await import(`../../data/generation/rank${rank}.json`);
           return await generateFromParams(rankParams.default);
         } catch (_error) {
-          console.warn(`Could not load parameters for rank ${rank}, using F-rank as fallback`);
+          logger.warn(`Could not load parameters for rank ${rank}, using F-rank as fallback`);
           return generateFRankMonster();
         }
       };
@@ -287,7 +288,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
             const abilityCount = getRandomInt(params.abilities.count.min, params.abilities.count.max);
             abilities = getRandomElements(abilitiesData.default as string[], abilityCount);
           } catch (_error) {
-            console.warn(`Could not load abilities table: ${params.abilities.table}`);
+            logger.warn(`Could not load abilities table: ${params.abilities.table}`);
           }
         }
 
@@ -652,7 +653,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
 
       setError(null);
     } catch (error) {
-      console.error('Failed to generate monster:', error);
+      logger.error('Failed to generate monster:', error);
       setError('Failed to generate monster. Please try again.');
     }
   };

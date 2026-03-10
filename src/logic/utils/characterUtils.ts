@@ -1,5 +1,7 @@
 import { Character } from "../../types/Character";
 import { handleApiRequest } from "./apiRequestHandler";
+import { migrateCharacter } from '../characterMigration';
+import logger from '../../utils/logger';
 
 export const loadCharacterFromFile = async (fileId: string, setCharacter: (character: Character) => void) => {
     return handleApiRequest(async () => {
@@ -14,8 +16,9 @@ export const loadCharacterFromFile = async (fileId: string, setCharacter: (chara
             
             // Parse the JSON
             try {
-                const characterData = JSON.parse(fileContentResponse.body);
-                console.log("Character data parsed:", characterData);
+                const rawData = JSON.parse(fileContentResponse.body);
+                const characterData = migrateCharacter(rawData);
+                logger.debug("Character data parsed:", characterData);
                 
                 // Ensure the character has an ID set
                 if (!characterData.id) {
@@ -24,7 +27,7 @@ export const loadCharacterFromFile = async (fileId: string, setCharacter: (chara
                 
                 // Ensure the words array is properly structured
                 if (!characterData.words || !Array.isArray(characterData.words)) {
-                    console.log("Character had no words array, creating default");
+                    logger.debug("Character had no words array, creating default");
                     characterData.words = ["", "", ""];
                     characterData.wordsNum = 3;
                 }
@@ -37,13 +40,13 @@ export const loadCharacterFromFile = async (fileId: string, setCharacter: (chara
                     characterData.words.push("");
                 }
                 
-                console.log("Character words after processing:", characterData.words);
+                logger.debug("Character words after processing:", characterData.words);
                 
                 // Send the character data to the caller
                 setCharacter(characterData);
             } catch (parseError) {
-                console.error("Error parsing character JSON:", parseError);
-                console.log("Invalid JSON content:", fileContentResponse.body);
+                logger.error("Error parsing character JSON:", parseError);
+                logger.debug("Invalid JSON content:", fileContentResponse.body);
                 // Return a default character if we can't parse the JSON
                 setCharacter({
                     id: fileId,
@@ -56,7 +59,7 @@ export const loadCharacterFromFile = async (fileId: string, setCharacter: (chara
                 } as Character);
             }
         } catch (error) {
-            console.error("Error fetching file content:", error);
+            logger.error("Error fetching file content:", error);
             // Notify the caller of the error
             setCharacter({
                 id: fileId,

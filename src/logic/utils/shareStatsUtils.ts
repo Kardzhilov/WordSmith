@@ -7,6 +7,7 @@ import { Character } from '../../types/Character';
 import { SharedStats, CharacterSharingInfo } from '../../types/SharedStats';
 import { ensureMainFolderExists } from './mainFolderUtils';
 import { handleApiRequest } from './apiRequestHandler';
+import logger from '../../utils/logger';
 
 /** Typed response shape from gapi client calls */
 interface GapiResponse {
@@ -27,7 +28,7 @@ const SHARE_FOLDER_CACHE_KEY = 'wordsmith_share_folder_id';
  * Returns the folder ID
  */
 export async function ensureShareFolderExists(): Promise<string> {
-  console.log('[ShareStats] Ensuring share folder exists...');
+  logger.debug('[ShareStats] Ensuring share folder exists...');
   
   // Check cache first
   const cachedId = localStorage.getItem(SHARE_FOLDER_CACHE_KEY);
@@ -38,10 +39,10 @@ export async function ensureShareFolderExists(): Promise<string> {
         fileId: cachedId,
         fields: 'id, name'
       });
-      console.log('[ShareStats] Using cached share folder ID:', cachedId);
+      logger.debug('[ShareStats] Using cached share folder ID:', cachedId);
       return cachedId;
     } catch (_error) {
-      console.log('[ShareStats] Cached folder not found, will create new one');
+      logger.debug('[ShareStats] Cached folder not found, will create new one');
       localStorage.removeItem(SHARE_FOLDER_CACHE_KEY);
     }
   }
@@ -60,13 +61,13 @@ export async function ensureShareFolderExists(): Promise<string> {
 
   if (searchResponse.result.files && searchResponse.result.files.length > 0) {
     const folderId = searchResponse.result.files[0].id!;
-    console.log('[ShareStats] Found existing share folder:', folderId);
+    logger.debug('[ShareStats] Found existing share folder:', folderId);
     localStorage.setItem(SHARE_FOLDER_CACHE_KEY, folderId);
     return folderId;
   }
 
   // Create new share folder
-  console.log('[ShareStats] Creating new share folder...');
+  logger.debug('[ShareStats] Creating new share folder...');
   const createResponse = await handleApiRequest<GapiResponse>(() =>
     window.gapi.client.drive.files.create({
       resource: {
@@ -79,7 +80,7 @@ export async function ensureShareFolderExists(): Promise<string> {
   );
 
   const folderId = createResponse.result.id!;
-  console.log('[ShareStats] Created share folder:', folderId);
+  logger.debug('[ShareStats] Created share folder:', folderId);
   localStorage.setItem(SHARE_FOLDER_CACHE_KEY, folderId);
   return folderId;
 }
@@ -118,7 +119,7 @@ function characterToSharedStats(character: Character): SharedStats {
  * Creates a shared stats file and returns the shareable link
  */
 export async function enableStatSharing(character: Character): Promise<CharacterSharingInfo> {
-  console.log('[ShareStats] Enabling stat sharing for:', character.name);
+  logger.debug('[ShareStats] Enabling stat sharing for:', character.name);
 
   if (!character.id) {
     throw new Error('Character must have an ID to enable sharing');
@@ -152,7 +153,7 @@ export async function enableStatSharing(character: Character): Promise<Character
     fileContent +
     close_delim;
 
-  console.log('[ShareStats] Creating shared stats file...');
+  logger.debug('[ShareStats] Creating shared stats file...');
   const createResponse = await handleApiRequest<GapiResponse>(() =>
     window.gapi.client.request({
       path: '/upload/drive/v3/files',
@@ -169,10 +170,10 @@ export async function enableStatSharing(character: Character): Promise<Character
   );
 
   const fileId = createResponse.result.id!;
-  console.log('[ShareStats] Created shared stats file:', fileId);
+  logger.debug('[ShareStats] Created shared stats file:', fileId);
 
   // Set permissions - anyone with link can read
-  console.log('[ShareStats] Setting file permissions...');
+  logger.debug('[ShareStats] Setting file permissions...');
   await handleApiRequest(() =>
     window.gapi.client.drive.permissions.create({
       fileId: fileId,
@@ -186,8 +187,8 @@ export async function enableStatSharing(character: Character): Promise<Character
   // Generate share link
   const shareLink = `https://drive.google.com/file/d/${fileId}/view`;
   
-  console.log('[ShareStats] Stat sharing enabled successfully');
-  console.log('[ShareStats] Share link:', shareLink);
+  logger.debug('[ShareStats] Stat sharing enabled successfully');
+  logger.debug('[ShareStats] Share link:', shareLink);
 
   return {
     isSharing: true,
@@ -205,29 +206,29 @@ export async function disableStatSharing(
   sharingInfo: CharacterSharingInfo,
   deleteFile: boolean = false
 ): Promise<void> {
-  console.log('[ShareStats] Disabling stat sharing...');
+  logger.debug('[ShareStats] Disabling stat sharing...');
 
   if (!sharingInfo.shareFileId) {
-    console.log('[ShareStats] No share file ID found, nothing to disable');
+    logger.debug('[ShareStats] No share file ID found, nothing to disable');
     return;
   }
 
   if (deleteFile) {
     try {
-      console.log('[ShareStats] Deleting shared stats file:', sharingInfo.shareFileId);
+      logger.debug('[ShareStats] Deleting shared stats file:', sharingInfo.shareFileId);
       await handleApiRequest(() =>
         window.gapi.client.drive.files.delete({
           fileId: sharingInfo.shareFileId!
         })
       );
-      console.log('[ShareStats] Shared stats file deleted');
+      logger.debug('[ShareStats] Shared stats file deleted');
     } catch (error) {
-      console.error('[ShareStats] Error deleting shared file:', error);
+      logger.error('[ShareStats] Error deleting shared file:', error);
       // Don't throw - we still want to disable sharing locally even if delete fails
     }
   }
 
-  console.log('[ShareStats] Stat sharing disabled');
+  logger.debug('[ShareStats] Stat sharing disabled');
 }
 
 /**
@@ -243,19 +244,19 @@ export async function updateSharedStats(
   force: boolean = false
 ): Promise<void> {
   if (!sharingInfo.isSharing || !sharingInfo.shareFileId) {
-    console.log('[ShareStats] Sharing not enabled, skipping update');
+    logger.debug('[ShareStats] Sharing not enabled, skipping update');
     return;
   }
 
   // Throttle updates unless forced
   const now = Date.now();
   if (!force && now - lastUpdateTime < UPDATE_THROTTLE_MS) {
-    console.log('[ShareStats] Update throttled, skipping');
+    logger.debug('[ShareStats] Update throttled, skipping');
     return;
   }
   lastUpdateTime = now;
 
-  console.log('[ShareStats] Updating shared stats for:', character.name);
+  logger.debug('[ShareStats] Updating shared stats for:', character.name);
 
   try {
     // Check if character name has changed and update file name
@@ -268,7 +269,7 @@ export async function updateSharedStats(
     );
 
     if (fileMetadata.result.name !== expectedFileName) {
-      console.log('[ShareStats] Character name changed, renaming file from', fileMetadata.result.name, 'to', expectedFileName);
+      logger.debug('[ShareStats] Character name changed, renaming file from', fileMetadata.result.name, 'to', expectedFileName);
       await handleApiRequest(() =>
         window.gapi.client.drive.files.update({
           fileId: sharingInfo.shareFileId!,
@@ -298,9 +299,9 @@ export async function updateSharedStats(
       })
     );
 
-    console.log('[ShareStats] Shared stats updated successfully');
+    logger.debug('[ShareStats] Shared stats updated successfully');
   } catch (error) {
-    console.error('[ShareStats] Error updating shared stats:', error);
+    logger.error('[ShareStats] Error updating shared stats:', error);
     // Don't throw - this is a background operation
   }
 }
@@ -335,7 +336,7 @@ export async function verifySharedStatsFile(fileId: string): Promise<boolean> {
     );
     return true;
   } catch (error) {
-    console.error('[ShareStats] File verification failed:', error);
+    logger.error('[ShareStats] File verification failed:', error);
     return false;
   }
 }

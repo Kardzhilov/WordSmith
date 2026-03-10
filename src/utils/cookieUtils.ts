@@ -1,3 +1,4 @@
+import logger from './logger';
 /**
  * Utility functions for cookie management
  */
@@ -133,7 +134,7 @@ export const storeUserSession = (googleResponse: Record<string, unknown> & { ema
   const expiryTime = new Date().getTime() + (expiresIn * 1000);
   
   if (!email || !accessToken) {
-    console.error('Missing required auth data', { email, accessToken });
+    logger.error('Missing required auth data', { email, accessToken });
     return;
   }
   
@@ -159,7 +160,7 @@ export const storeUserSession = (googleResponse: Record<string, unknown> & { ema
       localStorage.setItem(REFRESH_TOKEN_COOKIE, refreshToken);
     }
   } catch (error) {
-    console.warn('Failed to store auth data in localStorage', error);
+    logger.warn('Failed to store auth data in localStorage', error);
   }
 };
 
@@ -230,6 +231,6 @@ export const clearAuthData = (): void => {
     localStorage.removeItem('google_auth_state');
     localStorage.removeItem('token_expiry');
   } catch (error) {
-    console.warn('Failed to clear localStorage auth data', error);
+    logger.warn('Failed to clear localStorage auth data', error);
   }
 }; 

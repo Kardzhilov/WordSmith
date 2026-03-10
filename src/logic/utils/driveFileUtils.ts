@@ -6,6 +6,7 @@ import {
     readFileRaw,
     moveFile,
 } from "../../services/driveService";
+import logger from '../../utils/logger';
 
 /**
  * Create a new file inside a Drive folder.
@@ -37,7 +38,7 @@ export const updateFileInFolder = async (
         try {
             await moveFile(fileId, parentFolderId);
         } catch (moveError) {
-            console.warn("Could not move file to new folder:", moveError);
+            logger.warn("Could not move file to new folder:", moveError);
         }
     }
 
@@ -77,7 +78,7 @@ export const fetchDriveSpace = async () => {
             
             return response.result.storageQuota;
         } catch (error) {
-            console.error("Error fetching drive space:", error);
+            logger.error("Error fetching drive space:", error);
             throw error;
         }
     });
@@ -96,7 +97,7 @@ export const loadUserPreferences = async (preferencesFileId: string) => {
             
             return JSON.parse(fileContentResponse.body);
         } catch (error) {
-            console.error("Error loading user preferences:", error);
+            logger.error("Error loading user preferences:", error);
             throw error;
         }
     });

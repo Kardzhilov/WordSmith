@@ -1,5 +1,6 @@
 import { Monster } from '../types/Monster';
 import { GoogleDriveMonster, loadMonstersFromDrive } from '../logic/utils/monsterDriveUtils';
+import logger from '../utils/logger';
 
 // Import all monster JSON files
 const monsterFiles = import.meta.glob('../data/monsters/**/*.json', { eager: true }) as Record<string, { default: Monster }>;
@@ -46,7 +47,7 @@ class MonsterService {
 
         this.staticMonsters.push(monsterWithSource);
       } catch (error) {
-        console.error(`Error loading monster from ${filePath}:`, error);
+        logger.error(`Error loading monster from ${filePath}:`, error);
       }
     }
 
@@ -73,7 +74,7 @@ class MonsterService {
       try {
         driveMonsters = await loadMonstersFromDrive();
       } catch (error) {
-        console.warn('Failed to load monsters from Google Drive:', error);
+        logger.warn('Failed to load monsters from Google Drive:', error);
         // Continue with just static monsters if Drive loading fails
       }
       
@@ -90,7 +91,7 @@ class MonsterService {
       
       return allMonsters;
     } catch (error) {
-      console.error('Error loading all monsters:', error);
+      logger.error('Error loading all monsters:', error);
       // Fall back to just static monsters
       return this.loadMonsters();
     }

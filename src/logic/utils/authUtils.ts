@@ -1,9 +1,10 @@
 import { clearAuthData } from '../../utils/cookieUtils';
 import { clearGlobalTokenClient } from "./types";
+import logger from '../../utils/logger';
 
 export const handleSignoutClick = async (setIsSignedIn: (isSignedIn: boolean) => void) => {
     try {
-        console.log("Starting sign out process");
+        logger.debug("Starting sign out process");
         
         // Get the current token before clearing it
         let tokenToRevoke = null;
@@ -12,7 +13,7 @@ export const handleSignoutClick = async (setIsSignedIn: (isSignedIn: boolean) =>
             if (token && token.access_token) {
                 tokenToRevoke = token.access_token;
                 window.gapi.client.setToken(null);
-                console.log("GAPI client token cleared");
+                logger.debug("GAPI client token cleared");
             }
         }
         
@@ -26,12 +27,12 @@ export const handleSignoutClick = async (setIsSignedIn: (isSignedIn: boolean) =>
                     }
                 });
                 if (response.ok) {
-                    console.log("Google token revoked successfully");
+                    logger.debug("Google token revoked successfully");
                 } else {
-                    console.warn("Token revocation returned non-200 status:", response.status);
+                    logger.warn("Token revocation returned non-200 status:", response.status);
                 }
             } catch (revokeError) {
-                console.warn("Could not revoke token:", revokeError);
+                logger.warn("Could not revoke token:", revokeError);
             }
         }
         
@@ -40,12 +41,12 @@ export const handleSignoutClick = async (setIsSignedIn: (isSignedIn: boolean) =>
             try {
                 const authInstance = window.gapi.auth2.getAuthInstance();
                 if (authInstance) {
-                    console.log("Signing out from auth2");
+                    logger.debug("Signing out from auth2");
                     await authInstance.signOut();
-                    console.log("Auth2 sign out complete");
+                    logger.debug("Auth2 sign out complete");
                 }
             } catch (authError) {
-                console.error("Error during auth2 signout:", authError);
+                logger.error("Error during auth2 signout:", authError);
             }
         }
         
@@ -58,9 +59,9 @@ export const handleSignoutClick = async (setIsSignedIn: (isSignedIn: boolean) =>
         // Update the sign in state
         setIsSignedIn(false);
         
-        console.log("Sign out complete");
+        logger.debug("Sign out complete");
     } catch (error) {
-        console.error("Error during signout:", error);
+        logger.error("Error during signout:", error);
     }
 };
 
@@ -72,12 +73,12 @@ export const forceTokenExpiration = () => {
     if (window.gapi && window.gapi.client) {
         const currentToken = window.gapi.client.getToken();
         if (currentToken) {
-            console.log("Forcing token expiration for testing");
+            logger.debug("Forcing token expiration for testing");
             // Clear the token to simulate expiration
             window.gapi.client.setToken(null);
             return true;
         }
     }
-    console.log("Could not force token expiration - no active token found");
+    logger.debug("Could not force token expiration - no active token found");
     return false;
 };

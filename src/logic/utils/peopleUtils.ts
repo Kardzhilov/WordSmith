@@ -2,6 +2,7 @@ import { NPC, Party, PeopleData, LOCATION_DATA, SpeciesDistribution, LocationNam
 import { getGameMasterFolderId } from './campaignUtils';
 import { getAccessToken } from './authTokenUtils';
 import namesData from '../../data/names.json';
+import logger from '../../utils/logger';
 
 // Create a new NPC
 export const createNPC = (
@@ -39,7 +40,7 @@ export const createParty = (
 // Load people data from Google Drive
 export const loadPeopleFromDrive = async (): Promise<PeopleData> => {
   try {
-    console.log('Loading people data from Drive...');
+    logger.debug('Loading people data from Drive...');
     const accessToken = getAccessToken();
     if (!accessToken) {
       throw new Error('User is not authenticated. Please sign in to load people data.');
@@ -57,22 +58,22 @@ export const loadPeopleFromDrive = async (): Promise<PeopleData> => {
     if (filesResponse.result.files && filesResponse.result.files.length > 0) {
       const fileId = filesResponse.result.files[0].id;
       if (fileId) {
-        console.log('Found people.json file, loading...');
+        logger.debug('Found people.json file, loading...');
         const fileResponse = await window.gapi.client.drive.files.get({
           fileId: fileId,
           alt: 'media'
         });
 
         const peopleData: PeopleData = JSON.parse(fileResponse.body);
-        console.log(`Loaded ${peopleData.npcs?.length || 0} NPCs and ${peopleData.parties?.length || 0} parties`);
+        logger.debug(`Loaded ${peopleData.npcs?.length || 0} NPCs and ${peopleData.parties?.length || 0} parties`);
         return peopleData;
       }
     }
 
-    console.log('No people.json file found, returning empty data');
+    logger.debug('No people.json file found, returning empty data');
     return { npcs: [], parties: [] };
   } catch (error) {
-    console.error('Failed to load people data from Drive:', error);
+    logger.error('Failed to load people data from Drive:', error);
     throw error;
   }
 };
@@ -80,7 +81,7 @@ export const loadPeopleFromDrive = async (): Promise<PeopleData> => {
 // Save people data to Google Drive
 export const savePeopleToDrive = async (peopleData: PeopleData): Promise<void> => {
   try {
-    console.log('Saving people data to Drive...');
+    logger.debug('Saving people data to Drive...');
     const accessToken = getAccessToken();
     if (!accessToken) {
       throw new Error('User is not authenticated. Please sign in to save people data.');
@@ -108,7 +109,7 @@ export const savePeopleToDrive = async (peopleData: PeopleData): Promise<void> =
           headers: { 'Content-Type': 'application/json' },
           body: content
         });
-        console.log('Updated existing people.json file');
+        logger.debug('Updated existing people.json file');
       }
     } else {
       // Create new file
@@ -130,10 +131,10 @@ export const savePeopleToDrive = async (peopleData: PeopleData): Promise<void> =
         headers: { 'Content-Type': 'application/json' },
         body: content
       });
-      console.log('Created new people.json file');
+      logger.debug('Created new people.json file');
     }
   } catch (error) {
-    console.error('Failed to save people data to Drive:', error);
+    logger.error('Failed to save people data to Drive:', error);
     throw error;
   }
 };

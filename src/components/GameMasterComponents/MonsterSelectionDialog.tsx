@@ -27,6 +27,7 @@ import {
 } from '@mui/icons-material';
 import { monsterService, CombinedMonster } from '../../services/monsterService';
 import { useCachedData } from '../../hooks/useCachedData';
+import logger from '../../utils/logger';
 
 interface MonsterSelectionDialogProps {
   open: boolean;
@@ -68,7 +69,7 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
   // Load monsters only when dialog opens, but avoid infinite loops
   useEffect(() => {
     if (open && !monsters && !loading) {
-      console.log('Loading monsters for dialog...');
+      logger.debug('Loading monsters for dialog...');
       refreshMonsters();
     }
   }, [open, monsters, loading, refreshMonsters]);

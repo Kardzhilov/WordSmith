@@ -19,8 +19,10 @@ import speciesDataJson from '../../data/speciesStartStats.json';
 import AddLearnedSkillModal from './AddLearnedSkillModal';
 import ConfirmDeleteSkillModal from './ConfirmDeleteSkillModal';
 import EditLearnedSkillModal from './EditLearnedSkillModal';
+import WordPresets from './WordPresets';
 import { SpeciesName, SpeciesStatsData, InheritedSkill as InheritedSkillType } from '../../types/speciesType'; // Assuming types are here
 import { Character as CharacterType } from '../../types/Character'; // Assuming Character type includes learnedSkills
+import logger from '../../utils/logger';
 
 // Type assertion for the imported JSON
 const speciesData = speciesDataJson as SpeciesStatsData;
@@ -88,7 +90,7 @@ const SubPageSkills: React.FC = () => {
 
     // Drag handlers for skills
     const handleSkillDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
-        console.log('Skill drag start:', index);
+        logger.debug('Skill drag start:', index);
         setDraggedSkill(index);
         setIsDragging(true);
         e.dataTransfer.effectAllowed = 'move';
@@ -102,7 +104,7 @@ const SubPageSkills: React.FC = () => {
 
     const handleSkillDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        console.log('Skill drop:', draggedSkill, '->', index);
+        logger.debug('Skill drop:', draggedSkill, '->', index);
         if (draggedSkill !== null && draggedSkill !== index) {
             handleReorderSkills(draggedSkill, index);
         }
@@ -112,7 +114,7 @@ const SubPageSkills: React.FC = () => {
     };
 
     const handleSkillDragEnd = () => {
-        console.log('Skill drag end');
+        logger.debug('Skill drag end');
         setDraggedSkill(null);
         setDragOverSkill(null);
         setIsDragging(false);
@@ -120,7 +122,7 @@ const SubPageSkills: React.FC = () => {
 
     // Touch event handlers for mobile
     const handleTouchStart = (index: number, e: React.TouchEvent) => {
-        console.log('Skill touch start:', index);
+        logger.debug('Skill touch start:', index);
         setDraggedSkill(index);
         setIsDragging(true);
         e.stopPropagation();
@@ -144,7 +146,7 @@ const SubPageSkills: React.FC = () => {
     };
 
     const handleTouchEnd = (e: React.TouchEvent) => {
-        console.log('Skill touch end');
+        logger.debug('Skill touch end');
         if (draggedSkill !== null && dragOverSkill !== null && draggedSkill !== dragOverSkill) {
             handleReorderSkills(draggedSkill, dragOverSkill);
         }
@@ -361,6 +363,9 @@ const SubPageSkills: React.FC = () => {
                     </Typography>
                 )}
             </Paper>
+
+            {/* Word Presets Section */}
+            <WordPresets character={typedCharacter} setCharacter={setCharacter} />
 
             <AddLearnedSkillModal
                 open={isAddSkillModalOpen}

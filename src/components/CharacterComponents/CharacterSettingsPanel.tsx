@@ -1,4 +1,4 @@
-import { useState, useContext, useCallback } from 'react';
+import { useState, useContext, useCallback, useRef } from 'react';
 import {
     Box,
     Modal,
@@ -11,7 +11,7 @@ import {
     useTheme,
     useMediaQuery,
 } from '@mui/material';
-import { FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaShareAlt } from 'react-icons/fa';
+import { FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaShareAlt, FaDownload, FaUpload } from 'react-icons/fa';
 import CharacterModifiersBase from './CharacterModifiersBase';
 import CharacterModifiersWords from './CharacterModifiersWords';
 import CharacterModifiersGrowth from './CharacterModifiersGrowth';
@@ -22,7 +22,9 @@ import { deleteFile } from '../../logic/utils';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { processDelevel } from '../../services/characterService';
+import { exportCharacter, importCharacter } from '../../logic/utils/characterImportExport';
 import styles from './CharacterSettingsPanel.module.css';
+import logger from '../../utils/logger';
 
 interface CharacterSettingsPanelProps {
     character: Character;
@@ -41,6 +43,8 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
     const [isDelevelModalOpen, setIsDelevelModalOpen] = useState(false);
     const [levelsToDelevel, setLevelsToDelevel] = useState<string>('1');
     const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
+    const [importError, setImportError] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const navigate = useNavigate();
     const { setCharacterToDefault, saveCharacter } = useContext(ActiveCharacterContext);
@@ -53,7 +57,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
             setSaveSuccess(true);
             setTimeout(() => setSaveSuccess(null), 3000);
         } catch (error) {
-            console.error('Error saving character:', error);
+            logger.error('Error saving character:', error);
             setSaveSuccess(false);
             setTimeout(() => setSaveSuccess(null), 3000);
         }
@@ -63,15 +67,15 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
         try {
             if (character.id) {
                 await deleteFile(character.id);
-                console.log('Character deleted successfully');
+                logger.debug('Character deleted successfully');
             } else {
-                console.error('Character ID is undefined');
+                logger.error('Character ID is undefined');
             }
             setCharacterToDefault();
             setIsDeleteModalOpen(false);
             navigate('/characters');
         } catch (error) {
-            console.error('Error deleting character:', error);
+            logger.error('Error deleting character:', error);
         }
     }, [character.id, setCharacterToDefault, navigate]);
 
@@ -89,11 +93,36 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
         const updatedCharacter = processDelevel(character, numLevels);
         setCharacter(updatedCharacter);
         saveCharacter()
-            .then(() => console.log('Character saved after de-leveling.'))
-            .catch((err: unknown) => console.error('Error saving character after de-leveling:', err));
+            .then(() => logger.debug('Character saved after de-leveling.'))
+            .catch((err: unknown) => logger.error('Error saving character after de-leveling:', err));
         setIsDelevelModalOpen(false);
         alert(`Character de-leveled by ${numLevels} levels. Review changes and save if necessary.`);
     }, [levelsToDelevel, character, setCharacter, saveCharacter]);
+
+    const handleExport = useCallback(() => {
+        exportCharacter(character);
+    }, [character]);
+
+    const handleImportClick = useCallback(() => {
+        fileInputRef.current?.click();
+    }, []);
+
+    const handleFileSelected = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+            setImportError(null);
+            const imported = await importCharacter(file);
+            setCharacter(imported);
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Import failed.';
+            setImportError(message);
+            setTimeout(() => setImportError(null), 5000);
+        } finally {
+            // Reset file input so the same file can be re-selected
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+    }, [setCharacter]);
 
     const AccordionSx = { mt: 2, '&:last-child': { mb: 2 } };
 
@@ -113,6 +142,22 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                     <FaShareAlt aria-hidden="true" />
                     <span>Share Stats with GM</span>
                 </button>
+                <button className={styles.actionBtn} onClick={handleExport} type="button">
+                    <FaDownload aria-hidden="true" />
+                    <span>Export Character</span>
+                </button>
+                <button className={styles.actionBtn} onClick={handleImportClick} type="button">
+                    <FaUpload aria-hidden="true" />
+                    <span>Import Character</span>
+                </button>
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleFileSelected}
+                    style={{ display: 'none' }}
+                    aria-label="Import character file"
+                />
                 <button
                     className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                     onClick={() => setIsDeleteModalOpen(true)}
@@ -143,6 +188,29 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                     }}
                 >
                     {saveSuccess ? 'Saved!' : 'Save failed!'}
+                </Box>
+            )}
+
+            {/* Import error toast */}
+            {importError && (
+                <Box
+                    role="alert"
+                    aria-live="assertive"
+                    sx={{
+                        position: 'fixed',
+                        bottom: 120,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        bgcolor: 'error.main',
+                        color: 'white',
+                        px: 2,
+                        py: 0.5,
+                        borderRadius: 1,
+                        fontSize: '0.875rem',
+                        zIndex: 1500,
+                    }}
+                >
+                    {importError}
                 </Box>
             )}
 

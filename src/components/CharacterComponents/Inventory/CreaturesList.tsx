@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, Modal, Tooltip } from '@mui/material';
 import { FaExpandAlt, FaArrowsAlt } from 'react-icons/fa';
 import { Creature } from '../../../types/Creature';
+import logger from '../../../utils/logger';
 
 interface CreaturesListProps {
     creatures: Creature[];
@@ -68,7 +69,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
 
     // Drag handlers for creatures
     const handleCreatureDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
-        console.log('Creature drag start:', index);
+        logger.debug('Creature drag start:', index);
         setDraggedCreature(index);
         setIsDragging(true);
         e.dataTransfer.effectAllowed = 'move';
@@ -82,7 +83,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
 
     const handleCreatureDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        console.log('Creature drop:', draggedCreature, '->', index);
+        logger.debug('Creature drop:', draggedCreature, '->', index);
         if (draggedCreature !== null && draggedCreature !== index) {
             onReorderCreatures(draggedCreature, index);
         }
@@ -92,7 +93,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     };
 
     const handleCreatureDragEnd = () => {
-        console.log('Creature drag end');
+        logger.debug('Creature drag end');
         setDraggedCreature(null);
         setDragOverCreature(null);
         setIsDragging(false);
@@ -100,7 +101,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
 
     // Touch event handlers for mobile
     const handleTouchStart = (index: number, e: React.TouchEvent) => {
-        console.log('Creature touch start:', index);
+        logger.debug('Creature touch start:', index);
         setDraggedCreature(index);
         setIsDragging(true);
         e.stopPropagation();
@@ -124,7 +125,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     };
 
     const handleTouchEnd = (e: React.TouchEvent) => {
-        console.log('Creature touch end');
+        logger.debug('Creature touch end');
         if (draggedCreature !== null && dragOverCreature !== null && draggedCreature !== dragOverCreature) {
             onReorderCreatures(draggedCreature, dragOverCreature);
         }

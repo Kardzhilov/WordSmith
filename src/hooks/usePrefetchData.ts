@@ -5,6 +5,7 @@ import { monsterService } from '../services/monsterService';
 import { loadCampaignsFromDrive } from '../logic/utils/campaignUtils';
 import { loadPeopleFromDrive } from '../logic/utils/peopleUtils';
 import { ensureGameMasterFolderExists } from '../logic/utils/driveFolderUtils';
+import logger from '../utils/logger';
 
 /** Cache keys used by GM subpages — must match what useCachedData consumers use. */
 const CACHE_KEYS = {
@@ -43,14 +44,14 @@ export function usePrefetchData(): void {
 
     // Let the character data load first, then prefetch the rest.
     const timer = setTimeout(async () => {
-      console.log('[Prefetch] Starting background data prefetch…');
+      logger.debug('[Prefetch] Starting background data prefetch…');
 
       // 1. Ensure the GameMaster folder tree exists (avoids the
       //    "Setting up your Game Master workspace…" spinner later).
       try {
         await ensureGameMasterFolderExists();
       } catch (e) {
-        console.warn('[Prefetch] GM folder setup failed:', e);
+        logger.warn('[Prefetch] GM folder setup failed:', e);
       }
 
       // 2. Bestiary (static + Drive monsters)
@@ -58,9 +59,9 @@ export function usePrefetchData(): void {
         try {
           const monsters = await monsterService.loadAllMonsters();
           setCache(CACHE_KEYS.bestiary, monsters, CACHE_DURATIONS.bestiary);
-          console.log('[Prefetch] Bestiary cached');
+          logger.debug('[Prefetch] Bestiary cached');
         } catch (e) {
-          console.warn('[Prefetch] Bestiary prefetch failed:', e);
+          logger.warn('[Prefetch] Bestiary prefetch failed:', e);
         }
       }
 
@@ -69,9 +70,9 @@ export function usePrefetchData(): void {
         try {
           const campaigns = await loadCampaignsFromDrive();
           setCache(CACHE_KEYS.campaigns, campaigns, CACHE_DURATIONS.campaigns);
-          console.log('[Prefetch] Campaigns cached');
+          logger.debug('[Prefetch] Campaigns cached');
         } catch (e) {
-          console.warn('[Prefetch] Campaigns prefetch failed:', e);
+          logger.warn('[Prefetch] Campaigns prefetch failed:', e);
         }
       }
 
@@ -80,13 +81,13 @@ export function usePrefetchData(): void {
         try {
           const people = await loadPeopleFromDrive();
           setCache(CACHE_KEYS.people, people, CACHE_DURATIONS.people);
-          console.log('[Prefetch] People cached');
+          logger.debug('[Prefetch] People cached');
         } catch (e) {
-          console.warn('[Prefetch] People prefetch failed:', e);
+          logger.warn('[Prefetch] People prefetch failed:', e);
         }
       }
 
-      console.log('[Prefetch] Background prefetch complete');
+      logger.debug('[Prefetch] Background prefetch complete');
     }, 2000);
 
     return () => clearTimeout(timer);

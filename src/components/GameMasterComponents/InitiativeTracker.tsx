@@ -40,6 +40,8 @@ import { InitiativeList } from './InitiativeTracker/InitiativeList';
 import { RollInitiativeDialog } from './InitiativeTracker/RollInitiativeDialog';
 import { DelayTurnDialog } from './InitiativeTracker/DelayTurnDialog';
 import { fetchSharedStats } from '../../logic/utils/linkedCharactersUtils';
+import logger from '../../utils/logger';
+import { LINKED_STATS_REFRESH_INTERVAL_MS } from '../../config/constants';
 
 interface InitiativeTrackerProps {
   onAddCharacters: () => void;
@@ -229,7 +231,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       if (linkedCharacters.length === 0) return;
 
-      console.log(`Auto-refreshing ${linkedCharacters.length} linked character(s)...`);
+      logger.debug(`Auto-refreshing ${linkedCharacters.length} linked character(s)...`);
 
       // Refresh all linked characters in parallel
       const refreshPromises = linkedCharacters.map(async (participant) => {
@@ -243,7 +245,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             };
           }
         } catch (error) {
-          console.error(`Failed to refresh stats for ${participant.name}:`, error);
+          logger.error(`Failed to refresh stats for ${participant.name}:`, error);
         }
         return participant; // Return unchanged if refresh fails
       });
@@ -270,8 +272,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       refreshLinkedCharacterStats();
     }
 
-    // Set up interval for auto-refresh every 30 seconds
-    const intervalId = setInterval(refreshLinkedCharacterStats, 30000);
+    // Set up interval for auto-refresh
+    const intervalId = setInterval(refreshLinkedCharacterStats, LINKED_STATS_REFRESH_INTERVAL_MS);
 
     return () => clearInterval(intervalId);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.x optional chaining correctly narrows dependencies; ESLint cannot statically verify this pattern

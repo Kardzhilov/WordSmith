@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 /**
  * Token Storage Utilities
  * 
@@ -30,7 +31,7 @@ export function storeTokens(
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
   localStorage.setItem(TOKEN_EXPIRY_KEY, expiresAt.toString());
   
-  console.log('[TokenStorage] Tokens stored. Expires in', expiresIn, 'seconds');
+  logger.debug('[TokenStorage] Tokens stored. Expires in', expiresIn, 'seconds');
 }
 
 /**
@@ -48,10 +49,10 @@ export function updateAccessToken(
   
   if (newRefreshToken) {
     localStorage.setItem(REFRESH_TOKEN_KEY, newRefreshToken);
-    console.log('[TokenStorage] Refresh token rotated');
+    logger.debug('[TokenStorage] Refresh token rotated');
   }
   
-  console.log('[TokenStorage] Access token updated. Expires in', expiresIn, 'seconds');
+  logger.debug('[TokenStorage] Access token updated. Expires in', expiresIn, 'seconds');
 }
 
 /**
@@ -85,7 +86,7 @@ export function getAccessToken(): string | null {
   
   // Check if token is expired
   if (Date.now() >= tokens.expiresAt) {
-    console.log('[TokenStorage] Access token expired');
+    logger.debug('[TokenStorage] Access token expired');
     return null;
   }
   
@@ -139,7 +140,7 @@ export function clearTokens(): void {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(TOKEN_EXPIRY_KEY);
-  console.log('[TokenStorage] All tokens cleared');
+  logger.debug('[TokenStorage] All tokens cleared');
 }
 
 /**

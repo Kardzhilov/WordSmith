@@ -15,6 +15,7 @@ import { ThemeProvider, CssBaseline } from '@mui/material';
 import { buildMuiTheme, lightColors, darkColors, injectThemeTokens } from '../../theme';
 import { generateLightTokens, generateDarkTokens } from '../../utils/colorUtils';
 import '../../ThemeStyles.css';
+import logger from '../../utils/logger';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const UserPreferencesContext = createContext<{
@@ -148,7 +149,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         
         // Wait for Google API to be ready
         if (!isGapiReady) {
-            console.log('[UserPreferences] Waiting for Google API to be ready...');
+            logger.debug('[UserPreferences] Waiting for Google API to be ready...');
             return;
         }
         
@@ -174,19 +175,19 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     
                     // Use the most recent file
                     const mostRecentFile = preferencesFiles[0];
-                    console.log("Loading preferences from most recent file:", mostRecentFile.id);
+                    logger.debug("Loading preferences from most recent file:", mostRecentFile.id);
                     
                     // If there are multiple files, clean up the duplicates
                     if (preferencesFiles.length > 1) {
-                        console.log(`Found ${preferencesFiles.length} preference files. Using most recent and cleaning up duplicates.`);
+                        logger.debug(`Found ${preferencesFiles.length} preference files. Using most recent and cleaning up duplicates.`);
                         
                         // Delete the older preference files (skip the most recent one)
                         for (let i = 1; i < preferencesFiles.length; i++) {
                             try {
                                 await deleteFile(preferencesFiles[i].id);
-                                console.log(`Deleted duplicate preferences file: ${preferencesFiles[i].id}`);
+                                logger.debug(`Deleted duplicate preferences file: ${preferencesFiles[i].id}`);
                             } catch (deleteError) {
-                                console.error("Error deleting duplicate preferences file:", deleteError);
+                                logger.error("Error deleting duplicate preferences file:", deleteError);
                             }
                         }
                     }
@@ -206,7 +207,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     setPreferencesFileId(mostRecentFile.id);
                 }
             } catch (error) {
-                console.error("Error loading user preferences:", error);
+                logger.error("Error loading user preferences:", error);
             }
         };
         
@@ -256,7 +257,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     customSecondary,
                 }));
             } catch (error) {
-                console.error("Error updating preferences file:", error);
+                logger.error("Error updating preferences file:", error);
                 setPreferencesFileId('');
             }
         } else {
@@ -306,7 +307,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     }));
                 }
             } catch (error) {
-                console.error("Error checking or creating preferences file:", error);
+                logger.error("Error checking or creating preferences file:", error);
             }
         }
     };

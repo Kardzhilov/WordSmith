@@ -13,6 +13,7 @@ import {
   retrievePkceData
 } from '../logic/utils/pkceUtils';
 import { storeTokens } from '../logic/utils/tokenStorage';
+import logger from '../utils/logger';
 
 export function OAuth2Callback() {
   const navigate = useNavigate();
@@ -24,14 +25,14 @@ export function OAuth2Callback() {
       // Prevent double processing (React Strict Mode runs effects twice)
       // Using ref instead of state because refs update immediately, while state updates are async
       if (hasProcessedRef.current) {
-        console.log('[OAuth2Callback] Already processed, skipping duplicate effect...');
+        logger.debug('[OAuth2Callback] Already processed, skipping duplicate effect...');
         return;
       }
       
       hasProcessedRef.current = true;
       
       try {
-        console.log('[OAuth2Callback] Processing callback...');
+        logger.debug('[OAuth2Callback] Processing callback...');
         
         // Parse URL parameters
         const params = new URLSearchParams(window.location.search);
@@ -49,7 +50,7 @@ export function OAuth2Callback() {
           throw new Error('No authorization code received from Google');
         }
 
-        console.log('[OAuth2Callback] Authorization code received');
+        logger.debug('[OAuth2Callback] Authorization code received');
 
         // Retrieve PKCE data from session storage
         const pkceData = retrievePkceData();
@@ -69,7 +70,7 @@ export function OAuth2Callback() {
           throw new Error('State mismatch. Possible CSRF attack. Please try again.');
         }
 
-        console.log('[OAuth2Callback] State verified, exchanging code for tokens...');
+        logger.debug('[OAuth2Callback] State verified, exchanging code for tokens...');
 
         // Get redirect URI
         const redirectUri = import.meta.env.VITE_OAUTH_REDIRECT_URI || 
@@ -84,7 +85,7 @@ export function OAuth2Callback() {
           redirectUri
         );
 
-        console.log('[OAuth2Callback] Tokens received:', {
+        logger.debug('[OAuth2Callback] Tokens received:', {
           hasAccessToken: !!tokenData.access_token,
           hasRefreshToken: !!tokenData.refresh_token,
           expiresIn: tokenData.expires_in
@@ -97,11 +98,11 @@ export function OAuth2Callback() {
           tokenData.expires_in
         );
 
-        console.log('[OAuth2Callback] Tokens stored successfully');
+        logger.debug('[OAuth2Callback] Tokens stored successfully');
 
         // Fetch user info to get email
         try {
-          console.log('[OAuth2Callback] Fetching user info...');
+          logger.debug('[OAuth2Callback] Fetching user info...');
           const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
             headers: {
               'Authorization': `Bearer ${tokenData.access_token}`
@@ -110,7 +111,7 @@ export function OAuth2Callback() {
           
           if (userInfoResponse.ok) {
             const userInfo = await userInfoResponse.json();
-            console.log('[OAuth2Callback] Got user info:', { email: userInfo.email });
+            logger.debug('[OAuth2Callback] Got user info:', { email: userInfo.email });
             
             if (userInfo.email) {
               const { storeUserEmail } = await import('../logic/utils/tokenStorage');
@@ -118,11 +119,11 @@ export function OAuth2Callback() {
             }
           }
         } catch (error) {
-          console.error('[OAuth2Callback] Error fetching user info:', error);
+          logger.error('[OAuth2Callback] Error fetching user info:', error);
           // Non-fatal - we can get it later
         }
 
-        console.log('[OAuth2Callback] Authentication complete, redirecting...');
+        logger.debug('[OAuth2Callback] Authentication complete, redirecting...');
         
         // Redirect with full page reload so AuthContext can detect the new session
         // This ensures the session check useEffect runs again
@@ -130,7 +131,7 @@ export function OAuth2Callback() {
         
       } catch (err: unknown) {
         const error = err as Error;
-        console.error('[OAuth2Callback] Error during callback:', error);
+        logger.error('[OAuth2Callback] Error during callback:', error);
         setError(error.message || 'An unknown error occurred during authentication');
         // Note: We don't reset hasProcessedRef here - if there's an error, we don't want to retry automatically
       }

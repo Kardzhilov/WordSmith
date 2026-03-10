@@ -3,6 +3,7 @@ import { TextField, IconButton, MenuItem } from '@mui/material';
 import { FaCheck, FaPencilAlt } from 'react-icons/fa';
 import speciesData from '../../data/speciesStartStats.json';
 import { Character } from '../../types/Character';
+import logger from '../../utils/logger';
 
 interface CharacterNameBarProps {
     character: Character;
@@ -25,7 +26,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
     // Force edit mode for name and species when creating a new character
     // Otherwise, lock fields for existing characters
     useEffect(() => {
-        console.log("CharacterNameBar useEffect - isCreatingNewCharacter:", isCreatingNewCharacter);
+        logger.debug("CharacterNameBar useEffect - isCreatingNewCharacter:", isCreatingNewCharacter);
         if (isCreatingNewCharacter) {
             setIsNameEditing(true);
             setLockedFields({
@@ -50,7 +51,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
     const toggleLock = (field: string, forceLock?: boolean) => {
         // Don't allow locking fields for new characters
         if (isCreatingNewCharacter) {
-            console.log("Cannot lock fields while creating new character");
+            logger.debug("Cannot lock fields while creating new character");
             return;
         }
         
@@ -75,7 +76,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
 
     // Handle name input with debounced locking
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        console.log("Name changed:", e.target.value);
+        logger.debug("Name changed:", e.target.value);
         // Call the parent handler first to update the character
         handleChange(e);
         
@@ -110,7 +111,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
     const shouldShowNameEditor = isNameEditing || isCreatingNewCharacter;
     const shouldShowSpeciesEditor = !lockedFields.species || !character.species || isCreatingNewCharacter;
 
-    console.log("Render CharacterNameBar:", {
+    logger.debug("Render CharacterNameBar:", {
         isCreatingNewCharacter,
         shouldShowNameEditor,
         shouldShowSpeciesEditor,
@@ -120,7 +121,7 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
 
     // When creating a new character, show a simplified version
     if (isCreatingNewCharacter) {
-        console.log("Rendering character creation form", {
+        logger.debug("Rendering character creation form", {
             name: character.name,
             species: character.species
         });

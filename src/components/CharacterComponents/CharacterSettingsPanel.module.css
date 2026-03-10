@@ -33,6 +33,11 @@
     border-color: var(--ws-border-hover);
 }
 
+:global([data-theme="dark"]) .actionBtn:hover {
+    background: var(--ws-bg-elevated);
+    border-color: var(--ws-border-hover);
+}
+
 .actionBtn:focus-visible {
     outline: 2px solid var(--ws-border-focus);
     outline-offset: 2px;

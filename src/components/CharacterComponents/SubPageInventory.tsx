@@ -9,6 +9,7 @@ import ChannelingStoneSection from './Inventory/ChannelingStoneSection';
 import CurrencySection from './Inventory/CurrencySection';
 import InventoryList from './Inventory/InventoryList';
 import CurrencyModal from './Inventory/CurrencyModal';
+import logger from '../../utils/logger';
 
 interface SubPageInventoryProps {
     character: Character;
@@ -67,7 +68,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         
         // Trigger a save to persist changes
         if (saveCharacter) {
-            console.log("Saving channeling stone change...");
+            logger.debug("Saving channeling stone change...");
             saveCharacter();
         }
     };
@@ -186,7 +187,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
             
             // Trigger a save to persist changes
             if (saveCharacter) {
-                console.log("Saving inventory changes...");
+                logger.debug("Saving inventory changes...");
                 saveCharacter();
             }
         }
@@ -214,7 +215,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
             
             // Trigger a save to persist changes
             if (saveCharacter) {
-                console.log("Saving creatures changes...");
+                logger.debug("Saving creatures changes...");
                 saveCharacter();
             }
         }
@@ -307,7 +308,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                 };
                 setCharacterRef.current(updatedCharacter);
                 if (saveCharacterRef.current) {
-                    console.log("Saving inventory and creatures changes on unmount...");
+                    logger.debug("Saving inventory and creatures changes on unmount...");
                     saveCharacterRef.current();
                 }
             }
@@ -327,7 +328,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
                 };
                 setCharacterRef.current(updatedCharacter);
                 if (saveCharacterRef.current) {
-                    console.log("Saving inventory and creatures changes on visibility change...");
+                    logger.debug("Saving inventory and creatures changes on visibility change...");
                     saveCharacterRef.current();
                 }
             }
@@ -389,7 +390,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
 
     const handleConfirmCurrencyTransaction = (amount: number, currency: string, type: 'add' | 'spend') => {
         if (isNaN(amount) || amount < 0) {
-            console.error("Invalid currency amount entered.");
+            logger.error("Invalid currency amount entered.");
             return;
         }
 
@@ -399,7 +400,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
             if (exchangeRate) {
                 amountInCredits = amount * exchangeRate;
             } else {
-                console.error("Could not find exchange rate for selected currency.");
+                logger.error("Could not find exchange rate for selected currency.");
                 return;
             }
         }

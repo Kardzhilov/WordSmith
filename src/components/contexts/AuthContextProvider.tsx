@@ -14,6 +14,8 @@ import {
     refreshAccessToken as refreshTokenApi, 
     revokeToken 
 } from '../../logic/utils/pkceUtils';
+import logger from '../../utils/logger';
+import { TOKEN_REFRESH_CHECK_INTERVAL_MS, TOKEN_REFRESH_BUFFER_S, TOKEN_EXPIRY_BUFFER_S, EMAIL_REFRESH_DELAY_MS } from '../../config/constants';
 
 interface AuthContextProps {
     isSignedIn: boolean;
@@ -69,11 +71,11 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     // Initialize Google API with PKCE tokens
     const initializeGoogleApi = async () => {
         if (apiInitialized.current) {
-            console.log('[Auth] Google API already initialized');
+            logger.debug('[Auth] Google API already initialized');
             return;
         }
 
-        console.log('[Auth] Initializing Google API...');
+        logger.debug('[Auth] Initializing Google API...');
         
         try {
             // Wait for gapi to be available
@@ -89,28 +91,28 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                 }
             });
 
-            console.log('[Auth] Loading gapi.client...');
+            logger.debug('[Auth] Loading gapi.client...');
             
             // Load the client library FIRST
             await new Promise<void>((resolve, reject) => {
                 window.gapi.load('client', {
                     callback: () => {
-                        console.log('[Auth] gapi.client loaded');
+                        logger.debug('[Auth] gapi.client loaded');
                         resolve();
                     },
                     onerror: () => {
-                        console.error('[Auth] Failed to load gapi.client');
+                        logger.error('[Auth] Failed to load gapi.client');
                         reject(new Error('Failed to load gapi.client'));
                     },
                     timeout: 10000,
                     ontimeout: () => {
-                        console.error('[Auth] Timeout loading gapi.client');
+                        logger.error('[Auth] Timeout loading gapi.client');
                         reject(new Error('Timeout loading gapi.client'));
                     }
                 });
             });
 
-            console.log('[Auth] Initializing gapi.client...');
+            logger.debug('[Auth] Initializing gapi.client...');
             
             // Now initialize the gapi client
             await window.gapi.client.init({
@@ -124,15 +126,15 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                 window.gapi.client.setToken({
                     access_token: tokens.accessToken
                 });
-                console.log('[Auth] Token set in gapi client');
+                logger.debug('[Auth] Token set in gapi client');
             }
 
             // Only set flag after successful initialization
             apiInitialized.current = true;
             setIsGapiReady(true);
-            console.log('[Auth] Google API initialized successfully');
+            logger.debug('[Auth] Google API initialized successfully');
         } catch (error) {
-            console.error('[Auth] Error initializing Google API:', error);
+            logger.error('[Auth] Error initializing Google API:', error);
             apiInitialized.current = false;
             setIsGapiReady(false);
         }
@@ -141,10 +143,10 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     // Check for existing session on mount
     useEffect(() => {
         const initializeSession = async () => {
-            console.log('[Auth] Checking for existing session...');
+            logger.debug('[Auth] Checking for existing session...');
             
             if (hasValidSession()) {
-                console.log('[Auth] Found valid session');
+                logger.debug('[Auth] Found valid session');
                 setIsSignedIn(true);
                 const email = getUserEmail();
                 if (email) {
@@ -155,16 +157,16 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                 await initializeGoogleApi();
                 
                 // Refresh token if expired or expiring soon
-                if (isTokenExpired(60)) {
-                    console.log('[Auth] Token expired or expiring soon, refreshing...');
+                if (isTokenExpired(TOKEN_EXPIRY_BUFFER_S)) {
+                    logger.debug('[Auth] Token expired or expiring soon, refreshing...');
                     try {
                         await refreshSession();
                     } catch (error) {
-                        console.error('[Auth] Failed to refresh on init:', error);
+                        logger.error('[Auth] Failed to refresh on init:', error);
                     }
                 }
             } else {
-                console.log('[Auth] No valid session found');
+                logger.debug('[Auth] No valid session found');
                 setIsSignedIn(false);
                 setUserEmail(null);
             }
@@ -181,15 +183,15 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
         if (!isSignedIn) return;
 
         const checkInterval = setInterval(async () => {
-            if (isTokenExpired(300)) { // 5 minutes buffer
-                console.log('[Auth] Token expiring soon, auto-refreshing...');
+            if (isTokenExpired(TOKEN_REFRESH_BUFFER_S)) {
+                logger.debug('[Auth] Token expiring soon, auto-refreshing...');
                 try {
                     await refreshSession();
                 } catch (error) {
-                    console.error('[Auth] Auto-refresh failed:', error);
+                    logger.error('[Auth] Auto-refresh failed:', error);
                 }
             }
-        }, 60000); // Check every minute
+        }, TOKEN_REFRESH_CHECK_INTERVAL_MS);
 
         return () => clearInterval(checkInterval);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshSession changes when isRefreshing toggles; adding it would restart the interval on every refresh cycle
@@ -200,7 +202,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
      */
     const refreshSession = useCallback(async () => {
         if (isRefreshing) {
-            console.log('[Auth] Refresh already in progress, skipping');
+            logger.debug('[Auth] Refresh already in progress, skipping');
             return;
         }
 
@@ -212,7 +214,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                 throw new Error('No refresh token available');
             }
 
-            console.log('[Auth] Refreshing access token...');
+            logger.debug('[Auth] Refreshing access token...');
             
             const tokenData = await refreshTokenApi(
                 CLIENT_ID,
@@ -233,9 +235,9 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                 });
             }
 
-            console.log('[Auth] Access token refreshed successfully');
+            logger.debug('[Auth] Access token refreshed successfully');
         } catch (error) {
-            console.error('[Auth] Failed to refresh token:', error);
+            logger.error('[Auth] Failed to refresh token:', error);
             // Token refresh failed - sign out user
             await signOut();
             throw error;
@@ -252,19 +254,19 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
         const tokens = getStoredTokens();
         
         if (!tokens) {
-            console.log('[Auth] No tokens available');
+            logger.debug('[Auth] No tokens available');
             return null;
         }
 
         // If expired or expiring soon, refresh
-        if (isTokenExpired(60)) { // 1 minute buffer
-            console.log('[Auth] Token expired, refreshing...');
+        if (isTokenExpired(TOKEN_EXPIRY_BUFFER_S)) { // 1 minute buffer
+            logger.debug('[Auth] Token expired, refreshing...');
             try {
                 await refreshSession();
                 const refreshedTokens = getStoredTokens();
                 return refreshedTokens?.accessToken || null;
             } catch (error) {
-                console.error('[Auth] Token refresh failed:', error);
+                logger.error('[Auth] Token refresh failed:', error);
                 return null;
             }
         }
@@ -296,28 +298,28 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     const refreshUserEmail = async (): Promise<string | null> => {
         try {
             if (!isSignedIn) {
-                console.log('[Auth] Not signed in, cannot refresh email');
+                logger.debug('[Auth] Not signed in, cannot refresh email');
                 return null;
             }
 
-            console.log('[Auth] Attempting to refresh user email...');
+            logger.debug('[Auth] Attempting to refresh user email...');
 
             // Try direct fetch first
             const directEmail = getCurrentUserEmail();
             if (directEmail) {
-                console.log('[Auth] Got email from storage:', directEmail);
+                logger.debug('[Auth] Got email from storage:', directEmail);
                 return directEmail;
             }
 
             // Get valid access token
             const accessToken = await getValidAccessToken();
             if (!accessToken) {
-                console.error('[Auth] No access token available');
+                logger.error('[Auth] No access token available');
                 return null;
             }
 
             // Fetch user info from Google API
-            console.log('[Auth] Fetching user profile from Google API...');
+            logger.debug('[Auth] Fetching user profile from Google API...');
             const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
@@ -326,7 +328,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             
             if (response.ok) {
                 const userInfo = await response.json();
-                console.log('[Auth] Got user info from API:', userInfo);
+                logger.debug('[Auth] Got user info from API:', userInfo);
                 
                 if (userInfo.email) {
                     setUserEmail(userInfo.email);
@@ -339,12 +341,12 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
                     return userInfo.email;
                 }
             } else {
-                console.error('[Auth] Error fetching user info, status:', response.status);
+                logger.error('[Auth] Error fetching user info, status:', response.status);
             }
 
             return null;
         } catch (err) {
-            console.error('[Auth] Error refreshing user email:', err);
+            logger.error('[Auth] Error refreshing user email:', err);
             return null;
         }
     };
@@ -352,20 +354,20 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     // Sign out function
     const signOut = useCallback(async () => {
         try {
-            console.log('[Auth] Signing out...');
+            logger.debug('[Auth] Signing out...');
             
             // Try to revoke tokens with Google
             const tokens = getStoredTokens();
             if (tokens?.refreshToken) {
                 try {
                     await revokeToken(tokens.refreshToken);
-                    console.log('[Auth] Tokens revoked with Google');
+                    logger.debug('[Auth] Tokens revoked with Google');
                 } catch (error) {
-                    console.error('[Auth] Error revoking tokens:', error);
+                    logger.error('[Auth] Error revoking tokens:', error);
                 }
             }
         } catch (error) {
-            console.error('[Auth] Error during signout:', error);
+            logger.error('[Auth] Error during signout:', error);
         } finally {
             // Clear localStorage
             clearTokens();
@@ -385,14 +387,14 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             apiInitialized.current = false;
             setIsGapiReady(false);
             
-            console.log('[Auth] Sign out complete');
+            logger.debug('[Auth] Sign out complete');
         }
     }, []);
 
     // Listen for the userProfileLoaded event
     useEffect(() => {
         const handleUserProfileLoaded = (event: CustomEvent) => {
-            console.log('User profile loaded event received:', event.detail);
+            logger.debug('User profile loaded event received:', event.detail);
             if (event.detail && event.detail.email) {
                 setUserEmail(event.detail.email);
                 storeUserEmail(event.detail.email);
@@ -414,9 +416,9 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
             if (!userEmail) {
                 const timer = setTimeout(() => {
                     refreshUserEmail().catch(err => {
-                        console.error('Error in auto-refresh of email:', err);
+                        logger.error('Error in auto-refresh of email:', err);
                     });
-                }, 1000);
+                }, EMAIL_REFRESH_DELAY_MS);
                 
                 return () => clearTimeout(timer);
             }

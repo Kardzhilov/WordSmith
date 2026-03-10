@@ -2,6 +2,7 @@ import { Campaign, Session } from '../../types/Campaign';
 import { handleApiRequest } from "./apiRequestHandler";
 import { ensureGameMasterFolderExists } from "./driveFolderUtils";
 import { getAccessToken } from "./authTokenUtils";
+import logger from '../../utils/logger';
 
 // Find or create the GameMaster folder
 export const getGameMasterFolderId = async (): Promise<string> => {
@@ -49,11 +50,11 @@ export const loadCampaignsFromDrive = async (): Promise<Campaign[]> => {
     // Check authentication first
     const accessToken = getAccessToken();
     if (!accessToken) {
-      console.log('No access token available, returning empty campaigns array');
+      logger.debug('No access token available, returning empty campaigns array');
       return [];
     }
 
-    console.log('Loading campaigns from Drive...');
+    logger.debug('Loading campaigns from Drive...');
     const gameMasterFolderId = await getGameMasterFolderId();
     
     // Search for all folders in GameMaster folder
@@ -66,7 +67,7 @@ export const loadCampaignsFromDrive = async (): Promise<Campaign[]> => {
     const campaigns: Campaign[] = [];
     
     if (foldersResponse.result.files && foldersResponse.result.files.length > 0) {
-      console.log(`Found ${foldersResponse.result.files.length} folders in GameMaster directory`);
+      logger.debug(`Found ${foldersResponse.result.files.length} folders in GameMaster directory`);
       
       // Filter out monster rank folders (S, E, F, D, C, B, A) and only process campaign folders
       const monsterRankFolders = ['S', 'E', 'F', 'D', 'C', 'B', 'A'];
@@ -74,32 +75,32 @@ export const loadCampaignsFromDrive = async (): Promise<Campaign[]> => {
         folder.name && !monsterRankFolders.includes(folder.name)
       );
       
-      console.log(`Found ${campaignFolders.length} potential campaign folders`);
+      logger.debug(`Found ${campaignFolders.length} potential campaign folders`);
       
       // For each campaign folder, try to load the campaign.json file
       for (const folder of campaignFolders) {
         if (folder.id && folder.name) {
           try {
-            console.log(`Loading campaign: ${folder.name}`);
+            logger.debug(`Loading campaign: ${folder.name}`);
             const campaign = await loadSingleCampaign(folder.name, folder.id);
             if (campaign) {
               campaigns.push(campaign);
-              console.log(`Successfully loaded campaign: ${folder.name}`);
+              logger.debug(`Successfully loaded campaign: ${folder.name}`);
             }
           } catch (error) {
-            console.warn(`Failed to load campaign ${folder.name}:`, error);
+            logger.warn(`Failed to load campaign ${folder.name}:`, error);
             // Continue with other campaigns even if one fails
           }
         }
       }
     } else {
-      console.log('No campaign folders found');
+      logger.debug('No campaign folders found');
     }
     
-    console.log(`Loaded ${campaigns.length} campaigns total`);
+    logger.debug(`Loaded ${campaigns.length} campaigns total`);
     return campaigns;
   } catch (error) {
-    console.error('Failed to load campaigns from Drive:', error);
+    logger.error('Failed to load campaigns from Drive:', error);
     return [];
   }
 };
@@ -110,7 +111,7 @@ export const loadSingleCampaign = async (campaignName: string, campaignFolderId?
     // Check authentication
     const accessToken = getAccessToken();
     if (!accessToken) {
-      console.log(`No access token available for campaign ${campaignName}`);
+      logger.debug(`No access token available for campaign ${campaignName}`);
       return null;
     }
 
@@ -143,10 +144,10 @@ export const loadSingleCampaign = async (campaignName: string, campaignFolderId?
     }
     
     // Return null if file doesn't exist
-    console.log(`No campaign file found for ${campaignName}`);
+    logger.debug(`No campaign file found for ${campaignName}`);
     return null;
   } catch (error) {
-    console.error(`Failed to load campaign ${campaignName} from Drive:`, error);
+    logger.error(`Failed to load campaign ${campaignName} from Drive:`, error);
     return null;
   }
 };
@@ -160,7 +161,7 @@ export const saveSingleCampaign = async (campaign: Campaign): Promise<void> => {
       throw new Error('User is not authenticated. Please sign in to save campaign.');
     }
 
-    console.log(`Saving campaign: ${campaign.name}`);
+    logger.debug(`Saving campaign: ${campaign.name}`);
     const campaignFolderId = await createCampaignFolder(campaign.name);
     const fileName = getCampaignFileName(campaign.name);
     const content = JSON.stringify(campaign, null, 2);
@@ -183,7 +184,7 @@ export const saveSingleCampaign = async (campaign: Campaign): Promise<void> => {
         headers: { 'Content-Type': 'application/json' },
         body: content
       });
-      console.log(`Updated existing campaign file: ${fileName}`);
+      logger.debug(`Updated existing campaign file: ${fileName}`);
     } else {
       // Create new file using gapi client
       const createResponse = await window.gapi.client.drive.files.create({
@@ -204,10 +205,10 @@ export const saveSingleCampaign = async (campaign: Campaign): Promise<void> => {
         headers: { 'Content-Type': 'application/json' },
         body: content
       });
-      console.log(`Created new campaign file: ${fileName}`);
+      logger.debug(`Created new campaign file: ${fileName}`);
     }
   } catch (error) {
-    console.error(`Failed to save campaign ${campaign.name} to Drive:`, error);
+    logger.error(`Failed to save campaign ${campaign.name} to Drive:`, error);
     throw error;
   }
 };
@@ -247,7 +248,7 @@ export const deleteCampaign = async (campaignName: string): Promise<void> => {
         });
       }
     } catch (error) {
-      console.error(`Failed to delete campaign ${campaignName} from Drive:`, error);
+      logger.error(`Failed to delete campaign ${campaignName} from Drive:`, error);
       throw error;
     }
   });

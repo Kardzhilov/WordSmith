@@ -27,6 +27,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { formatDistanceToNow } from 'date-fns';
 import { Party } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
+import logger from '../../utils/logger';
 
 interface MorePartyOptionsProps {
   party: Party;
@@ -66,7 +67,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           setCopySuccess(successful);
           setTimeout(() => setCopySuccess(false), 2000);
         } catch (err) {
-          console.error('Fallback: Could not copy text: ', err);
+          logger.error('Fallback: Could not copy text: ', err);
         }
         
         document.body.removeChild(textArea);
@@ -79,7 +80,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         setTimeout(() => setCopySuccess(false), 2000);
       });
     } catch (err) {
-      console.error('Failed to copy text: ', err);
+      logger.error('Failed to copy text: ', err);
     }
   };
 
@@ -125,7 +126,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         setOpenRenameDialog(false);
       }
     } catch (error) {
-      console.error('Error updating party details:', error);
+      logger.error('Error updating party details:', error);
     }
   };
 
@@ -137,7 +138,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         await updateParty({ rank: newRank });
       }
     } catch (error) {
-      console.error('Error updating party rank:', error);
+      logger.error('Error updating party rank:', error);
     }
   };
 

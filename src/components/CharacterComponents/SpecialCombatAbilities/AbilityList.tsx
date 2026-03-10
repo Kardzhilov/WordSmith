@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, Paper, List, ListItem } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import AbilityCard from './AbilityCard';
+import logger from '../../../utils/logger';
 
 interface AbilityListProps {
   abilities: SpecialCombatAbility[];
@@ -78,7 +79,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   
   // Drag and drop handlers
   const handleDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
-    console.log('Ability drag start:', index);
+    logger.debug('Ability drag start:', index);
     setDraggedAbility(index);
     setIsDragging(true);
     e.dataTransfer.effectAllowed = 'move';
@@ -91,7 +92,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   };
   
   const handleDragEnd = () => {
-    console.log('Ability drag end');
+    logger.debug('Ability drag end');
     setDraggedAbility(null);
     setDragOverAbility(null);
     setIsDragging(false);
@@ -99,7 +100,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   
   const handleDrop = (e: React.DragEvent<HTMLDivElement>, toIndex: number) => {
     e.preventDefault();
-    console.log('Ability drop:', draggedAbility, '->', toIndex);
+    logger.debug('Ability drop:', draggedAbility, '->', toIndex);
     if (draggedAbility !== null && draggedAbility !== toIndex && onReorderAbilities) {
       onReorderAbilities(draggedAbility, toIndex);
     }
@@ -110,7 +111,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   
   // Touch event handlers for mobile
   const handleTouchStart = (index: number, e: React.TouchEvent) => {
-    console.log('Ability touch start:', index);
+    logger.debug('Ability touch start:', index);
     setDraggedAbility(index);
     setIsDragging(true);
     e.stopPropagation();
@@ -134,7 +135,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    console.log('Ability touch end');
+    logger.debug('Ability touch end');
     if (draggedAbility !== null && dragOverAbility !== null && draggedAbility !== dragOverAbility && onReorderAbilities) {
       onReorderAbilities(draggedAbility, dragOverAbility);
     }

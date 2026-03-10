@@ -5,6 +5,7 @@ import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { useNavigate } from 'react-router-dom';
 import { DriveFile } from '../../logic/utils/types';
 import './CharacterFileSelector.css'; // Import the CSS file
+import logger from '../../utils/logger';
 
 // Helper function to identify character files
 const isCharacterFile = (file: DriveFile) => {
@@ -44,7 +45,7 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
         fetchFiles().then((fetchedFiles) => {
             // Filter to only include character files
             const characterFiles = fetchedFiles.filter(isCharacterFile);
-            console.log("Filtered character files:", characterFiles);
+            logger.debug("Filtered character files:", characterFiles);
             
             setFiles(characterFiles); // Set the filtered files in the state
             if (characterFiles.length > 0) {
@@ -52,7 +53,7 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
             }
             setIsLoading(false);
         }).catch(error => {
-            console.error("Error fetching character files:", error);
+            logger.error("Error fetching character files:", error);
             setIsLoading(false);
         });
     }, [open, setSelectedFileId]);

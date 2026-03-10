@@ -5,6 +5,7 @@ import { FaTimes, FaPlus, FaMinus } from "react-icons/fa";
 import speciesData from "../../data/speciesStartStats.json";
 import { SpeciesStatsData } from "../../types/speciesType";
 import "./IncreaseStatsSection.css";
+import logger from '../../utils/logger';
 
 interface IncreaseStatsSectionProps {
     character: Character;
@@ -77,7 +78,7 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
             if (character.growth >= totalPendingCost + costPerIncrement) {
                 setPendingIncrements(prev => ({ ...prev, [stat]: newIncrements }));
             } else {
-                console.log("Not enough growth for this increase.");
+                logger.debug("Not enough growth for this increase.");
             }
         } else {
             setPendingIncrements(prev => ({ ...prev, [stat]: newIncrements }));
@@ -86,7 +87,7 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
 
     const handleApplyAllChanges = () => {
         if (character.growth < totalPendingCost) {
-            console.error("Not enough growth points!");
+            logger.error("Not enough growth points!");
             return;
         }
 

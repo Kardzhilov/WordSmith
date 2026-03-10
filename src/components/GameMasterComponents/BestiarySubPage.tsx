@@ -7,6 +7,7 @@ import MonsterSidebar from './MonsterSidebar';
 import MonsterDetail from './MonsterDetail';
 import MonsterForm from './MonsterForm';
 import useCachedData from '../../hooks/useCachedData';
+import logger from '../../utils/logger';
 
 type ViewMode = 'detail' | 'create' | 'edit';
 
@@ -98,7 +99,7 @@ const BestiarySubPage: React.FC = () => {
         handleMonsterSelect(copiedMonster);
       }
     } catch (error) {
-      console.error('Failed to copy monster:', error);
+      logger.error('Failed to copy monster:', error);
     }
   };
 
@@ -120,7 +121,7 @@ const BestiarySubPage: React.FC = () => {
       setViewMode('detail');
       setEditingMonster(null);
     } catch (error) {
-      console.error('Error after saving monster:', error);
+      logger.error('Error after saving monster:', error);
     }
   };
 
@@ -151,7 +152,7 @@ const BestiarySubPage: React.FC = () => {
         setSelectedMonsterId(null);
       }
     } catch (error) {
-      console.error('Failed to delete monster:', error);
+      logger.error('Failed to delete monster:', error);
     }
   };
 

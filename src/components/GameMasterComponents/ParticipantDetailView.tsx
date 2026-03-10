@@ -32,6 +32,7 @@ import { InitiativeEntry, StatusEffect } from '../../types/Combat';
 import { useCachedData } from '../../hooks/useCachedData';
 import { monsterService, CombinedMonster } from '../../services/monsterService';
 import { resetMonsterRest } from '../../utils/monsterUtils';
+import logger from '../../utils/logger';
 
 interface ParticipantDetailViewProps {
   participant: InitiativeEntry | null;
@@ -69,7 +70,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         onUpdateParticipant(updatedParticipant);
       }
     } catch (error) {
-      console.error('Failed to refresh linked stats:', error);
+      logger.error('Failed to refresh linked stats:', error);
       alert('Failed to refresh stats. The file may no longer be accessible.');
     } finally {
       setIsRefreshing(false);

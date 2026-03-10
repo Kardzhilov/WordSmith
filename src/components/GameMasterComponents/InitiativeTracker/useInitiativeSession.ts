@@ -11,6 +11,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { CombatSession } from '../../../types/Combat';
 import * as combatService from '../../../services/combatService';
+import logger from '../../../utils/logger';
 
 interface UseInitiativeSessionReturn {
   session: CombatSession | null;
@@ -42,7 +43,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
           setSession(savedSession);
         }
       } catch (error) {
-        console.error('Failed to load combat session:', error);
+        logger.error('Failed to load combat session:', error);
       } finally {
         setIsLoading(false);
       }
@@ -76,7 +77,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
           clearTimeout(retryTimeoutRef.current);
         }
       } catch (error) {
-        console.error('Failed to save combat session:', error);
+        logger.error('Failed to save combat session:', error);
         saveFailureCountRef.current += 1;
         
         // Retry logic with exponential backoff
@@ -84,7 +85,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
           const delays = [500, 2000, 5000]; // 0.5s, 2s, 5s
           const delay = delays[saveFailureCountRef.current - 1];
           
-          console.log(`Save retry ${saveFailureCountRef.current}/3 in ${delay}ms`);
+          logger.debug(`Save retry ${saveFailureCountRef.current}/3 in ${delay}ms`);
           
           retryTimeoutRef.current = setTimeout(async () => {
             try {
@@ -92,7 +93,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
               saveFailureCountRef.current = 0;
               setSaveError(null);
             } catch (retryError) {
-              console.error(`Retry ${saveFailureCountRef.current} failed:`, retryError);
+              logger.error(`Retry ${saveFailureCountRef.current} failed:`, retryError);
               
               // After 3 failures, show error notification
               if (saveFailureCountRef.current >= 3) {
@@ -138,7 +139,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
       try {
         await combatService.deleteCombatSession();
       } catch (error) {
-        console.error('Failed to delete combat session:', error);
+        logger.error('Failed to delete combat session:', error);
       }
     }
     setSession(null);
@@ -156,7 +157,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
     try {
       await combatService.saveCombatSession(session);
     } catch (error) {
-      console.error('Manual retry failed:', error);
+      logger.error('Manual retry failed:', error);
       setSaveError('Combat session could not be saved. Check your connection.');
     }
   }, [session]);

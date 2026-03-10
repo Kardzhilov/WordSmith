@@ -11,6 +11,7 @@ import { Character } from '../../types/Character';
 import { FinalStats } from '../../utils/characterStatsUtils';
 import levelingData from '../../data/leveling.json';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
+import logger from '../../utils/logger';
 
 // Helper function to calculate XP needed for a specific level
 const getXpNeededForLevel = (level: number): number => {
@@ -157,7 +158,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     const handleAddXp = () => {
         if (!xpToAdd || isNaN(parseInt(xpToAdd)) || parseInt(xpToAdd) <= 0) {
             // Optionally, show an error message for invalid input
-            console.warn("Invalid XP amount entered.");
+            logger.warn("Invalid XP amount entered.");
             return;
         }
         const currentXp = character.xp || 0;

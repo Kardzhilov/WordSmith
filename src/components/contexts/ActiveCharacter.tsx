@@ -3,8 +3,13 @@ import React, { createContext, useState, ReactNode, useContext, useEffect, useRe
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
 import { fetchFiles, handleFileSelect, updateFileInFolder, createFileInFolder, ensureMainFolderExists, updateSharedStats } from '../../logic/utils';
+import logger from '../../utils/logger';
+import { JUST_LOADED_RESET_DELAY_MS, SAVE_TIMEOUT_MS, FILE_CREATION_LOCK_WAIT_MS, AUTO_SAVE_DEBOUNCE_MS, NEW_CHARACTER_SAVE_DEBOUNCE_MS } from '../../config/constants';
+import { CURRENT_SCHEMA_VERSION } from '../../logic/characterMigration';
+import { normalizeCharacter } from '../../logic/utils/characterNormalization';
 
 const defaultCharacter: Character = {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     id: '',
     name: '',
     species: '',
@@ -104,7 +109,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
 
     // Used when explicitly creating a new character from the UI
     const setCharacterToDefault = () => {
-        console.log("Setting character to default and enabling creation mode");
+        logger.debug("Setting character to default and enabling creation mode");
         // Set flag to prevent auto-loading FIRST (before setting the character)
         setIsCreatingNewCharacter(true);
         
@@ -118,8 +123,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     
     // Custom function to safely turn off creation mode without triggering auto-load
     const finishCreatingCharacter = useCallback(() => {
-        console.log("🎉 SUCCESSFULLY CREATED CHARACTER:", character.name, "the", character.species);
-        console.log("Finishing character creation - preventing auto-load");
+        logger.debug("🎉 SUCCESSFULLY CREATED CHARACTER:", character.name, "the", character.species);
+        logger.debug("Finishing character creation - preventing auto-load");
         skipNextAutoLoadRef.current = true; // Set flag to skip next auto-load
         setIsCreatingNewCharacter(false);
     }, [character.name, character.species, setIsCreatingNewCharacter]);
@@ -136,20 +141,20 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     // Function to safely set character data
     const safeSetCharacter = (newCharacterData: Character | ((prev: Character) => Character)) => {
         if (!newCharacterData) {
-            console.warn("Attempted to set character with null or undefined data");
+            logger.warn("Attempted to set character with null or undefined data");
             return;
         }
         
         try {
             // Log original data for debugging
-            console.log("Setting character data:", typeof newCharacterData === 'function' ? 'Function update' : JSON.stringify(newCharacterData));
+            logger.debug("Setting character data:", typeof newCharacterData === 'function' ? 'Function update' : JSON.stringify(newCharacterData));
             
             // If it's a function update, apply it directly to current state
             if (typeof newCharacterData === 'function') {
-                console.log("Function update detected");
+                logger.debug("Function update detected");
                 setCharacter(prevChar => {
                     const updatedChar = newCharacterData(prevChar);
-                    console.log("Character after function update:", updatedChar);
+                    logger.debug("Character after function update:", updatedChar);
                     return updatedChar;
                 });
                 return;
@@ -157,140 +162,86 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             
             // For direct updates during character creation, just set the object directly
             if (isCreatingNewCharacter) {
-                console.log("Direct update during character creation - setting directly");
+                logger.debug("Direct update during character creation - setting directly");
                 setCharacter(newCharacterData); // Use the object directly without merging
                 return;
             }
             
-            // For normal/full updates, parse the object more carefully
-            // For full object updates, ensure safety by making a deep copy
-            // When loading a character completely, don't merge with defaultCharacter
-            // as this could preserve old state - just use the loaded data with defaults as fallback
-            const isFullCharacterLoad = newCharacterData.id && newCharacterData.species;
-            
-            const safeCharacter = JSON.parse(JSON.stringify(
-                isFullCharacterLoad 
-                    ? { ...defaultCharacter, ...newCharacterData } 
-                    : { ...defaultCharacter, ...character, ...newCharacterData }
-            ));
-            
-            // Log the operation type
-            console.log(isFullCharacterLoad 
-                ? "Processing complete character load" 
-                : "Processing partial character update");
-            
-            // Preserve the words array if it exists
-            if (newCharacterData.words && Array.isArray(newCharacterData.words)) {
-                safeCharacter.words = [...newCharacterData.words];
-            } else if (!safeCharacter.words || !Array.isArray(safeCharacter.words)) {
-                safeCharacter.words = ["", "", ""];
-                safeCharacter.wordsNum = 3;
-            }
-            
-            // Ensure words array has correct length
-            const wordsNum = safeCharacter.wordsNum || 3;
-            while (safeCharacter.words.length < wordsNum) {
-                safeCharacter.words.push("");
-            }
-            
-            // Ensure species is defined
-            if (safeCharacter.species === undefined) {
-                safeCharacter.species = "";
-            }
-            
-            // Ensure name is defined
-            if (safeCharacter.name === undefined) {
-                safeCharacter.name = "";
-            }
-            
-            // Ensure parties object is preserved and properly structured
-            if (newCharacterData.parties) {
-                // Make a deep copy of the parties data
-                safeCharacter.parties = JSON.parse(JSON.stringify(newCharacterData.parties));
-                
-                // Ensure joinedParties is an array
-                if (!Array.isArray(safeCharacter.parties.joinedParties)) {
-                    safeCharacter.parties.joinedParties = [];
-                }
-            } else if (!safeCharacter.parties) {
-                // Initialize empty parties object if it doesn't exist
-                safeCharacter.parties = {
-                    joinedParties: []
-                };
-            }
+            // For normal/full updates, delegate to pure normalization logic
+            const safeCharacter = normalizeCharacter(newCharacterData, defaultCharacter, character);
             
             // Log party information after character load
             if (safeCharacter.parties && safeCharacter.parties.activePartyId) {
-                console.log(`Character has active party: ${safeCharacter.parties.activePartyId}`);
+                logger.debug(`Character has active party: ${safeCharacter.parties.activePartyId}`);
             }
             
             // Log final character state before updating
-            console.log("Final character state:", safeCharacter);
+            logger.debug("Final character state:", safeCharacter);
             
             setCharacter(safeCharacter);
         } catch (error) {
-            console.error("Error setting character safely:", error);
+            logger.error("Error setting character safely:", error);
         }
     };
 
     // Load character when signed in
     useEffect(() => {
         if (!isSignedIn) {
-            console.log("Not signed in, resetting character");
+            logger.debug("Not signed in, resetting character");
             resetCharacter();
             return;
         }
         
         // Wait for Google API to be ready
         if (!isGapiReady) {
-            console.log("Waiting for Google API to be ready...");
+            logger.debug("Waiting for Google API to be ready...");
             return;
         }
         
         // Skip loading if we're already in character creation mode
         if (isCreatingNewCharacter) {
-            console.log("Character creation mode active, skipping auto-load");
+            logger.debug("Character creation mode active, skipping auto-load");
             return;
         }
         
         // Skip loading if the flag is set and reset the flag
         if (skipNextAutoLoadRef.current) {
-            console.log("Skipping auto-load due to flag");
+            logger.debug("Skipping auto-load due to flag");
             skipNextAutoLoadRef.current = false;
             return;
         }
         
         if (isCreatingFileRef.current) {
-            console.log("File creation in progress, skipping auto-load");
+            logger.debug("File creation in progress, skipping auto-load");
             return;
         }
         
         // Skip if we're already loading
         if (isLoading) {
-            console.log("Already loading character, skipping");
+            logger.debug("Already loading character, skipping");
             return;
         }
 
         if (selectedFileId === '') {
             // Wait for Google API to be ready before making Drive calls
             if (!isGapiReady) {
-                console.log("Waiting for Google API to be ready before loading character...");
+                logger.debug("Waiting for Google API to be ready before loading character...");
                 return;
             }
             
-            console.log("Attempting to load character from Google Drive...");
+            logger.debug("Attempting to load character from Google Drive...");
             setIsLoading(true);
             
             // No query needed - fetchFiles will look in the WordSmith folder by default
             fetchFiles().then(files => {
-                console.log("Fetched files:", files);
+                logger.debug("Fetched files:", files);
                 if (!files || files.length === 0) {
-                    console.log("No character files found");
+                    logger.debug("No character files found");
                     setIsLoading(false);
                     
                     // Add this fix: When no characters are found, create a new one automatically
                     if (!isCreatingNewCharacter && !skipNextAutoLoadRef.current) {
-                        console.log("No characters found, creating a new character automatically");
+                        logger.debug("No characters found, creating a new character automatically");
                         setCharacterToDefault();
                     }
                     return;
@@ -300,23 +251,23 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 const characterFiles = files.filter((file: { name: string; id: string }) => file.name !== 'userPreferences');
                 
                 if (characterFiles.length === 0) {
-                    console.log("No character files found after filtering");
+                    logger.debug("No character files found after filtering");
                     setIsLoading(false);
                     
                     // Same fix here for when filtered results are empty
                     if (!isCreatingNewCharacter && !skipNextAutoLoadRef.current) {
-                        console.log("No character files after filtering, creating a new character automatically");
+                        logger.debug("No character files after filtering, creating a new character automatically");
                         setCharacterToDefault();
                     }
                     return;
                 }
                 
                 const file = characterFiles[0];
-                console.log("Loading character from file:", file.name, file.id);
+                logger.debug("Loading character from file:", file.name, file.id);
                 setSelectedFileId(file.id);
                 
                 handleFileSelect(file.id, (loadedCharacter) => {
-                    console.log("Character loaded from Google Drive:", loadedCharacter);
+                    logger.debug("Character loaded from Google Drive:", loadedCharacter);
                     // Set flag to indicate character was just loaded - extend flag duration
                     wasJustLoadedRef.current = true;
                     safeSetCharacter(loadedCharacter);
@@ -324,12 +275,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                     
                     // Reset the flag after a longer delay to ensure all component updates happen first
                     setTimeout(() => {
-                        console.log("Resetting just-loaded flag");
+                        logger.debug("Resetting just-loaded flag");
                         wasJustLoadedRef.current = false;
-                    }, 3000); // Extend to 3 seconds to be safe
+                    }, JUST_LOADED_RESET_DELAY_MS);
                 });
             }).catch(error => {
-                console.error("Error loading character:", error);
+                logger.error("Error loading character:", error);
                 setIsLoading(false);
             });
         }
@@ -349,7 +300,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             wordsmithFolderIdRef.current = folderId;
             return folderId;
         } catch (error) {
-            console.error("Error getting WordSmith folder ID:", error);
+            logger.error("Error getting WordSmith folder ID:", error);
             throw error;
         }
     }, []); // Empty array: wordsmithFolderIdRef is stable, ensureMainFolderExists is imported (stable)
@@ -359,22 +310,22 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         // For new characters being created, don't throw an error if species isn't set yet
         // Just skip the save operation silently
         if (!character.species || character.species === '') {
-            console.log("Skipping save: character species not set yet");
+            logger.debug("Skipping save: character species not set yet");
             return Promise.resolve(); // Resolve without error for new characters
         }
 
         // Don't continue if we're already saving
         if (isSaving) {
-            console.log("Already saving, skipping duplicate save request");
+            logger.debug("Already saving, skipping duplicate save request");
             return Promise.resolve();
         }
 
         // Set a safety timeout to clear the saving state if it gets stuck
         const saveTimeout = setTimeout(() => {
-            console.log("Save operation timed out, resetting save state");
+            logger.debug("Save operation timed out, resetting save state");
             setIsSaving(false);
             isCreatingFileRef.current = false; // Also reset the file creation lock
-        }, 30000); // 30 second timeout
+        }, SAVE_TIMEOUT_MS);
 
         setIsSaving(true);
         try {
@@ -392,21 +343,21 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             const wordsmithFolderId = await getWordsmithFolderId();
             
             if (selectedFileId && selectedFileId !== '-1') {
-                console.log("Updating existing file:", selectedFileId);
+                logger.debug("Updating existing file:", selectedFileId);
                 await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData, wordsmithFolderId);
-                console.log("Character saved successfully!");
+                logger.debug("Character saved successfully!");
             } else {
                 // Prevent duplicate file creation with lock
                 if (isCreatingFileRef.current) {
-                    console.log("File creation already in progress, waiting...");
+                    logger.debug("File creation already in progress, waiting...");
                     // Wait a bit and then check if we now have a valid file ID
-                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    await new Promise(resolve => setTimeout(resolve, FILE_CREATION_LOCK_WAIT_MS));
                     
                     // After waiting, if we now have a valid file ID, use it instead of creating a new file
                     if (selectedFileId && selectedFileId !== '-1') {
-                        console.log("File ID became available after waiting, updating instead of creating");
+                        logger.debug("File ID became available after waiting, updating instead of creating");
                         await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData, wordsmithFolderId);
-                        console.log("Character saved successfully!");
+                        logger.debug("Character saved successfully!");
                         return Promise.resolve();
                     }
                 }
@@ -416,7 +367,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                     if (characterToSave.name) {
                         const files = await fetchFiles(`name='${characterToSave.name}.txt' and '${wordsmithFolderId}' in parents and trashed=false`);
                         if (files && files.length > 0) {
-                            console.log(`Found existing file with name "${characterToSave.name}" in WordSmith folder, updating instead of creating`);
+                            logger.debug(`Found existing file with name "${characterToSave.name}" in WordSmith folder, updating instead of creating`);
                             const existingFileId = files[0].id;
                             setSelectedFileId(existingFileId);
                             await updateFileInFolder(existingFileId, characterToSave.name, characterData, wordsmithFolderId);
@@ -427,16 +378,16 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                                 id: existingFileId
                             }));
                             
-                            console.log("Character updated successfully!");
+                            logger.debug("Character updated successfully!");
                             return Promise.resolve();
                         }
                     }
                 } catch (error) {
-                    console.warn("Error checking for existing files:", error);
+                    logger.warn("Error checking for existing files:", error);
                     // Continue with file creation even if check fails
                 }
                 
-                console.log("Creating new file in WordSmith folder");
+                logger.debug("Creating new file in WordSmith folder");
                 isCreatingFileRef.current = true; // Set the file creation lock
                 setSelectedFileId('-1'); // Temporary ID
                 
@@ -446,7 +397,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                         characterToSave.name || "unnamed_character",
                         characterData
                     );
-                    console.log("New file created with ID:", fileId);
+                    logger.debug("New file created with ID:", fileId);
                     
                     // Update the selectedFileId state
                     setSelectedFileId(fileId);
@@ -454,16 +405,16 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                     // Update the character with the new ID
                     setCharacter(prev => {
                         const updatedCharacter = { ...prev, id: fileId };
-                        console.log("Updated character with ID:", updatedCharacter);
+                        logger.debug("Updated character with ID:", updatedCharacter);
                         return updatedCharacter;
                     });
                     
                     if (isCreatingNewCharacter) {
-                        console.log("Finishing character creation after save");
+                        logger.debug("Finishing character creation after save");
                         finishCreatingCharacter(); // Use our custom function instead of direct state update
                     }
                 } catch (error) {
-                    console.error("Error creating file:", error);
+                    logger.error("Error creating file:", error);
                     setSelectedFileId('');
                     throw error;
                 } finally {
@@ -476,16 +427,16 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             if (character.sharingInfo?.isSharing && character.sharingInfo.shareFileId) {
                 try {
                     await updateSharedStats(character, character.sharingInfo, false);
-                    console.log("Shared stats updated successfully");
+                    logger.debug("Shared stats updated successfully");
                 } catch (error) {
-                    console.error("Error updating shared stats:", error);
+                    logger.error("Error updating shared stats:", error);
                     // Don't fail the entire save if shared stats update fails
                 }
             }
             
             return Promise.resolve();
         } catch (error) {
-            console.error("Error saving character:", error);
+            logger.error("Error saving character:", error);
             return Promise.reject(error);
         } finally {
             clearTimeout(saveTimeout);
@@ -502,7 +453,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
 
         // Skip if character was just loaded to prevent immediate save
         if (wasJustLoadedRef.current) {
-            // console.log("ActiveCharacterContext: Character was just loaded, skipping auto-save debounce trigger");
+            // logger.debug("ActiveCharacterContext: Character was just loaded, skipping auto-save debounce trigger");
             return;
         }
 
@@ -511,7 +462,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             clearTimeout(characterDebounceRef.current);
         }
 
-        const debounceTime = character.id ? 3000 : 5000; // 3s for existing, 5s for new (if no id)
+        const debounceTime = character.id ? AUTO_SAVE_DEBOUNCE_MS : NEW_CHARACTER_SAVE_DEBOUNCE_MS;
 
         characterDebounceRef.current = setTimeout(() => {
             // Skip saving if we're still in the process of creating a new character
@@ -519,24 +470,24 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             // Also check !character.id because new characters might briefly exist in isCreatingNewCharacter=true
             // state with an ID if a duplicate name was found and it switched to update.
             if (isCreatingNewCharacter && (!character.species || !character.name)) {
-                console.log("ActiveCharacterContext: Skipping auto-save: still creating new character (name/species missing).");
+                logger.debug("ActiveCharacterContext: Skipping auto-save: still creating new character (name/species missing).");
                 return;
             }
             
             // A more general check for new characters that might not have an ID yet, even if isCreatingNewCharacter is false
             // (e.g. if app loads and no character files found, it goes into a new character state without explicitly setting isCreatingNewCharacter)
             if (!character.id && (!character.species || !character.name)) {
-                 console.log("ActiveCharacterContext: Skipping auto-save: new character (no ID) missing name or species.");
+                 logger.debug("ActiveCharacterContext: Skipping auto-save: new character (no ID) missing name or species.");
                  return;
             }
 
 
             // Only save if character has essential identifying information
             if (character.species && character.species.length > 0 && character.name && character.name.length > 0) {
-                console.log(`ActiveCharacterContext: Debounced save triggered for character: ${character.name}`);
+                logger.debug(`ActiveCharacterContext: Debounced save triggered for character: ${character.name}`);
                 saveCharacter();
             } else {
-                console.log("ActiveCharacterContext: Skipping auto-save: character missing name or species for general save.");
+                logger.debug("ActiveCharacterContext: Skipping auto-save: character missing name or species for general save.");
             }
         }, debounceTime);
 

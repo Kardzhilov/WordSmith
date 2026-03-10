@@ -5,6 +5,7 @@
 import { LinkedCharacter, LinkedCharactersData } from '../../types/LinkedCharacter';
 import { SharedStats } from '../../types/SharedStats';
 import { handleApiRequest, ensureGameMasterFolderExists } from './index';
+import logger from '../../utils/logger';
 
 /** Typed response shape from gapi client calls */
 interface GapiResponse {
@@ -29,13 +30,13 @@ let linkedCharactersCache: LinkedCharactersData | null = null;
  * - https://drive.google.com/open?id={fileId}
  */
 export function extractFileIdFromLink(shareLink: string): string | null {
-  console.log('[LinkedChars] Extracting file ID from:', shareLink);
+  logger.debug('[LinkedChars] Extracting file ID from:', shareLink);
   
   // Pattern 1: /file/d/{fileId}/view
   const pattern1 = /\/file\/d\/([a-zA-Z0-9_-]+)/;
   const match1 = shareLink.match(pattern1);
   if (match1) {
-    console.log('[LinkedChars] Extracted file ID (pattern 1):', match1[1]);
+    logger.debug('[LinkedChars] Extracted file ID (pattern 1):', match1[1]);
     return match1[1];
   }
   
@@ -43,11 +44,11 @@ export function extractFileIdFromLink(shareLink: string): string | null {
   const pattern2 = /[?&]id=([a-zA-Z0-9_-]+)/;
   const match2 = shareLink.match(pattern2);
   if (match2) {
-    console.log('[LinkedChars] Extracted file ID (pattern 2):', match2[1]);
+    logger.debug('[LinkedChars] Extracted file ID (pattern 2):', match2[1]);
     return match2[1];
   }
   
-  console.log('[LinkedChars] No file ID found in link');
+  logger.debug('[LinkedChars] No file ID found in link');
   return null;
 }
 
@@ -55,7 +56,7 @@ export function extractFileIdFromLink(shareLink: string): string | null {
  * Validates a share link by extracting file ID and attempting to fetch metadata
  */
 export async function validateShareLink(shareLink: string): Promise<{ valid: boolean; fileId?: string; error?: string }> {
-  console.log('[LinkedChars] Validating share link');
+  logger.debug('[LinkedChars] Validating share link');
   
   const fileId = extractFileIdFromLink(shareLink);
   if (!fileId) {
@@ -75,10 +76,10 @@ export async function validateShareLink(shareLink: string): Promise<{ valid: boo
       return { valid: false, error: 'Shared file is not a JSON file' };
     }
     
-    console.log('[LinkedChars] Share link validated successfully');
+    logger.debug('[LinkedChars] Share link validated successfully');
     return { valid: true, fileId };
   } catch (error: unknown) {
-    console.error('[LinkedChars] Error validating link:', error);
+    logger.error('[LinkedChars] Error validating link:', error);
     const apiError = error as { status?: number };
     if (apiError.status === 404) {
       return { valid: false, error: 'File not found. The link may be invalid or the file was deleted.' };
@@ -94,7 +95,7 @@ export async function validateShareLink(shareLink: string): Promise<{ valid: boo
  * Fetches shared stats from a Google Drive file
  */
 export async function fetchSharedStats(fileId: string): Promise<SharedStats> {
-  console.log('[LinkedChars] Fetching shared stats for file:', fileId);
+  logger.debug('[LinkedChars] Fetching shared stats for file:', fileId);
   
   try {
     const response = await handleApiRequest<GapiResponse>(() =>
@@ -117,10 +118,10 @@ export async function fetchSharedStats(fileId: string): Promise<SharedStats> {
       throw new Error('Invalid shared stats format');
     }
     
-    console.log('[LinkedChars] Fetched stats for:', stats.characterName);
+    logger.debug('[LinkedChars] Fetched stats for:', stats.characterName);
     return stats;
   } catch (error) {
-    console.error('[LinkedChars] Error fetching shared stats:', error);
+    logger.error('[LinkedChars] Error fetching shared stats:', error);
     throw new Error('Failed to fetch character stats. The file may be invalid or inaccessible.');
   }
 }
@@ -129,11 +130,11 @@ export async function fetchSharedStats(fileId: string): Promise<SharedStats> {
  * Loads linked characters data from GameMaster folder
  */
 export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
-  console.log('[LinkedChars] Loading linked characters');
+  logger.debug('[LinkedChars] Loading linked characters');
   
   // Return cached data if available
   if (linkedCharactersCache) {
-    console.log('[LinkedChars] Returning cached data');
+    logger.debug('[LinkedChars] Returning cached data');
     return linkedCharactersCache;
   }
   
@@ -151,7 +152,7 @@ export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
     
     if (searchResponse.result.files && searchResponse.result.files.length > 0) {
       const fileId = searchResponse.result.files[0].id;
-      console.log('[LinkedChars] Found existing file:', fileId);
+      logger.debug('[LinkedChars] Found existing file:', fileId);
       
       // Fetch file content
       const contentResponse = await handleApiRequest<GapiResponse>(() =>
@@ -169,11 +170,11 @@ export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
       }
       
       linkedCharactersCache = data;
-      console.log('[LinkedChars] Loaded', data.linkedCharacters.length, 'linked characters');
+      logger.debug('[LinkedChars] Loaded', data.linkedCharacters.length, 'linked characters');
       return data;
     } else {
       // Create new empty data structure
-      console.log('[LinkedChars] No existing file, creating new data structure');
+      logger.debug('[LinkedChars] No existing file, creating new data structure');
       const newData: LinkedCharactersData = {
         version: LINKED_CHARACTERS_VERSION,
         linkedCharacters: [],
@@ -184,7 +185,7 @@ export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
       return newData;
     }
   } catch (error) {
-    console.error('[LinkedChars] Error loading linked characters:', error);
+    logger.error('[LinkedChars] Error loading linked characters:', error);
     
     // Return empty data on error
     const emptyData: LinkedCharactersData = {
@@ -202,7 +203,7 @@ export async function loadLinkedCharacters(): Promise<LinkedCharactersData> {
  * Saves linked characters data to GameMaster folder
  */
 export async function saveLinkedCharacters(data: LinkedCharactersData): Promise<void> {
-  console.log('[LinkedChars] Saving linked characters');
+  logger.debug('[LinkedChars] Saving linked characters');
   
   try {
     const gmFolderId = await ensureGameMasterFolderExists();
@@ -227,7 +228,7 @@ export async function saveLinkedCharacters(data: LinkedCharactersData): Promise<
     if (searchResponse.result.files && searchResponse.result.files.length > 0) {
       // Update existing file
       const fileId = searchResponse.result.files[0].id;
-      console.log('[LinkedChars] Updating existing file:', fileId);
+      logger.debug('[LinkedChars] Updating existing file:', fileId);
       
       await handleApiRequest(() =>
         window.gapi.client.request({
@@ -244,7 +245,7 @@ export async function saveLinkedCharacters(data: LinkedCharactersData): Promise<
       );
     } else {
       // Create new file
-      console.log('[LinkedChars] Creating new file');
+      logger.debug('[LinkedChars] Creating new file');
       
       const boundary = '-------314159265358979323846';
       const delimiter = "\r\n--" + boundary + "\r\n";
@@ -281,9 +282,9 @@ export async function saveLinkedCharacters(data: LinkedCharactersData): Promise<
       );
     }
     
-    console.log('[LinkedChars] Linked characters saved successfully');
+    logger.debug('[LinkedChars] Linked characters saved successfully');
   } catch (error) {
-    console.error('[LinkedChars] Error saving linked characters:', error);
+    logger.error('[LinkedChars] Error saving linked characters:', error);
     throw error;
   }
 }
@@ -292,7 +293,7 @@ export async function saveLinkedCharacters(data: LinkedCharactersData): Promise<
  * Adds a new linked character
  */
 export async function addLinkedCharacter(shareLink: string): Promise<LinkedCharacter> {
-  console.log('[LinkedChars] Adding linked character');
+  logger.debug('[LinkedChars] Adding linked character');
   
   // Validate link
   const validation = await validateShareLink(shareLink);
@@ -329,7 +330,7 @@ export async function addLinkedCharacter(shareLink: string): Promise<LinkedChara
   // Save
   await saveLinkedCharacters(data);
   
-  console.log('[LinkedChars] Added linked character:', newCharacter.name);
+  logger.debug('[LinkedChars] Added linked character:', newCharacter.name);
   return newCharacter;
 }
 
@@ -337,7 +338,7 @@ export async function addLinkedCharacter(shareLink: string): Promise<LinkedChara
  * Removes a linked character
  */
 export async function removeLinkedCharacter(linkId: string): Promise<void> {
-  console.log('[LinkedChars] Removing linked character:', linkId);
+  logger.debug('[LinkedChars] Removing linked character:', linkId);
   
   const data = await loadLinkedCharacters();
   
@@ -347,14 +348,14 @@ export async function removeLinkedCharacter(linkId: string): Promise<void> {
   // Save
   await saveLinkedCharacters(data);
   
-  console.log('[LinkedChars] Removed linked character');
+  logger.debug('[LinkedChars] Removed linked character');
 }
 
 /**
  * Updates stats for a specific linked character
  */
 export async function updateLinkedCharacterStats(linkId: string): Promise<SharedStats> {
-  console.log('[LinkedChars] Updating stats for:', linkId);
+  logger.debug('[LinkedChars] Updating stats for:', linkId);
   
   const data = await loadLinkedCharacters();
   
@@ -377,10 +378,10 @@ export async function updateLinkedCharacterStats(linkId: string): Promise<Shared
     // Save
     await saveLinkedCharacters(data);
     
-    console.log('[LinkedChars] Updated stats for:', stats.characterName);
+    logger.debug('[LinkedChars] Updated stats for:', stats.characterName);
     return stats;
   } catch (error) {
-    console.error('[LinkedChars] Error updating stats:', error);
+    logger.error('[LinkedChars] Error updating stats:', error);
     
     // Mark as disconnected
     character.status = 'disconnected';
@@ -394,7 +395,7 @@ export async function updateLinkedCharacterStats(linkId: string): Promise<Shared
  * Refreshes all linked characters
  */
 export async function refreshAllLinkedCharacters(): Promise<void> {
-  console.log('[LinkedChars] Refreshing all linked characters');
+  logger.debug('[LinkedChars] Refreshing all linked characters');
   
   const data = await loadLinkedCharacters();
   
@@ -407,7 +408,7 @@ export async function refreshAllLinkedCharacters(): Promise<void> {
       character.status = 'connected';
       character.name = stats.characterName;
     } catch (error) {
-      console.error(`[LinkedChars] Failed to refresh ${character.name}:`, error);
+      logger.error(`[LinkedChars] Failed to refresh ${character.name}:`, error);
       character.status = 'disconnected';
     }
   });
@@ -417,7 +418,7 @@ export async function refreshAllLinkedCharacters(): Promise<void> {
   // Save updated data
   await saveLinkedCharacters(data);
   
-  console.log('[LinkedChars] Refreshed all linked characters');
+  logger.debug('[LinkedChars] Refreshed all linked characters');
 }
 
 /**

@@ -7,6 +7,7 @@ import {
   updateFile,
   trashFile,
 } from './driveService';
+import logger from '../utils/logger';
 
 const WORDSMITH_FOLDER_NAME = 'WordSmith';
 const PARTY_FOLDER_NAME = 'party';
@@ -23,7 +24,7 @@ export const createParty = async (name: string, description: string, character: 
     // Create a folder with the party name within the party subfolder
     const partyNameFolderId = await gapiUtils.ensureFolderExists(name, partyFolderId);
     
-    console.log(`Created party folder with ID: ${partyNameFolderId} in ${PARTY_FOLDER_NAME} folder`);
+    logger.debug(`Created party folder with ID: ${partyNameFolderId} in ${PARTY_FOLDER_NAME} folder`);
     
     // Make the party folder publicly accessible with edit permissions
     await makePartyFolderAccessible(partyNameFolderId);
@@ -52,10 +53,10 @@ export const createParty = async (name: string, description: string, character: 
     // Save the party data to the folder
     await savePartyData(partyNameFolderId, newParty);
     
-    console.log('Party created successfully:', newParty);
+    logger.debug('Party created successfully:', newParty);
     return newParty;
   } catch (error) {
-    console.error('Error creating party:', error);
+    logger.error('Error creating party:', error);
     throw error;
   }
 };
@@ -92,7 +93,7 @@ export const joinParty = async (
 
     return party;
   } catch (error) {
-    console.error('Error joining party:', error);
+    logger.error('Error joining party:', error);
     throw error;
   }
 };
@@ -104,7 +105,7 @@ export const leaveParty = async (
 ): Promise<boolean> => {
   try {
     if (!partyFolderId || partyFolderId === 'undefined') {
-      console.error('Invalid party folder ID:', partyFolderId);
+      logger.error('Invalid party folder ID:', partyFolderId);
       throw new Error('Invalid party ID. Cannot leave party.');
     }
 
@@ -122,7 +123,7 @@ export const leaveParty = async (
 
     return false;
   } catch (error) {
-    console.error('Error leaving party:', error);
+    logger.error('Error leaving party:', error);
     throw error;
   }
 };
@@ -135,7 +136,7 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
     const contentFile = files.find(file => file.name === 'content.json' || file.name === 'content');
     
     if (!contentFile) {
-      console.warn(`Content file not found in party folder ${partyFolderId}, files:`, files);
+      logger.warn(`Content file not found in party folder ${partyFolderId}, files:`, files);
       
       // Retry with a more specific query for the content file
       try {
@@ -146,20 +147,20 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
         
         if (contentFiles.length > 0) {
           const foundContentFile = contentFiles[0];
-          console.log('Found content file with specific query:', foundContentFile);
+          logger.debug('Found content file with specific query:', foundContentFile);
           
           // Read content from file
           const fileContent = await gapiUtils.readFileContent(foundContentFile.id);
           return JSON.parse(fileContent);
         }
       } catch (specificQueryError) {
-        console.error('Error in specific content file query:', specificQueryError);
+        logger.error('Error in specific content file query:', specificQueryError);
       }
       
       // Check if we have write access to this folder
       try {
         // If we can't find the file but have the folder ID, create a new default content file
-        console.log('Creating new content file for party folder', partyFolderId);
+        logger.debug('Creating new content file for party folder', partyFolderId);
         
         // Get folder info to use folder name as party name
         const folderInfo = await gapiUtils.getFolderInfo(partyFolderId);
@@ -188,7 +189,7 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
         
         return newParty;
       } catch (createError) {
-        console.error('Error creating new content file:', createError);
+        logger.error('Error creating new content file:', createError);
         throw new Error('Party content file not found and could not be created');
       }
     }
@@ -206,11 +207,11 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
       
       return partyData;
     } catch (readError) {
-      console.error('Error reading party content file:', readError);
+      logger.error('Error reading party content file:', readError);
       throw new Error('Failed to read party content file');
     }
   } catch (error) {
-    console.error('Error getting party data:', error);
+    logger.error('Error getting party data:', error);
     throw error;
   }
 };
@@ -233,14 +234,14 @@ export const savePartyData = async (partyFolderId: string, party: Party): Promis
     if (contentFile) {
       // Update existing file
       await updateFile(contentFile.id, contentJson, 'application/json');
-      console.log('Updated existing party content file', contentFile.id);
+      logger.debug('Updated existing party content file', contentFile.id);
     } else {
       // Create new file using DriveService
       const newFileId = await createFile('content.json', contentJson, partyFolderId, 'application/json');
-      console.log('Created new party content file', newFileId);
+      logger.debug('Created new party content file', newFileId);
     }
   } catch (error) {
-    console.error('Error saving party data:', error);
+    logger.error('Error saving party data:', error);
     throw error;
   }
 };
@@ -275,7 +276,7 @@ export const addQuest = async (
     await savePartyData(partyFolderId, party);
     return party;
   } catch (error) {
-    console.error('Error adding quest:', error);
+    logger.error('Error adding quest:', error);
     throw error;
   }
 };
@@ -304,7 +305,7 @@ export const updateQuest = async (
     await savePartyData(partyFolderId, party);
     return party;
   } catch (error) {
-    console.error('Error updating quest:', error);
+    logger.error('Error updating quest:', error);
     throw error;
   }
 };
@@ -334,7 +335,7 @@ export const addLoot = async (
     await savePartyData(partyFolderId, party);
     return party;
   } catch (error) {
-    console.error('Error adding loot:', error);
+    logger.error('Error adding loot:', error);
     throw error;
   }
 };
@@ -353,7 +354,7 @@ export const updatePartyNotes = async (
     await savePartyData(partyFolderId, party);
     return party;
   } catch (error) {
-    console.error('Error updating party notes:', error);
+    logger.error('Error updating party notes:', error);
     throw error;
   }
 };
@@ -383,7 +384,7 @@ export const updateParty = async (
     await savePartyData(partyFolderId, party);
     return party;
   } catch (error) {
-    console.error('Error updating party details:', error);
+    logger.error('Error updating party details:', error);
     throw error;
   }
 };
@@ -392,10 +393,10 @@ export const updateParty = async (
 export const deleteParty = async (partyFolderId: string): Promise<boolean> => {
   try {
     await trashFile(partyFolderId);
-    console.log(`Party folder ${partyFolderId} moved to trash`);
+    logger.debug(`Party folder ${partyFolderId} moved to trash`);
     return true;
   } catch (error) {
-    console.error('Error deleting party:', error);
+    logger.error('Error deleting party:', error);
     throw new Error('Failed to delete party. Please try again.');
   }
 };
@@ -428,7 +429,7 @@ export const makePartyFolderAccessible = async (partyFolderId: string): Promise<
       });
     }
   } catch (error) {
-    console.error('Error making party folder accessible:', error);
+    logger.error('Error making party folder accessible:', error);
     throw error;
   }
 };
@@ -447,7 +448,7 @@ export const updatePartyCredits = async (
     await savePartyData(partyFolderId, party);
     return party;
   } catch (error) {
-    console.error('Error updating party credits:', error);
+    logger.error('Error updating party credits:', error);
     throw error;
   }
 }; 

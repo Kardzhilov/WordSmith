@@ -2,6 +2,7 @@ import { handleApiRequest } from "./apiRequestHandler";
 import { DriveFile, DriveFolder } from "./types";
 import { ensureMainFolderExists } from "./mainFolderUtils";
 import { findOrCreateFolder } from "../../services/driveService";
+import logger from '../../utils/logger';
 
 /**
  * Ensure a folder with the given name exists, creating it if needed.
@@ -31,7 +32,7 @@ export const getFolderInfo = async (folderId: string): Promise<DriveFolder | nul
             
             return response.result;
         } catch (error) {
-            console.error("Error getting folder info:", error);
+            logger.error("Error getting folder info:", error);
             return null;
         }
     });
@@ -62,7 +63,7 @@ export const fetchFilesFromFolder = async (folderId: string, query?: string): Pr
             
             return files;
         } catch (error) {
-            console.error("Error fetching files from folder:", error);
+            logger.error("Error fetching files from folder:", error);
             throw error;
         }
     });
@@ -75,7 +76,7 @@ export const fetchFiles = async (query?: string) => {
             const mainFolderId = await ensureMainFolderExists();
             
             if (!mainFolderId) {
-                console.log("Couldn't create or find the main folder");
+                logger.debug("Couldn't create or find the main folder");
                 return []; // Return empty array, no files yet
             }
             
@@ -103,7 +104,7 @@ export const fetchFiles = async (query?: string) => {
                     orderBy: "modifiedTime desc", // Sort by last edited time in descending order
                 });
                 
-                console.log("Files fetched response:", response);
+                logger.debug("Files fetched response:", response);
                 
                 // Filter out files that are in misc folder using their IDs
                 const miscFileIds = new Set(miscFiles.map((file: { id: string }) => file.id));
@@ -114,7 +115,7 @@ export const fetchFiles = async (query?: string) => {
                         name: file.name.replace(/\.txt$/, '') // Remove .txt extension
                     }));
                 
-                console.log("Character files fetched:", files);
+                logger.debug("Character files fetched:", files);
                 return files;
             } else {
                 // Just fetch files from main folder if no misc folder exists
@@ -124,7 +125,7 @@ export const fetchFiles = async (query?: string) => {
                     orderBy: "modifiedTime desc", // Sort by last edited time in descending order
                 });
                 
-                console.log("Files fetched response:", response);
+                logger.debug("Files fetched response:", response);
                 
                 const files = response.result.files
                     .map((file: { name: string; [key: string]: unknown }) => ({
@@ -132,11 +133,11 @@ export const fetchFiles = async (query?: string) => {
                         name: file.name.replace(/\.txt$/, '') // Remove .txt extension
                     }));
                 
-                console.log("Character files fetched:", files);
+                logger.debug("Character files fetched:", files);
                 return files;
             }
         } catch (error) {
-            console.error("Error fetching files:", error);
+            logger.error("Error fetching files:", error);
             throw error;
         }
     });

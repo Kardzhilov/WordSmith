@@ -4,6 +4,7 @@ import { FaExpandAlt, FaPencilAlt, FaEye } from 'react-icons/fa';
 import ReactMarkdown from 'react-markdown';
 import { Character } from '../../types/Character';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
+import logger from '../../utils/logger';
 
 interface SubPageNotesProps {
     character: Character;
@@ -45,13 +46,13 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
             if (saveCharacter) {
                 saveCharacter()
                     .then(() => {
-                        console.log("Notes saved successfully");
+                        logger.debug("Notes saved successfully");
                     })
                     .catch(error => {
-                        console.error("Error saving notes:", error);
+                        logger.error("Error saving notes:", error);
                     });
             } else {
-                console.warn("saveCharacter function not available");
+                logger.warn("saveCharacter function not available");
             }
         }, 2000); // 2 second debounce
     };

@@ -9,6 +9,7 @@ import CreaturesList from './CreaturesList';
 import WeaponStatsEditor from './WeaponStatsEditor';
 import ArmorStatsEditor from './ArmorStatsEditor';
 import ShieldStatsEditor from './ShieldStatsEditor';
+import logger from '../../../utils/logger';
 
 interface InventoryListProps {
     character: Character;
@@ -91,7 +92,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     // Drag handlers for items
     const handleItemDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
-        console.log('Drag start:', index);
+        logger.debug('Drag start:', index);
         setDraggedItem(index);
         setIsDragging(true);
         e.dataTransfer.effectAllowed = 'move';
@@ -105,7 +106,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     const handleItemDrop = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        console.log('Drop:', draggedItem, '->', index);
+        logger.debug('Drop:', draggedItem, '->', index);
         if (draggedItem !== null && draggedItem !== index) {
             onReorderItems(draggedItem, index);
         }
@@ -115,7 +116,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
 
     const handleItemDragEnd = () => {
-        console.log('Drag end');
+        logger.debug('Drag end');
         setDraggedItem(null);
         setDragOverItem(null);
         setIsDragging(false);
@@ -123,7 +124,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     // Touch event handlers for mobile
     const handleTouchStart = (index: number, e: React.TouchEvent) => {
-        console.log('Touch start:', index);
+        logger.debug('Touch start:', index);
         setDraggedItem(index);
         setIsDragging(true);
         e.stopPropagation();
@@ -147,7 +148,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
     };
 
     const handleTouchEnd = (e: React.TouchEvent) => {
-        console.log('Touch end');
+        logger.debug('Touch end');
         if (draggedItem !== null && dragOverItem !== null && draggedItem !== dragOverItem) {
             onReorderItems(draggedItem, dragOverItem);
         }

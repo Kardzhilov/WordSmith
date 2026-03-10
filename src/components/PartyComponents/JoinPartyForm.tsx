@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Box, TextField, Button, Typography } from '@mui/material';
+import logger from '../../utils/logger';
 
 interface JoinPartyFormProps {
   onJoinParty: (partyId: string) => Promise<void>;
@@ -33,7 +34,7 @@ const JoinPartyForm: React.FC<JoinPartyFormProps> = ({ onJoinParty }) => {
       
       await onJoinParty(trimmedId);
     } catch (err) {
-      console.error('Error joining party:', err);
+      logger.error('Error joining party:', err);
       setLocalError('Failed to join party. Please check the ID and try again.');
     } finally {
       setIsSubmitting(false);

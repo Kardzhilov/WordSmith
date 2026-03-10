@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Box, TextField, Button, Typography } from '@mui/material';
+import logger from '../../utils/logger';
 
 interface CreatePartyFormProps {
   onCreateParty: (name: string, description: string) => Promise<void>;
@@ -26,7 +27,7 @@ const CreatePartyForm: React.FC<CreatePartyFormProps> = ({ onCreateParty }) => {
       
       await onCreateParty(partyName.trim(), partyDescription.trim());
     } catch (err) {
-      console.error('Error creating party:', err);
+      logger.error('Error creating party:', err);
       setLocalError('Failed to create party. Please try again.');
     } finally {
       setIsSubmitting(false);

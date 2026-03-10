@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 /**
  * PKCE (Proof Key for Code Exchange) Utilities
  * 
@@ -29,7 +30,7 @@ async function sha256Hash(message: string): Promise<ArrayBuffer> {
   }
   
   // Fallback for non-secure contexts (development only)
-  console.warn('[PKCE] crypto.subtle unavailable - using fallback (development only). Use https:// or localhost in production.');
+  logger.warn('[PKCE] crypto.subtle unavailable - using fallback (development only). Use https:// or localhost in production.');
   
   // Simple non-cryptographic hash for development
   let hash = 0;

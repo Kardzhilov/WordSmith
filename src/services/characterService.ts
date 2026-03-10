@@ -1,5 +1,6 @@
 import { Character } from '../types/Character';
 import levelingData from '../data/leveling.json';
+import logger from '../utils/logger';
 
 // Define LevelStatKeys type to match Character properties that can be leveled up
 type LevelStatKeys = 'maxHealth' | 'maxStamina' | 'defense' | 'regenerationRate' | 'speed';
@@ -51,7 +52,7 @@ const applyLevelUpRewards = (characterToUpdate: Character, newLevelReached: numb
         let totalGrowthGain = baseGrowthGain + modifierGrowthGain;
         
         if (newLevelReached >= 21 && newLevelReached % 2 === 0) {
-            totalGrowthGain = Math.floor(totalGrowthGain / 2);
+            totalGrowthGain = Math.max(1, Math.floor(totalGrowthGain / 2));
         }
         
         if (rewardsForLevel.some(reward => reward.includes("Growth Points"))) {
@@ -133,7 +134,7 @@ export const processXpGain = (character: Character): Character => {
             // Pass the whole character object to be mutated by the rewards function.
             applyLevelUpRewards(updatedCharacter, currentLevel);
             
-            console.log(`Leveled up from ${previousLevel} to ${currentLevel}. XP remaining: ${currentXp}`);
+            logger.debug(`Leveled up from ${previousLevel} to ${currentLevel}. XP remaining: ${currentXp}`);
 
 
         } else {
@@ -157,80 +158,13 @@ export const processXpGain = (character: Character): Character => {
     return updatedCharacter;
 };
 
-export const levelUp = (character: Character): Character => {
-    // Create a deep copy to avoid mutation
-    const updatedCharacter = JSON.parse(JSON.stringify(character));
-    
-    // Check if growth is available
-    if (updatedCharacter.growth <= 0) {
-        console.log("No growth points available");
-        return updatedCharacter;
-    }
-    
-    // Apply level up
-    updatedCharacter.level = (updatedCharacter.level || 0) + 1;
-    
-    // Subtract growth used
-    updatedCharacter.growth -= 1;
-    
-    // Increase core stats based on species
-    if (updatedCharacter.species) {
-        const statIncreases = getStatIncreasesForSpecies(updatedCharacter.species);
-        
-        // Apply increases
-        Object.entries(statIncreases).forEach(([stat, value]) => {
-            const statKey = stat as keyof Character;
-            if (typeof updatedCharacter[statKey] === 'number') {
-                updatedCharacter[statKey] = (updatedCharacter[statKey] as number) + value;
-            }
-        });
-    }
-    
-    return updatedCharacter;
-};
-
-// Define a function to get stat increases based on species
-const getStatIncreasesForSpecies = (species: string): Record<string, number> => {
-    // This would ideally come from a data source
-    const defaultIncreases = {
-        maxHealth: 5,
-        defense: 1,
-        maxStamina: 5,
-        regenerationRate: 1,
-        speed: 1
-    };
-    
-    switch (species.toLowerCase()) {
-        case 'human':
-            return {
-                ...defaultIncreases,
-                maxHealth: 8,
-                maxStamina: 8
-            };
-        case 'elf':
-            return {
-                ...defaultIncreases,
-                maxStamina: 10,
-                regenerationRate: 2
-            };
-        case 'dwarf':
-            return {
-                ...defaultIncreases,
-                maxHealth: 10, 
-                defense: 2
-            };
-        default:
-            return defaultIncreases;
-    }
-};
-
 export const increaseStat = (character: Character, stat: LevelStatKeys): Character => {
     // Deep copy to avoid mutation
     const updatedCharacter = JSON.parse(JSON.stringify(character));
     
     // Check if the stat exists and is a number
     if (typeof updatedCharacter[stat] !== 'number') {
-        console.error(`Stat ${stat} is not a valid numerical stat`);
+        logger.error(`Stat ${stat} is not a valid numerical stat`);
         return updatedCharacter;
     }
     
@@ -239,7 +173,7 @@ export const increaseStat = (character: Character, stat: LevelStatKeys): Charact
     
     // Check if enough growth points
     if (updatedCharacter.growth <= statModifier) {
-        console.log("Not enough growth points");
+        logger.debug("Not enough growth points");
         return updatedCharacter;
     }
     
@@ -271,7 +205,7 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
     const updatedCharacter = JSON.parse(JSON.stringify(character));
 
     if (levelsToDecrease <= 0 || levelsToDecrease >= updatedCharacter.level) {
-        console.warn("Invalid number of levels to decrease.");
+        logger.warn("Invalid number of levels to decrease.");
         return character; // Return original character if input is invalid
     }
 
@@ -302,7 +236,7 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
             const modifierGrowthGain = updatedCharacter.modifiers?.levelStats?.growthGain?.amount || 0;
             let growthGainedThisLevel = baseGrowthGain + modifierGrowthGain;
             if (levelBeingRemoved >= 21 && levelBeingRemoved % 2 === 0) {
-                growthGainedThisLevel = Math.floor(growthGainedThisLevel / 2);
+                growthGainedThisLevel = Math.max(1, Math.floor(growthGainedThisLevel / 2));
             }
             if (rewardsForThisLevel.some(reward => reward.includes("Growth Points"))) {
                 updatedCharacter.growth = Math.max(0, (updatedCharacter.growth || 0) - growthGainedThisLevel);
@@ -350,6 +284,6 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
          updatedCharacter.words = updatedCharacter.words.slice(0, updatedCharacter.wordsNum);
     }
 
-    console.log(`De-leveled to ${targetLevel}. Growth: ${updatedCharacter.growth}, WordsNum: ${updatedCharacter.wordsNum}`);
+    logger.debug(`De-leveled to ${targetLevel}. Growth: ${updatedCharacter.growth}, WordsNum: ${updatedCharacter.wordsNum}`);
     return updatedCharacter;
 };

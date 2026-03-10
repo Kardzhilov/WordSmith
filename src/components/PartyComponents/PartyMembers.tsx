@@ -16,6 +16,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { Party } from '../../types/Party';
 import { formatDistanceToNow } from 'date-fns';
+import logger from '../../utils/logger';
 
 interface PartyMembersProps {
   party: Party;
@@ -42,7 +43,7 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
           setCopySuccess(successful);
           setTimeout(() => setCopySuccess(false), 2000);
         } catch (err) {
-          console.error('Fallback: Could not copy text: ', err);
+          logger.error('Fallback: Could not copy text: ', err);
         }
         
         document.body.removeChild(textArea);
@@ -55,7 +56,7 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
         setTimeout(() => setCopySuccess(false), 2000);
       });
     } catch (err) {
-      console.error('Failed to copy text: ', err);
+      logger.error('Failed to copy text: ', err);
     }
   };
 

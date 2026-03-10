@@ -1,4 +1,5 @@
 import { Monster, getMonsterThreatLevel } from '../types/Monster';
+import logger from './logger';
 
 // Type for monster data (same as Monster since threatLevel is calculated)
 export type MonsterData = Monster;
@@ -75,7 +76,7 @@ export const demonstrateThreatCalculation = () => {
 
     const monsterWithThreat = createMonsterWithThreat(goblinData);
     const threatLevel = getMonsterThreatLevel(goblinData);
-    console.log(`${monsterWithThreat.name} threat level: ${threatLevel}`);
+    logger.debug(`${monsterWithThreat.name} threat level: ${threatLevel}`);
     
     return monsterWithThreat;
 };

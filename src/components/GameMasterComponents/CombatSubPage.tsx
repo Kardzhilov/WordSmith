@@ -8,6 +8,7 @@ import { useParty } from '../contexts/PartyContext';
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
 import { InitiativeEntry } from '../../types/Combat';
+import logger from '../../utils/logger';
 
 const CombatSubPage: React.FC = () => {
   const [monsterDialogOpen, setMonsterDialogOpen] = useState(false);
@@ -39,7 +40,7 @@ const CombatSubPage: React.FC = () => {
       try {
         await refreshParty();
       } catch (error) {
-        console.log('Party refresh failed in Combat tab:', error);
+        logger.debug('Party refresh failed in Combat tab:', error);
         // This is OK - user might not be in a party
       }
     };
@@ -51,21 +52,21 @@ const CombatSubPage: React.FC = () => {
   useEffect(() => {
     const handleVisibilityChange = async () => {
       if (!document.hidden) {
-        console.log('Combat tab became visible, refreshing party data');
+        logger.debug('Combat tab became visible, refreshing party data');
         try {
           await refreshParty();
         } catch (error) {
-          console.log('Party refresh failed on visibility change:', error);
+          logger.debug('Party refresh failed on visibility change:', error);
         }
       }
     };
 
     const handleFocus = async () => {
-      console.log('Combat tab received focus, refreshing party data');
+      logger.debug('Combat tab received focus, refreshing party data');
       try {
         await refreshParty();
       } catch (error) {
-        console.log('Party refresh failed on focus:', error);
+        logger.debug('Party refresh failed on focus:', error);
       }
     };
 
@@ -83,7 +84,7 @@ const CombatSubPage: React.FC = () => {
     try {
       await refreshParty();
     } catch (error) {
-      console.log('Party refresh failed before opening dialog:', error);
+      logger.debug('Party refresh failed before opening dialog:', error);
     }
     setPartyDialogOpen(true);
   };

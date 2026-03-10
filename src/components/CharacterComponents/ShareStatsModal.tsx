@@ -14,6 +14,7 @@ import {
 import { FaCopy, FaTimes } from 'react-icons/fa';
 import { Character } from '../../types/Character';
 import { enableStatSharing, disableStatSharing, getShareLink } from '../../logic/utils';
+import logger from '../../utils/logger';
 
 type ShareStatsModalProps = {
     open: boolean;
@@ -55,7 +56,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
             const link = await getShareLink(sharingInfo);
             setShareLink(link);
         } catch (err) {
-            console.error('Failed to enable stat sharing:', err);
+            logger.error('Failed to enable stat sharing:', err);
             setError(err instanceof Error ? err.message : 'Failed to enable sharing');
         } finally {
             setIsLoading(false);
@@ -80,7 +81,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
             setCharacter(updatedCharacter);
             setShareLink(null);
         } catch (err) {
-            console.error('Failed to disable stat sharing:', err);
+            logger.error('Failed to disable stat sharing:', err);
             setError(err instanceof Error ? err.message : 'Failed to disable sharing');
         } finally {
             setIsLoading(false);

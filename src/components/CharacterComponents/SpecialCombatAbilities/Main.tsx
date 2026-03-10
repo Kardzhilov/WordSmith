@@ -17,6 +17,7 @@ import damageAbilities from '../../../data/combat/specialAbility/damageAbilities
 import effectAbilities from '../../../data/combat/specialAbility/effectAbilities.json';
 import movementAbilities from '../../../data/combat/specialAbility/movementAbilities.json';
 import ChannelingStoneIcon from '../ChannelingStoneIcon';
+import logger from '../../../utils/logger';
 
 interface CharacterSpecialCombatAbilitiesProps {
   character: Character;
@@ -87,9 +88,9 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
   const maxSpecialAbilities = calculateMaxSpecialAbilities(character);
   
   // Debug calculation
-  console.log('Character level:', character.level);
-  console.log('Special abilities modifier:', character.modifiers?.numSpecialAbilities || 0);
-  console.log('Max special abilities:', maxSpecialAbilities);
+  logger.debug('Character level:', character.level);
+  logger.debug('Special abilities modifier:', character.modifiers?.numSpecialAbilities || 0);
+  logger.debug('Max special abilities:', maxSpecialAbilities);
   
   // Create a new ability
   const createAbility = () => {

@@ -1,3 +1,4 @@
+import logger from '../../utils/logger';
 /**
  * Helper function to get the current access token for Google API requests
  */
@@ -24,11 +25,11 @@ export const getAccessToken = (): string | null => {
         }
       }
     } catch (error) {
-      console.warn('Error getting token from auth2 instance:', error);
+      logger.warn('Error getting token from auth2 instance:', error);
     }
   }
 
-  console.error('No access token available');
+  logger.error('No access token available');
   return null;
 };
 

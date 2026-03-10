@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, TextField, Button } from '@mui/material';
 import { useParty } from '../contexts/PartyContext';
+import logger from '../../utils/logger';
 
 const PartyNotes: React.FC = () => {
   const { party, updatePartyNotes, partySaveInProgress } = useParty();
@@ -45,7 +46,7 @@ const PartyNotes: React.FC = () => {
       await updatePartyNotes(currentNotes);
       setIsDirty(false);
     } catch (err) {
-      console.error('Error saving notes:', err);
+      logger.error('Error saving notes:', err);
     }
   };
   

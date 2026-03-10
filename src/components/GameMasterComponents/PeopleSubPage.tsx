@@ -54,6 +54,7 @@ import {
   fetchSharedStats, 
   extractFileIdFromLink 
 } from '../../logic/utils/linkedCharactersUtils';
+import logger from '../../utils/logger';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -405,7 +406,7 @@ const PeopleSubPage: React.FC = () => {
         }));
       }
     } catch (error) {
-      console.error('Failed to refresh member stats:', error);
+      logger.error('Failed to refresh member stats:', error);
       alert('Failed to refresh stats');
     }
   };
@@ -948,7 +949,7 @@ const PeopleSubPage: React.FC = () => {
                                       setPartyMembers(updatedMembers);
                                     }
                                   } catch (error) {
-                                    console.error('Failed to fetch stats:', error);
+                                    logger.error('Failed to fetch stats:', error);
                                   }
                                 }}
                                 color="primary"

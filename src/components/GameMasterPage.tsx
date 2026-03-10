@@ -6,6 +6,7 @@ import NotesSubPage from './GameMasterComponents/NotesSubPage';
 import PeopleSubPage from './GameMasterComponents/PeopleSubPage';
 import CombatSubPage from './GameMasterComponents/CombatSubPage';
 import { ensureGameMasterFolderExists } from '../logic/utils/driveFolderUtils';
+import logger from '../utils/logger';
 
 const GameMasterPage: React.FC = () => {
   const [currentTab, setCurrentTab] = useState(0);
@@ -26,9 +27,9 @@ const GameMasterPage: React.FC = () => {
         setFolderCreationStatus('loading');
         await ensureGameMasterFolderExists();
         setFolderCreationStatus('success');
-        console.log('GameMaster folder is ready');
+        logger.debug('GameMaster folder is ready');
       } catch (error) {
-        console.error('Failed to create GameMaster folder:', error);
+        logger.error('Failed to create GameMaster folder:', error);
         setFolderCreationStatus('error');
         setFolderError(error instanceof Error ? error.message : 'Failed to create GameMaster folder');
       } finally {

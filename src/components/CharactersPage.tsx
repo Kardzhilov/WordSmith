@@ -37,6 +37,7 @@ import {
     Snackbar,
     CircularProgress
 } from "@mui/material";
+import logger from '../utils/logger';
 
 // Character property keys that should be numeric
 const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'maxHealth', 
@@ -128,15 +129,15 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         
-        console.log(`handleChange: ${name} = ${value}`);
+        logger.debug(`handleChange: ${name} = ${value}`);
         
         if (name === "species" && value) {
-            console.log(`Handling species selection: ${value}`);
+            logger.debug(`Handling species selection: ${value}`);
             
             // Get species stats
             const speciesStats = (speciesData as SpeciesStatsData)[value];
             if (!speciesStats) {
-                console.error(`No stats found for species: ${value}`);
+                logger.error(`No stats found for species: ${value}`);
                 return;
             }
             
@@ -160,13 +161,13 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 words: character.words?.length > 0 ? character.words : ["", "", ""]
             };
             
-            console.log("Directly setting character with species:", updatedCharacter);
+            logger.debug("Directly setting character with species:", updatedCharacter);
             setCharacter(updatedCharacter);
             return;
         }
         
         if (name === "name") {
-            console.log(`Setting name to: ${value}`);
+            logger.debug(`Setting name to: ${value}`);
             // Direct update for name changes
             setCharacter({
                 ...character,
@@ -267,7 +268,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
 
     // Add effect to track isCreatingNewCharacter changes
     useEffect(() => {
-        console.log("isCreatingNewCharacter changed:", isCreatingNewCharacter);
+        logger.debug("isCreatingNewCharacter changed:", isCreatingNewCharacter);
         
         // If we're in creation mode, make sure the active page is 'character'
         if (isCreatingNewCharacter && activePage !== "character") {
@@ -278,10 +279,10 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     // Effect to turn off isCreatingNewCharacter once character has name and species
     useEffect(() => {
         if (isCreatingNewCharacter && character.name && character.species) {
-            console.log("Character has name and species, turning off creation mode");
+            logger.debug("Character has name and species, turning off creation mode");
             // Only turn off creation mode after a slight delay to ensure we're done with initial setup
             const timer = setTimeout(() => {
-                console.log("Turning off creation mode");
+                logger.debug("Turning off creation mode");
                 finishCreatingCharacter(); // Use our custom function instead of direct state update
             }, 1000);
             return () => clearTimeout(timer);
@@ -291,7 +292,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     // Effect to track character changes during creation
     useEffect(() => {
         if (isCreatingNewCharacter) {
-            console.log("Character state during creation:", {
+            logger.debug("Character state during creation:", {
                 name: character.name,
                 species: character.species,
                 level: character.level,
@@ -312,7 +313,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         
         // If we had a party before, but now it's gone, redirect to character page
         if (prevPartyIdRef.current && !currentPartyId) {
-            console.log('Party was removed, switching to character page');
+            logger.debug('Party was removed, switching to character page');
             setActivePage("character");
         }
         
@@ -413,8 +414,9 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                         right: '20px',
                         display: isSaving ? 'flex' : 'none',
                         alignItems: 'center',
-                        backgroundColor: 'var(--ws-bg-overlay)',
-                        color: 'var(--ws-text-inverse)',
+                        backgroundColor: 'var(--ws-bg-elevated)',
+                        color: 'var(--ws-text-primary)',
+                        border: '1px solid var(--ws-border-default)',
                         padding: '8px 16px',
                         borderRadius: '20px',
                         boxShadow: '0 2px 10px var(--ws-shadow-medium)',
@@ -423,7 +425,7 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 >
                     {isSaving && (
                         <>
-                            <CircularProgress size={20} sx={{ color: 'var(--ws-text-inverse)', marginRight: '10px' }} aria-hidden="true" />
+                            <CircularProgress size={20} sx={{ color: 'var(--ws-text-primary)', marginRight: '10px' }} aria-hidden="true" />
                             <span>Saving...</span>
                         </>
                     )}
@@ -464,13 +466,13 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                                 const expired = forceTokenExpiration();
                                 if (expired) {
                                     // Try to save right after expiring the token
-                                    console.log("Simulating save after token expiration");
+                                    logger.debug("Simulating save after token expiration");
                                     saveCharacter()
                                         .then(() => {
-                                            console.log("Save completed after token refresh");
+                                            logger.debug("Save completed after token refresh");
                                         })
                                         .catch(err => {
-                                            console.error("Save failed after token expiration test:", err);
+                                            logger.error("Save failed after token expiration test:", err);
                                         });
                                 }
                             }}

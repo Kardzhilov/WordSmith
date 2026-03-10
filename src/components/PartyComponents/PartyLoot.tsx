@@ -19,6 +19,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { useParty } from '../contexts/PartyContext';
+import logger from '../../utils/logger';
 
 const PartyLoot: React.FC = () => {
   const { party, addPartyLoot, partySaveInProgress, updatePartyCredits } = useParty();
@@ -60,7 +61,7 @@ const PartyLoot: React.FC = () => {
       resetForm();
       setShowAddForm(false);
     } catch (err) {
-      console.error('Error adding loot:', err);
+      logger.error('Error adding loot:', err);
       setLocalError('Failed to add loot. Please try again.');
     }
   };
@@ -96,7 +97,7 @@ const PartyLoot: React.FC = () => {
       await updatePartyCredits(newCreditsTotal);
       setOpenCreditsDialog(false);
     } catch (err) {
-      console.error('Error updating credits:', err);
+      logger.error('Error updating credits:', err);
     }
   };
   

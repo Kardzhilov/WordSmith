@@ -11,6 +11,7 @@ import {
   deleteFile as driveDeleteFile,
   moveFile,
 } from "../../services/driveService";
+import logger from '../../utils/logger';
 
 export interface GoogleDriveMonster extends Monster {
   _sourceFile: string;
@@ -63,7 +64,7 @@ export const loadMonstersFromDrive = async (): Promise<GoogleDriveMonster[]> => 
   return handleApiRequest(async () => {
     const accessToken = getAccessToken();
     if (!accessToken) {
-      console.warn('User is not authenticated. Skipping Google Drive monster loading.');
+      logger.warn('User is not authenticated. Skipping Google Drive monster loading.');
       return [];
     }
 
@@ -102,12 +103,12 @@ export const loadMonstersFromDrive = async (): Promise<GoogleDriveMonster[]> => 
             _isUserCreated: true,
           });
         } catch (error) {
-          console.error(`Error loading monster file ${file.name}:`, error);
+          logger.error(`Error loading monster file ${file.name}:`, error);
         }
       }
     }
 
-    console.log(`Loaded ${monsters.length} monsters from Google Drive`);
+    logger.debug(`Loaded ${monsters.length} monsters from Google Drive`);
     return monsters;
   });
 };

@@ -3,6 +3,7 @@ import { Box, Accordion, AccordionSummary, AccordionDetails, Button, Typography 
 import { FaExpandAlt } from 'react-icons/fa';
 import standardActions from '../../data/combat/standardActions.json';
 import { Character } from '../../types/Character';
+import logger from '../../utils/logger';
 
 interface CharacterFreeActionsProps {
     character: Character;
@@ -13,7 +14,7 @@ interface CharacterFreeActionsProps {
 const CharacterFreeActions = ({ character, usedFreeActions, setUsedFreeActions }: CharacterFreeActionsProps) => {
     const handleFreeAction = (actionName: string) => {
         if (!usedFreeActions.has(actionName)) {
-            console.log(`Performing free action: ${actionName}`);
+            logger.debug(`Performing free action: ${actionName}`);
             setUsedFreeActions(prev => new Set(prev).add(actionName));
         }
     };

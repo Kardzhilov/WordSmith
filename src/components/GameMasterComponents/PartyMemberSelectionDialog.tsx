@@ -27,6 +27,7 @@ import { PartyMember } from '../../types/Party';
 import { useCachedData } from '../../hooks/useCachedData';
 import { loadPeopleFromDrive } from '../../logic/utils/peopleUtils';
 import { PeopleData } from '../../types/People';
+import logger from '../../utils/logger';
 
 interface PartyMemberSelectionDialogProps {
   open: boolean;
@@ -61,29 +62,29 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
     try {
-      console.log('Manual refresh started');
+      logger.debug('Manual refresh started');
       
       // Refresh both party data and people data in parallel
       const refreshPromises = [];
       
       // Try to refresh party data if we have a party loaded
       if (party?.id) {
-        console.log('Refreshing party with ID:', party.id);
+        logger.debug('Refreshing party with ID:', party.id);
         refreshPromises.push(refreshParty(party.id));
       } else {
-        console.log('No party loaded, attempting general refresh');
+        logger.debug('No party loaded, attempting general refresh');
         refreshPromises.push(refreshParty());
       }
       
       // Refresh people data to get latest GM-created parties
-      console.log('Refreshing people data');
+      logger.debug('Refreshing people data');
       refreshPromises.push(refreshPeopleData());
       
       await Promise.allSettled(refreshPromises);
       
-      console.log('Manual refresh completed');
+      logger.debug('Manual refresh completed');
     } catch (error) {
-      console.error('Manual refresh failed:', error);
+      logger.error('Manual refresh failed:', error);
     } finally {
       setIsRefreshing(false);
     }
@@ -92,8 +93,8 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
   // Debug logging and refresh party data when dialog opens
   useEffect(() => {
     if (open) {
-      console.log('PartyMemberSelectionDialog opened');
-      console.log('Dialog debug data:', {
+      logger.debug('PartyMemberSelectionDialog opened');
+      logger.debug('Dialog debug data:', {
         hasParty: !!party,
         partyId: party?.id,
         partyName: party?.name,
@@ -103,17 +104,17 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
       
       // Refresh party data to ensure we have the latest members
       refreshParty().then(() => {
-        console.log('Party refreshed for dialog');
+        logger.debug('Party refreshed for dialog');
       }).catch((error) => {
-        console.log('Party refresh failed in dialog:', error);
+        logger.debug('Party refresh failed in dialog:', error);
       });
       
-      console.log('Party data:', party);
-      console.log('Party members:', party?.members);
-      console.log('Members count:', party?.members?.length || 0);
-      console.log('People data:', peoples);
-      console.log('People parties count:', peoples.parties?.length || 0);
-      console.log('People parties:', peoples.parties);
+      logger.debug('Party data:', party);
+      logger.debug('Party members:', party?.members);
+      logger.debug('Members count:', party?.members?.length || 0);
+      logger.debug('People data:', peoples);
+      logger.debug('People parties count:', peoples.parties?.length || 0);
+      logger.debug('People parties:', peoples.parties);
     }
   }, [open, party, peoples, refreshParty]);
 

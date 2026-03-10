@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useCache } from '../contexts/CacheContext';
+import logger from '../utils/logger';
 
 interface CachedDataState<T> {
   data: T | null;
@@ -91,7 +92,7 @@ export function useCachedData<T>(
           setState(prev => ({ ...prev, error: errorMessage }));
         }
       }
-      console.error(`Error loading data for ${cacheKey}:`, error);
+      logger.error(`Error loading data for ${cacheKey}:`, error);
     }
   }, [cacheKey, cacheDuration, loadFunction, setCache, updateFromBackground, getCache]);
 

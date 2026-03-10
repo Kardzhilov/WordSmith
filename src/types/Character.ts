@@ -27,7 +27,8 @@ export interface CharacterModifiers {
 }
 
 export interface Character {
-    id?: string; // Add the id property
+    schemaVersion?: number;
+    id?: string;
     name: string;
     species: string;
     level: number;
@@ -61,8 +62,15 @@ export interface Character {
     vitalityChecks: { passed: boolean }[];
     parties?: CharacterParties; // Add parties to track joined parties
     credits?: number; // Added for currency
-    learnedSkills?: { name: string; description: string; }[]; // Added for learned skills
-    sharingInfo?: CharacterSharingInfo; // Stats sharing with GM
+    learnedSkills?: { name: string; description: string; }[];
+    wordPresets?: WordPreset[];
+    sharingInfo?: CharacterSharingInfo;
+}
+
+export interface WordPreset {
+    name: string;
+    /** Indices into the character's `words` array that are active for this preset. */
+    selectedWordIndices: number[];
 }
 
 export type LevelStatKeys = 'growth' | 'growthGain' | 'health' | 'stamina' | 'regeneration' | 'speed' | 'defense';
