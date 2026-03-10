@@ -3,6 +3,7 @@ Todo list
 
 Task list
 - [ ] Add grid option for displaying items and other things that end up being long lists (? Need examples)
+- [ ] Make it so the "Skills" tab has a feature where you can predifine which words you use for common activities (ticking words on and off) and it gives you the total bonus for that "Skill" 
 
 Big tasks
 - [ ] Import charcter portrait
@@ -11,7 +12,6 @@ Big tasks
 - [ ] Handle multiple people edititng Party sheet better
 
 Polish
-- [ ] Improve collapsable sidebar on mobile. Have some sort of indication that it exsists to educate the user
 - [ ] Balance the radar chart limits
     Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
@@ -68,3 +68,4 @@ Polish
 - [X] Add armour items / maybe general gear types of items?
 - [X] Add ability to colaborate on files
 - [X] DM screen where you can see all the characters
+- [X] Improve collapsable sidebar on mobile. Have some sort of indication that it exsists to educate the user
