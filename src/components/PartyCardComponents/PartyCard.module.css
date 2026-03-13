@@ -22,7 +22,21 @@
   justify-content: center;
 }
 
-/* ── Base card ── */
+/* ── Flip container (separate from tilt so they have independent transitions) ── */
+
+.cardFlipper {
+  --flip-duration: 1.25s;
+
+  transform-style: preserve-3d;
+  transition: transform var(--flip-duration) cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+
+.cardFlipper.flipped {
+  transform: rotateY(180deg);
+}
+
+/* ── Base card (handles tilt only) ── */
 
 .card {
   --mx: 0.5;
@@ -77,11 +91,6 @@
   transform: rotateY(180deg);
   border-radius: 16px;
   overflow-y: auto;
-}
-
-/* Flip state */
-.card.flipped {
-  transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg));
 }
 
 /* ── Card header ── */

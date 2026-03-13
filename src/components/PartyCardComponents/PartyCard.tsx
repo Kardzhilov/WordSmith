@@ -21,6 +21,7 @@ export interface PartyCardProps {
   orientation?: CardOrientation;
   isFlipped?: boolean;
   onFlip?: () => void;
+  flipSpeed?: number;
   gyroScale?: number;
 }
 
@@ -34,6 +35,7 @@ const PartyCard = ({
   orientation = 'portrait',
   isFlipped = false,
   onFlip,
+  flipSpeed,
   gyroScale,
 }: PartyCardProps) => {
   const config = RANK_CONFIGS[rank];
@@ -75,18 +77,22 @@ const PartyCard = ({
   return (
     <div className={`${styles.cardWrapper} ${orientClass}`}>
       <div
-        ref={ref}
-        className={`${styles.card} ${rankClass} ${orientClass} ${flipClass}`}
-        style={{
-          color: config.badgeText,
-        }}
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        role={onFlip ? 'button' : undefined}
-        tabIndex={onFlip ? 0 : undefined}
-        aria-label={onFlip ? `${name} party card, ${config.label}. Click to flip.` : undefined}
-        {...handlers}
+        className={`${styles.cardFlipper} ${flipClass}`}
+        style={flipSpeed != null ? { '--flip-duration': `${flipSpeed}s` } as React.CSSProperties : undefined}
       >
+        <div
+          ref={ref}
+          className={`${styles.card} ${rankClass} ${orientClass}`}
+          style={{
+            color: config.badgeText,
+          }}
+          onClick={handleClick}
+          onKeyDown={handleKeyDown}
+          role={onFlip ? 'button' : undefined}
+          tabIndex={onFlip ? 0 : undefined}
+          aria-label={onFlip ? `${name} party card, ${config.label}. Click to flip.` : undefined}
+          {...handlers}
+        >
         {/* Rainbow border (S rank only) */}
         <div className={showRainbow ? styles.rainbowBorder : styles.rainbowBorderHidden} />
 
@@ -312,6 +318,7 @@ const PartyCard = ({
             </span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

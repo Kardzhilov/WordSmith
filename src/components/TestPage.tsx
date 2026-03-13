@@ -110,7 +110,7 @@ const TestPage = () => {
   const [rank, setRank] = useState<Rank>('F');
   const [orientOverride, setOrientOverride] = useState<CardOrientation | 'auto'>('auto');
   const [isFlipped, setIsFlipped] = useState(false);
-  const [gyroScale, setGyroScale] = useState(1.0);
+  const [flipSpeed, setFlipSpeed] = useState(1.25);
 
   /** Detect screen orientation for auto mode */
   const getScreenOrientation = useCallback((): CardOrientation => {
@@ -187,7 +187,7 @@ const TestPage = () => {
           orientation={orientation}
           isFlipped={isFlipped}
           onFlip={() => setIsFlipped((f) => !f)}
-          gyroScale={gyroScale}
+          flipSpeed={flipSpeed}
         />
       </div>
 
@@ -198,15 +198,16 @@ const TestPage = () => {
           Holographic Party Card — mouse over the card to see tilt &amp; glare effects. Higher ranks = more effects.
         </span>
         <label className={styles.sliderGroup}>
-          <span className={styles.sliderLabel}>Gyro: {gyroScale.toFixed(2)}</span>
+          <span className={styles.sliderLabel}>Flip: {flipSpeed.toFixed(2)}s</span>
           <input
             type="range"
-            min="0"
+            min="0.1"
             max="2"
             step="0.05"
-            value={gyroScale}
-            onChange={(e) => setGyroScale(parseFloat(e.target.value))}
+            value={flipSpeed}
+            onChange={(e) => setFlipSpeed(parseFloat(e.target.value))}
             className={styles.slider}
+            disabled
           />
         </label>
       </div>
