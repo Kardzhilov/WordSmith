@@ -52,7 +52,7 @@ let dbPromise: Promise<IDBPDatabase<WordSmithDB>> | null = null;
 function getDB(): Promise<IDBPDatabase<WordSmithDB>> {
     if (!dbPromise) {
         dbPromise = openDB<WordSmithDB>(DB_NAME, DB_VERSION, {
-            upgrade(db) {
+            upgrade(db: IDBPDatabase<WordSmithDB>) {
                 if (!db.objectStoreNames.contains('characters')) {
                     db.createObjectStore('characters', { keyPath: 'fileId' });
                 }
@@ -69,7 +69,7 @@ function getDB(): Promise<IDBPDatabase<WordSmithDB>> {
             },
         });
     }
-    return dbPromise;
+    return dbPromise!;
 }
 
 // ── Characters ──

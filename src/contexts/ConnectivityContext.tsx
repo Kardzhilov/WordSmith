@@ -29,8 +29,8 @@ export const ConnectivityProvider: React.FC<ConnectivityProviderProps> = ({ chil
     }, [handleOnline, handleOffline]);
 
     return (
-        <ConnectivityContext value={{ isOnline }}>
+        <ConnectivityContext.Provider value={{ isOnline }}>
             {children}
-        </ConnectivityContext>
+        </ConnectivityContext.Provider>
     );
 };
