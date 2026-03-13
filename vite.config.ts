@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
       }),
       VitePWA({
         registerType: 'prompt',
-        includeAssets: ['favicon.ico', 'feather-pen.png'],
+        includeAssets: ['favicon.ico', 'feather-pen.png', 'icons/favicon-16x16.png', 'icons/favicon-32x32.png'],
         manifest: {
           name: 'WordSmith — TTRPG Companion',
           short_name: 'WordSmith',
@@ -59,17 +59,17 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           icons: [
             {
-              src: '/icons/icon-192.png',
+              src: '/icons/android-chrome-192x192.png',
               sizes: '192x192',
               type: 'image/png',
             },
             {
-              src: '/icons/icon-512.png',
+              src: '/icons/android-chrome-512x512.png',
               sizes: '512x512',
               type: 'image/png',
             },
             {
-              src: '/icons/icon-maskable-512.png',
+              src: '/icons/android-chrome-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

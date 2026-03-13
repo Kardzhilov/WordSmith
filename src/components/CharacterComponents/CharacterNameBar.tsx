@@ -24,7 +24,9 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
     const nameDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     
     // Force edit mode for name and species when creating a new character
-    // Otherwise, lock fields for existing characters
+    // Otherwise, lock fields for existing characters.
+    // Only runs when the character identity changes (id) or creation mode toggles —
+    // NOT on every keystroke to character.name/species, which would close the editor.
     useEffect(() => {
         logger.debug("CharacterNameBar useEffect - isCreatingNewCharacter:", isCreatingNewCharacter);
         if (isCreatingNewCharacter) {
@@ -46,7 +48,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
                 species: !!character.species,
             });
         }
-    }, [character.id, isCreatingNewCharacter, character.name, character.species]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only reset edit mode on character switch or creation mode change, not on every name/species keystroke
+    }, [character.id, isCreatingNewCharacter]);
 
     const toggleLock = (field: string, forceLock?: boolean) => {
         // Don't allow locking fields for new characters
