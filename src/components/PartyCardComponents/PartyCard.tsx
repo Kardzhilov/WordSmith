@@ -75,7 +75,15 @@ const PartyCard = ({
   };
 
   return (
-    <div className={`${styles.cardWrapper} ${orientClass}`}>
+    <div
+      className={`${styles.cardWrapper} ${orientClass}`}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      role={onFlip ? 'button' : undefined}
+      tabIndex={onFlip ? 0 : undefined}
+      aria-label={onFlip ? `${name} party card, ${config.label}. Click to flip.` : undefined}
+      {...handlers}
+    >
       <div
         className={`${styles.cardFlipper} ${flipClass}`}
         style={flipSpeed != null ? { '--flip-duration': `${flipSpeed}s` } as React.CSSProperties : undefined}
@@ -86,12 +94,6 @@ const PartyCard = ({
           style={{
             color: config.badgeText,
           }}
-          onClick={handleClick}
-          onKeyDown={handleKeyDown}
-          role={onFlip ? 'button' : undefined}
-          tabIndex={onFlip ? 0 : undefined}
-          aria-label={onFlip ? `${name} party card, ${config.label}. Click to flip.` : undefined}
-          {...handlers}
         >
         {/* Rainbow border (S rank only) */}
         <div className={showRainbow ? styles.rainbowBorder : styles.rainbowBorderHidden} />

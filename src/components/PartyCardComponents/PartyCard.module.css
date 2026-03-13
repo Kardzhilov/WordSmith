@@ -20,6 +20,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ── Flip container (separate from tilt so they have independent transitions) ── */
@@ -62,8 +64,6 @@
   cursor: default;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* ── Card faces (flip support) ── */
