@@ -6,6 +6,7 @@ import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import MenuIcon from '@mui/icons-material/Menu';
 import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
+import { ConnectivityContext } from '../../contexts/ConnectivityContext';
 import CharacterFileSelector from '../CharacterComponents/CharacterFileSelector';
 import UserPreferencesModal from '../UserPreferencesModal';
 import DebugModal from './DebugModal';
@@ -20,6 +21,7 @@ const NavBar = () => {
   const [openDebugModal, setOpenDebugModal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { setCharacterToDefault, setIsCreatingNewCharacter } = useContext(ActiveCharacterContext);
+  const { isOnline } = useContext(ConnectivityContext);
   const location = useLocation();
   const nav = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -114,6 +116,7 @@ const NavBar = () => {
             to="/game-master" 
             className={`${styles.navButton} ${location.pathname === '/game-master' ? styles.active : ''}`}
             disableRipple
+            disabled={!isOnline}
             sx={{ marginLeft: 2 }}
           >
             Game Master
@@ -173,15 +176,19 @@ const NavBar = () => {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         {isSignedIn ? [
-          <MenuItem key="new" onClick={handleNewCharacter}>New Character</MenuItem>,
-          <MenuItem key="load" onClick={openLoadCharacterModal}>Load Character</MenuItem>,
+          ...(isOnline ? [
+            <MenuItem key="new" onClick={handleNewCharacter}>New Character</MenuItem>,
+            <MenuItem key="load" onClick={openLoadCharacterModal}>Load Character</MenuItem>,
+          ] : []),
           ...(isMobile ? [
-            <MenuItem key="gm" component={Link} to="/game-master" onClick={handleMenuClose}>
-              Game Master
+            <MenuItem key="gm" component={Link} to="/game-master" onClick={handleMenuClose} disabled={!isOnline}>
+              Game Master{!isOnline ? ' (online only)' : ''}
             </MenuItem>,
           ] : []),
           <MenuItem key="prefs" onClick={openUserPreferences}>User Preferences</MenuItem>,
-          <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
+          ...(isOnline ? [
+            <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
+          ] : []),
           ...(window.location.hostname === 'localhost' ? [
             <MenuItem key="debug" onClick={openDebugPanel}>Debug</MenuItem>,
             <MenuItem key="test" component={Link} to="/test" onClick={handleMenuClose}>Test Page</MenuItem>,

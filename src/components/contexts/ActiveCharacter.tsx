@@ -7,6 +7,8 @@ import logger from '../../utils/logger';
 import { JUST_LOADED_RESET_DELAY_MS, SAVE_TIMEOUT_MS, FILE_CREATION_LOCK_WAIT_MS, AUTO_SAVE_DEBOUNCE_MS, NEW_CHARACTER_SAVE_DEBOUNCE_MS } from '../../config/constants';
 import { CURRENT_SCHEMA_VERSION } from '../../logic/characterMigration';
 import { normalizeCharacter } from '../../logic/utils/characterNormalization';
+import { ConnectivityContext } from '../../contexts/ConnectivityContext';
+import { setCachedCharacter, getCachedCharacter, getAllCachedCharacters, addToSyncQueue } from '../../services/offlineDatabase';
 
 const defaultCharacter: Character = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -97,6 +99,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const {isSignedIn, isGapiReady} = useContext(AuthContext);
     const [isCreatingNewCharacter, setIsCreatingNewCharacter] = useState<boolean>(false);
     const [isSaving, setIsSaving] = useState<boolean>(false);
+    const { isOnline } = useContext(ConnectivityContext);
     const characterDebounceRef = useRef<NodeJS.Timeout | null>(null);
     // Flag to track if character was just loaded
     const wasJustLoadedRef = useRef<boolean>(false);
@@ -223,6 +226,25 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         }
 
         if (selectedFileId === '') {
+            // When offline, load from IndexedDB instead of Drive
+            if (!isOnline) {
+                logger.debug('Offline — loading character from IndexedDB cache');
+                setIsLoading(true);
+                getAllCachedCharacters().then(cached => {
+                    if (cached.length > 0) {
+                        const first = cached[0];
+                        setSelectedFileId(first.fileId);
+                        wasJustLoadedRef.current = true;
+                        safeSetCharacter(first.data);
+                        setTimeout(() => { wasJustLoadedRef.current = false; }, JUST_LOADED_RESET_DELAY_MS);
+                    } else {
+                        logger.debug('No cached characters available offline');
+                    }
+                }).catch(err => logger.error('Failed to load from IDB:', err))
+                  .finally(() => setIsLoading(false));
+                return;
+            }
+
             // Wait for Google API to be ready before making Drive calls
             if (!isGapiReady) {
                 logger.debug("Waiting for Google API to be ready before loading character...");
@@ -273,6 +295,11 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                     safeSetCharacter(loadedCharacter);
                     setIsLoading(false);
                     
+                    // Cache to IndexedDB for offline access
+                    setCachedCharacter(file.id, file.name, loadedCharacter, false).catch(
+                        err => logger.error('Failed to cache character to IDB:', err)
+                    );
+                    
                     // Reset the flag after a longer delay to ensure all component updates happen first
                     setTimeout(() => {
                         logger.debug("Resetting just-loaded flag");
@@ -281,7 +308,22 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 });
             }).catch(error => {
                 logger.error("Error loading character:", error);
-                setIsLoading(false);
+                // When offline, try loading from IndexedDB
+                if (!navigator.onLine) {
+                    logger.debug('Offline — attempting to load character from IndexedDB');
+                    getAllCachedCharacters().then(cached => {
+                        if (cached.length > 0) {
+                            const first = cached[0];
+                            setSelectedFileId(first.fileId);
+                            wasJustLoadedRef.current = true;
+                            safeSetCharacter(first.data);
+                            setTimeout(() => { wasJustLoadedRef.current = false; }, JUST_LOADED_RESET_DELAY_MS);
+                        }
+                    }).catch(idbErr => logger.error('IDB fallback also failed:', idbErr))
+                      .finally(() => setIsLoading(false));
+                } else {
+                    setIsLoading(false);
+                }
             });
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- safeSetCharacter is a local validation wrapper using only stable setCharacter; intentionally runs based on auth/file state
@@ -339,14 +381,43 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             
             const characterData = JSON.stringify(characterToSave);
             
-            // Get the WordSmith folder ID
-            const wordsmithFolderId = await getWordsmithFolderId();
+            // Get the WordSmith folder ID (skip when offline and updating existing file — not needed for IDB)
+            let wordsmithFolderId = '';
+            if (isOnline) {
+                wordsmithFolderId = await getWordsmithFolderId();
+            }
             
             if (selectedFileId && selectedFileId !== '-1') {
-                logger.debug("Updating existing file:", selectedFileId);
-                await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData, wordsmithFolderId);
-                logger.debug("Character saved successfully!");
+                // When offline, save to IndexedDB + sync queue instead of Drive
+                if (!isOnline) {
+                    logger.debug('Offline — saving character to IndexedDB:', selectedFileId);
+                    const existingEntry = await getCachedCharacter(selectedFileId);
+                    await setCachedCharacter(selectedFileId, characterToSave.name || 'unnamed_character', characterToSave, true);
+                    await addToSyncQueue({
+                        type: 'update',
+                        store: 'characters',
+                        fileId: selectedFileId,
+                        data: characterToSave,
+                        timestamp: new Date().toISOString(),
+                        baseTimestamp: existingEntry?.lastModified ?? new Date().toISOString(),
+                    });
+                    logger.debug('Character queued for sync when online');
+                } else {
+                    logger.debug("Updating existing file:", selectedFileId);
+                    await updateFileInFolder(selectedFileId, characterToSave.name || "unnamed_character", characterData, wordsmithFolderId);
+                    // Also update IDB cache (clean)
+                    await setCachedCharacter(selectedFileId, characterToSave.name || 'unnamed_character', characterToSave, false).catch(
+                        err => logger.error('Failed to update IDB cache after save:', err)
+                    );
+                    logger.debug("Character saved successfully!");
+                }
             } else {
+                // Creating new files requires Drive (online) — can't create a new character offline
+                if (!isOnline) {
+                    logger.debug('Offline — cannot create new character file, skipping save');
+                    return Promise.resolve();
+                }
+                
                 // Prevent duplicate file creation with lock
                 if (isCreatingFileRef.current) {
                     logger.debug("File creation already in progress, waiting...");
@@ -423,8 +494,8 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 }
             }
             
-            // Update shared stats if sharing is enabled
-            if (character.sharingInfo?.isSharing && character.sharingInfo.shareFileId) {
+            // Update shared stats if sharing is enabled (only when online)
+            if (isOnline && character.sharingInfo?.isSharing && character.sharingInfo.shareFileId) {
                 try {
                     await updateSharedStats(character, character.sharingInfo, false);
                     logger.debug("Shared stats updated successfully");
@@ -443,7 +514,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             setIsSaving(false);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- isSaving is a runtime guard read at call time; adding it would disrupt debounce by recreating callback on every save state toggle
-    }, [character, selectedFileId, isCreatingNewCharacter, getWordsmithFolderId, setCharacter, finishCreatingCharacter, setIsSaving, setSelectedFileId]);
+    }, [character, selectedFileId, isCreatingNewCharacter, isOnline, getWordsmithFolderId, setCharacter, finishCreatingCharacter, setIsSaving, setSelectedFileId]);
 
     // Global debounced save for any character changes
     useEffect(() => {

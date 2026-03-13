@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 import fs from 'fs'
 import path from 'path'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
@@ -43,7 +44,112 @@ export default defineConfig(({ mode }) => {
             dest: './'
           }
         ]
-      })
+      }),
+      VitePWA({
+        registerType: 'prompt',
+        includeAssets: ['favicon.ico', 'feather-pen.png'],
+        manifest: {
+          name: 'WordSmith — TTRPG Companion',
+          short_name: 'WordSmith',
+          description: 'A TTRPG companion app for character management, party tracking, and game mastering.',
+          theme_color: '#2a7a6e',
+          background_color: '#f5f0e8',
+          display: 'standalone',
+          start_url: '/',
+          scope: '/',
+          icons: [
+            {
+              src: '/icons/icon-192.png',
+              sizes: '192x192',
+              type: 'image/png',
+            },
+            {
+              src: '/icons/icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+            },
+            {
+              src: '/icons/icon-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          // Claim control on first install so the SW serves cached assets immediately
+          clientsClaim: true,
+          globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
+          // Exclude large docs images from precaching — cache them lazily at runtime
+          globIgnores: ['docs/_images/**'],
+          // Pre-cache rules docs for offline reading
+          additionalManifestEntries: [],
+          runtimeCaching: [
+            {
+              // Cache rules markdown files for offline access
+              urlPattern: /\/docs\/.*\.md$/,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'rules-docs',
+                expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              },
+            },
+            {
+              // Cache Docsify data JSON files used by Mustache templating
+              urlPattern: /\/data\/.*\.json$/,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'rules-data',
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              },
+            },
+            {
+              // Cache Docsify CDN scripts & stylesheets for offline rules
+              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'docsify-cdn',
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              // Lazily cache docs images (accessed via rules pages)
+              urlPattern: /\/docs\/_images\/.*/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'docs-images',
+                expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              // Cache Google Fonts stylesheets
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-stylesheets',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              },
+            },
+            {
+              // Cache Google Fonts webfont files
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-webfonts',
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              // Google APIs — never cache (auth tokens, Drive data handled by IDB)
+              urlPattern: /^https:\/\/(www\.googleapis\.com|apis\.google\.com|accounts\.google\.com|oauth2\.googleapis\.com|content\.googleapis\.com)\/.*/i,
+              handler: 'NetworkOnly',
+            },
+          ],
+        },
+      }),
     ],
     server: {
       host: '0.0.0.0', // Allow access from any IP

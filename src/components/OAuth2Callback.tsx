@@ -72,9 +72,10 @@ export function OAuth2Callback() {
 
         logger.debug('[OAuth2Callback] State verified, exchanging code for tokens...');
 
-        // Get redirect URI
-        const redirectUri = import.meta.env.VITE_OAUTH_REDIRECT_URI || 
-                           `${window.location.origin}/oauth2callback`;
+        // Get redirect URI — must match what was used in LoginPage
+        const redirectUri = window.location.hostname === 'localhost'
+                           ? `${window.location.origin}/oauth2callback`
+                           : (import.meta.env.VITE_OAUTH_REDIRECT_URI || `${window.location.origin}/oauth2callback`);
 
         // Exchange authorization code for tokens
         const tokenData = await exchangeCodeForTokens(

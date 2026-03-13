@@ -7,6 +7,7 @@ import LoadingScreen from './common/LoadingScreen';
 import InfoIcon from '@mui/icons-material/Info';
 import CookieConsent from './common/CookieConsent';
 import { hasAcceptedCookies } from '../utils/cookieUtils';
+import { ConnectivityContext } from '../contexts/ConnectivityContext';
 import {
   generatePkceCodes,
   generateState,
@@ -31,6 +32,7 @@ const SCOPES = 'https://www.googleapis.com/auth/drive https://www.googleapis.com
 
 const LoginPage = () => {
   const { isSignedIn } = useContext(AuthContext);
+  const { isOnline } = useContext(ConnectivityContext);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [cookiesAccepted, setCookiesAccepted] = useState(hasAcceptedCookies());
   const navigate = useNavigate();
@@ -93,9 +95,11 @@ const LoginPage = () => {
         // Store PKCE data in session storage (temporary)
         storePkceData(code_verifier, state);
         
-        // Build authorization URL
-        const redirectUri = import.meta.env.VITE_OAUTH_REDIRECT_URI || 
-                           `${window.location.origin}/oauth2callback`;
+        // Build authorization URL — use current origin for localhost so any
+        // port works (dev 5173, preview 4173, etc.); use env var for production
+        const redirectUri = window.location.hostname === 'localhost'
+                           ? `${window.location.origin}/oauth2callback`
+                           : (import.meta.env.VITE_OAUTH_REDIRECT_URI || `${window.location.origin}/oauth2callback`);
         
         const authUrl = buildAuthorizationUrl(
           CLIENT_ID,
@@ -189,10 +193,10 @@ const LoginPage = () => {
         <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2, maxWidth: '300px' }}>
           <button 
             type="button" 
-            className={`gsi-material-button ${!cookiesAccepted ? 'disabled' : ''}`}
+            className={`gsi-material-button ${!cookiesAccepted || !isOnline ? 'disabled' : ''}`}
             onClick={() => handleLogin('google')}
-            disabled={!cookiesAccepted}
-            style={{ opacity: cookiesAccepted ? 1 : 0.6 }}
+            disabled={!cookiesAccepted || !isOnline}
+            style={{ opacity: cookiesAccepted && isOnline ? 1 : 0.6 }}
           >
             <div className="gsi-material-button-state"></div>
             <div className="gsi-material-button-content-wrapper">
@@ -206,7 +210,7 @@ const LoginPage = () => {
                 </svg>
               </div>
               <span className="gsi-material-button-contents">
-                {cookiesAccepted ? 'Sign in with Google' : 'Accept cookies to sign in'}
+                {!isOnline ? 'Sign in requires internet' : cookiesAccepted ? 'Sign in with Google' : 'Accept cookies to sign in'}
               </span>
             </div>
           </button>

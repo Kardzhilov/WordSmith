@@ -16,6 +16,8 @@ import { buildMuiTheme, lightColors, darkColors, injectThemeTokens } from '../..
 import { generateLightTokens, generateDarkTokens } from '../../utils/colorUtils';
 import '../../ThemeStyles.css';
 import logger from '../../utils/logger';
+import { ConnectivityContext } from '../../contexts/ConnectivityContext';
+import { getCachedPreferences, setCachedPreferences, addToSyncQueue } from '../../services/offlineDatabase';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const UserPreferencesContext = createContext<{
@@ -59,6 +61,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const [customPrimary, setCustomPrimary] = useState<string>(defaultUserPreferences.customPrimary);
     const [customSecondary, setCustomSecondary] = useState<string>(defaultUserPreferences.customSecondary);
     const { isSignedIn, isGapiReady } = useContext(AuthContext);
+    const { isOnline } = useContext(ConnectivityContext);
     
     // Add data attributes to the body element for CSS styling
     useEffect(() => {
@@ -147,6 +150,18 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             return;
         }
         
+        // When offline, load preferences from IndexedDB cache
+        if (!isOnline) {
+            logger.debug('[UserPreferences] Offline — loading from IndexedDB cache');
+            getCachedPreferences().then(cached => {
+                if (cached) {
+                    setPreferences(cached.data);
+                    setPreferencesFileId(cached.fileId);
+                }
+            }).catch(err => logger.error('[UserPreferences] IDB load failed:', err));
+            return;
+        }
+        
         // Wait for Google API to be ready
         if (!isGapiReady) {
             logger.debug('[UserPreferences] Waiting for Google API to be ready...');
@@ -205,6 +220,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     delete (migrated as unknown as Record<string, unknown>)['sidebarPosition'];
                     setPreferences(migrated);
                     setPreferencesFileId(mostRecentFile.id);
+                    
+                    // Cache to IndexedDB for offline access
+                    setCachedPreferences(mostRecentFile.id, migrated, false).catch(
+                        err => logger.error('[UserPreferences] IDB cache failed:', err)
+                    );
                 }
             } catch (error) {
                 logger.error("Error loading user preferences:", error);
@@ -212,13 +232,13 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         };
         
         loadPreferences();
-    }, [isSignedIn, isGapiReady]);
+    }, [isSignedIn, isGapiReady, isOnline]);
     
     // Save preferences function
     const savePreferences = async () => {
         if (!isSignedIn) return;
         
-        const preferencesData = JSON.stringify({
+        const currentPrefs: UserPreferences = {
             ...preferences,
             theme,
             fontSize,
@@ -227,7 +247,27 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             customThemeBase,
             customPrimary,
             customSecondary,
-        });
+        };
+        const preferencesData = JSON.stringify(currentPrefs);
+        
+        // When offline, save to IndexedDB + sync queue
+        if (!isOnline) {
+            logger.debug('[UserPreferences] Offline — saving to IndexedDB');
+            const existingEntry = await getCachedPreferences();
+            await setCachedPreferences(preferencesFileId || 'current', currentPrefs, true);
+            if (preferencesFileId) {
+                await addToSyncQueue({
+                    type: 'update',
+                    store: 'preferences',
+                    fileId: preferencesFileId,
+                    data: currentPrefs,
+                    timestamp: new Date().toISOString(),
+                    baseTimestamp: existingEntry?.lastModified ?? new Date().toISOString(),
+                });
+            }
+            setPreferences(currentPrefs);
+            return;
+        }
         
         // First ensure the main WordSmith folder exists
         const mainFolderId = await ensureMainFolderExists();
@@ -256,6 +296,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
                     customPrimary,
                     customSecondary,
                 }));
+                
+                // Cache to IndexedDB
+                setCachedPreferences(preferencesFileId, currentPrefs, false).catch(
+                    err => logger.error('[UserPreferences] IDB cache after save failed:', err)
+                );
             } catch (error) {
                 logger.error("Error updating preferences file:", error);
                 setPreferencesFileId('');

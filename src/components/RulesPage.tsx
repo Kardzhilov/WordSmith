@@ -1,13 +1,17 @@
 import { useEffect, useState, useContext, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
+import { ConnectivityContext } from '../contexts/ConnectivityContext';
+import { Alert, AlertTitle, Box } from '@mui/material';
 import logger from '../utils/logger';
 
 const RulesPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { preferences } = useContext(UserPreferencesContext);
+  const { isOnline } = useContext(ConnectivityContext);
   const [iframeUrl, setIframeUrl] = useState(`/docs/index.html${location.hash}`);
+  const [iframeLoadFailed, setIframeLoadFailed] = useState(false);
   const iframeElementRef = useRef<HTMLIFrameElement | null>(null);
 
   const setIframeRefCallback = useCallback((node: HTMLIFrameElement | null) => {
@@ -74,17 +78,27 @@ const RulesPage = () => {
 
   return (
     <div style={{ height: 'calc(100vh)', bottom: 0 }}>
-      <iframe
-        ref={setIframeRefCallback}
-        src={iframeUrl}
-        style={{
-          width: '100%',
-          height: 'calc(100vh - 64px)',
-          border: 'none',
-          marginTop: '64px',
-        }}
-        title="WordSmith Rules"
-      />
+      {(!isOnline && iframeLoadFailed) ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 'calc(100vh - 64px)', marginTop: '64px', p: 3 }}>
+          <Alert severity="info" sx={{ maxWidth: 480 }}>
+            <AlertTitle>Rules Unavailable Offline</AlertTitle>
+            Rules content requires an internet connection on first visit. Once you&apos;ve visited the rules while online, they&apos;ll be cached for offline reading.
+          </Alert>
+        </Box>
+      ) : (
+        <iframe
+          ref={setIframeRefCallback}
+          src={iframeUrl}
+          style={{
+            width: '100%',
+            height: 'calc(100vh - 64px)',
+            border: 'none',
+            marginTop: '64px',
+          }}
+          title="WordSmith Rules"
+          onError={() => setIframeLoadFailed(true)}
+        />
+      )}
     </div>
   );
 };

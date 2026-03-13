@@ -1,6 +1,6 @@
 import './App.css';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
-import { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useState, useCallback, useContext, useEffect, useRef } from 'react';
 import NavBar from './components/common/NavBar';
 import RouteAnnouncer from './components/common/RouteAnnouncer';
 import { AuthContextProvider } from './components/contexts/AuthContextProvider';
@@ -9,11 +9,19 @@ import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
 import { UserPreferencesProvider } from './components/contexts/UserPreferencesContext';
 import { PartyProvider } from './components/contexts/PartyContext';
 import { CacheProvider } from './contexts/CacheContext';
+import { ConnectivityProvider } from './contexts/ConnectivityContext';
 import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import LazyLoadFallback from './components/common/LazyLoadFallback';
 import PrefetchManager from './components/common/PrefetchManager';
+import OfflineBanner, { type SyncStatus } from './components/common/OfflineBanner';
+import UpdatePrompt from './components/common/UpdatePrompt';
+import SyncConflictDialog from './components/common/SyncConflictDialog';
+import { ConnectivityContext } from './contexts/ConnectivityContext';
+import { processSyncQueue, type SyncConflict } from './services/syncService';
+import { getSyncQueueCount } from './services/offlineDatabase';
+import logger from './utils/logger';
 
 // Lazy load components
 const HomePage = lazy(() => import('./components/HomePage'));
@@ -29,7 +37,100 @@ const TestPage = lazy(() => import('./components/TestPage'));
 
 const navBarHeight = '64px';
 
-const App = () => {
+/** Routes with ErrorBoundary that resets on navigation (needs to be inside Router). */
+const AppRoutes = () => {
+  const { pathname } = useLocation();
+  return (
+    <Box component="main" id="main-content" tabIndex={-1} className='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden', outline: 'none' }}>
+      <ErrorBoundary key={pathname}>
+        <Suspense fallback={<LazyLoadFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/oauth2callback" element={<OAuth2Callback />} />
+            <Route path="/rules/*" element={<RulesPage />} />
+            <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
+            <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
+            <Route path="/game-master" element={<ProtectedRoute element={<GameMasterPage />} />} />
+            <Route path="/attributions" element={<AttributionsPage />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/tos" element={<TermsOfService />} />
+            {window.location.hostname === 'localhost' && (
+              <Route path="/test" element={<TestPage />} />
+            )}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
+    </Box>
+  );
+};
+
+/** Inner component that can access ConnectivityContext (which wraps it). */
+const AppContent = () => {
+  const { isOnline } = useContext(ConnectivityContext);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [pendingCount, setPendingCount] = useState(0);
+  const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
+  const prevOnlineRef = useRef(isOnline);
+
+  // Update pending count when offline
+  useEffect(() => {
+    if (!isOnline) {
+      getSyncQueueCount().then(setPendingCount).catch(() => {});
+    }
+  }, [isOnline]);
+
+  // Trigger sync when transitioning offline → online
+  const runSync = useCallback(async () => {
+    const count = await getSyncQueueCount();
+    if (count === 0) return;
+
+    setSyncStatus('syncing');
+    try {
+      const result = await processSyncQueue();
+      if (result.conflicts.length > 0) {
+        setConflicts(result.conflicts);
+      }
+      if (result.errors > 0) {
+        setSyncStatus('error');
+      } else {
+        setSyncStatus('done');
+        setPendingCount(0);
+        setTimeout(() => setSyncStatus('idle'), 3000);
+      }
+      logger.debug(`Sync complete: ${result.synced} synced, ${result.conflicts.length} conflicts, ${result.errors} errors`);
+    } catch (err) {
+      logger.error('Sync failed:', err);
+      setSyncStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    // Detect offline → online transition
+    if (isOnline && !prevOnlineRef.current) {
+      logger.debug('Back online — triggering sync');
+      runSync();
+    }
+    prevOnlineRef.current = isOnline;
+  }, [isOnline, runSync]);
+
+  // Also sync on mount if there are pending entries (user may have closed app while offline)
+  useEffect(() => {
+    if (isOnline) {
+      getSyncQueueCount().then(count => {
+        if (count > 0) runSync();
+      }).catch(() => {});
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleConflictsResolved = useCallback(() => {
+    setConflicts([]);
+    setSyncStatus('done');
+    setTimeout(() => setSyncStatus('idle'), 3000);
+  }, []);
+
   return (
     <AuthContextProvider>
       <UserPreferencesProvider>
@@ -41,29 +142,13 @@ const App = () => {
               <a href="#main-content" className="skip-link">Skip to main content</a>
               <RouteAnnouncer />
               <NavBar />
-              <Box component="main" id="main-content" tabIndex={-1} className='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden', outline: 'none' }}>
-                <ErrorBoundary>
-                  <Suspense fallback={<LazyLoadFallback />}>
-                    <Routes>
-                      <Route path="/" element={<HomePage />} />
-                      <Route path="/login" element={<LoginPage />} />
-                      <Route path="/oauth2callback" element={<OAuth2Callback />} />
-                      <Route path="/rules/*" element={<RulesPage />} />
-                      <Route path="/characters" element={<ProtectedRoute element={<CharactersPage />} />} />
-                      <Route path="/characters/party" element={<ProtectedRoute element={<CharactersPage subpage="party" />} />} />
-                      <Route path="/game-master" element={<ProtectedRoute element={<GameMasterPage />} />} />
-                      <Route path="/attributions" element={<AttributionsPage />} />
-                      <Route path="/privacy" element={<PrivacyPolicy />} />
-                      <Route path="/tos" element={<TermsOfService />} />
-                      {window.location.hostname === 'localhost' && (
-                        <Route path="/test" element={<TestPage />} />
-                      )}
-                      <Route path="*" element={<Navigate to="/" replace />} />
-                    </Routes>
-                  </Suspense>
-                </ErrorBoundary>
-              </Box>  
+              <OfflineBanner syncStatus={syncStatus} pendingCount={pendingCount} />
+              <AppRoutes />  
               <AuthErrorNotification />
+              <UpdatePrompt />
+              {conflicts.length > 0 && (
+                <SyncConflictDialog conflicts={conflicts} onResolved={handleConflictsResolved} />
+              )}
             </Router>
             </CacheProvider>
           </PartyProvider>
@@ -71,6 +156,12 @@ const App = () => {
       </UserPreferencesProvider>
     </AuthContextProvider>
   );
-}
+};
+
+const App = () => (
+  <ConnectivityProvider>
+    <AppContent />
+  </ConnectivityProvider>
+);
 
 export default App;
