@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import PartyCard from './PartyCardComponents/PartyCard';
-import type { PartyCardMember } from './PartyCardComponents/PartyCard';
+import type { PartyCardMember, PersonalCardData } from './PartyCardComponents/PartyCard';
 import type { CardOrientation } from './PartyCardComponents/PartyCard';
 import { RANK_ORDER, RANK_CONFIGS, type Rank } from './PartyCardComponents/rankConfig';
 import styles from './TestPage.module.css';
@@ -97,6 +97,21 @@ const MOCK_MEMBERS: PartyCardMember[] = [
   },
 ];
 
+/** Mock personal character card for the back face */
+const MOCK_PERSONAL: PersonalCardData = {
+  name: 'Aldric Stormweaver',
+  species: 'Human',
+  level: 8,
+  health: { current: 42, max: 55 },
+  stamina: { current: 18, max: 30 },
+  defence: 12,
+  regen: 3,
+  speed: 6,
+  wordsKnown: ['Ignite', 'Shield', 'Surge', 'Mend'],
+  credits: 2450,
+  channelingStone: 'Red',
+};
+
 /**
  * Dev-only test page for the holographic PartyCard component.
  *
@@ -188,6 +203,7 @@ const TestPage = () => {
           isFlipped={isFlipped}
           onFlip={() => setIsFlipped((f) => !f)}
           flipSpeed={flipSpeed}
+          personalCard={MOCK_PERSONAL}
         />
       </div>
 
