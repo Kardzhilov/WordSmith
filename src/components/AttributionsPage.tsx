@@ -112,6 +112,62 @@ const AttributionsPage: React.FC = () => {
               <p><strong>License:</strong> MIT</p>
               <p><a href="https://github.com/fzankl/docsify-plugin-flexible-alerts/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/fzankl/docsify-plugin-flexible-alerts/blob/master/LICENSE</a></p>
             </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Emotion</h3>
+              <p>CSS-in-JS library designed for high performance style composition (@emotion/react, @emotion/styled).</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/emotion-js/emotion/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/emotion-js/emotion/blob/main/LICENSE</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Chart.js &amp; react-chartjs-2</h3>
+              <p>Simple yet flexible JavaScript charting library and its React wrapper.</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/chartjs/Chart.js/blob/master/LICENSE.md" target="_blank" rel="noopener noreferrer">https://github.com/chartjs/Chart.js/blob/master/LICENSE.md</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>date-fns</h3>
+              <p>Modern JavaScript date utility library.</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/date-fns/date-fns/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">https://github.com/date-fns/date-fns/blob/main/LICENSE.md</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>idb</h3>
+              <p>A tiny library that mirrors the IndexedDB API but with usability improvements.</p>
+              <p><strong>License:</strong> ISC</p>
+              <p><a href="https://github.com/jakearchibald/idb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/jakearchibald/idb/blob/main/LICENSE</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>remark-gfm</h3>
+              <p>Remark plugin to support GitHub Flavored Markdown.</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/remarkjs/remark-gfm/blob/main/license" target="_blank" rel="noopener noreferrer">https://github.com/remarkjs/remark-gfm/blob/main/license</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>uuid</h3>
+              <p>RFC-compliant UUID generation for JavaScript.</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/uuidjs/uuid/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">https://github.com/uuidjs/uuid/blob/main/LICENSE.md</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>vite-plugin-pwa / Workbox</h3>
+              <p>Zero-config PWA plugin for Vite, powered by Google&apos;s Workbox.</p>
+              <p><strong>License:</strong> MIT</p>
+              <p><a href="https://github.com/vite-pwa/vite-plugin-pwa/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/vite-pwa/vite-plugin-pwa/blob/main/LICENSE</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Playwright</h3>
+              <p>Framework for browser end-to-end testing.</p>
+              <p><strong>License:</strong> Apache-2.0</p>
+              <p><a href="https://github.com/microsoft/playwright/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/microsoft/playwright/blob/main/LICENSE</a></p>
+            </div>
           </div>
         </section>
 
@@ -148,6 +204,84 @@ const AttributionsPage: React.FC = () => {
               <p>A set of over 5500 free MIT-licensed high-quality SVG icons for you to use in your projects.</p>
               <p><strong>License:</strong> MIT</p>
               <p><a href="https://github.com/tabler/tabler-icons" target="_blank" rel="noopener noreferrer">https://github.com/tabler/tabler-icons</a></p>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Textures &amp; Patterns</h2>
+          <div className={styles.attributionList}>
+            <div className={styles.attributionItem}>
+              <h3>Transparent Textures</h3>
+              <p>Seamless tiling textures used for card backgrounds (natural-paper, rocky-wall, etc.).</p>
+              <p><strong>Author:</strong> Atle Mo (patterns by Subtle Patterns / Toptal Designers)</p>
+              <p><strong>License:</strong> CC BY-SA 3.0</p>
+              <p><a href="https://www.transparenttextures.com/" target="_blank" rel="noopener noreferrer">https://www.transparenttextures.com/</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Hero Patterns</h3>
+              <p>SVG background patterns used in navigation components.</p>
+              <p><strong>Author:</strong> Steve Schoger</p>
+              <p><strong>License:</strong> CC BY 4.0</p>
+              <p><a href="https://heropatterns.com/" target="_blank" rel="noopener noreferrer">https://heropatterns.com/</a></p>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Fonts</h2>
+          <div className={styles.attributionList}>
+            <div className={styles.attributionItem}>
+              <h3>Cinzel</h3>
+              <p>Display serif typeface used for headings and rank badges.</p>
+              <p><strong>Author:</strong> Natanael Gama</p>
+              <p><strong>License:</strong> SIL Open Font License 1.1</p>
+              <p><a href="https://fonts.google.com/specimen/Cinzel" target="_blank" rel="noopener noreferrer">https://fonts.google.com/specimen/Cinzel</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Alegreya</h3>
+              <p>Body serif typeface used for general text.</p>
+              <p><strong>Author:</strong> Juan Pablo del Peral (Huerta Tipográfica)</p>
+              <p><strong>License:</strong> SIL Open Font License 1.1</p>
+              <p><a href="https://fonts.google.com/specimen/Alegreya" target="_blank" rel="noopener noreferrer">https://fonts.google.com/specimen/Alegreya</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Lexend</h3>
+              <p>Variable font designed for improved reading proficiency, used as the dyslexia-friendly option.</p>
+              <p><strong>Author:</strong> Bonnie Shaver-Troup, Thomas Jockin, et al.</p>
+              <p><strong>License:</strong> SIL Open Font License 1.1</p>
+              <p><a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener noreferrer">https://fonts.google.com/specimen/Lexend</a></p>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Design Inspirations</h2>
+          <div className={styles.attributionList}>
+            <div className={styles.attributionItem}>
+              <h3>Pokémon Cards CSS</h3>
+              <p>Advanced CSS holographic and foil card effects. Techniques from this project inspired the Party Card&apos;s holographic tilt, shimmer, and rainbow gradient effects.</p>
+              <p><strong>Author:</strong> simey (simeydotme)</p>
+              <p><strong>License:</strong> GPL-3.0</p>
+              <p><a href="https://github.com/simeydotme/pokemon-cards-css" target="_blank" rel="noopener noreferrer">https://github.com/simeydotme/pokemon-cards-css</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>RNShaderCard</h3>
+              <p>React Native holographic shader card effects. Inspired the tilt-tracking and glare approach used in the Party Card.</p>
+              <p><strong>Author:</strong> Jerin John K</p>
+              <p><strong>License:</strong> GPL-3.0</p>
+              <p><a href="https://github.com/jerinjohnk/RNShaderCard" target="_blank" rel="noopener noreferrer">https://github.com/jerinjohnk/RNShaderCard</a></p>
+            </div>
+
+            <div className={styles.attributionItem}>
+              <h3>Holographic Sticker</h3>
+              <p>React component library for holographic sticker effects. Inspired the layered gradient and sparkle approach.</p>
+              <p><strong>Author:</strong> Lawted Wu &amp; jh3yy</p>
+              <p><a href="https://holographic-sticker.vercel.app/" target="_blank" rel="noopener noreferrer">https://holographic-sticker.vercel.app/</a></p>
             </div>
           </div>
         </section>

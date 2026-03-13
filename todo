@@ -16,9 +16,7 @@ Polish
     Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
 
 Bugs
-- [ ] Fullscreen IOS browser?
 - [ ] autoselec textfield when adding new item
-- [ ] Edit party rank and name
 
 Extra:
 # Complete Auth Migration — Remove Legacy GIS Code
@@ -70,16 +68,6 @@ Extra:
 - Save encounters to Drive for reuse.
 - One-click "Start Combat" to load the encounter into InitiativeTracker.
 
-# Offline Support
-
-**Issue:** The app requires a constant internet connection (Google Drive). If Drive is down or the user is offline, the app is non-functional.  
-**Recommendation:**
-- Use a Service Worker to cache the SPA shell and static assets.
-- Cache the last-loaded character data in IndexedDB.
-- Show a "read-only offline mode" banner.
-- Sync changes back to Drive when connectivity returns.
-
-
 # Sound effects 
 - for level up
 - xp
@@ -91,12 +79,6 @@ Extra:
 - **User preference:** Add a **master volume slider** and **mute toggle** in UserPreferences. Some players will want silence.
 - **File size budget:** Keep total audio assets under ~500KB. Short sounds (0.5–2s) at 64kbps Opus stay small.
 - **Sound sprite:** Bundle related sounds (e.g., all combat sounds) into a single audio sprite file to reduce HTTP requests.
-
-
-# Mobile App (PWA)
-a save to homescreen type of feature?
-Would let us fullscreen easier.
-
 
 
 Fields default to 0, should maybe be blank by default

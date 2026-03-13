@@ -13,6 +13,11 @@ import DebugModal from './DebugModal';
 import styles from './NavBar.module.css';
 import logger from '../../utils/logger';
 
+const isDevHost = () => {
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' || h.startsWith('192.168.') || h.startsWith('10.') || h.startsWith('172.');
+};
+
 const NavBar = () => {
   const { isSignedIn, signOut } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
@@ -189,13 +194,15 @@ const NavBar = () => {
           ...(isOnline ? [
             <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
           ] : []),
-          ...(window.location.hostname === 'localhost' ? [
+          ...(isDevHost() ? [
             <MenuItem key="debug" onClick={openDebugPanel}>Debug</MenuItem>,
-            <MenuItem key="test" component={Link} to="/test" onClick={handleMenuClose}>Test Page</MenuItem>,
           ] : []),
         ] : [
           <MenuItem key="login" component={Link} to="/login">Login</MenuItem>,
         ]}
+        {isDevHost() && (
+          <MenuItem key="test" component={Link} to="/test" onClick={handleMenuClose}>Test Page</MenuItem>
+        )}
       </Menu>
       <CharacterFileSelector open={openLoadModal} setOpen={setOpenLoadModal} />
       <UserPreferencesModal open={openPreferencesModal} setOpen={setOpenPreferencesModal} />

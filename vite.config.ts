@@ -153,13 +153,7 @@ export default defineConfig(({ mode }) => {
     ],
     server: {
       host: '0.0.0.0', // Allow access from any IP
-      allowedHosts: [
-        '192.168.50.24.nip.io',
-        'www.wordsmithrpg.com',
-        'wordsmithrpg.com',
-        'localhost',
-        '127.0.0.1'
-      ],
+      allowedHosts: true,
       cors: {
         origin: [
           'https://192.168.50.24.nip.io',

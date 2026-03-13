@@ -50,3 +50,9 @@ WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, 
 - Character and party state is persisted to Google Drive JSON files
 - The `src/logic/` folder contains pure game-rules logic — keep it framework-free and well-tested
 - Threat calculations follow `src/data/threatConfig.json` — don't hardcode threat math
+
+## Workflow
+- Before something is declaired "done," it must have:
+  - Passed "npm run lint"
+  - Passed "npm run build"
+  - Passed a visual inspection in the browser (if relevant)

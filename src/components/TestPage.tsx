@@ -1,117 +1,214 @@
-import { useState } from 'react';
-import { FaCog, FaUsers } from 'react-icons/fa';
-import {
-  GiKnapsack,
-  GiScrollQuill,
-  GiBarbute,
-  GiCrossedSwords,
-  GiInspiration,
-} from 'react-icons/gi';
-import ScrollNav, { VARIANT_CONFIG } from './CharacterComponents/ScrollNav';
+import { useState, useEffect, useCallback } from 'react';
+import PartyCard from './PartyCardComponents/PartyCard';
+import type { PartyCardMember } from './PartyCardComponents/PartyCard';
+import type { CardOrientation } from './PartyCardComponents/PartyCard';
+import { RANK_ORDER, RANK_CONFIGS, type Rank } from './PartyCardComponents/rankConfig';
 import styles from './TestPage.module.css';
 
-/** Navigation items — mirrors the real character sidebar. */
-const NAV_ITEMS = [
-  { key: 'character', Icon: GiBarbute, label: 'Character' },
-  { key: 'inventory', Icon: GiKnapsack, label: 'Inventory' },
-  { key: 'notes', Icon: GiScrollQuill, label: 'Notes' },
-  { key: 'combat', Icon: GiCrossedSwords, label: 'Combat' },
-  { key: 'skills', Icon: GiInspiration, label: 'Skills' },
-  { key: 'party', Icon: FaUsers, label: 'Party' },
-  { key: 'settings', Icon: FaCog, label: 'Settings' },
-] as const;
-
-type PageKey = (typeof NAV_ITEMS)[number]['key'];
-
-/** Dummy descriptions for each section. */
-const PAGE_DESCRIPTIONS: Record<PageKey, string> = {
-  character:
-    "View and manage your character's core attributes, species traits, and level progression.",
-  inventory:
-    'Browse your items, equipment, and currency. Equip gear and manage encumbrance.',
-  notes:
-    'A personal journal for session notes, quest logs, and anything you want to remember.',
-  combat:
-    'Track initiative, actions, and conditions during encounters. Roll attacks and damage.',
-  skills:
-    'Review your skill proficiencies, bonuses, and available skill-based actions.',
-  party:
-    'See your party members, shared resources, and coordinate strategy.',
-  settings:
-    'Save your character, modify base values, share stats with the GM, or delete this character.',
-};
-
-const VARIANT_IDS = Object.keys(VARIANT_CONFIG).map(Number);
+/** Mock members with SharedStats for card testing. */
+const MOCK_MEMBERS: PartyCardMember[] = [
+  {
+    id: 'chr-001',
+    name: 'Aldric Stormweaver',
+    joinedAt: '2025-06-10T00:00:00Z',
+    linkedStats: {
+      version: '1.0',
+      lastUpdated: '2026-03-12T10:00:00Z',
+      characterId: 'chr-001',
+      characterName: 'Aldric Stormweaver',
+      species: 'Human',
+      level: 8,
+      xp: 3200,
+      stats: {
+        health: { current: 42, max: 55 },
+        stamina: { current: 18, max: 30 },
+        defence: 12,
+        regen: 3,
+        speed: 6,
+      },
+      words: ['Ignite', 'Shield', 'Surge'],
+    },
+  },
+  {
+    id: 'chr-002',
+    name: 'Kira Duskfang',
+    joinedAt: '2025-06-10T00:00:00Z',
+    linkedStats: {
+      version: '1.0',
+      lastUpdated: '2026-03-12T10:00:00Z',
+      characterId: 'chr-002',
+      characterName: 'Kira Duskfang',
+      species: 'Foxkin',
+      level: 7,
+      xp: 2800,
+      stats: {
+        health: { current: 35, max: 35 },
+        stamina: { current: 25, max: 28 },
+        defence: 8,
+        regen: 4,
+        speed: 9,
+      },
+      words: ['Shadow', 'Dart', 'Veil'],
+    },
+  },
+  {
+    id: 'chr-003',
+    name: 'Thorul Ironbark',
+    joinedAt: '2025-07-22T00:00:00Z',
+    linkedStats: {
+      version: '1.0',
+      lastUpdated: '2026-03-12T10:00:00Z',
+      characterId: 'chr-003',
+      characterName: 'Thorul Ironbark',
+      species: 'Treant',
+      level: 9,
+      xp: 4100,
+      stats: {
+        health: { current: 70, max: 80 },
+        stamina: { current: 12, max: 20 },
+        defence: 18,
+        regen: 6,
+        speed: 3,
+      },
+      words: ['Root', 'Mend', 'Fortify'],
+    },
+  },
+  {
+    id: 'chr-004',
+    name: 'Seraphina Lumis',
+    joinedAt: '2025-09-05T00:00:00Z',
+    linkedStats: {
+      version: '1.0',
+      lastUpdated: '2026-03-12T10:00:00Z',
+      characterId: 'chr-004',
+      characterName: 'Seraphina Lumis',
+      species: 'Elfkin',
+      level: 6,
+      xp: 2100,
+      stats: {
+        health: { current: 28, max: 30 },
+        stamina: { current: 20, max: 22 },
+        defence: 7,
+        regen: 5,
+        speed: 7,
+      },
+      words: ['Radiance', 'Whisper', 'Bind'],
+    },
+  },
+];
 
 /**
- * Dev-only test page for comparing ScrollNav visual variants.
+ * Dev-only test page for the holographic PartyCard component.
  *
- * Renders a variant selector bar at the top so each of the 9 distinct
- * visual styles can be compared quickly. Uses dummy data so there is no
- * dependency on authentication or character state.
+ * Renders a rank selector bar (F–S) and displays the PartyCard
+ * with the selected rank tier applied. Uses mock data so there is
+ * no dependency on authentication or character state.
  *
  * Only accessible when running on localhost.
  */
 const TestPage = () => {
-  const [activePage, setActivePage] = useState<PageKey>('character');
-  const [variant, setVariant] = useState(1);
+  const [rank, setRank] = useState<Rank>('F');
+  const [orientOverride, setOrientOverride] = useState<CardOrientation | 'auto'>('auto');
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [gyroScale, setGyroScale] = useState(1.0);
 
-  const activeNav = NAV_ITEMS.find((item) => item.key === activePage);
+  /** Detect screen orientation for auto mode */
+  const getScreenOrientation = useCallback((): CardOrientation => {
+    return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+  }, []);
+
+  const [screenOrient, setScreenOrient] = useState<CardOrientation>(getScreenOrientation);
+
+  useEffect(() => {
+    const handleResize = () => setScreenOrient(getScreenOrientation());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [getScreenOrientation]);
+
+  const orientation: CardOrientation = orientOverride === 'auto' ? screenOrient : orientOverride;
+
+  const cycleOrientation = () => {
+    const order: Array<CardOrientation | 'auto'> = ['auto', 'portrait', 'landscape'];
+    const idx = order.indexOf(orientOverride);
+    setOrientOverride(order[(idx + 1) % order.length]);
+  };
+
+  const orientLabel = orientOverride === 'auto'
+    ? `Auto (${screenOrient})`
+    : orientOverride === 'portrait' ? 'Portrait' : 'Landscape';
 
   return (
     <div className={styles.testPageWrapper}>
-      <div className={styles.content}>
-        {/* Variant selector bar */}
-        <div className={styles.variantBar}>
-          {VARIANT_IDS.map((id) => (
-            <button
-              key={id}
-              className={`${styles.variantBtn}${id === variant ? ` ${styles.variantBtnActive}` : ''}`}
-              onClick={() => setVariant(id)}
-              title={VARIANT_CONFIG[id].name}
-              aria-label={`Variant ${id}: ${VARIANT_CONFIG[id].name}`}
-              aria-pressed={id === variant}
-            >
-              {id}
-            </button>
-          ))}
-          <span className={styles.variantName}>{VARIANT_CONFIG[variant].name}</span>
-        </div>
+      {/* Rank selector bar */}
+      <div className={styles.rankBar}>
+        {RANK_ORDER.map((r) => (
+          <button
+            key={r}
+            className={`${styles.rankBtn}${r === rank ? ` ${styles.rankBtnActive}` : ''}`}
+            onClick={() => setRank(r)}
+            title={RANK_CONFIGS[r].label}
+            aria-label={RANK_CONFIGS[r].label}
+            aria-pressed={r === rank}
+          >
+            {r}
+          </button>
+        ))}
+        <span className={styles.rankLabel}>{RANK_CONFIGS[rank].label}</span>
+        <span className={styles.separator} />
+        <button
+          className={styles.orientBtn}
+          onClick={cycleOrientation}
+          aria-label={`Card orientation: ${orientLabel}`}
+          title={`Orientation: ${orientLabel}`}
+        >
+          {orientOverride === 'auto' ? '⟳' : orientation === 'portrait' ? '▯' : '▭'}
+          <span className={styles.orientLabel}>{orientLabel}</span>
+        </button>
+        <button
+          className={styles.orientBtn}
+          onClick={() => setIsFlipped((f) => !f)}
+          aria-label={isFlipped ? 'Show card front' : 'Show card back'}
+          title={isFlipped ? 'Show front' : 'Flip card'}
+        >
+          ↻
+          <span className={styles.orientLabel}>{isFlipped ? 'Back' : 'Front'}</span>
+        </button>
+      </div>
 
-        {/* ScrollNav with selected variant */}
-        <ScrollNav
-          items={[...NAV_ITEMS]}
-          activeItem={activePage}
-          onItemSelect={(key) => setActivePage(key as PageKey)}
-          variant={variant}
+      {/* Card display area */}
+      <div className={styles.cardStage}>
+        <PartyCard
+          name="Storm Wardens"
+          rank={rank}
+          credits={2450}
+          members={MOCK_MEMBERS}
+          questsCompleted={14}
+          createdAt="2025-06-10T00:00:00Z"
+          orientation={orientation}
+          isFlipped={isFlipped}
+          onFlip={() => setIsFlipped((f) => !f)}
+          gyroScale={gyroScale}
         />
+      </div>
 
-        {/* Main content area */}
-        <div className={styles.mainContentArea}>
-          <div className={styles.header}>
-            <h1>
-              ScrollNav Variants
-              <span className={styles.badge}>Dev Only</span>
-            </h1>
-            <p>
-              Use the numbered buttons above to switch between 9 visual
-              variants, then click the trigger at the bottom of the screen to
-              open the navigation panel.
-            </p>
-          </div>
-
-          <div className={styles.activeSection}>
-            <h2>
-              {activeNav && <activeNav.Icon />}{' '}
-              {activeNav?.label ?? 'Unknown'}
-            </h2>
-            <p>{PAGE_DESCRIPTIONS[activePage]}</p>
-            <p style={{ marginTop: 16, fontSize: '0.85rem', opacity: 0.6 }}>
-              (This is placeholder content — the real sub-page component would
-              render here.)
-            </p>
-          </div>
-        </div>
+      {/* Info */}
+      <div className={styles.infoBar}>
+        <span className={styles.badge}>Dev Only</span>
+        <span className={styles.infoText}>
+          Holographic Party Card — mouse over the card to see tilt &amp; glare effects. Higher ranks = more effects.
+        </span>
+        <label className={styles.sliderGroup}>
+          <span className={styles.sliderLabel}>Gyro: {gyroScale.toFixed(2)}</span>
+          <input
+            type="range"
+            min="0"
+            max="2"
+            step="0.05"
+            value={gyroScale}
+            onChange={(e) => setGyroScale(parseFloat(e.target.value))}
+            className={styles.slider}
+          />
+        </label>
       </div>
     </div>
   );

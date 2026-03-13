@@ -37,6 +37,11 @@ const TestPage = lazy(() => import('./components/TestPage'));
 
 const navBarHeight = '64px';
 
+const isDevHost = () => {
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' || h.startsWith('192.168.') || h.startsWith('10.') || h.startsWith('172.');
+};
+
 /** Routes with ErrorBoundary that resets on navigation (needs to be inside Router). */
 const AppRoutes = () => {
   const { pathname } = useLocation();
@@ -55,7 +60,7 @@ const AppRoutes = () => {
             <Route path="/attributions" element={<AttributionsPage />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/tos" element={<TermsOfService />} />
-            {window.location.hostname === 'localhost' && (
+            {isDevHost() && (
               <Route path="/test" element={<TestPage />} />
             )}
             <Route path="*" element={<Navigate to="/" replace />} />
