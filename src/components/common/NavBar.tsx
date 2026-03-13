@@ -34,6 +34,12 @@ const NavBar = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
+  // Detect iOS PWA standalone mode and fullscreen API support
+  const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches
+    || ('standalone' in navigator && (navigator as unknown as { standalone: boolean }).standalone);
+  const hasFullscreenApi = typeof document.documentElement.requestFullscreen === 'function'
+    || typeof (document.documentElement as HTMLElement & { webkitRequestFullscreen?: unknown }).webkitRequestFullscreen === 'function';
+
   const handleNewCharacter = () => {
     logger.debug("Creating new character - resetting to default");
     setIsCreatingNewCharacter(true);
@@ -58,30 +64,46 @@ const NavBar = () => {
   };
 
   const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => {
-        setIsFullscreen(true);
-      }).catch((err) => {
-        logger.error('Error attempting to enable fullscreen:', err);
-      });
+    // Use vendor-prefixed API for webkit (iOS Safari doesn't support standard Fullscreen API)
+    const docEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void>;
+    };
+
+    const isCurrentlyFullscreen = !!(document.fullscreenElement ?? doc.webkitFullscreenElement);
+
+    if (!isCurrentlyFullscreen) {
+      const enterFs = docEl.requestFullscreen?.bind(docEl) ?? docEl.webkitRequestFullscreen?.bind(docEl);
+      if (enterFs) {
+        enterFs().then(() => setIsFullscreen(true)).catch((err: unknown) => {
+          logger.error('Error attempting to enable fullscreen:', err);
+        });
+      }
     } else {
-      document.exitFullscreen().then(() => {
-        setIsFullscreen(false);
-      }).catch((err) => {
-        logger.error('Error attempting to exit fullscreen:', err);
-      });
+      const exitFs = document.exitFullscreen?.bind(document) ?? doc.webkitExitFullscreen?.bind(doc);
+      if (exitFs) {
+        exitFs().then(() => setIsFullscreen(false)).catch((err: unknown) => {
+          logger.error('Error attempting to exit fullscreen:', err);
+        });
+      }
     }
   };
 
-  // Listen for fullscreen changes
+  // Listen for fullscreen changes (standard + webkit)
   useEffect(() => {
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      setIsFullscreen(!!(document.fullscreenElement ?? doc.webkitFullscreenElement));
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
     };
   }, []);
   
@@ -127,8 +149,8 @@ const NavBar = () => {
             Game Master
           </Button>
         )}
-        {/* Show fullscreen toggle only on mobile */}
-        {isMobile && (
+        {/* Show fullscreen toggle only on mobile when API is available */}
+        {isMobile && !isStandalonePwa && hasFullscreenApi && (
           <IconButton 
             onClick={toggleFullscreen}
             className={styles.fullscreenButton}

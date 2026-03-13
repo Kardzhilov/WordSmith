@@ -50,6 +50,7 @@ export function useCardTilt(options: CardTiltOptions): CardTiltResult {
   const gyroRafRef = useRef<number>(0);
   const [isActive, setIsActive] = useState(false);
   const isTouchingRef = useRef(false);
+  const [gyroPermission, setGyroPermission] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   // Check for prefers-reduced-motion
@@ -159,12 +160,34 @@ export function useCardTilt(options: CardTiltOptions): CardTiltResult {
     [updateProperties],
   );
 
+  const requestGyroPermission = useCallback(async () => {
+    // iOS 13+ requires explicit permission request from a user gesture
+    const DOE = DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<'granted' | 'denied'>;
+    };
+    if (typeof DOE.requestPermission === 'function') {
+      try {
+        const result = await DOE.requestPermission();
+        setGyroPermission(result);
+      } catch {
+        setGyroPermission('denied');
+      }
+    } else {
+      // Non-iOS browsers don't need permission
+      setGyroPermission('granted');
+    }
+  }, []);
+
   const onTouchStart = useCallback(() => {
     isTouchingRef.current = true;
     setIsActive(true);
     const el = ref.current;
     if (el) el.style.setProperty('--card-transition', '0.1s');
-  }, []);
+    // Request gyro permission on first touch (iOS needs user gesture)
+    if (gyroPermission === 'unknown') {
+      requestGyroPermission();
+    }
+  }, [gyroPermission, requestGyroPermission]);
 
   const onTouchEnd = useCallback(() => {
     isTouchingRef.current = false;
@@ -178,8 +201,22 @@ export function useCardTilt(options: CardTiltOptions): CardTiltResult {
 
   // ── Gyroscope (DeviceOrientation) ──
   // Applies a subtle ambient tilt when the user isn't actively touching.
+  // On iOS, this effect re-runs when gyroPermission changes from 'unknown' to 'granted'.
   useEffect(() => {
     if (prefersReducedMotion || maxTilt === 0 || gyroScale <= 0) return;
+    if (gyroPermission === 'denied') return;
+
+    // On non-iOS, mark as granted immediately so events work
+    if (gyroPermission === 'unknown') {
+      const DOE = DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<'granted' | 'denied'>;
+      };
+      if (typeof DOE.requestPermission !== 'function') {
+        setGyroPermission('granted');
+      }
+      // On iOS, wait until permission is explicitly granted via touch
+      return;
+    }
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
       // Don't override active touch/mouse interaction
@@ -233,7 +270,7 @@ export function useCardTilt(options: CardTiltOptions): CardTiltResult {
       window.removeEventListener('deviceorientation', handleOrientation);
       if (gyroRafRef.current) cancelAnimationFrame(gyroRafRef.current);
     };
-  }, [maxTilt, glare, intensity, gyroScale, prefersReducedMotion]);
+  }, [maxTilt, glare, intensity, gyroScale, gyroPermission, prefersReducedMotion]);
 
   // Cleanup
   useEffect(() => {
