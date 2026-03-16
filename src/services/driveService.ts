@@ -403,3 +403,98 @@ export async function createFileMultipart(
   if (!json.id) throw new Error('Multipart upload returned no file ID');
   return json.id;
 }
+
+// ---------------------------------------------------------------------------
+// Image upload (binary blob multipart)
+// ---------------------------------------------------------------------------
+
+/**
+ * Upload a binary image file to Google Drive using multipart upload.
+ *
+ * Unlike {@link createFileMultipart} which handles text/JSON content, this
+ * function accepts a `Blob` and sends it as a proper binary multipart body
+ * using the Fetch API's `FormData`-style approach with manual boundary
+ * construction.
+ *
+ * @param name - Filename (e.g. `"portrait.webp"`).
+ * @param blob - The image blob to upload.
+ * @param folderId - Parent folder Drive ID.
+ * @returns The new file's Drive ID.
+ */
+export async function uploadImageFile(
+  name: string,
+  blob: Blob,
+  folderId: string,
+): Promise<string> {
+  const token = getAccessToken();
+  if (!token) throw new Error('No access token available');
+
+  const metadata = JSON.stringify({ name, parents: [folderId] });
+
+  // Build a multipart/related body with the metadata JSON part and binary blob part
+  const boundary = '---wordsmith-img-boundary';
+  const metaPart =
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${metadata}\r\n`;
+  const blobHeader =
+    `--${boundary}\r\nContent-Type: ${blob.type}\r\n\r\n`;
+  const closing = `\r\n--${boundary}--`;
+
+  // Combine text parts with the binary blob into a single body
+  const body = new Blob(
+    [metaPart, blobHeader, blob, closing],
+    { type: `multipart/related; boundary=${boundary}` },
+  );
+
+  const res = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body,
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error(`Image upload failed: ${res.status} ${res.statusText}`);
+  }
+  const json = (await res.json()) as { id?: string };
+  if (!json.id) throw new Error('Image upload returned no file ID');
+  return json.id;
+}
+
+// ---------------------------------------------------------------------------
+// Image download (fetch as blob URL)
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetch an image from Google Drive by file ID and return a blob object URL
+ * suitable for use in an `<img src>` attribute.
+ *
+ * The caller is responsible for revoking the URL via `URL.revokeObjectURL()`
+ * when the image is no longer needed to avoid memory leaks.
+ *
+ * @param fileId - The Drive file ID of the image.
+ * @returns A blob object URL, or `null` if the fetch fails.
+ */
+export async function getImageBlobUrl(fileId: string): Promise<string | null> {
+  const token = getAccessToken();
+  if (!token) return null;
+
+  try {
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}

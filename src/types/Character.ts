@@ -65,6 +65,7 @@ export interface Character {
     learnedSkills?: { name: string; description: string; }[];
     wordPresets?: WordPreset[];
     sharingInfo?: CharacterSharingInfo;
+    portraitFileId?: string;
 }
 
 export interface WordPreset {

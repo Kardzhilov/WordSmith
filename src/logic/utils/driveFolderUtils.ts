@@ -22,6 +22,18 @@ export const ensureMiscFolderExists = async (mainFolderId: string): Promise<stri
     return findOrCreateFolder({ name: 'misc', parentId: mainFolderId });
 };
 
+/**
+ * Ensure the "Images" sub-folder exists inside the main WordSmith folder.
+ */
+export const ensureImagesFolderExists = async (): Promise<string> => {
+    const mainFolderId = await ensureMainFolderExists();
+    return findOrCreateFolder({
+        name: 'Images',
+        parentId: mainFolderId,
+        cacheKey: 'wordsmith_images_folder_id',
+    });
+};
+
 export const getFolderInfo = async (folderId: string): Promise<DriveFolder | null> => {
     return handleApiRequest(async () => {
         try {

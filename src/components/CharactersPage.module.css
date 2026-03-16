@@ -38,6 +38,19 @@
   box-sizing: border-box;
 }
 
+/* Character header row: portrait avatar + name bar side-by-side */
+.characterHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .characterHeader {
+    gap: 10px;
+  }
+}
+
 /* Different max-widths for different screen sizes */
 @media (min-width: 1400px) {
   .mainContentArea {

@@ -11,6 +11,7 @@ import ScrollNav from './CharacterComponents/ScrollNav';
 import type { ScrollNavItem } from './CharacterComponents/ScrollNav';
 import CharacterSettingsPanel from './CharacterComponents/CharacterSettingsPanel';
 import CharacterNameBar from './CharacterComponents/CharacterNameBar.tsx';
+import CharacterPortrait from './CharacterComponents/CharacterPortrait';
 import LazyLoadFallback from './common/LazyLoadFallback';
 import PassTimeModal from './CharacterComponents/PassTimeModal.tsx';
 
@@ -351,11 +352,19 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 />
                 <Box className={`main-content ${styles.mainContentArea}`}>
                     {activePage !== "party" && (
-                        <CharacterNameBar 
-                            character={character} 
-                            handleChange={handleChange} 
-                            isCreatingNewCharacter={isCreatingNewCharacter}
-                        />
+                        <div className={styles.characterHeader}>
+                            {preferences.showPortrait && (
+                                <CharacterPortrait
+                                    character={character}
+                                    setCharacter={setCharacter}
+                                />
+                            )}
+                            <CharacterNameBar 
+                                character={character} 
+                                handleChange={handleChange} 
+                                isCreatingNewCharacter={isCreatingNewCharacter}
+                            />
+                        </div>
                     )}
                     {activePage === "character" && (
                         <Suspense fallback={<LazyLoadFallback />}>

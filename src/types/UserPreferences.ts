@@ -16,6 +16,8 @@ export interface UserPreferences {
     customPrimary: string;
     /** User-chosen secondary color hex (e.g. `#8b4c70`). */
     customSecondary: string;
+    /** Whether to display the character portrait on the character sheet. */
+    showPortrait: boolean;
     customSettings: Record<string, unknown>;
 }
 
@@ -30,5 +32,6 @@ export const defaultUserPreferences: UserPreferences = {
     customThemeBase: 'light',
     customPrimary: '#2a7a6e',
     customSecondary: '#8b4c70',
+    showPortrait: false,
     customSettings: {},
 }; 

@@ -168,6 +168,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
       customThemeBase: defaultCustomBase,
       customPrimary: defaultPrimary,
       customSecondary: defaultSecondary,
+      showPortrait: false,
     });
   };
 
@@ -294,6 +295,20 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
                   Easy-Read / Dyslexia Font
                 </Typography>
               }
+            />
+
+            <FormControlLabel
+              sx={{ mt: 1.5 }}
+              control={
+                <Switch
+                  checked={localPreferences.showPortrait ?? false}
+                  onChange={(_e, checked) =>
+                    setLocalPreferences({ ...localPreferences, showPortrait: checked })
+                  }
+                  inputProps={{ 'aria-label': 'Show character portrait' }}
+                />
+              }
+              label="Show Character Portrait"
             />
           </Box>
 
