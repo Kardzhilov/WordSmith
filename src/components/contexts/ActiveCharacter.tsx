@@ -76,7 +76,7 @@ export const ActiveCharacterContext = createContext<{
     isLoading: boolean;
     isCreatingNewCharacter: boolean;
     setIsCreatingNewCharacter: React.Dispatch<React.SetStateAction<boolean>>;
-    saveCharacter: () => Promise<void>;
+    saveCharacter: (overrideCharacter?: Character) => Promise<void>;
     isSaving: boolean;
 }>({
     character: defaultCharacter,
@@ -348,10 +348,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     }, []); // Empty array: wordsmithFolderIdRef is stable, ensureMainFolderExists is imported (stable)
 
     // Save character function
-    const saveCharacter = useCallback(async () => {
+    const saveCharacter = useCallback(async (overrideCharacter?: Character) => {
+        const charToUse = overrideCharacter ?? character;
+
         // For new characters being created, don't throw an error if species isn't set yet
         // Just skip the save operation silently
-        if (!character.species || character.species === '') {
+        if (!charToUse.species || charToUse.species === '') {
             logger.debug("Skipping save: character species not set yet");
             return Promise.resolve(); // Resolve without error for new characters
         }
@@ -372,11 +374,11 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         setIsSaving(true);
         try {
             // Create a deep copy of the character for saving
-            const characterToSave = JSON.parse(JSON.stringify(character));
+            const characterToSave = JSON.parse(JSON.stringify(charToUse));
             
             // Make sure the ID is included in the data being saved
-            if (character.id) {
-                characterToSave.id = character.id;
+            if (charToUse.id) {
+                characterToSave.id = charToUse.id;
             }
             
             const characterData = JSON.stringify(characterToSave);
@@ -495,9 +497,9 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             }
             
             // Update shared stats if sharing is enabled (only when online)
-            if (isOnline && character.sharingInfo?.isSharing && character.sharingInfo.shareFileId) {
+            if (isOnline && charToUse.sharingInfo?.isSharing && charToUse.sharingInfo.shareFileId) {
                 try {
-                    await updateSharedStats(character, character.sharingInfo, false);
+                    await updateSharedStats(charToUse, charToUse.sharingInfo, false);
                     logger.debug("Shared stats updated successfully");
                 } catch (error) {
                     logger.error("Error updating shared stats:", error);

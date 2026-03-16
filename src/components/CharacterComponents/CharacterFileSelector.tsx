@@ -59,8 +59,10 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
     }, [open, setSelectedFileId]);
 
     const handleFileSelectWrapper = (fileId: string) => {
-        setSelectedFileId(fileId);
-        handleFileSelect(fileId, setCharacter).then(() => {
+        handleFileSelect(fileId, (loadedChar) => {
+            setSelectedFileId(fileId);
+            setCharacter(loadedChar);
+        }).then(() => {
             nav('/characters');
             setOpen(false);
         });

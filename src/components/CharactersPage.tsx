@@ -69,6 +69,9 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
     // Track previous party ID to detect changes
     const prevPartyIdRef = useRef<string | undefined>(undefined);
 
+    // Track previous character ID to reset page on character switch
+    const prevCharIdRef = useRef<string | undefined>(character.id || undefined);
+
     // Add an extra state to track UI words separately from Character words
     const [uiWords, setUiWords] = useState<string[]>(["", "", ""]);
 
@@ -265,6 +268,14 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             setActivePage("party");
         }
     }, [subpage]);
+
+    // Reset to main character page when switching characters
+    useEffect(() => {
+        if (prevCharIdRef.current && character.id && prevCharIdRef.current !== character.id) {
+            setActivePage("character");
+        }
+        prevCharIdRef.current = character.id || undefined;
+    }, [character.id]);
 
     // Add effect to track isCreatingNewCharacter changes
     useEffect(() => {

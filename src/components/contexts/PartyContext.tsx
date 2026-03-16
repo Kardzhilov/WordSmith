@@ -189,7 +189,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       // Save the character to preserve the party membership
       try {
         logger.debug('Saving character to persist party membership after creating party');
-        await saveCharacter();
+        await saveCharacter(updatedCharacter);
       } catch (saveErr) {
         logger.error('Error saving character after creating party:', saveErr);
         // Don't throw here - we've already created the party, just notify the user
@@ -240,7 +240,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       // Save the character to preserve the party membership
       try {
         logger.debug('Saving character to persist party membership after joining party');
-        await saveCharacter();
+        await saveCharacter(updatedCharacter);
       } catch (saveErr) {
         logger.error('Error saving character after joining party:', saveErr);
         // Don't throw here - we've already joined the party, just notify the user
@@ -274,7 +274,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         // Save the character to persist the removal
         try {
           logger.debug('Saving character to persist removal of invalid party');
-          await saveCharacter();
+          await saveCharacter(updatedCharacter);
         } catch (saveErr) {
           logger.error('Error saving character after removing invalid party:', saveErr);
         }
@@ -302,7 +302,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       // Save the character to persist the party removal
       try {
         logger.debug('Saving character to persist party removal after leaving party');
-        await saveCharacter();
+        await saveCharacter(updatedCharacter);
       } catch (saveErr) {
         logger.error('Error saving character after leaving party:', saveErr);
         // Don't throw here - we've already left the party, just notify the user
@@ -350,7 +350,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       // Save the character to persist the change
       try {
         logger.debug('Saving character after deleting party');
-        await saveCharacter();
+        await saveCharacter(updatedCharacter);
       } catch (saveErr) {
         logger.error('Error saving character after deleting party:', saveErr);
       }

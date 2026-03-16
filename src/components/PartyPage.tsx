@@ -219,12 +219,11 @@ const PartyPage: React.FC = () => {
                 value={tabValue} 
                 onChange={handleTabChange} 
                 aria-label="party tabs"
-                variant="scrollable"
-                scrollButtons="auto"
+                variant="fullWidth"
                 sx={{
                   backgroundColor: 'background.default',
                   '& .MuiTab-root': {
-                    minWidth: { xs: '80px', sm: '100px' },
+                    minWidth: { xs: '60px', sm: '80px' },
                     py: { xs: 1, sm: 1.5 },
                     px: { xs: 1, sm: 2 },
                     fontSize: { xs: '0.875rem', sm: '1rem' }
