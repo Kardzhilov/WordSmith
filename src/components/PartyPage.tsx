@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { Box, Typography, Button, Tabs, Tab, CircularProgress, Paper, Divider, Alert } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useParty } from './contexts/PartyContext';
 import { useContext } from 'react';
 import { AuthContext } from './contexts/AuthContextProvider';
@@ -11,6 +12,11 @@ import PartyNotes from './PartyComponents/PartyNotes';
 import CreatePartyForm from './PartyComponents/CreatePartyForm';
 import JoinPartyForm from './PartyComponents/JoinPartyForm';
 import MorePartyOptions from './PartyComponents/MorePartyOptions';
+import LazyLoadFallback from './common/LazyLoadFallback';
+import { buildPartyCardProps } from '../utils/partyCardAdapter';
+import type { CardOrientation } from './PartyCardComponents/PartyCard';
+
+const PartyCard = lazy(() => import('./PartyCardComponents/PartyCard'));
 
 // Interface for tab panel props
 interface TabPanelProps {
@@ -45,6 +51,34 @@ const PartyPage: React.FC = () => {
   const [tabValue, setTabValue] = useState(0);
   const [showJoinParty, setShowJoinParty] = useState(false);
   const [authRefreshStatus, setAuthRefreshStatus] = useState<string | null>(null);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [showCardScreen, setShowCardScreen] = useState(false);
+
+  // Secret 3-tap counter to reveal the card screen
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const handleSecretTap = useCallback(() => {
+    tapCountRef.current += 1;
+    clearTimeout(tapTimerRef.current);
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      setIsFlipped(false);
+      setShowCardScreen(true);
+    } else {
+      tapTimerRef.current = setTimeout(() => { tapCountRef.current = 0; }, 800);
+    }
+  }, []);
+  
+  const getScreenOrientation = useCallback((): CardOrientation => {
+    return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+  }, []);
+  const [cardOrientation, setCardOrientation] = useState<CardOrientation>(getScreenOrientation);
+
+  useEffect(() => {
+    const handleResize = () => setCardOrientation(getScreenOrientation());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [getScreenOrientation]);
   
   const { 
     party, 
@@ -164,15 +198,23 @@ const PartyPage: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   flexWrap: 'wrap',
-                  gap: { xs: 0.5, sm: 1 }
+                  gap: { xs: 0.5, sm: 1 },
+                  userSelect: 'none',
                 }}
               >
-                {party.name}
+                <Box
+                  component="span"
+                  onClick={handleSecretTap}
+                  sx={{ cursor: 'default' }}
+                >
+                  {party.name}
+                </Box>
                 {party.rank && (
                   <Typography 
                     component="span" 
                     variant="subtitle1" 
                     color="primary" 
+                    onClick={handleSecretTap}
                     sx={{ 
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -182,7 +224,9 @@ const PartyPage: React.FC = () => {
                       py: 0.5,
                       borderRadius: 1,
                       ml: 1,
-                      fontSize: { xs: '0.75rem', sm: '0.875rem' }
+                      fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                      cursor: 'default',
+                      userSelect: 'none',
                     }}
                   >
                     Rank {party.rank}
@@ -258,6 +302,47 @@ const PartyPage: React.FC = () => {
               />
             </TabPanel>
           </Paper>
+
+          {/* Full-screen card overlay (secret 3-tap reveal) */}
+          {showCardScreen && (
+            <Box
+              sx={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 1300,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#0e0e12',
+              }}
+            >
+              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+                <Suspense fallback={<LazyLoadFallback />}>
+                  <PartyCard
+                    {...buildPartyCardProps(party, character)}
+                    orientation={cardOrientation}
+                    isFlipped={isFlipped}
+                    onFlip={() => setIsFlipped(f => !f)}
+                  />
+                </Suspense>
+              </Box>
+              <Box sx={{ pb: 3, pt: 1 }}>
+                <Button
+                  variant="outlined"
+                  startIcon={<ArrowBackIcon />}
+                  onClick={() => setShowCardScreen(false)}
+                  sx={{
+                    color: '#fff',
+                    borderColor: 'rgba(255,255,255,0.3)',
+                    '&:hover': { borderColor: 'rgba(255,255,255,0.6)' },
+                  }}
+                >
+                  Back
+                </Button>
+              </Box>
+            </Box>
+          )}
         </Box>
       ) : (
         // Character has no party, show create/join options

@@ -24,20 +24,30 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import SaveIcon from '@mui/icons-material/Save';
+import CloseIcon from '@mui/icons-material/Close';
 import { Quest } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
 import logger from '../../utils/logger';
 
 const PartyQuests: React.FC = () => {
-  const { party, addPartyQuest, updatePartyQuest, partySaveInProgress } = useParty();
+  const { party, addPartyQuest, updatePartyQuest, deletePartyQuest, partySaveInProgress } = useParty();
   const [showAddForm, setShowAddForm] = useState(false);
   const [questTitle, setQuestTitle] = useState('');
   const [questDescription, setQuestDescription] = useState('');
   const [questRank, setQuestRank] = useState<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S'>('F');
   const [questReward, setQuestReward] = useState('');
+  const [questPoints, setQuestPoints] = useState(1);
   const [localError, setLocalError] = useState<string | null>(null);
   const [hideCompleted, setHideCompleted] = useState(false);
   const [hideFailed, setHideFailed] = useState(false);
+  
+  // Editing state
+  const [editingQuestId, setEditingQuestId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
   
   // Sorting state
   const [sortBy, setSortBy] = useState<'chronological' | 'rank' | 'alphabetical' | 'status' | 'reward'>('chronological');
@@ -49,6 +59,7 @@ const PartyQuests: React.FC = () => {
     setQuestDescription('');
     setQuestRank('F');
     setQuestReward('');
+    setQuestPoints(1);
     setLocalError(null);
   };
   
@@ -62,7 +73,7 @@ const PartyQuests: React.FC = () => {
     }
     
     try {
-      await addPartyQuest(questTitle.trim(), questDescription.trim(), questRank, questReward.trim());
+      await addPartyQuest(questTitle.trim(), questDescription.trim(), questRank, questReward.trim(), questPoints);
       resetForm();
       setShowAddForm(false);
     } catch (err) {
@@ -106,6 +117,54 @@ const PartyQuests: React.FC = () => {
       await updatePartyQuest(questId, { reward, updatedAt: new Date().toISOString() });
     } catch (err) {
       logger.error('Error updating quest reward:', err);
+    }
+  };
+
+  // Handle points change for a quest
+  const handlePointsChange = async (questId: string, e: SelectChangeEvent<string>) => {
+    const points = Number(e.target.value);
+    try {
+      await updatePartyQuest(questId, { points });
+    } catch (err) {
+      logger.error('Error updating quest points:', err);
+    }
+  };
+
+  // Start editing a quest
+  const startEditing = (quest: Quest) => {
+    setEditingQuestId(quest.id);
+    setEditTitle(quest.title);
+    setEditDescription(quest.description);
+  };
+
+  // Cancel editing
+  const cancelEditing = () => {
+    setEditingQuestId(null);
+    setEditTitle('');
+    setEditDescription('');
+  };
+
+  // Save edited quest
+  const saveEditing = async () => {
+    if (!editingQuestId || !editTitle.trim()) return;
+    try {
+      await updatePartyQuest(editingQuestId, {
+        title: editTitle.trim(),
+        description: editDescription.trim(),
+      });
+      cancelEditing();
+    } catch (err) {
+      logger.error('Error saving quest edit:', err);
+    }
+  };
+
+  // Delete a quest
+  const handleDeleteQuest = async (questId: string, questTitle: string) => {
+    if (!window.confirm(`Delete quest "${questTitle}"? This cannot be undone.`)) return;
+    try {
+      await deletePartyQuest(questId);
+    } catch (err) {
+      logger.error('Error deleting quest:', err);
     }
   };
   
@@ -338,6 +397,22 @@ const PartyQuests: React.FC = () => {
                   disabled={partySaveInProgress}
                 />
               </Box>
+              <Box sx={{ flex: "0 0 auto", minWidth: { xs: "100%", md: "100px" } }}>
+                <FormControl fullWidth>
+                  <InputLabel id="quest-points-label">Quest Points</InputLabel>
+                  <Select
+                    labelId="quest-points-label"
+                    value={String(questPoints)}
+                    label="Quest Points"
+                    onChange={(e) => setQuestPoints(Number(e.target.value))}
+                    disabled={partySaveInProgress}
+                  >
+                    {[1, 2, 3, 4, 5].map((v) => (
+                      <MenuItem key={v} value={String(v)}>{v}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
               <Box sx={{ width: "100%" }}>
                 <TextField
                   label="Quest Description"
@@ -387,16 +462,29 @@ const PartyQuests: React.FC = () => {
                     alignItems: { xs: 'flex-start', sm: 'center' },
                     gap: { xs: 0.5, sm: 0 }
                   }}>
-                    <Typography 
-                      variant="subtitle1" 
-                      sx={{ 
-                        flexGrow: 1, 
-                        fontSize: { xs: '0.9375rem', sm: '1rem' },
-                        fontWeight: 'medium'
-                      }}
-                    >
-                      {quest.title}
-                    </Typography>
+                    {editingQuestId === quest.id ? (
+                      <TextField
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        size="small"
+                        variant="standard"
+                        onClick={(e) => e.stopPropagation()}
+                        sx={{ flexGrow: 1, mr: 1, fontSize: { xs: '0.9375rem', sm: '1rem' } }}
+                        InputProps={{ sx: { fontWeight: 'medium', fontSize: { xs: '0.9375rem', sm: '1rem' } } }}
+                        autoFocus
+                      />
+                    ) : (
+                      <Typography 
+                        variant="subtitle1" 
+                        sx={{ 
+                          flexGrow: 1, 
+                          fontSize: { xs: '0.9375rem', sm: '1rem' },
+                          fontWeight: 'medium'
+                        }}
+                      >
+                        {quest.title}
+                      </Typography>
+                    )}
                     
                     <Box sx={{ 
                       display: 'flex', 
@@ -425,20 +513,54 @@ const PartyQuests: React.FC = () => {
                           <MenuItem value="failed">Failed</MenuItem>
                         </Select>
                       </FormControl>
+
+                      {editingQuestId === quest.id ? (
+                        <Box onClick={(e) => e.stopPropagation()} sx={{ display: 'flex', gap: 0.5 }}>
+                          <IconButton size="small" onClick={saveEditing} disabled={!editTitle.trim() || partySaveInProgress} color="primary" aria-label="Save quest changes">
+                            <SaveIcon fontSize="small" />
+                          </IconButton>
+                          <IconButton size="small" onClick={cancelEditing} aria-label="Cancel editing">
+                            <CloseIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
+                      ) : (
+                        <Box onClick={(e) => e.stopPropagation()} sx={{ display: 'flex', gap: 0.5 }}>
+                          <IconButton size="small" onClick={() => startEditing(quest)} disabled={partySaveInProgress} aria-label="Edit quest">
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                          <IconButton size="small" onClick={() => handleDeleteQuest(quest.id, quest.title)} disabled={partySaveInProgress} color="error" aria-label="Delete quest">
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
+                      )}
                     </Box>
                   </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ px: { xs: 1.5, sm: 2 }, pt: 0 }}>
                   <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 2 } }}>
                     <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
-                      <Typography 
-                        variant="body2" 
-                        sx={{ 
-                          fontSize: { xs: '0.8125rem', sm: '0.875rem' }
-                        }}
-                      >
-                        {quest.description || 'No description provided.'}
-                      </Typography>
+                      {editingQuestId === quest.id ? (
+                        <TextField
+                          label="Description"
+                          value={editDescription}
+                          onChange={(e) => setEditDescription(e.target.value)}
+                          fullWidth
+                          multiline
+                          rows={3}
+                          size="small"
+                          InputLabelProps={{ sx: { fontSize: '0.75rem' } }}
+                          InputProps={{ sx: { fontSize: '0.8125rem' } }}
+                        />
+                      ) : (
+                        <Typography 
+                          variant="body2" 
+                          sx={{ 
+                            fontSize: { xs: '0.8125rem', sm: '0.875rem' }
+                          }}
+                        >
+                          {quest.description || 'No description provided.'}
+                        </Typography>
+                      )}
                     </Box>
                     <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
                       <Box sx={{ mb: { xs: 1, sm: 2 } }}>
@@ -477,6 +599,21 @@ const PartyQuests: React.FC = () => {
                           sx: { fontSize: '0.8125rem' } 
                         }}
                       />
+
+                      <FormControl fullWidth size="small" sx={{ mb: { xs: 1, sm: 2 } }}>
+                        <InputLabel id={`points-label-${quest.id}`} sx={{ fontSize: '0.75rem' }}>Quest Points</InputLabel>
+                        <Select
+                          labelId={`points-label-${quest.id}`}
+                          value={String(quest.points ?? 1)}
+                          label="Quest Points"
+                          onChange={(e) => handlePointsChange(quest.id, e)}
+                          sx={{ fontSize: '0.75rem' }}
+                        >
+                          {[1, 2, 3, 4, 5].map((v) => (
+                            <MenuItem key={v} value={String(v)}>{v}</MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
                     </Box>
                     <Box sx={{ width: "100%" }}>
                       <Typography 

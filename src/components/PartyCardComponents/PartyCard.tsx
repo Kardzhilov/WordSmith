@@ -201,7 +201,7 @@ const PartyCard = ({
           {rank !== 'S' && (
             <div className={styles.progressSection}>
               <div className={styles.progressHeader}>
-                <span className={styles.progressLabel}>Guild Rank Progress</span>
+                <span className={styles.progressLabel}>Progression Points</span>
                 <span className={styles.progressValue} style={{ color: config.textAccent }}>
                   {Math.min(rankProgress, 10)}/10
                 </span>

@@ -1,4 +1,5 @@
 import { Character } from '../../types/Character';
+import { Party } from '../../types/Party';
 
 interface PartyRef {
   id: string;
@@ -69,4 +70,50 @@ export const removePartyFromCharacter = (
   }
 
   return updated;
+};
+
+/**
+ * Sync the current character's member entry in the party with their latest data.
+ * Updates name (and any other fields that may drift) if they differ.
+ *
+ * Pure function — returns a new Party and a `changed` flag without mutating the input.
+ */
+export const syncMemberInParty = (
+  party: Party,
+  character: Character,
+): { party: Party; changed: boolean } => {
+  if (!character.id) {
+    return { party, changed: false };
+  }
+
+  const memberIndex = party.members.findIndex(m => m.id === character.id);
+  if (memberIndex === -1) {
+    return { party, changed: false };
+  }
+
+  const member = party.members[memberIndex];
+  const nameChanged = member.name !== character.name;
+  const speciesChanged = member.species !== character.species;
+  const levelChanged = member.level !== character.level;
+
+  if (!nameChanged && !speciesChanged && !levelChanged) {
+    return { party, changed: false };
+  }
+
+  const updatedMembers = [...party.members];
+  updatedMembers[memberIndex] = {
+    ...member,
+    name: character.name,
+    species: character.species,
+    level: character.level,
+  };
+
+  return {
+    party: {
+      ...party,
+      members: updatedMembers,
+      updatedAt: new Date().toISOString(),
+    },
+    changed: true,
+  };
 };

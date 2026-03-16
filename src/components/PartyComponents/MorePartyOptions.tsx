@@ -27,6 +27,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { formatDistanceToNow } from 'date-fns';
 import { Party } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
+import { RANK_ORDER } from '../PartyCardComponents/rankConfig';
 import logger from '../../utils/logger';
 
 interface MorePartyOptionsProps {
@@ -43,12 +44,13 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   onDeleteParty,
 }) => {
   const [openRenameDialog, setOpenRenameDialog] = useState(false);
+  const [openRankUpDialog, setOpenRankUpDialog] = useState(false);
   const [newPartyName, setNewPartyName] = useState(party.name);
   const [newPartyDescription, setNewPartyDescription] = useState(party.description || '');
   const [copySuccess, setCopySuccess] = useState(false);
   const [idVisible, setIdVisible] = useState(false);
 
-  const { updateParty } = useParty();
+  const { updateParty, rankUpParty, updateRankProgress } = useParty();
 
   // Function to copy party ID to clipboard
   const copyPartyId = () => {
@@ -141,6 +143,28 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
       logger.error('Error updating party rank:', error);
     }
   };
+
+  // Handle rank progress change
+  const handleRankProgressChange = async (e: SelectChangeEvent<string>) => {
+    try {
+      await updateRankProgress(Number(e.target.value));
+    } catch (error) {
+      logger.error('Error updating rank progress:', error);
+    }
+  };
+
+  // Handle rank-up confirmation
+  const handleConfirmRankUp = async () => {
+    try {
+      await rankUpParty();
+      setOpenRankUpDialog(false);
+    } catch (error) {
+      logger.error('Error ranking up party:', error);
+    }
+  };
+
+  const nextRank = RANK_ORDER[RANK_ORDER.indexOf(party.rank) + 1] ?? null;
+  const canRankUp = isPartyCreator && (party.rankProgress ?? 0) >= 10 && party.rank !== 'S';
 
   return (
     <Box className="more-party-options">
@@ -247,6 +271,34 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
                 </Select>
               </FormControl>
             </Box>
+
+            <Box sx={{ mt: 2, mb: 2 }}>
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="rank-progress-label">Progression Points</InputLabel>
+                <Select
+                  labelId="rank-progress-label"
+                  value={String(party.rankProgress ?? 0)}
+                  label="Progression Points"
+                  onChange={handleRankProgressChange}
+                  disabled={party.rank === 'S'}
+                >
+                  {Array.from({ length: 11 }, (_, i) => (
+                    <MenuItem key={i} value={String(i)}>{i}/10</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              {canRankUp && (
+                <Button
+                  variant="contained"
+                  color="success"
+                  onClick={() => setOpenRankUpDialog(true)}
+                  sx={{ ml: 2 }}
+                  aria-label={`Rank up party to ${nextRank}`}
+                >
+                  Rank Up to {nextRank}
+                </Button>
+              )}
+            </Box>
             <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
               Created: {formatDistanceToNow(new Date(party.createdAt))} ago
             </Typography>
@@ -321,6 +373,25 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           <Button onClick={handleCloseRenameDialog}>Cancel</Button>
           <Button onClick={handleSubmitRename} variant="contained" color="primary">
             Update
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Rank Up Confirmation Dialog */}
+      <Dialog open={openRankUpDialog} onClose={() => setOpenRankUpDialog(false)}>
+        <DialogTitle>Rank Up Party</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Promote <strong>{party.name}</strong> from <strong>{party.rank}</strong> to <strong>{nextRank}</strong>?
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            This will reset rank progress and quests completed count to 0.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenRankUpDialog(false)}>Cancel</Button>
+          <Button onClick={handleConfirmRankUp} variant="contained" color="success">
+            Confirm Rank Up
           </Button>
         </DialogActions>
       </Dialog>

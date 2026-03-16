@@ -5,7 +5,8 @@ import { ActiveCharacterContext } from './ActiveCharacter';
 import { AuthContext } from './AuthContextProvider';
 import logger from '../../utils/logger';
 import { PARTY_POLL_INTERVAL_MS, PARTY_MAX_POLL_ERRORS, PARTY_REFRESH_TIMEOUT_MS } from '../../config/constants';
-import { addPartyToCharacter, removePartyFromCharacter } from '../../logic/utils/partyMembership';
+import { addPartyToCharacter, removePartyFromCharacter, syncMemberInParty } from '../../logic/utils/partyMembership';
+import { rankUpParty as rankUpPartyPure } from '../../logic/partyRankUp';
 
 // Define the shape of the context
 interface PartyContextType {
@@ -16,8 +17,9 @@ interface PartyContextType {
   joinExistingParty: (partyId: string) => Promise<void>;
   leaveCurrentParty: () => Promise<void>;
   deleteParty: () => Promise<void>;
-  addPartyQuest: (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string) => Promise<void>;
+  addPartyQuest: (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string, points?: number) => Promise<void>;
   updatePartyQuest: (questId: string, updates: Partial<Quest>) => Promise<void>;
+  deletePartyQuest: (questId: string) => Promise<void>;
   addPartyLoot: (name: string, description: string, quantity: number) => Promise<void>;
   updatePartyNotes: (notes: string) => Promise<void>;
   refreshParty: (forcePartyId?: string) => Promise<Party | undefined>;
@@ -25,6 +27,8 @@ interface PartyContextType {
   setIsPartyPageActive: (isActive: boolean) => void;
   updateParty: (updates: { name?: string; description?: string; rank?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' }) => Promise<void>;
   updatePartyCredits: (credits: number) => Promise<void>;
+  rankUpParty: () => Promise<void>;
+  updateRankProgress: (value: number) => Promise<void>;
 }
 
 // Create the context with a default value
@@ -143,7 +147,20 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       logger.debug('Loaded party data:', partyData);
       logger.debug('Party members count:', partyData.members?.length || 0);
       logger.debug('Party members:', partyData.members);
-      setParty(partyData);
+
+      // Auto-sync current character's member entry (name, etc.)
+      if (character?.id) {
+        const { party: synced, changed } = syncMemberInParty(partyData, character);
+        if (changed) {
+          logger.debug('Member entry synced with current character data');
+          await partyService.savePartyData(partyId, synced);
+          setParty(synced);
+        } else {
+          setParty(partyData);
+        }
+      } else {
+        setParty(partyData);
+      }
     } catch (err) {
       logger.error('Error loading party:', err);
       setError('Failed to load party data. Check your connection and try again.');
@@ -421,7 +438,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
   
   // Add a quest to the party
-  const addPartyQuest = async (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string) => {
+  const addPartyQuest = async (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string, points: number = 1) => {
     if (!party) {
       return;
     }
@@ -430,7 +447,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(true);
       setError(null);
       
-      const updatedParty = await partyService.addQuest(party.id, title, description, rank, reward);
+      const updatedParty = await partyService.addQuest(party.id, title, description, rank, reward, points);
       setParty(updatedParty);
     } catch (err) {
       logger.error('Error adding quest:', err);
@@ -455,6 +472,26 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } catch (err) {
       logger.error('Error updating quest:', err);
       setError('Failed to update quest. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+
+  // Delete a quest
+  const deletePartyQuest = async (questId: string) => {
+    if (!party) {
+      return;
+    }
+
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+
+      const updatedParty = await partyService.deleteQuest(party.id, questId);
+      setParty(updatedParty);
+    } catch (err) {
+      logger.error('Error deleting quest:', err);
+      setError('Failed to delete quest. Please try again.');
     } finally {
       setPartySaveInProgress(false);
     }
@@ -539,6 +576,55 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
+
+  // Rank up the party to the next tier
+  const rankUpParty = async () => {
+    if (!party) return;
+
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+
+      const upgraded = rankUpPartyPure(party);
+      if (upgraded.rank === party.rank) {
+        // No-op (already max rank)
+        return;
+      }
+
+      await partyService.savePartyData(party.id, upgraded);
+      setParty(upgraded);
+    } catch (err) {
+      logger.error('Error ranking up party:', err);
+      setError('Failed to rank up party. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+
+  // Update rank progress (0–10)
+  const updateRankProgress = async (value: number) => {
+    if (!party) return;
+
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+
+      const clamped = Math.max(0, Math.min(10, value));
+      const updated: Party = {
+        ...party,
+        rankProgress: clamped,
+        updatedAt: new Date().toISOString(),
+      };
+
+      await partyService.savePartyData(party.id, updated);
+      setParty(updated);
+    } catch (err) {
+      logger.error('Error updating rank progress:', err);
+      setError('Failed to update rank progress. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
   
   return (
     <PartyContext.Provider
@@ -552,6 +638,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         deleteParty,
         addPartyQuest,
         updatePartyQuest,
+        deletePartyQuest,
         addPartyLoot,
         updatePartyNotes,
         refreshParty,
@@ -559,6 +646,8 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setIsPartyPageActive,
         updateParty,
         updatePartyCredits,
+        rankUpParty,
+        updateRankProgress,
       }}
     >
       {children}

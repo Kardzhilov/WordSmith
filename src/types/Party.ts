@@ -2,8 +2,10 @@ import { SharedStats } from './SharedStats';
 
 // Basic party member information
 export interface PartyMember {
-    id: string;          // Character ID
+    id: string;          // Character ID (Drive file ID)
     name: string;        // Character name
+    species?: string;    // Character species (synced on load)
+    level?: number;      // Character level (synced on load)
     owner?: string;      // User email (optional for privacy)
     joinedAt: string;    // ISO date string
     // Optional linked stats from GM's People/Parties
@@ -21,6 +23,7 @@ export interface Quest {
     rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S'; // Quest rank
     reward: string;      // Quest reward
     notes: string;       // Additional notes
+    points: number;      // Quest points awarded on completion (default 1)
     createdAt: string;   // ISO date string
     updatedAt: string;   // ISO date string
 }
@@ -37,6 +40,7 @@ export interface PartyLoot {
 
 // Main party interface
 export interface Party {
+    schemaVersion?: number; // Schema version for migration support
     id: string;          // Party ID (folder ID in Google Drive)
     name: string;        // Party name
     description: string; // Party description
@@ -49,6 +53,8 @@ export interface Party {
     quests: Quest[];     // Party quests
     loot: PartyLoot[];   // Party loot
     notes: string;       // Miscellaneous notes
+    questsCompleted: number;  // Quests completed in current rank period (resets on rank-up)
+    rankProgress: number;     // Progress toward next rank trial (0–10)
 }
 
 // Update to the Character type to track parties

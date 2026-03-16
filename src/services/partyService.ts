@@ -7,6 +7,8 @@ import {
   updateFile,
   trashFile,
 } from './driveService';
+import { migrateParty, CURRENT_PARTY_SCHEMA_VERSION } from '../logic/partyMigration';
+import { questAwardsPoints } from '../logic/utils/partyRankUtils';
 import logger from '../utils/logger';
 
 const WORDSMITH_FOLDER_NAME = 'WordSmith';
@@ -32,6 +34,7 @@ export const createParty = async (name: string, description: string, character: 
     // Create a new party with settings
     const currentDate = new Date().toISOString();
     const newParty: Party = {
+      schemaVersion: CURRENT_PARTY_SCHEMA_VERSION,
       id: partyNameFolderId,
       name: name,
       description: description,
@@ -43,11 +46,15 @@ export const createParty = async (name: string, description: string, character: 
       members: [{
         id: character.id || '',
         name: character.name,
+        species: character.species || undefined,
+        level: character.level ?? undefined,
         joinedAt: currentDate
       }],
       quests: [],
       loot: [],
-      notes: ''
+      notes: '',
+      questsCompleted: 0,
+      rankProgress: 0,
     };
     
     // Save the party data to the folder
@@ -83,6 +90,8 @@ export const joinParty = async (
       party.members.push({
         id: character.id || '',
         name: character.name,
+        species: character.species || undefined,
+        level: character.level ?? undefined,
         joinedAt: new Date().toISOString(),
       });
 
@@ -151,7 +160,7 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
           
           // Read content from file
           const fileContent = await gapiUtils.readFileContent(foundContentFile.id);
-          return JSON.parse(fileContent);
+          return migrateParty(JSON.parse(fileContent));
         }
       } catch (specificQueryError) {
         logger.error('Error in specific content file query:', specificQueryError);
@@ -170,6 +179,7 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
         
         // Create default party data
         const newParty: Party = {
+          schemaVersion: CURRENT_PARTY_SCHEMA_VERSION,
           id: partyFolderId,
           name: partyName,
           description: '',
@@ -182,6 +192,8 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
           quests: [],
           loot: [],
           notes: '',
+          questsCompleted: 0,
+          rankProgress: 0,
         };
         
         // Save the new party data
@@ -197,7 +209,7 @@ export const getPartyData = async (partyFolderId: string): Promise<Party> => {
     // Read content from file
     try {
       const fileContent = await gapiUtils.readFileContent(contentFile.id);
-      const partyData = JSON.parse(fileContent);
+      const partyData = migrateParty(JSON.parse(fileContent));
       
       // Ensure the party has the required fields
       if (!partyData.members) partyData.members = [];
@@ -228,6 +240,9 @@ export const savePartyData = async (partyFolderId: string, party: Party): Promis
       contentFile = files.find(file => file.name === 'content');
     }
 
+    // Stamp current schema version before saving
+    party.schemaVersion = CURRENT_PARTY_SCHEMA_VERSION;
+
     // Convert party to JSON string
     const contentJson = JSON.stringify(party, null, 2);
 
@@ -252,7 +267,8 @@ export const addQuest = async (
   title: string,
   description: string,
   rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' = 'F',
-  reward: string = ''
+  reward: string = '',
+  points: number = 1
 ): Promise<Party> => {
   try {
     const party = await getPartyData(partyFolderId);
@@ -266,6 +282,7 @@ export const addQuest = async (
       rank,
       reward,
       notes: '',
+      points,
       createdAt: timestamp,
       updatedAt: timestamp,
     };
@@ -293,6 +310,33 @@ export const updateQuest = async (
 
     if (questIndex === -1) {
       throw new Error('Quest not found');
+    }
+
+    // Track questsCompleted when status transitions to/from 'completed',
+    // or when points change on an already-completed quest.
+    // Only quests at the party's rank or one tier above award points.
+    const quest = party.quests[questIndex];
+    const questRank = updates.rank ?? quest.rank;
+    const oldPoints = quest.points ?? 1;
+    const newPoints = updates.points ?? oldPoints;
+    const oldStatus = quest.status;
+    const newStatus = updates.status;
+    const eligible = questAwardsPoints(party.rank, questRank);
+    if (newStatus && newStatus !== oldStatus) {
+      if (newStatus === 'completed' && eligible) {
+        party.questsCompleted = (party.questsCompleted ?? 0) + newPoints;
+      } else if (oldStatus === 'completed' && questAwardsPoints(party.rank, quest.rank)) {
+        party.questsCompleted = Math.max(0, (party.questsCompleted ?? 0) - oldPoints);
+      }
+    } else if (oldStatus === 'completed' && questAwardsPoints(party.rank, quest.rank)) {
+      // Handle points change or rank change on a completed quest
+      if (updates.points != null && updates.points !== oldPoints) {
+        party.questsCompleted = Math.max(0, (party.questsCompleted ?? 0) - oldPoints + (eligible ? newPoints : 0));
+      }
+      if (updates.rank != null && updates.rank !== quest.rank) {
+        // Quest rank changed: remove old contribution, add new if still eligible
+        party.questsCompleted = Math.max(0, (party.questsCompleted ?? 0) - oldPoints + (eligible ? newPoints : 0));
+      }
     }
 
     party.quests[questIndex] = {
@@ -359,6 +403,36 @@ export const updatePartyNotes = async (
   }
 };
 
+// Delete a quest from the party
+export const deleteQuest = async (
+  partyFolderId: string,
+  questId: string,
+): Promise<Party> => {
+  try {
+    const party = await getPartyData(partyFolderId);
+    const questIndex = party.quests.findIndex(quest => quest.id === questId);
+
+    if (questIndex === -1) {
+      throw new Error('Quest not found');
+    }
+
+    // If the quest was completed and eligible, decrement by its point value
+    if (party.quests[questIndex].status === 'completed' && questAwardsPoints(party.rank, party.quests[questIndex].rank)) {
+      const questPoints = party.quests[questIndex].points ?? 1;
+      party.questsCompleted = Math.max(0, (party.questsCompleted ?? 0) - questPoints);
+    }
+
+    party.quests.splice(questIndex, 1);
+    party.updatedAt = new Date().toISOString();
+
+    await savePartyData(partyFolderId, party);
+    return party;
+  } catch (error) {
+    logger.error('Error deleting quest:', error);
+    throw error;
+  }
+};
+
 // Update party details
 export const updateParty = async (
   partyFolderId: string,
@@ -377,6 +451,9 @@ export const updateParty = async (
     
     if (updates.rank) {
       party.rank = updates.rank;
+      // Points are spent on the rank change — reset counters
+      party.questsCompleted = 0;
+      party.rankProgress = 0;
     }
     
     party.updatedAt = new Date().toISOString();
