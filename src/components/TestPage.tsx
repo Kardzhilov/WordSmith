@@ -110,7 +110,10 @@ const MOCK_PERSONAL: PersonalCardData = {
   wordsKnown: ['Ignite', 'Shield', 'Surge', 'Mend'],
   credits: 2450,
   channelingStone: 'Red',
+  learnedSkills: ['Second Wind', 'Arcane Focus'],
 };
+
+const STONE_OPTIONS = ['None', 'White', 'Pink', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Black'] as const;
 
 /**
  * Dev-only test page for the holographic PartyCard component.
@@ -126,6 +129,7 @@ const TestPage = () => {
   const [orientOverride, setOrientOverride] = useState<CardOrientation | 'auto'>('auto');
   const [isFlipped, setIsFlipped] = useState(false);
   const [flipSpeed, setFlipSpeed] = useState(1.25);
+  const [stoneColor, setStoneColor] = useState(MOCK_PERSONAL.channelingStone);
 
   /** Detect screen orientation for auto mode */
   const getScreenOrientation = useCallback((): CardOrientation => {
@@ -199,11 +203,14 @@ const TestPage = () => {
           members={MOCK_MEMBERS}
           questsCompleted={14}
           createdAt="2025-06-10T00:00:00Z"
+          description="Sworn to protect the frontier from the encroaching storm beasts of the Shattered Peaks."
+          createdBy="Aldric Stormweaver"
+          rankProgress={7}
           orientation={orientation}
           isFlipped={isFlipped}
           onFlip={() => setIsFlipped((f) => !f)}
           flipSpeed={flipSpeed}
-          personalCard={MOCK_PERSONAL}
+          personalCard={{ ...MOCK_PERSONAL, channelingStone: stoneColor }}
         />
       </div>
 
@@ -225,6 +232,18 @@ const TestPage = () => {
             className={styles.slider}
             disabled
           />
+        </label>
+        <label className={styles.sliderGroup}>
+          <span className={styles.sliderLabel}>Gem:</span>
+          <select
+            value={stoneColor}
+            onChange={(e) => setStoneColor(e.target.value)}
+            className={styles.gemSelect}
+          >
+            {STONE_OPTIONS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
         </label>
       </div>
     </div>

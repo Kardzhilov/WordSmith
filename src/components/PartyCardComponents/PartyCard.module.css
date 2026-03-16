@@ -20,7 +20,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  touch-action: none;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -140,9 +140,29 @@
 .rankFlavor {
   font-size: 0.72rem;
   font-style: italic;
-  opacity: 0.6;
+  opacity: 0.85;
   margin-bottom: 12px;
   line-height: 1.4;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.partyDescription {
+  font-size: 0.72rem;
+  opacity: 0.85;
+  margin-bottom: 4px;
+  line-height: 1.4;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.createdBy {
+  font-size: 0.62rem;
+  opacity: 0.5;
+  margin-bottom: 6px;
+  font-style: italic;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 /* ── Divider ── */
@@ -187,6 +207,13 @@
 
 .membersSection {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.membersSection::-webkit-scrollbar {
+  display: none;
 }
 
 .membersTitle {
@@ -195,13 +222,16 @@
   text-transform: uppercase;
   letter-spacing: 0.12em;
   margin-bottom: 8px;
-  opacity: 0.7;
+  opacity: 0.9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
 .membersList {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-bottom: 8px;
+  touch-action: pan-y;
 }
 
 .memberRow {
@@ -245,37 +275,59 @@
 
 .memberMeta {
   font-size: 0.68rem;
-  opacity: 0.55;
+  opacity: 0.8;
   line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
-.memberBars {
+/* ── Rank Progress Bar ── */
+
+.progressSection {
+  margin-top: 6px;
+  margin-bottom: 4px;
+}
+
+.progressHeader {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 60px;
-  flex-shrink: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
 }
 
-.barTrack {
-  height: 4px;
-  border-radius: 2px;
+.progressLabel {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+  font-weight: 600;
+}
+
+.progressValue {
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.progressTrack {
+  height: 6px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
-.barFillHealth {
+.progressFill {
   height: 100%;
-  border-radius: 2px;
-  background: #4caf50;
-  transition: width 0.3s ease;
+  border-radius: 3px;
+  transition: width 0.6s ease;
 }
 
-.barFillStamina {
-  height: 100%;
-  border-radius: 2px;
-  background: #2196f3;
-  transition: width 0.3s ease;
+.progressHint {
+  font-size: 0.55rem;
+  opacity: 0.4;
+  margin-top: 3px;
+  text-align: right;
+  font-style: italic;
 }
 
 /* ── Footer ── */
@@ -348,6 +400,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.backWords::-webkit-scrollbar {
+  display: none;
 }
 
 .wordChip {
@@ -364,7 +422,41 @@
 /* ── Personal card back sections ── */
 
 .backWordsSection {
-  margin-bottom: 8px;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.backSkillsSection {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.backSkills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.backSkills::-webkit-scrollbar {
+  display: none;
+}
+
+.skillChip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .backSectionLabel {
@@ -377,21 +469,21 @@
   margin-bottom: 4px;
 }
 
-.backStoneRow {
+.backStoneGroup {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 4px;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
 }
 
-.backStoneValue {
+.backStoneLabel {
   font-family: var(--ws-font-display, 'Cinzel', serif);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.backSpacer {
-  flex: 1;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin-top: 2px;
+  line-height: 1;
 }
 
 /* ── MRP (Machine Readable Passport) Zone ── */
@@ -980,7 +1072,7 @@
   padding: 20px 24px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto auto 1fr auto auto;
   gap: 0 24px;
 }
 
@@ -1004,28 +1096,51 @@
   margin-bottom: 6px;
 }
 
-/* First divider spans full width */
+/* Description spans full width */
+.landscape .partyDescription {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+
+/* Created by spans full width */
+.landscape .createdBy {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+
+/* First divider spans full width; hide second divider in landscape */
 .landscape .divider {
   grid-column: 1 / -1;
+}
+
+.landscape .divider:nth-of-type(2) {
+  display: none;
 }
 
 /* Stats in left column */
 .landscape .statsGrid {
   grid-column: 1;
-  grid-row: 4;
+  grid-row: 5;
   margin-bottom: 0;
 }
 
 /* Members in right column, spans rows */
 .landscape .membersSection {
   grid-column: 2;
-  grid-row: 4 / 6;
+  grid-row: 5 / 7;
+}
+
+/* Progress bar in left column below stats */
+.landscape .progressSection {
+  grid-column: 1;
+  grid-row: 6;
+  align-self: end;
 }
 
 /* Footer spans full width */
 .landscape .cardFooter {
   grid-column: 1 / -1;
-  grid-row: 6;
+  grid-row: 7;
   padding-top: 8px;
 }
 
