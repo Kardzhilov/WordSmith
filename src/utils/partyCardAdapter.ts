@@ -56,7 +56,7 @@ export const buildPartyCardProps = (
     questsCompleted: party.questsCompleted ?? 0,
     createdAt: party.createdAt,
     description: party.description || undefined,
-    createdBy: party.createdBy || undefined,
+    createdBy: party.members.find((m) => m.owner === party.createdBy)?.name || undefined,
     rankProgress: (party.questsCompleted ?? 0) + (party.rankProgress ?? 0),
     personalCard,
   };
