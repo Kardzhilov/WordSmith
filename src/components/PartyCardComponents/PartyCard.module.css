@@ -97,7 +97,40 @@
 .cardBack {
   transform: rotateY(180deg);
   border-radius: 16px;
+  overflow: hidden;
   overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ── Portrait parallax (recessed window) ── */
+
+.portraitFrame {
+  position: relative;
+  flex-shrink: 0;
+  width: 90px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.7),
+    inset 0 0 2px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.portraitImage {
+  position: absolute;
+  inset: -30%;
+  background-size: cover;
+  background-position: var(--posx, 50%) var(--posy, 50%);
+  will-change: background-position;
+}
+
+.statsRow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 6px;
+  overflow: hidden;
 }
 
 /* ── Card header ── */
@@ -124,11 +157,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   font-family: var(--ws-font-display, 'Cinzel', serif);
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   flex-shrink: 0;
@@ -357,8 +390,9 @@
 .backHeader {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 8px;
+  overflow: hidden;
 }
 
 .backTitle {
@@ -374,6 +408,11 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 4px 8px;
   margin-bottom: 6px;
+  min-width: 0;
+}
+
+.backStatsGridCompact {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .backStatItem {

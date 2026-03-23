@@ -81,5 +81,6 @@ const buildPersonalCard = (character: Character): PersonalCardData => {
     credits: character.credits ?? 0,
     channelingStone: character.channelingStone ?? 'None',
     learnedSkills: (character.learnedSkills ?? []).map((s) => s.name),
+    portraitFileId: character.portraitFileId,
   };
 };

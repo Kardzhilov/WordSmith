@@ -1,7 +1,9 @@
 import { useCardTilt } from '../../hooks/useCardTilt';
+import { useState, useEffect } from 'react';
 import { type Rank, RANK_CONFIGS, RANK_ORDER } from './rankConfig';
 import type { PartyMember } from '../../types/Party';
 import type { SharedStats } from '../../types/SharedStats';
+import { getImageBlobUrl } from '../../services/driveService';
 import GemIcon from './GemIcon';
 import styles from './PartyCard.module.css';
 
@@ -26,6 +28,7 @@ export interface PersonalCardData {
   credits: number;
   channelingStone: string;
   learnedSkills?: string[];
+  portraitFileId?: string;
 }
 
 /** Map stone color → CSS color value */
@@ -145,6 +148,24 @@ const PartyCard = ({
       onFlip();
     }
   };
+
+  const [portraitUrl, setPortraitUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const fileId = personalCard?.portraitFileId;
+    if (!fileId) {
+      setPortraitUrl(null);
+      return;
+    }
+    let cancelled = false;
+    getImageBlobUrl(fileId).then((url) => {
+      if (!cancelled) setPortraitUrl(url);
+    }).catch(() => {
+      if (!cancelled) setPortraitUrl(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [personalCard?.portraitFileId]);
 
   return (
     <div
@@ -346,10 +367,19 @@ const PartyCard = ({
                     </div>
                   </div>
 
-                  <hr className={styles.divider} style={{ backgroundColor: config.accent }} />
+                  {/* Portrait + Stats row */}
+                  <div className={portraitUrl ? styles.statsRow : undefined}>
+                    {portraitUrl && (
+                      <div className={styles.portraitFrame}>
+                        <div
+                          className={styles.portraitImage}
+                          style={{ backgroundImage: `url(${portraitUrl})` }}
+                        />
+                      </div>
+                    )}
 
-                  {/* Stats */}
-                  <div className={styles.backStatsGrid}>
+                    {/* Stats */}
+                    <div className={`${styles.backStatsGrid} ${portraitUrl ? styles.backStatsGridCompact : ''}`}>
                     <div className={styles.backStatItem}>
                       <span className={styles.backStatLabel}>Health</span>
                       <span className={styles.backStatValue} style={{ color: '#4caf50' }}>
@@ -385,6 +415,7 @@ const PartyCard = ({
                       <span className={styles.backStatValue} style={{ color: config.textAccent }}>
                         {personalCard.credits.toLocaleString()}
                       </span>
+                    </div>
                     </div>
                   </div>
 
