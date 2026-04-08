@@ -27,7 +27,7 @@
     "chart.js": "^4.5.0",
     "date-fns": "^4.1.0",
     "gapi-script": "^1.2.0",
-    "google-auth-library": "^10.3.0",
+    "google-auth-library": "^10.6.2",
     "idb": "^8.0.3",
     "react": "^19.2.4",
     "react-chartjs-2": "^5.3.1",
