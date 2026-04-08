@@ -1,0 +1,44 @@
+version: 2
+
+updates:
+  # npm dependencies
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 1
+      semver-major-days: 7
+    groups:
+      mui-packages:
+        patterns:
+          - "@mui/*"
+          - "@emotion/*"
+      react-packages:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "react-router-dom"
+          - "react-*"
+      dev-dependencies:
+        dependency-type: "development"
+    open-pull-requests-limit: 10
+    versioning-strategy: "increase"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci"
