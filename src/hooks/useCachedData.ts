@@ -56,7 +56,7 @@ export function useCachedData<T>(
   // eslint-disable-next-line react-hooks/exhaustive-deps -- Initialization effect; loadFreshData/getCache are defined after this hook and adding them would cause redundant re-initialization
   }, [cacheKey]);
 
-  const loadFreshData = useCallback(async (isBackgroundLoad = false) => {
+  const loadFreshData = useCallback(async (isBackgroundLoad = false): Promise<T | null> => {
     if (!isBackgroundLoad) {
       setState(prev => ({ ...prev, loading: true, error: null }));
     }
@@ -80,6 +80,7 @@ export function useCachedData<T>(
           isStale: false
         });
       }
+      return freshData;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to load data';
       
@@ -93,11 +94,12 @@ export function useCachedData<T>(
         }
       }
       logger.error(`Error loading data for ${cacheKey}:`, error);
+      return null;
     }
   }, [cacheKey, cacheDuration, loadFunction, setCache, updateFromBackground, getCache]);
 
-  const refresh = useCallback(async () => {
-    await loadFreshData(false);
+  const refresh = useCallback(async (): Promise<T | null> => {
+    return await loadFreshData(false);
   }, [loadFreshData]);
 
   const invalidate = useCallback(() => {

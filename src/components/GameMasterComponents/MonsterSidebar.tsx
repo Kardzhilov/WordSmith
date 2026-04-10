@@ -12,7 +12,6 @@ import {
   AccordionDetails,
   InputAdornment,
   Chip,
-  Badge,
   Button
 } from '@mui/material';
 import {
@@ -164,7 +163,7 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
                     <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                       Rank {rank}
                     </Typography>
-                    <Badge badgeContent={rankMonsters.length} color="primary" />
+                    <Chip label={rankMonsters.length} size="small" color="primary" />
                   </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ p: 0 }}>

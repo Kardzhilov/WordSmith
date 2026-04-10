@@ -69,6 +69,14 @@ const ATTITUDES = ["Friendly", "Neutral", "Wary", "Hostile", "Predatory"];
 
 const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, isEdit = false }) => {
   const [formData, setFormData] = useState<Monster>(() => {
+    // Normalize movement types — expand "All Movement Types" and filter invalid values
+    const normalizeMovement = (types: string[]): Monster["movement_types"] => {
+      if (types.includes("All Movement Types")) {
+        return [...MOVEMENT_TYPES] as Monster["movement_types"];
+      }
+      return types.filter(m => (MOVEMENT_TYPES as readonly string[]).includes(m)) as Monster["movement_types"];
+    };
+
     if (monster) {
       return {
         name: monster.name,
@@ -77,7 +85,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         defense: monster.defense,
         actions: monster.actions,
         speed: monster.speed,
-        movement_types: monster.movement_types,
+        movement_types: normalizeMovement(monster.movement_types),
         attacks: monster.attacks || [],
         specialAbilities: monster.specialAbilities || [],
         restCheck: monster.restCheck,
@@ -626,6 +634,13 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
 
       // Update form data with proper type mapping
       const data = generatedData as Record<string, unknown>;
+      
+      // Normalize movement types — expand "All Movement Types" and filter invalid values
+      const rawMovement = (data.movementTypes || data.movement_types || prev.movement_types) as string[];
+      const normalizedMovement = rawMovement.includes("All Movement Types")
+        ? [...MOVEMENT_TYPES] as Monster["movement_types"]
+        : rawMovement.filter(m => (MOVEMENT_TYPES as readonly string[]).includes(m)) as Monster["movement_types"];
+
       setFormData(prev => ({
         ...prev,
         name: (data.name as string) || prev.name,
@@ -634,7 +649,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         defense: (data.defense as number) || prev.defense,
         actions: (data.actions as number) || prev.actions,
         speed: (data.speed as number) || prev.speed,
-        movement_types: ((data.movementTypes || data.movement_types || prev.movement_types) as Monster["movement_types"]),
+        movement_types: normalizedMovement,
         attacks: data.attacks ? (data.attacks as Array<Record<string, unknown>>).map((attack) => ({
           name: attack.name as string,
           toHit: attack.toHit as string,
@@ -1008,7 +1023,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           </Box>
           {(formData.specialAbilities || []).map((ability, index) => (
             <Box key={index} sx={{ display: 'flex', alignItems: 'start', gap: 1, mb: 1 }}>
-              <Typography variant="body2" sx={{ flexGrow: 1, p: 1, bgcolor: 'grey.100', borderRadius: 1 }}>
+              <Typography variant="body2" sx={{ flexGrow: 1, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
                 {ability}
               </Typography>
               <IconButton
@@ -1085,7 +1100,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           </Box>
           {(formData.relations || []).map((relation, index) => (
             <Box key={index} sx={{ display: 'flex', alignItems: 'start', gap: 1, mb: 1 }}>
-              <Typography variant="body2" sx={{ flexGrow: 1, p: 1, bgcolor: 'grey.100', borderRadius: 1 }}>
+              <Typography variant="body2" sx={{ flexGrow: 1, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
                 {relation}
               </Typography>
               <IconButton

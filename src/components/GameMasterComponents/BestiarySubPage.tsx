@@ -89,12 +89,9 @@ const BestiarySubPage: React.FC = () => {
       // Save the copy to Google Drive
       await saveMonsterToDrive(monsterToCopy);
       
-      // Refresh cached data to show the new copy
-      await refreshMonsters();
-      
-      // Select the new copy
-      const updatedMonsters = await monsterService.loadAllMonsters();
-      const copiedMonster = updatedMonsters.find(m => m.name === copyName && m._rank === monster._rank);
+      // Refresh cached data and select the new copy
+      const updatedMonsters = await refreshMonsters();
+      const copiedMonster = updatedMonsters?.find(m => m.name === copyName && m._rank === monster._rank);
       if (copiedMonster) {
         handleMonsterSelect(copiedMonster);
       }
@@ -105,12 +102,9 @@ const BestiarySubPage: React.FC = () => {
 
   const handleSaveMonster = async (monster: Monster) => {
     try {
-      // Refresh cached data to include the new/updated monster
-      await refreshMonsters();
-      
-      // Find and select the saved monster
-      const updatedMonsters = await monsterService.loadAllMonsters();
-      const savedMonster = updatedMonsters.find(m => 
+      // Refresh cached data and select the saved monster
+      const updatedMonsters = await refreshMonsters();
+      const savedMonster = updatedMonsters?.find(m => 
         m.name === monster.name && m._rank === monster.rank
       );
       

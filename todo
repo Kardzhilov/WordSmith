@@ -3,12 +3,12 @@ Todo list
 
 Task list
 - [ ] Add grid option for displaying items and other things that end up being long lists (? Need examples)
-★ - [ ] Make it so the "Skills" tab has a feature where you can predifine which words you use for common activities (ticking words on and off) and it gives you the total bonus for that "Skill" The total being the number of words X5
+- Beastiary:
+    -Add weakneses field
+    -Add ability to have "Attacks" with effects instead of damage
 
 Big tasks
-- [ ] Import charcter portrait
 - [ ] Add webtoon/anime visual aestetic as an option
-- [ ] Add Guild card?
 - [ ] Handle multiple people edititng Party sheet better
 
 Polish
@@ -128,3 +128,18 @@ Polish
 - [X] Add ability to colaborate on files
 - [X] DM screen where you can see all the characters
 - [X] Improve collapsable sidebar on mobile. Have some sort of indication that it exsists to educate the user
+
+
+- Dice
+    - Add option to roll results for you in app
+    both for characters and monsters in the GM side
+    as things get bigger more and more dice get added and it gets a bit much
+
+-In Beasitary Next to each rank on the left there is a number displaying the number of creatures in said rank. That number overlaps with the end of the rank. 
+    - In dark mode special abilities can not be read due to contrast
+    - Higher rank generated monsters might have movement "All types of movement" and that can not be removed
+    - When you make a "New Creature" or copy one, there is a very long loading screen
+    - Need to balance higher level monsters 
+
+- [X] Import charcter portrait
+- [X] Add Guild card?
