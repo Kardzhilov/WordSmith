@@ -20,7 +20,11 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
+import CasinoIcon from '@mui/icons-material/Casino';
 import { Character, WordPreset } from '../../types/Character';
+import type { DiceRollRequest, DiceRollResult } from '../../types/DiceRoll';
+import DiceRollDialog from '../common/DiceRollDialog';
+import DiceResultDialog from '../common/DiceResultDialog';
 
 /** Bonus multiplier per selected word. */
 const WORD_BONUS_MULTIPLIER = 5;
@@ -35,6 +39,8 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
   const [newPresetName, setNewPresetName] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editName, setEditName] = useState('');
+  const [rollRequest, setRollRequest] = useState<DiceRollRequest | null>(null);
+  const [rollResult, setRollResult] = useState<DiceRollResult | null>(null);
 
   const presets: WordPreset[] = character.wordPresets ?? [];
   const words: string[] = character.words ?? [];
@@ -215,8 +221,20 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
                       label={`+${bonus} (${selectedCount} word${selectedCount !== 1 ? 's' : ''})`}
                       color={bonus > 0 ? 'primary' : 'default'}
                       size="small"
-                      sx={{ mr: 1 }}
+                      sx={{ mr: 0.5 }}
                     />
+                    <Tooltip title={`Roll 1d100 + ${bonus}`}>
+                      <IconButton
+                        size="small"
+                        onClick={e => {
+                          e.stopPropagation();
+                          setRollRequest({ expression: '1d100', label: preset.name, prefilledModifier: bonus });
+                        }}
+                        aria-label={`Roll for ${preset.name}`}
+                      >
+                        <CasinoIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                     <Tooltip title="Rename">
                       <IconButton
                         size="small"
@@ -262,6 +280,17 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
           </Accordion>
         );
       })}
+      <DiceRollDialog
+        open={rollRequest !== null}
+        request={rollRequest}
+        onResult={(result: DiceRollResult) => setRollResult(result)}
+        onClose={() => setRollRequest(null)}
+      />
+      <DiceResultDialog
+        open={rollResult !== null}
+        result={rollResult}
+        onClose={() => setRollResult(null)}
+      />
     </Paper>
   );
 };

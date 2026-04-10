@@ -91,6 +91,37 @@ const getMovementRange = (componentDetails: ComponentsForDisplay) => {
   return null;
 };
 
+/**
+ * Compute a damage expression from an ability's component IDs.
+ * Looks for a dice component (e.g. damage_dice_d8 → "d8") and a multiplier
+ * component (e.g. damage_multiplier_2x → 2), then combines them into "2d8".
+ * Falls back to the ability's stored `damageBase` if available.
+ */
+const getDamageExpression = (ability: SpecialCombatAbility): string | null => {
+  // Prefer the stored damageBase if present
+  if (ability.damageBase) return ability.damageBase;
+
+  // Derive from component IDs
+  const componentIds = ability.componentIds ?? [];
+  let diceSides: number | undefined;
+  let multiplier = 1;
+
+  for (const id of componentIds) {
+    const diceMatch = id.match(/^damage_dice_d(\d+)$/);
+    if (diceMatch) {
+      diceSides = parseInt(diceMatch[1], 10);
+      continue;
+    }
+    const multMatch = id.match(/^damage_multiplier_(\d+)x$/);
+    if (multMatch) {
+      multiplier = parseInt(multMatch[1], 10);
+    }
+  }
+
+  if (diceSides) return `${multiplier}d${diceSides}`;
+  return null;
+};
+
 const AbilityCard: React.FC<AbilityCardProps> = ({
   ability,
   isExpanded,
@@ -490,6 +521,64 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               {ability.description || "No description provided"}
             </Typography>
           </Box>
+
+          {/* Rolls section */}
+          {(() => {
+            const damageExpr = getDamageExpression(ability);
+            const hasRolls = damageExpr !== null;
+            if (!hasRolls) return null;
+            return (
+              <Box sx={{ mb: 2 }}>
+                <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                  Rolls:
+                </Typography>
+                <Box sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                  bgcolor: 'background.paper',
+                  p: 1,
+                  borderRadius: 1,
+                }}>
+                  {/* To Hit roll */}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Typography variant="body2" fontWeight="bold">To Hit:</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      1d100 {hitModifier >= 0 ? `+${hitModifier}` : hitModifier}
+                    </Typography>
+                    <Tooltip title="Roll to hit">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleOpenRoll('1d100', `To Hit: ${ability.name}`, hitModifier)}
+                        aria-label={`Roll to hit for ${ability.name}`}
+                        sx={{ p: 0.25 }}
+                      >
+                        <CasinoIcon sx={{ fontSize: 16 }} />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+
+                  {/* Damage roll */}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Typography variant="body2" fontWeight="bold">Damage:</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {damageExpr}
+                    </Typography>
+                    <Tooltip title="Roll damage">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleOpenRoll(damageExpr, `Damage: ${ability.name}`)}
+                        aria-label={`Roll damage for ${ability.name}`}
+                        sx={{ p: 0.25 }}
+                      >
+                        <CasinoIcon sx={{ fontSize: 16 }} />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+                </Box>
+              </Box>
+            );
+          })()}
           
           {/* Favorited Ability UI */}
           {hasFavoredAbilityFeature && ability.primaryCategory && (

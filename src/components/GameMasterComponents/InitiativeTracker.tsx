@@ -408,6 +408,9 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     const rollResults: Array<{ name: string; roll: number; bonus: number; total: number }> = [];
 
     updateSession((prev) => {
+      // Clear previous results — React StrictMode may double-invoke this updater
+      rollResults.length = 0;
+
       const updatedParticipants = prev.participants.map((participant) => {
         let shouldRoll = false;
 

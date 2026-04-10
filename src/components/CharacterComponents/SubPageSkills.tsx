@@ -232,6 +232,9 @@ const SubPageSkills: React.FC = () => {
                 )}
             </Paper>
 
+            {/* Word Presets Section — above Learned Skills */}
+            <WordPresets character={typedCharacter} setCharacter={setCharacter} />
+
             {/* Learned Skills Section */}
             <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -363,9 +366,6 @@ const SubPageSkills: React.FC = () => {
                     </Typography>
                 )}
             </Paper>
-
-            {/* Word Presets Section */}
-            <WordPresets character={typedCharacter} setCharacter={setCharacter} />
 
             <AddLearnedSkillModal
                 open={isAddSkillModalOpen}
