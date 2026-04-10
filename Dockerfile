@@ -14,7 +14,7 @@ COPY . .
 
 # Mount .secrets via BuildKit secret so it never persists in image layers.
 # Vite reads it at build time and bakes VITE_* vars into the JS bundle.
-RUN --mount=type=secret,id=secrets,target=/app/.secrets \
+RUN --mount=type=secret,id=app_secrets,target=/app/.secrets \
     npm run build
 
 # ── Stage 2: Serve ──────────────────────────────────────────────
