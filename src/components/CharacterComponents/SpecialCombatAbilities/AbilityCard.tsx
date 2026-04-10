@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Typography,
   Box,
@@ -15,12 +15,16 @@ import {
   SelectChangeEvent,
   FormHelperText
 } from '@mui/material';
+import CasinoIcon from '@mui/icons-material/Casino';
 import { FaEdit, FaTrash, FaInfoCircle, FaStar, FaArrowsAlt } from 'react-icons/fa';
 import { GiRollingDices, GiSwordWound } from 'react-icons/gi';
 import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
 import { MdOutlineAutoFixHigh } from 'react-icons/md';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import { getComponentsForDisplay, getHitModifier, ComponentsForDisplay, ComponentInfo } from './utils/abilityUtils';
+import type { DiceRollRequest, DiceRollResult } from '../../../types/DiceRoll';
+import DiceRollDialog from '../../common/DiceRollDialog';
+import DiceResultDialog from '../../common/DiceResultDialog';
 
 interface AbilityCardProps {
   ability: SpecialCombatAbility;
@@ -150,6 +154,18 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   };
   
   const hitModifier = getAdjustedHitModifier();
+
+  // Dice roll state
+  const [rollRequest, setRollRequest] = useState<DiceRollRequest | null>(null);
+  const [rollResult, setRollResult] = useState<DiceRollResult | null>(null);
+
+  const handleOpenRoll = (expression: string, label: string, prefilledModifier?: number) => {
+    setRollRequest({ expression, label, prefilledModifier });
+  };
+
+  const handleRollResult = (result: DiceRollResult) => {
+    setRollResult(result);
+  };
 
   // Handle favored ability checkbox change
   const handleFavoredAbilityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -391,6 +407,40 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
             >
               {hitModifier > 0 ? `+${hitModifier}` : hitModifier}
             </Typography>
+            <Tooltip title="Roll to hit">
+              <IconButton
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenRoll('1d100', `To Hit: ${ability.name}`, hitModifier);
+                }}
+                aria-label={`Roll to hit for ${ability.name}`}
+                sx={{ ml: 0.5, p: 0.25 }}
+              >
+                <CasinoIcon sx={{ fontSize: 14 }} />
+              </IconButton>
+            </Tooltip>
+            {ability.damageBase && (
+              <>
+                <Typography variant="caption" sx={{ fontWeight: 'bold', ml: 1, mr: 0.5 }}>Dmg:</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {ability.damageBase}
+                </Typography>
+                <Tooltip title="Roll damage">
+                  <IconButton
+                    size="small"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenRoll(ability.damageBase!, `Damage: ${ability.name}`);
+                    }}
+                    aria-label={`Roll damage for ${ability.name}`}
+                    sx={{ ml: 0.5, p: 0.25 }}
+                  >
+                    <CasinoIcon sx={{ fontSize: 14 }} />
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
             
             <Typography variant="caption" sx={{ fontWeight: 'bold', ml: 2, mr: 0.5 }}>Cost:</Typography>
             <Typography variant="caption" color="text.secondary">
@@ -653,6 +703,18 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
           </Box>
         </Box>
       )}
+      
+      <DiceRollDialog
+        open={rollRequest !== null}
+        request={rollRequest}
+        onResult={handleRollResult}
+        onClose={() => setRollRequest(null)}
+      />
+      <DiceResultDialog
+        open={rollResult !== null}
+        result={rollResult}
+        onClose={() => setRollResult(null)}
+      />
     </Box>
   );
 };

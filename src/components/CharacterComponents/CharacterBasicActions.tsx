@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
-import { Box, Accordion, AccordionSummary, AccordionDetails, Button, Typography, IconButton } from '@mui/material';
+import React, { useState, useCallback } from 'react';
+import { Box, Accordion, AccordionSummary, AccordionDetails, Button, Typography, IconButton, Tooltip } from '@mui/material';
+import CasinoIcon from '@mui/icons-material/Casino';
 import { FaExpandAlt, FaPlus, FaMinus } from 'react-icons/fa';
 import standardActions from '../../data/combat/standardActions.json';
 import { Character } from '../../types/Character';
 import CharacterProficientWeapon from './CharacterProficientWeapon';
 import { getShieldDefenseBonus } from '../../utils/characterStatsUtils';
+import type { DiceRollRequest, DiceRollResult } from '../../types/DiceRoll';
+import DiceRollDialog from '../common/DiceRollDialog';
+import DiceResultDialog from '../common/DiceResultDialog';
 
 interface CharacterBasicActionsProps {
     character: Character;
@@ -26,6 +30,16 @@ interface CharacterBasicActionsProps {
 const CharacterBasicActions = ({ character, actions, spentActions, setSpentActions, setPersistentDefenseBonus, setDefenseBonusTurnsLeft, setCharacter, finalStats, usedNonFreeAction, setUsedNonFreeAction, usedContinuedCatchBreath, setUsedContinuedCatchBreath }: CharacterBasicActionsProps) => {
     const [lastAction, setLastAction] = useState<string | null>(null);
     const [moveDistance, setMoveDistance] = useState<number>(character.speed);
+    const [rollRequest, setRollRequest] = useState<DiceRollRequest | null>(null);
+    const [rollResult, setRollResult] = useState<DiceRollResult | null>(null);
+
+    const handleOpenRoll = useCallback((expression: string, label: string, prefilledModifier?: number) => {
+        setRollRequest({ expression, label, prefilledModifier });
+    }, []);
+
+    const handleRollResult = useCallback((result: DiceRollResult) => {
+        setRollResult(result);
+    }, []);
 
     const handleStandardAction = (actionName: string) => {
         // Catch your breath doesn't require an action and sets all available actions to 0
@@ -203,8 +217,28 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                             {action.description}
                                             <br />
                                             Hit Modifier: {action.hit}
+                                            <Tooltip title="Roll to hit">
+                                                <IconButton
+                                                    size="small"
+                                                    onClick={() => handleOpenRoll('1d100', `To Hit: ${action.name}`, action.hit)}
+                                                    aria-label={`Roll to hit for ${action.name}`}
+                                                    sx={{ ml: 0.5 }}
+                                                >
+                                                    <CasinoIcon fontSize="small" />
+                                                </IconButton>
+                                            </Tooltip>
                                             <br />
                                             Damage: {action.damage}
+                                            <Tooltip title="Roll damage">
+                                                <IconButton
+                                                    size="small"
+                                                    onClick={() => handleOpenRoll(action.damage, `Damage: ${action.name}`)}
+                                                    aria-label={`Roll damage for ${action.name}`}
+                                                    sx={{ ml: 0.5 }}
+                                                >
+                                                    <CasinoIcon fontSize="small" />
+                                                </IconButton>
+                                            </Tooltip>
                                         </Typography>
                                         <Button 
                                             variant="contained" 
@@ -232,8 +266,32 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                                 </>
                                             )}
                                             Hit Modifier: {weapon.hit}
+                                            {weapon.hit != null && (
+                                                <Tooltip title="Roll to hit">
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={() => handleOpenRoll('1d100', `To Hit: ${weapon.name}`, weapon.hit)}
+                                                        aria-label={`Roll to hit for ${weapon.name}`}
+                                                        sx={{ ml: 0.5 }}
+                                                    >
+                                                        <CasinoIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )}
                                             <br />
                                             Damage: {weapon.damage}
+                                            {weapon.damage && (
+                                                <Tooltip title="Roll damage">
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={() => handleOpenRoll(weapon.damage!, `Damage: ${weapon.name}`)}
+                                                        aria-label={`Roll damage for ${weapon.name}`}
+                                                        sx={{ ml: 0.5 }}
+                                                    >
+                                                        <CasinoIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )}
                                         </Typography>
                                         <Button 
                                             variant="contained" 
@@ -250,6 +308,18 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                     </Box>
                 </AccordionDetails>
             </Accordion>
+
+            <DiceRollDialog
+                open={rollRequest !== null}
+                request={rollRequest}
+                onResult={handleRollResult}
+                onClose={() => setRollRequest(null)}
+            />
+            <DiceResultDialog
+                open={rollResult !== null}
+                result={rollResult}
+                onClose={() => setRollResult(null)}
+            />
         </div>
     );
 };

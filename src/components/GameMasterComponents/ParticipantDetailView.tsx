@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -17,14 +17,16 @@ import {
   InputAdornment,
   Button,
   CircularProgress,
-  Alert
+  Alert,
+  Tooltip
 } from '@mui/material';
 import {
   Delete as DeleteIcon,
   Add as AddIcon,
   LocalHospital as HealIcon,
   Security as ShieldIcon,
-  Close as CloseIcon
+  Close as CloseIcon,
+  Casino as CasinoIcon
 } from '@mui/icons-material';
 import { TbRefresh } from 'react-icons/tb';
 import { fetchSharedStats } from '../../logic/utils/linkedCharactersUtils';
@@ -33,6 +35,10 @@ import { useCachedData } from '../../hooks/useCachedData';
 import { monsterService, CombinedMonster } from '../../services/monsterService';
 import { resetMonsterRest } from '../../utils/monsterUtils';
 import logger from '../../utils/logger';
+import type { DiceRollRequest, DiceRollResult } from '../../types/DiceRoll';
+import { parseToHit } from '../../utils/diceUtils';
+import DiceRollDialog from '../common/DiceRollDialog';
+import DiceResultDialog from '../common/DiceResultDialog';
 
 interface ParticipantDetailViewProps {
   participant: InitiativeEntry | null;
@@ -52,6 +58,16 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
   const [newEffectDuration, setNewEffectDuration] = useState('');
   const [currentParticipant, setCurrentParticipant] = useState<InitiativeEntry | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [rollRequest, setRollRequest] = useState<DiceRollRequest | null>(null);
+  const [rollResult, setRollResult] = useState<DiceRollResult | null>(null);
+
+  const handleOpenRoll = useCallback((expression: string, label: string, prefilledModifier?: number) => {
+    setRollRequest({ expression, label, prefilledModifier });
+  }, []);
+
+  const handleRollResult = useCallback((result: DiceRollResult) => {
+    setRollResult(result);
+  }, []);
 
   // Handle manual refresh of linked character stats
   const handleRefreshLinkedStats = async () => {
@@ -651,9 +667,39 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                   {monsterData.attacks.map((attack, index) => (
                     <Paper key={index} variant="outlined" sx={{ p: 1, mb: 1 }}>
                       <Typography variant="body2" fontWeight="bold">{attack.name}</Typography>
-                      <Typography variant="body2">
-                        <strong>To Hit:</strong> {attack.toHit} | <strong>Damage:</strong> {attack.damage}
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
+                        <Typography variant="body2">
+                          <strong>To Hit:</strong> {attack.toHit}
+                        </Typography>
+                        {!/^auto$/i.test(attack.toHit.trim()) && (
+                          <Tooltip title="Roll to hit">
+                            <IconButton
+                              size="small"
+                              onClick={() => {
+                                const { modifier } = parseToHit(attack.toHit);
+                                handleOpenRoll('1d100', `To Hit: ${attack.name}`, modifier);
+                              }}
+                              aria-label={`Roll to hit for ${attack.name}`}
+                              sx={{ p: 0.25 }}
+                            >
+                              <CasinoIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        <Typography variant="body2">
+                          | <strong>Damage:</strong> {attack.damage}
+                        </Typography>
+                        <Tooltip title="Roll damage">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleOpenRoll(attack.damage, `Damage: ${attack.name}`)}
+                            aria-label={`Roll damage for ${attack.name}`}
+                            sx={{ p: 0.25 }}
+                          >
+                            <CasinoIcon sx={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
                       <Typography variant="body2">
                         <strong>Range:</strong> {attack.range} | <strong>Target:</strong> {attack.target} | <strong>Exertion:</strong> {attack.exertion}
                       </Typography>
@@ -710,6 +756,18 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           )}
         </Paper>
       )}
+
+      <DiceRollDialog
+        open={rollRequest !== null}
+        request={rollRequest}
+        onResult={handleRollResult}
+        onClose={() => setRollRequest(null)}
+      />
+      <DiceResultDialog
+        open={rollResult !== null}
+        result={rollResult}
+        onClose={() => setRollResult(null)}
+      />
     </Box>
   );
 };

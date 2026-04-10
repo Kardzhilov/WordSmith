@@ -39,6 +39,7 @@ import { useCombatTurns } from './InitiativeTracker/useCombatTurns';
 import { InitiativeList } from './InitiativeTracker/InitiativeList';
 import { RollInitiativeDialog } from './InitiativeTracker/RollInitiativeDialog';
 import { DelayTurnDialog } from './InitiativeTracker/DelayTurnDialog';
+import { InitiativeResultsDialog } from './InitiativeTracker/InitiativeResultsDialog';
 import { fetchSharedStats } from '../../logic/utils/linkedCharactersUtils';
 import logger from '../../utils/logger';
 import { LINKED_STATS_REFRESH_INTERVAL_MS } from '../../config/constants';
@@ -84,6 +85,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   const [sortOrder, setSortOrder] = useState<InitiativeSort>('descending');
   const [rollDialogOpen, setRollDialogOpen] = useState(false);
   const [delayTurnDialogOpen, setDelayTurnDialogOpen] = useState(false);
+  const [initiativeResults, setInitiativeResults] = useState<Array<{ name: string; roll: number; bonus: number; total: number }> | null>(null);
   const [rollOptions, setRollOptions] = useState<InitiativeRollOptions>({
     rollForEnemies: true,
     rollForParty: false,
@@ -403,6 +405,8 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
   // Roll initiative
   const handleRollInitiative = useCallback(() => {
+    const rollResults: Array<{ name: string; roll: number; bonus: number; total: number }> = [];
+
     updateSession((prev) => {
       const updatedParticipants = prev.participants.map((participant) => {
         let shouldRoll = false;
@@ -417,6 +421,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
           const diceMax = rollOptions.diceType === 'd100' ? 100 : 20;
           const roll = Math.floor(Math.random() * diceMax) + 1;
           const initiative = roll + rollOptions.bonus;
+          rollResults.push({ name: participant.name, roll, bonus: rollOptions.bonus, total: initiative });
           return { ...participant, initiative };
         }
 
@@ -434,6 +439,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         updatedAt: new Date().toISOString()
       };
     });
+
+    if (rollResults.length > 0) {
+      setInitiativeResults(rollResults);
+    }
   }, [rollOptions, sortOrder, updateSession]);
 
   // Expose global function for ParticipantDetailView
@@ -591,6 +600,14 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         onOptionsChange={setRollOptions}
         onRoll={handleRollInitiative}
         onClose={() => setRollDialogOpen(false)}
+      />
+
+      {/* Initiative Roll Results Dialog */}
+      <InitiativeResultsDialog
+        open={initiativeResults !== null}
+        results={initiativeResults}
+        diceType={rollOptions.diceType}
+        onClose={() => setInitiativeResults(null)}
       />
 
       {/* Delay Turn Dialog */}

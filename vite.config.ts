@@ -1,9 +1,40 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import fs from 'fs'
 import path from 'path'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+
+/**
+ * Vite 8 does not transform JSON files into JS modules in dev mode,
+ * causing Firefox to block them due to MIME type mismatch (application/json
+ * instead of application/javascript). This plugin adds a middleware that
+ * intercepts JSON ?import requests and wraps them as ES modules.
+ */
+function jsonModulePlugin(): Plugin {
+  return {
+    name: 'json-module-fix',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? ''
+        if (/\.json\?.*import/.test(url) || /\.json\?import$/.test(url)) {
+          const cleanPath = url.replace(/\?.*$/, '')
+          const filePath = path.resolve(process.cwd(), cleanPath.slice(1))
+          if (fs.existsSync(filePath)) {
+            const content = fs.readFileSync(filePath, 'utf-8')
+            const code = `export default ${content}`
+            res.setHeader('Content-Type', 'text/javascript')
+            res.setHeader('Cache-Control', 'no-cache')
+            res.end(code)
+            return
+          }
+        }
+        next()
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -36,6 +67,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      jsonModulePlugin(),
       react(),
       viteStaticCopy({
         targets: [
