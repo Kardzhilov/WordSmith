@@ -176,19 +176,20 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            // Split React and React DOM into separate chunks
-            'react-core': ['react', 'react-dom'],
-            // Split React Router into its own chunk
-            'react-router': ['react-router-dom'],
-            // Bundle all MUI and Emotion packages together
-            'mui-bundle': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled', '@mui/x-charts'],
-            // Keep charts separate
-            'charts': ['chart.js', 'react-chartjs-2'],
-            // Keep Google-related packages together
-            'google': ['@react-oauth/google', 'google-auth-library', 'gapi-script'],
-            // Split utility libraries
-            'utils': ['date-fns', 'uuid']
+          manualChunks(id) {
+            const chunks: Record<string, string[]> = {
+              'react-core': ['react', 'react-dom'],
+              'react-router': ['react-router-dom'],
+              'mui-bundle': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled', '@mui/x-charts'],
+              'charts': ['chart.js', 'react-chartjs-2'],
+              'google': ['@react-oauth/google', 'google-auth-library', 'gapi-script'],
+              'utils': ['date-fns', 'uuid']
+            }
+            for (const [name, deps] of Object.entries(chunks)) {
+              if (deps.some(dep => id.includes(`node_modules/${dep}/`))) {
+                return name
+              }
+            }
           }
         }
       }
