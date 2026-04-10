@@ -634,14 +634,15 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
 
       // Update form data with proper type mapping
       const data = generatedData as Record<string, unknown>;
-      
-      // Normalize movement types — expand "All Movement Types" and filter invalid values
-      const rawMovement = (data.movementTypes || data.movement_types || prev.movement_types) as string[];
-      const normalizedMovement = rawMovement.includes("All Movement Types")
-        ? [...MOVEMENT_TYPES] as Monster["movement_types"]
-        : rawMovement.filter(m => (MOVEMENT_TYPES as readonly string[]).includes(m)) as Monster["movement_types"];
 
-      setFormData(prev => ({
+      setFormData(prev => {
+        // Normalize movement types — expand "All Movement Types" and filter invalid values
+        const rawMovement = (data.movementTypes || data.movement_types || prev.movement_types) as string[];
+        const normalizedMovement = rawMovement.includes("All Movement Types")
+          ? [...MOVEMENT_TYPES] as Monster["movement_types"]
+          : rawMovement.filter(m => (MOVEMENT_TYPES as readonly string[]).includes(m)) as Monster["movement_types"];
+
+        return {
         ...prev,
         name: (data.name as string) || prev.name,
         description: (data.description as string) || prev.description,
@@ -664,7 +665,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         size: (data.size || prev.size) as Monster["size"],
         type: (data.types || data.type || prev.type) as string[],
         attitude: (data.attitude || prev.attitude) as Monster["attitude"]
-      }));
+        };
+      });
 
       setError(null);
     } catch (error) {

@@ -19,7 +19,7 @@ export function useCachedData<T>(
   loadFunction: () => Promise<T>,
   options: UseCachedDataOptions
 ): CachedDataState<T> & {
-  refresh: () => Promise<void>;
+  refresh: () => Promise<T | null>;
   invalidate: () => void;
 } {
   const { cacheKey, cacheDuration = 5 * 60 * 1000, loadImmediately = true } = options;
