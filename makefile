@@ -19,3 +19,18 @@ updateProd:
 	git pull origin main
 	npm ci
 	npm run build
+
+# ── Docker (production) ──────────────────────────────────────
+docker-build:
+	docker compose build
+
+docker-up:
+	docker compose up -d
+
+docker-down:
+	docker compose down
+
+docker-logs:
+	docker compose logs -f
+
+docker-restart: docker-down docker-up

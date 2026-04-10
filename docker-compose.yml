@@ -1,0 +1,14 @@
+services:
+  wordsmith:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - app_secrets
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped
+
+secrets:
+  app_secrets:
+    file: ./.secrets
