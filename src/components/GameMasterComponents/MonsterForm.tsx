@@ -22,7 +22,7 @@ import {
   Cancel as CancelIcon,
   Shuffle as ShuffleIcon
 } from '@mui/icons-material';
-import { Monster, Attack, getMonsterThreatLevel } from '../../types/Monster';
+import { Monster, Attack, getMonsterThreatLevel, DamageType, DAMAGE_TYPES } from '../../types/Monster';
 import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
 import logger from '../../utils/logger';
 
@@ -90,6 +90,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         specialAbilities: monster.specialAbilities || [],
         restCheck: monster.restCheck,
         immunities: monster.immunities || [],
+        weaknesses: monster.weaknesses || [],
+        resistances: monster.resistances || [],
         relations: monster.relations || [],
         size: monster.size,
         type: monster.type || [],
@@ -109,6 +111,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         specialAbilities: [],
         restCheck: 5,
         immunities: [],
+        weaknesses: [],
+        resistances: [],
         relations: [],
         size: "Average",
         type: [],
@@ -148,6 +152,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         name: '',
         toHit: '',
         damage: '',
+        damageType: 'Normal' as DamageType,
+        effect: '',
         range: '',
         target: '',
         exertion: 0
@@ -313,6 +319,14 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         const descTemplate = getRandomElement(params.descriptionTemplates);
         const description = descTemplate.replace('{type}', types.join(' '));
 
+        // Generate weaknesses and resistances based on rank
+        const allDamageTypes: DamageType[] = ["Magic", "Fire", "Ice", "Lightning", "Poison", "Holy", "Dark", "Earth", "Mental"];
+        const weaknessCount = getRandomInt(0, Math.min(3, Math.ceil(allDamageTypes.length / 3)));
+        const resistanceCount = getRandomInt(0, Math.min(2, Math.ceil(allDamageTypes.length / 4)));
+        const shuffledTypes = [...allDamageTypes].sort(() => 0.5 - Math.random());
+        const weaknesses = shuffledTypes.slice(0, weaknessCount);
+        const resistances = shuffledTypes.slice(weaknessCount, weaknessCount + resistanceCount);
+
         return {
           name,
           size,
@@ -327,6 +341,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           attacks,
           abilities,
           immunities,
+          weaknesses,
+          resistances,
           description
         };
       };
@@ -416,6 +432,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           specialAbilities,
           restCheck,
           immunities,
+          weaknesses: [],
+          resistances: [],
           relations: [],
           size: size as Monster["size"],
           type,
@@ -516,6 +534,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           specialAbilities,
           restCheck,
           immunities,
+          weaknesses: [],
+          resistances: [],
           relations: [],
           size: size as Monster["size"],
           type,
@@ -621,6 +641,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           specialAbilities,
           restCheck,
           immunities,
+          weaknesses: [],
+          resistances: [],
           relations: [],
           size: size as Monster["size"],
           type,
@@ -654,7 +676,9 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         attacks: data.attacks ? (data.attacks as Array<Record<string, unknown>>).map((attack) => ({
           name: attack.name as string,
           toHit: attack.toHit as string,
-          damage: attack.damage as string,
+          damage: (attack.damage as string) || '',
+          damageType: (attack.damageType as DamageType) || 'Normal',
+          effect: (attack.effect as string) || '',
           range: attack.range as string,
           target: attack.target as string,
           exertion: attack.exertion as number
@@ -662,6 +686,8 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         specialAbilities: (data.abilities || data.specialAbilities || prev.specialAbilities) as string[],
         restCheck: (data.restCheck as number) || prev.restCheck,
         immunities: (data.immunities || prev.immunities) as string[],
+        weaknesses: (data.weaknesses || prev.weaknesses) as DamageType[],
+        resistances: (data.resistances || prev.resistances) as DamageType[],
         size: (data.size || prev.size) as Monster["size"],
         type: (data.types || data.type || prev.type) as string[],
         attitude: (data.attitude || prev.attitude) as Monster["attitude"]
@@ -992,6 +1018,30 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                       onChange={(e) => handleAttackChange(index, 'target', e.target.value)}
                     />
                   </Box>
+                  <Box sx={{ flex: "1 1 25%", minWidth: { xs: "100%", md: "25%" } }}>
+                    <FormControl fullWidth size="small">
+                      <InputLabel>Damage Type</InputLabel>
+                      <Select
+                        value={attack.damageType || 'Normal'}
+                        label="Damage Type"
+                        onChange={(e) => handleAttackChange(index, 'damageType', e.target.value)}
+                      >
+                        {DAMAGE_TYPES.map(dt => (
+                          <MenuItem key={dt} value={dt}>{dt}</MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Box>
+                  <Box sx={{ flex: "1 1 75%", minWidth: { xs: "100%", md: "75%" } }}>
+                    <TextField
+                      fullWidth
+                      label="Effect (optional)"
+                      value={attack.effect || ''}
+                      onChange={(e) => handleAttackChange(index, 'effect', e.target.value)}
+                      placeholder="e.g., Puts target to sleep for 2 rounds"
+                      size="small"
+                    />
+                  </Box>
                 </Box>
               </CardContent>
             </Card>
@@ -1073,6 +1123,66 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
               />
             ))}
           </Box>
+        </CardContent>
+      </Card>
+
+      {/* Weaknesses */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom>Weaknesses</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Damage types this creature is weak to (2× damage)
+          </Typography>
+          <FormControl fullWidth>
+            <InputLabel>Weaknesses</InputLabel>
+            <Select
+              multiple
+              value={formData.weaknesses || []}
+              input={<OutlinedInput label="Weaknesses" />}
+              onChange={(e) => handleInputChange('weaknesses', e.target.value)}
+              renderValue={(selected) => (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                  {(selected as DamageType[]).map((value) => (
+                    <Chip key={value} label={value} size="small" color="error" />
+                  ))}
+                </Box>
+              )}
+            >
+              {DAMAGE_TYPES.filter(dt => dt !== 'Normal').map((type) => (
+                <MenuItem key={type} value={type}>{type}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </CardContent>
+      </Card>
+
+      {/* Resistances */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom>Resistances</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Damage types this creature is resistant to (½ damage)
+          </Typography>
+          <FormControl fullWidth>
+            <InputLabel>Resistances</InputLabel>
+            <Select
+              multiple
+              value={formData.resistances || []}
+              input={<OutlinedInput label="Resistances" />}
+              onChange={(e) => handleInputChange('resistances', e.target.value)}
+              renderValue={(selected) => (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                  {(selected as DamageType[]).map((value) => (
+                    <Chip key={value} label={value} size="small" color="info" />
+                  ))}
+                </Box>
+              )}
+            >
+              {DAMAGE_TYPES.filter(dt => dt !== 'Normal').map((type) => (
+                <MenuItem key={type} value={type}>{type}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </CardContent>
       </Card>
 

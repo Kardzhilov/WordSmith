@@ -472,6 +472,9 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                 </Tooltip>
               </>
             )}
+            {ability.damageType && ability.damageType !== 'Normal' && (
+              <Chip label={ability.damageType} size="small" color="warning" sx={{ ml: 1, height: 20 }} />
+            )}
             
             <Typography variant="caption" sx={{ fontWeight: 'bold', ml: 2, mr: 0.5 }}>Cost:</Typography>
             <Typography variant="caption" color="text.secondary">

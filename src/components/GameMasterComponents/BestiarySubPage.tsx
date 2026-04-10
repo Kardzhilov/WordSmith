@@ -79,6 +79,8 @@ const BestiarySubPage: React.FC = () => {
         specialAbilities: monster.specialAbilities,
         restCheck: monster.restCheck,
         immunities: monster.immunities,
+        weaknesses: monster.weaknesses || [],
+        resistances: monster.resistances || [],
         relations: monster.relations,
         size: monster.size,
         type: monster.type,

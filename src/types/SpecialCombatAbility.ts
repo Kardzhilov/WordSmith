@@ -1,4 +1,5 @@
 // Types for Special Combat Abilities
+import type { DamageType } from './Monster';
 
 // Base interface for ability options
 export interface AbilityOptionType {
@@ -14,8 +15,9 @@ export interface AbilityOptionType {
 // Damage ability options
 export interface DamageOption extends AbilityOptionType {
   type: 'damage';
-  subType: 'dice' | 'multiplier' | 'aoe' | 'range';
-  value: string; // The actual value (e.g., "d6", "2x", "3m")
+  subType: 'dice' | 'multiplier' | 'aoe' | 'range' | 'damageType';
+  value: string; // The actual value (e.g., "d6", "2x", "3m", "Fire")
+  costMultiplier?: number; // Multiplier applied to total ability cost (e.g., 1.5 for Magic, 2.0 for elemental)
 }
 
 // Movement ability options
@@ -58,6 +60,7 @@ export interface SpecialCombatAbility {
   isFavoredAbility?: boolean; // Whether this is the character's favored ability
   favoredRanges?: string[]; // Available ranges for favored ability to select from
   selectedFavoredRange?: string; // Currently selected range for favored ability
+  damageType?: DamageType; // Type of damage dealt (default: Normal)
 }
 
 // Interface for ability categories in the data files

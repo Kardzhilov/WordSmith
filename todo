@@ -3,9 +3,6 @@ Todo list
 
 Task list
 - [ ] Add grid option for displaying items and other things that end up being long lists (? Need examples)
-- Beastiary:
-    -Add weakneses field
-    -Add ability to have "Attacks" with effects instead of damage
 
 Big tasks
 - [ ] Add webtoon/anime visual aestetic as an option
@@ -143,3 +140,6 @@ Polish
 
 - [X] Import charcter portrait
 - [X] Add Guild card?
+- Beastiary:
+    -Add weakneses field
+    -Add ability to have "Attacks" with effects instead of damage

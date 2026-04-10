@@ -202,6 +202,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
                       <TableRow>
                         <TableCell>To Hit</TableCell>
                         <TableCell>Damage</TableCell>
+                        <TableCell>Type</TableCell>
                         <TableCell>Range</TableCell>
                         <TableCell>Target</TableCell>
                         <TableCell>Exertion</TableCell>
@@ -210,7 +211,14 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
                     <TableBody>
                       <TableRow>
                         <TableCell>{attack.toHit}</TableCell>
-                        <TableCell>{attack.damage}</TableCell>
+                        <TableCell>{attack.damage || <em>—</em>}</TableCell>
+                        <TableCell>
+                          {attack.damageType && attack.damageType !== 'Normal' ? (
+                            <Chip label={attack.damageType} size="small" color="warning" />
+                          ) : (
+                            'Normal'
+                          )}
+                        </TableCell>
                         <TableCell>{attack.range}</TableCell>
                         <TableCell>{attack.target}</TableCell>
                         <TableCell>{attack.exertion}</TableCell>
@@ -218,6 +226,11 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
                     </TableBody>
                   </Table>
                 </TableContainer>
+                {attack.effect && (
+                  <Typography variant="body2" sx={{ mt: 1, fontStyle: 'italic' }}>
+                    <strong>Effect:</strong> {attack.effect}
+                  </Typography>
+                )}
                 {index < monster.attacks.length - 1 && <Divider sx={{ mt: 2 }} />}
               </Box>
             ))}
@@ -256,6 +269,34 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
             <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
               {monster.immunities.map((immunity, index) => (
                 <Chip key={index} label={immunity} size="small" color="error" variant="outlined" />
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Weaknesses */}
+      {monster.weaknesses && monster.weaknesses.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Weaknesses</Typography>
+            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+              {monster.weaknesses.map((weakness, index) => (
+                <Chip key={index} label={weakness} size="small" color="error" />
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Resistances */}
+      {monster.resistances && monster.resistances.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Resistances</Typography>
+            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+              {monster.resistances.map((resistance, index) => (
+                <Chip key={index} label={resistance} size="small" color="info" />
               ))}
             </Box>
           </CardContent>

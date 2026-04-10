@@ -53,6 +53,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 }) => {
   const [damageAmount, setDamageAmount] = useState('');
   const [healAmount, setHealAmount] = useState('');
+  const [damageModifier, setDamageModifier] = useState<'normal' | 'weakness' | 'resistance'>('normal');
   const [newEffectName, setNewEffectName] = useState('');
   const [newEffectDescription, setNewEffectDescription] = useState('');
   const [newEffectDuration, setNewEffectDuration] = useState('');
@@ -117,6 +118,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     if (!participant) {
       setDamageAmount('');
       setHealAmount('');
+      setDamageModifier('normal');
       setNewEffectName('');
       setNewEffectDescription('');
       setNewEffectDuration('');
@@ -162,8 +164,15 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     : null;
 
   const handleDamage = () => {
-    const damage = parseInt(damageAmount, 10);
+    let damage = parseInt(damageAmount, 10);
     if (isNaN(damage) || damage <= 0) return;
+
+    // Apply weakness/resistance multiplier
+    if (damageModifier === 'weakness') {
+      damage = damage * 2;
+    } else if (damageModifier === 'resistance') {
+      damage = Math.floor(damage * 0.5);
+    }
 
     if (currentParticipant.type === 'monster' && currentParticipant.monsterData && currentHealth !== undefined) {
       const newHealth = Math.max(0, currentHealth - damage);
@@ -454,6 +463,39 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
               />
             </FormControl>
           </Box>
+
+          {/* Weakness/Resistance Toggles */}
+          {monsterData && ((monsterData.weaknesses && monsterData.weaknesses.length > 0) || (monsterData.resistances && monsterData.resistances.length > 0)) && (
+            <Box sx={{ mt: 2 }}>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                Damage Modifier: {damageModifier === 'weakness' ? '2× (Weakness)' : damageModifier === 'resistance' ? '½ (Resistance)' : 'None'}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                {monsterData.weaknesses?.map((weakness) => (
+                  <Chip
+                    key={`weak-${weakness}`}
+                    label={`⚡ ${weakness}`}
+                    size="small"
+                    color={damageModifier === 'weakness' ? 'error' : 'default'}
+                    variant={damageModifier === 'weakness' ? 'filled' : 'outlined'}
+                    onClick={() => setDamageModifier(prev => prev === 'weakness' ? 'normal' : 'weakness')}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ))}
+                {monsterData.resistances?.map((resistance) => (
+                  <Chip
+                    key={`res-${resistance}`}
+                    label={`🛡 ${resistance}`}
+                    size="small"
+                    color={damageModifier === 'resistance' ? 'info' : 'default'}
+                    variant={damageModifier === 'resistance' ? 'filled' : 'outlined'}
+                    onClick={() => setDamageModifier(prev => prev === 'resistance' ? 'normal' : 'resistance')}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ))}
+              </Box>
+            </Box>
+          )}
         </Paper>
       )}
 
@@ -659,6 +701,32 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 </Box>
               )}
 
+              {monsterData.weaknesses && monsterData.weaknesses.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Weaknesses:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {monsterData.weaknesses.map((weakness, index) => (
+                      <Chip key={index} label={weakness} size="small" color="error" />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              {monsterData.resistances && monsterData.resistances.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                    Resistances:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {monsterData.resistances.map((resistance, index) => (
+                      <Chip key={index} label={resistance} size="small" color="info" />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
               {monsterData.attacks && monsterData.attacks.length > 0 && (
                 <Box sx={{ mb: 2 }}>
                   <Typography variant="body2" fontWeight="bold" gutterBottom>
@@ -666,7 +734,12 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                   </Typography>
                   {monsterData.attacks.map((attack, index) => (
                     <Paper key={index} variant="outlined" sx={{ p: 1, mb: 1 }}>
-                      <Typography variant="body2" fontWeight="bold">{attack.name}</Typography>
+                      <Typography variant="body2" fontWeight="bold">
+                        {attack.name}
+                        {attack.damageType && attack.damageType !== 'Normal' && (
+                          <Chip label={attack.damageType} size="small" color="warning" sx={{ ml: 1, height: 20 }} />
+                        )}
+                      </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
                         <Typography variant="body2">
                           <strong>To Hit:</strong> {attack.toHit}
@@ -686,19 +759,33 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                             </IconButton>
                           </Tooltip>
                         )}
+                        {attack.damage && (
+                        <>
                         <Typography variant="body2">
                           | <strong>Damage:</strong> {attack.damage}
                         </Typography>
                         <Tooltip title="Roll damage">
                           <IconButton
                             size="small"
-                            onClick={() => handleOpenRoll(attack.damage, `Damage: ${attack.name}`)}
+                            onClick={() => handleOpenRoll(attack.damage!, `Damage: ${attack.name}`)}
                             aria-label={`Roll damage for ${attack.name}`}
                             sx={{ p: 0.25 }}
                           >
                             <CasinoIcon sx={{ fontSize: 16 }} />
                           </IconButton>
                         </Tooltip>
+                        </>
+                        )}
+                        {attack.effect && (
+                          <Typography variant="body2">
+                            | <strong>Effect:</strong> {attack.effect}
+                          </Typography>
+                        )}
+                        {!attack.damage && !attack.effect && (
+                          <Typography variant="body2" color="text.secondary">
+                            | <em>(Effect only)</em>
+                          </Typography>
+                        )}
                       </Box>
                       <Typography variant="body2">
                         <strong>Range:</strong> {attack.range} | <strong>Target:</strong> {attack.target} | <strong>Exertion:</strong> {attack.exertion}

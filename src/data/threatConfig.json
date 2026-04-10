@@ -9,6 +9,8 @@
   "specialAbilitiesWeight": 4,
   "specialAbilitiesMultiplier": 2,
   "immunitiesWeight": 10,
+  "weaknessesWeight": -5,
+  "resistancesWeight": 8,
   "sizeModifiers": {
     "Tiny": 0.5,
     "Small": 0.8,

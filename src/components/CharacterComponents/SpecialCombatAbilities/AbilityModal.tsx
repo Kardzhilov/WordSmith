@@ -28,6 +28,7 @@ import {
   DialogActions
 } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
+import type { DamageType } from '../../../types/Monster';
 import { 
   getAllAbilityComponents, 
   calculateAbilityTotalCost, 
@@ -349,6 +350,15 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     // Create ability data with a guaranteed ID
     const abilityId = ability?.id || generateUniqueId();
 
+    // Derive damageType from selected components
+    const damageTypeComponent = selectedComponentIds.find(id => {
+      const comp = allComponents.damage[id];
+      return comp?.subType === 'damageType';
+    });
+    const selectedDamageType: DamageType | undefined = damageTypeComponent
+      ? (allComponents.damage[damageTypeComponent]?.value as DamageType)
+      : undefined;
+
     const updatedAbility: SpecialCombatAbility = {
       id: abilityId,
       characterId: ability?.characterId || '',
@@ -361,6 +371,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       componentIds: selectedComponentIds,
       selectedWords,
       ...(primaryCategory && { primaryCategory }), // Only add if not null
+      ...(selectedDamageType && selectedDamageType !== 'Normal' && { damageType: selectedDamageType }),
       isFavoredAbility,
       ...(isFavoredAbility && { 
         favoredRanges: favoredRangeOptions,
@@ -624,8 +635,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               {Object.entries(damageComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
-                    {subType.replace('_', ' ').toUpperCase()}
+                    {subType.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').toUpperCase().trim()}
                   </Typography>
+                  {subType === 'damageType' && (
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                      Non-Normal damage types multiply the total ability cost (Magic: 1.5×, others: 2×)
+                    </Typography>
+                  )}
                   <Paper variant="outlined" sx={{ p: 1 }}>
                     <List dense>
                       {components.map((component) => (
@@ -640,7 +656,11 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                             label={
                               <Box>
                                 <Typography variant="body2" sx={{ fontWeight: selectedComponentIds.includes(component.id) ? 'bold' : 'normal' }}>
-                                  {component.name} (Cost: {getComponentCost(component.id, 'damage')})
+                                  {component.name}
+                                  {component.costMultiplier != null && component.costMultiplier !== 1.0
+                                    ? ` (${component.costMultiplier}× total cost)`
+                                    : ` (Cost: ${getComponentCost(component.id, 'damage')})`
+                                  }
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                   {component.description}

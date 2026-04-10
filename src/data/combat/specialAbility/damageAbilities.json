@@ -263,6 +263,106 @@
       "value": "5km",
       "cost": 30,
       "exclusive": true
+    },
+    "damage_type_normal": {
+      "name": "Normal",
+      "description": "Standard physical damage — no cost modifier",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Normal",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 1.0
+    },
+    "damage_type_magic": {
+      "name": "Magic",
+      "description": "Magical damage — 1.5× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Magic",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 1.5
+    },
+    "damage_type_fire": {
+      "name": "Fire",
+      "description": "Fire elemental damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Fire",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_ice": {
+      "name": "Ice",
+      "description": "Ice elemental damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Ice",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_lightning": {
+      "name": "Lightning",
+      "description": "Lightning elemental damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Lightning",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_poison": {
+      "name": "Poison",
+      "description": "Poison damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Poison",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_holy": {
+      "name": "Holy",
+      "description": "Holy damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Holy",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_dark": {
+      "name": "Dark",
+      "description": "Dark damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Dark",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_earth": {
+      "name": "Earth",
+      "description": "Earth elemental damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Earth",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
+    },
+    "damage_type_mental": {
+      "name": "Mental",
+      "description": "Psychic/mental damage — 2× total ability cost",
+      "type": "damage",
+      "subType": "damageType",
+      "value": "Mental",
+      "cost": 0,
+      "exclusive": true,
+      "costMultiplier": 2.0
     }
   }
 } 

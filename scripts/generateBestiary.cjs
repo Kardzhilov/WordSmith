@@ -79,7 +79,18 @@ function monsterToMarkdown(monster, filename, sourceName = 'Unknown') {
             markdown += `| Property | Value |\n`;
             markdown += `|----------|-------|\n`;
             markdown += `| **To Hit** | ${attack.toHit} |\n`;
-            markdown += `| **Damage** | ${attack.damage} |\n`;
+            if (attack.damage) {
+                markdown += `| **Damage** | ${attack.damage} |\n`;
+            }
+            if (attack.damageType && attack.damageType !== 'Normal') {
+                markdown += `| **Damage Type** | ${attack.damageType} |\n`;
+            }
+            if (attack.effect) {
+                markdown += `| **Effect** | ${attack.effect} |\n`;
+            }
+            if (!attack.damage && !attack.effect) {
+                markdown += `| **Type** | Effect Only |\n`;
+            }
             markdown += `| **Range** | ${attack.range} |\n`;
             markdown += `| **Target** | ${attack.target} |\n`;
             markdown += `| **Exertion** | ${attack.exertion} |\n\n`;
@@ -110,6 +121,24 @@ function monsterToMarkdown(monster, filename, sourceName = 'Unknown') {
         markdown += `## Immunities\n\n`;
         monster.immunities.forEach(immunity => {
             markdown += `- ${immunity}\n`;
+        });
+        markdown += `\n`;
+    }
+    
+    // Weaknesses (if any)
+    if (monster.weaknesses && monster.weaknesses.length > 0) {
+        markdown += `## Weaknesses\n\n`;
+        monster.weaknesses.forEach(weakness => {
+            markdown += `- ${weakness} (2× damage)\n`;
+        });
+        markdown += `\n`;
+    }
+    
+    // Resistances (if any)
+    if (monster.resistances && monster.resistances.length > 0) {
+        markdown += `## Resistances\n\n`;
+        monster.resistances.forEach(resistance => {
+            markdown += `- ${resistance} (½ damage)\n`;
         });
         markdown += `\n`;
     }

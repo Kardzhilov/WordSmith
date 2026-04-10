@@ -19,6 +19,8 @@ export interface ThreatCalculationConfig {
   
   // Other factors
   immunitiesWeight: number; // Per immunity
+  weaknessesWeight: number; // Per weakness (negative = reduces threat)
+  resistancesWeight: number; // Per resistance
   
   // Size modifiers
   sizeModifiers: Record<string, number>;
@@ -39,6 +41,8 @@ export interface MonsterForThreatCalculation {
   attacks: Array<{ exertion: number }>;
   specialAbilities?: string[];
   immunities: string[];
+  weaknesses?: string[];
+  resistances?: string[];
   size: string;
   rank: string;
 }
@@ -63,6 +67,14 @@ export function calculateThreatLevel(
   // Add immunities threat
   const immunitiesThreat = monster.immunities.length * config.immunitiesWeight;
   baseThreat += immunitiesThreat;
+  
+  // Add weaknesses (reduces threat — having weaknesses makes monster less threatening)
+  const weaknessesThreat = (monster.weaknesses?.length || 0) * config.weaknessesWeight;
+  baseThreat += weaknessesThreat;
+  
+  // Add resistances (increases threat)
+  const resistancesThreat = (monster.resistances?.length || 0) * config.resistancesWeight;
+  baseThreat += resistancesThreat;
   
   // Add threat from special abilities
   const specialAbilitiesThreat = (monster.specialAbilities?.length || 0) * config.specialAbilitiesMultiplier;

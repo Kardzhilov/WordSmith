@@ -14,6 +14,7 @@ export interface AbilityComponent {
   value: string;
   cost: number;
   exclusive?: boolean;
+  costMultiplier?: number;
 }
 
 /** Component info for display purposes */
@@ -301,6 +302,18 @@ export const calculateAbilityTotalCost = (
       }
     }
   });
+  
+  // Apply damage type cost multiplier (e.g., Magic = 1.5x, elemental = 2.0x)
+  let costMultiplier = 1.0;
+  selectedComponentIds.forEach(id => {
+    const component = allComponents[id];
+    if (component?.costMultiplier != null) {
+      costMultiplier = component.costMultiplier;
+    }
+  });
+  if (costMultiplier !== 1.0) {
+    totalCost = Math.ceil(totalCost * costMultiplier);
+  }
   
   return Math.max(1, totalCost); // Minimum cost of 1
 };

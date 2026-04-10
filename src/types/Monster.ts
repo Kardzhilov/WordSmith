@@ -1,9 +1,17 @@
 import { calculateThreatLevel } from '../logic/utils/threatCalculation';
 
+export type DamageType = "Normal" | "Magic" | "Fire" | "Ice" | "Lightning" | "Poison" | "Holy" | "Dark" | "Earth" | "Mental";
+
+export const DAMAGE_TYPES: DamageType[] = [
+    "Normal", "Magic", "Fire", "Ice", "Lightning", "Poison", "Holy", "Dark", "Earth", "Mental"
+];
+
 export interface Attack {
     name: string;
     toHit: string;
-    damage: string;
+    damage?: string;
+    damageType?: DamageType;
+    effect?: string;
     range: string;
     target: string;
     exertion: number;
@@ -28,6 +36,8 @@ export interface Monster {
     // Attributes
     restCheck: number;
     immunities: string[];
+    weaknesses?: DamageType[];
+    resistances?: DamageType[];
     relations?: string[];
     
     // Classification
