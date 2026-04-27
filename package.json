@@ -55,8 +55,8 @@
     "playwright": "^1.57.0",
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.3",
+    "typescript-eslint": "^8.59.0",
+    "vite": "^8.0.10",
     "vite-plugin-static-copy": "^4.1.0"
   }
 }
