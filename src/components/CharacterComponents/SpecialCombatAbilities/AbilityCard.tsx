@@ -343,7 +343,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                 return <IconComponent sx={{ fontSize: 16, mr: 1 }} />;
               })()
             )}
-            <Typography variant="body1" fontWeight="medium">
+            <Typography variant="body1" sx={{ fontWeight: 'medium' }}>
               {ability.name}
               {ability.primaryCategory === 'movement' && (() => {
                 // Try different sources for range information
@@ -545,7 +545,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                 }}>
                   {/* To Hit roll */}
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Typography variant="body2" fontWeight="bold">To Hit:</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 'bold' }}>To Hit:</Typography>
                     <Typography variant="body2" color="text.secondary">
                       1d100 {hitModifier >= 0 ? `+${hitModifier}` : hitModifier}
                     </Typography>
@@ -563,7 +563,7 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
 
                   {/* Damage roll */}
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Typography variant="body2" fontWeight="bold">Damage:</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Damage:</Typography>
                     <Typography variant="body2" color="text.secondary">
                       {damageExpr}
                     </Typography>
@@ -646,9 +646,11 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
                     }}
                     MenuProps={{
                       onClick: (e: React.MouseEvent) => e.stopPropagation(),
-                      PaperProps: {
-                        onClick: (e: React.MouseEvent) => e.stopPropagation(),
-                        style: { zIndex: 9999 }
+                      slotProps: {
+                        paper: {
+                          onClick: (e: React.MouseEvent) => e.stopPropagation(),
+                          style: { zIndex: 9999 }
+                        }
                       }
                     }}
                   >
@@ -762,12 +764,12 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               borderRadius: 1
             }}>
               <Box>
-                <Typography variant="caption" fontWeight="bold">Stamina Cost:</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 'bold' }}>Stamina Cost:</Typography>
                 <Typography variant="body2">{modifiedCost} (Base: {ability.totalCost})</Typography>
               </Box>
               
               <Box>
-                <Typography variant="caption" fontWeight="bold">Hit Modifier:</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 'bold' }}>Hit Modifier:</Typography>
                 <Typography 
                   variant="body2"
                   sx={{ 
@@ -780,14 +782,14 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
               
               {ability.primaryCategory && (
                 <Box>
-                  <Typography variant="caption" fontWeight="bold">Primary Category:</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 'bold' }}>Primary Category:</Typography>
                   <Typography variant="body2">{ability.primaryCategory.charAt(0).toUpperCase() + ability.primaryCategory.slice(1)}</Typography>
                 </Box>
               )}
               
               {isFavoredAbility && selectedFavoredRange && (
                 <Box>
-                  <Typography variant="caption" fontWeight="bold" color="warning.main">Range:</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 'bold' }} color="warning.main">Range:</Typography>
                   <Typography variant="body2" color="warning.main">{selectedFavoredRange}</Typography>
                 </Box>
               )}

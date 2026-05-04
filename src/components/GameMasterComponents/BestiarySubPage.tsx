@@ -155,10 +155,7 @@ const BestiarySubPage: React.FC = () => {
   if (loading) {
     return (
       <Box 
-        display="flex" 
-        alignItems="center" 
-        justifyContent="center" 
-        height="400px"
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '400px' }}
       >
         <CircularProgress />
         <Typography variant="body1" sx={{ ml: 2 }}>

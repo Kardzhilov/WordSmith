@@ -49,7 +49,7 @@ export const InitiativeResultsDialog: React.FC<InitiativeResultsDialogProps> = (
               borderBottomColor: 'divider',
             }}
           >
-            <Typography variant="body2" fontWeight="medium">
+            <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
               {result.name}
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -59,7 +59,7 @@ export const InitiativeResultsDialog: React.FC<InitiativeResultsDialogProps> = (
                   {result.bonus > 0 ? '+' : ''}{result.bonus}
                 </Typography>
               )}
-              <Typography variant="body2" fontWeight="bold" sx={{ ml: 0.5, minWidth: 24, textAlign: 'right' }}>
+              <Typography variant="body2" sx={{ fontWeight: 'bold', ml: 0.5, minWidth: 24, textAlign: 'right' }}>
                 = {result.total}
               </Typography>
             </Box>

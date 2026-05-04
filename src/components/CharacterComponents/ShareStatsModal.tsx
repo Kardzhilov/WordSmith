@@ -150,13 +150,15 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                             fullWidth
                             label="Share Link"
                             value={shareLink}
-                            InputProps={{
-                                readOnly: true,
-                                endAdornment: (
-                                    <IconButton onClick={handleCopyLink} edge="end">
-                                        <FaCopy />
-                                    </IconButton>
-                                ),
+                            slotProps={{
+                                input: {
+                                    readOnly: true,
+                                    endAdornment: (
+                                        <IconButton onClick={handleCopyLink} edge="end">
+                                            <FaCopy />
+                                        </IconButton>
+                                    ),
+                                }
                             }}
                             sx={{ mb: 1 }}
                         />

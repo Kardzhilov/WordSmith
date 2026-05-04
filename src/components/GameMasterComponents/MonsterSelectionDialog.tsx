@@ -142,12 +142,14 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
           placeholder="Search monsters..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              )
+            }
           }}
         />
 
@@ -222,7 +224,7 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
                     onChange={handleAccordionChange(rank)}
                   >
                     <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                      <Typography variant="subtitle1" fontWeight="bold">
+                      <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                         Rank {rank} ({rankMonsters.length})
                       </Typography>
                     </AccordionSummary>
@@ -285,9 +287,11 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
               onChange={(e) => setQuantityInput(e.target.value)}
               sx={{ minWidth: 120 }}
               type="text"
-              inputProps={{
-                inputMode: 'numeric',
-                pattern: '[0-9]*'
+              slotProps={{
+                htmlInput: {
+                  inputMode: 'numeric',
+                  pattern: '[0-9]*'
+                }
               }}
               helperText="Enter a number (defaults to 1)"
             />

@@ -12,21 +12,21 @@ const TermsOfService: React.FC = () => {
           Terms of Service
         </Typography>
         
-        <Typography variant="subtitle2" color="text.secondary" paragraph>
+        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
           Last updated: December 11, 2025
         </Typography>
         
         <Divider sx={{ my: 3 }} />
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Please read these Terms of Service ("Terms", "Terms of Service") carefully before using the WordSmith application (the "Service") operated by WordSmith ("us", "we", or "our").
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Your access to and use of the Service is conditioned on your acceptance of and compliance with these Terms. These Terms apply to all visitors, users and others who access or use the Service.
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ fontWeight: 'bold' }}>
+        <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 2 }}>
           By accessing or using the Service you agree to be bound by these Terms. If you disagree with any part of the terms then you may not access the Service.
         </Typography>
         
@@ -34,7 +34,7 @@ const TermsOfService: React.FC = () => {
           1. Description of Service
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           WordSmith is a tabletop role-playing game (RPG) character management application that operates entirely within your web browser. The Service allows you to:
         </Typography>
         
@@ -65,7 +65,7 @@ const TermsOfService: React.FC = () => {
           2. Google Drive Integration and Data Storage
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           The Service requires access to your Google Drive account to function. By using the Service, you acknowledge and agree that:
         </Typography>
         
@@ -101,11 +101,11 @@ const TermsOfService: React.FC = () => {
           3. Party Sharing and Collaborative Features - Important Security Notice
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ fontWeight: 'bold', color: 'warning.main' }}>
+        <Typography variant="body1" sx={{ fontWeight: 'bold', color: 'warning.main', mb: 2 }}>
           WARNING: Party sharing features involve granting other users access to specific folders in your Google Drive. You must exercise caution when using these features.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           When you create a party, the Service creates a shared folder in your Google Drive with write access for collaborators. When you join a party using a shared link, you grant the folder creator access to write data to your Google Drive. By using party sharing features, you acknowledge and agree that:
         </Typography>
         
@@ -142,7 +142,7 @@ const TermsOfService: React.FC = () => {
           </li>
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ mt: 2, fontStyle: 'italic' }}>
+        <Typography variant="body1" sx={{ mt: 2, fontStyle: 'italic', mb: 2 }}>
           Use party sharing features at your own risk. We strongly recommend only sharing party links through private, secure communication channels with people you know and trust.
         </Typography>
         
@@ -150,7 +150,7 @@ const TermsOfService: React.FC = () => {
           4. User Responsibilities and Acceptable Use
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           You agree to use the Service only for lawful purposes and in accordance with these Terms. You agree not to:
         </Typography>
         
@@ -191,15 +191,15 @@ const TermsOfService: React.FC = () => {
           5. Intellectual Property and License
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           The Service and its original content (excluding content provided by users), features, and functionality are and will remain the property of WordSmith and its licensors. The Service is protected by copyright, trademark, and other laws of both the United States and foreign countries.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           WordSmith is licensed under the terms specified in our <Link href="https://github.com/Kasirocswell/WordSmith/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE file</Link>. You may use, modify, and distribute the Service's source code in accordance with the terms of that license.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           User-generated content (including character data, custom monsters, campaigns, and other materials you create) remains your property. You retain all rights to your content stored in your Google Drive.
         </Typography>
         
@@ -207,11 +207,11 @@ const TermsOfService: React.FC = () => {
           6. Disclaimer of Warranties
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ fontWeight: 'bold' }}>
+        <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 2 }}>
           THE SERVICE IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           We do not warrant that:
         </Typography>
         
@@ -247,7 +247,7 @@ const TermsOfService: React.FC = () => {
           7. Limitation of Liability
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ fontWeight: 'bold' }}>
+        <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 2 }}>
           TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL WORDSMITH, ITS AFFILIATES, LICENSORS, SERVICE PROVIDERS, EMPLOYEES, AGENTS, OFFICERS, OR DIRECTORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING WITHOUT LIMITATION, LOSS OF PROFITS, DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, RESULTING FROM:
         </Typography>
         
@@ -284,7 +284,7 @@ const TermsOfService: React.FC = () => {
           </li>
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ mt: 2 }}>
+        <Typography variant="body1" sx={{ mt: 2, mb: 2 }}>
           WHETHER BASED ON WARRANTY, CONTRACT, TORT (INCLUDING NEGLIGENCE), OR ANY OTHER LEGAL THEORY, WHETHER OR NOT WE HAVE BEEN INFORMED OF THE POSSIBILITY OF SUCH DAMAGE.
         </Typography>
         
@@ -292,7 +292,7 @@ const TermsOfService: React.FC = () => {
           8. Indemnification
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           You agree to defend, indemnify, and hold harmless WordSmith and its licensors, employees, contractors, agents, officers, and directors from and against any and all claims, damages, obligations, losses, liabilities, costs, or debt, and expenses (including but not limited to attorney's fees) arising from:
         </Typography>
         
@@ -328,11 +328,11 @@ const TermsOfService: React.FC = () => {
           9. Third-Party Services
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           The Service relies on Google Drive and Google's OAuth 2.0 authentication services. Your use of Google services is subject to Google's Terms of Service (<Link href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">https://policies.google.com/terms</Link>) and Privacy Policy (<Link href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</Link>).
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           We are not responsible for any issues, damages, or losses arising from your use of Google's services or any changes Google makes to their services that may affect the functionality of WordSmith.
         </Typography>
         
@@ -340,7 +340,7 @@ const TermsOfService: React.FC = () => {
           10. Modifications to Service
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           We reserve the right to modify or discontinue, temporarily or permanently, the Service (or any part thereof) with or without notice at any time. You agree that we shall not be liable to you or to any third party for any modification, suspension, or discontinuance of the Service.
         </Typography>
         
@@ -348,11 +348,11 @@ const TermsOfService: React.FC = () => {
           11. Changes to Terms
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will provide at least 30 days' notice prior to any new terms taking effect by updating the "Last updated" date at the top of this page.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           By continuing to access or use our Service after those revisions become effective, you agree to be bound by the revised terms. If you do not agree to the new terms, you must stop using the Service.
         </Typography>
         
@@ -360,11 +360,11 @@ const TermsOfService: React.FC = () => {
           12. Governing Law
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           These Terms shall be governed and construed in accordance with the laws of the United States, without regard to its conflict of law provisions.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Our failure to enforce any right or provision of these Terms will not be considered a waiver of those rights. If any provision of these Terms is held to be invalid or unenforceable by a court, the remaining provisions of these Terms will remain in effect.
         </Typography>
         
@@ -372,7 +372,7 @@ const TermsOfService: React.FC = () => {
           13. Entire Agreement
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           These Terms constitute the entire agreement between you and WordSmith regarding the Service and supersede all prior agreements and understandings, whether written or oral, regarding the Service.
         </Typography>
         
@@ -380,13 +380,13 @@ const TermsOfService: React.FC = () => {
           14. Contact Information
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           If you have any questions about these Terms, please contact by email: <Link href="mailto:wordsmithrpg@gmail.com" target="_blank" rel="noopener noreferrer">wordsmithrpg@gmail.com</Link>
         </Typography>
         
         <Divider sx={{ my: 4 }} />
         
-        <Typography variant="body2" color="text.secondary" paragraph>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           By using WordSmith, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
         </Typography>
         

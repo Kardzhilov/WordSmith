@@ -39,7 +39,7 @@ function TabPanel(props: TabPanelProps) {
       {...other}
     >
       {value === index && (
-        <Box p={2} sx={{ overflow: 'auto' }}>
+        <Box sx={{ p: 2, overflow: 'auto' }}>
           {children}
         </Box>
       )}

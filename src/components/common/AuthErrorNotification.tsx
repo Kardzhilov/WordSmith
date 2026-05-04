@@ -156,10 +156,10 @@ const AuthErrorNotification: React.FC = () => {
           Session Expired
         </DialogTitle>
         <DialogContent>
-          <Typography paragraph>
+          <Typography sx={{ mb: 2 }}>
             {message || "Your session has expired due to inactivity."}
           </Typography>
-          <Typography paragraph>
+          <Typography sx={{ mb: 2 }}>
             Click the button below to continue without losing your current work. You'll briefly see Google's sign-in screen.
           </Typography>
         </DialogContent>

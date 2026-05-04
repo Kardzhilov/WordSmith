@@ -164,7 +164,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                             {action.name === "Catch your breath" ? `Restore 1/4 of max stamina (minimum of 3): ${Math.max(Math.ceil(finalStats.maxStamina / 4), 3)}` : action.name === "Continued catch your breath" ? `Restore 1/2 of max stamina (minimum of 5): ${Math.max(Math.ceil(finalStats.maxStamina / 2), 5)}` : action.description}
                                         </Typography>
                                         {action.name === "Moving" && (
-                                            <Box display="flex" alignItems="center">
+                                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                                 <IconButton onClick={decreaseMoveDistance}>
                                                     <FaMinus />
                                                 </IconButton>

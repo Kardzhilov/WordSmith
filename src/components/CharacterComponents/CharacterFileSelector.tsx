@@ -108,11 +108,13 @@ const CharacterFileSelector = ({ open, setOpen }: { open: boolean, setOpen: (v: 
                             }
                         }}
                         MenuProps={{
-                            PaperProps: {
-                                sx: {
-                                    bgcolor: 'var(--ws-bg-paper)',
-                                    '& .MuiMenuItem-root': {
-                                        color: 'var(--ws-text-primary)',
+                            slotProps: {
+                                paper: {
+                                    sx: {
+                                        bgcolor: 'var(--ws-bg-paper)',
+                                        '& .MuiMenuItem-root': {
+                                            color: 'var(--ws-text-primary)',
+                                        },
                                     },
                                 },
                             },

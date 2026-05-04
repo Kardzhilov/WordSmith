@@ -522,12 +522,14 @@ const PeopleSubPage: React.FC = () => {
             placeholder="Search NPCs..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              }
             }}
             sx={{ flexGrow: 1, minWidth: 200 }}
             size="small"
@@ -894,7 +896,7 @@ const PeopleSubPage: React.FC = () => {
                       <Card variant="outlined" sx={{ p: 2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                           <Box>
-                            <Typography variant="subtitle1" fontWeight="bold">
+                            <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                               {member.characterName}
                             </Typography>
                             {member.playerName && (
@@ -917,7 +919,7 @@ const PeopleSubPage: React.FC = () => {
                             )}
                             {member.linkedStats && (
                               <Box sx={{ mt: 1, p: 1, bgcolor: 'background.paper', borderRadius: 1 }}>
-                                <Typography variant="caption" display="block">
+                                <Typography variant="caption" sx={{ display: 'block' }}>
                                   HP: {member.linkedStats.stats.health.current}/{member.linkedStats.stats.health.max} • 
                                   ST: {member.linkedStats.stats.stamina.current}/{member.linkedStats.stats.stamina.max}
                                 </Typography>
@@ -1048,7 +1050,7 @@ const PeopleSubPage: React.FC = () => {
                   fullWidth
                   label="Level"
                   type="number"
-                  inputProps={{ min: 1, max: 20 }}
+                  slotProps={{ htmlInput: { min: 1, max: 20 } }}
                   value={editingMember.level || 1}
                   onChange={(e) => setEditingMember({ ...editingMember, level: parseInt(e.target.value) || 1 })}
                 />

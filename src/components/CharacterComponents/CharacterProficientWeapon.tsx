@@ -71,7 +71,7 @@ const CharacterProficientWeapon = ({ character, setCharacter }: CharacterProfici
                     </Button>
                     {character.proficientWeapons && character.proficientWeapons.length > 0 && (
                         character.proficientWeapons.map(weapon => (
-                            <Box key={weapon.name} display="flex" alignItems="center" justifyContent="space-between" mb={1}>
+                            <Box key={weapon.name} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                                 <Typography>{weapon.name}</Typography>
                                 <IconButton onClick={() => handleRemoveWeapon(weapon)}>
                                     <FaTrash />

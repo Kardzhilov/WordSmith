@@ -179,11 +179,11 @@ const LoginPage = () => {
         >
           <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 1 }}>
             <InfoIcon color="primary" sx={{ mr: 1, mt: 0.2 }} />
-            <Typography variant="subtitle1" fontWeight="medium" textAlign="left">
+            <Typography variant="subtitle1" sx={{ fontWeight: 'medium', textAlign: 'left' }}>
               Data Storage Information
             </Typography>
           </Box>
-          <Typography variant="body2" textAlign="left">
+          <Typography variant="body2" sx={{ textAlign: 'left' }}>
             By signing in, you authorize WordSmith to create a folder named "WordSmith" in your <strong>Google Drive</strong>. 
             All your character data will be stored in this folder and remains under your control.<br />
             WordSmith does not store any of your data on our servers.

@@ -282,7 +282,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
                 <Switch
                   checked={localPreferences.fontFamily === 'dyslexic'}
                   onChange={handleFontFamilyChange}
-                  inputProps={{ 'aria-label': 'Enable easy-read font' }}
+                  slotProps={{ input: { 'aria-label': 'Enable easy-read font' } }}
                 />
               }
               label={
@@ -305,7 +305,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
                   onChange={(_e, checked) =>
                     setLocalPreferences({ ...localPreferences, showPortrait: checked })
                   }
-                  inputProps={{ 'aria-label': 'Show character portrait' }}
+                  slotProps={{ input: { 'aria-label': 'Show character portrait' } }}
                 />
               }
               label="Show Character Portrait"
@@ -320,7 +320,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
                 onChange={handleMenuStyleChange}
                 size="small"
                 sx={{ mt: 1 }}
-                inputProps={{ 'aria-label': 'Menu style' }}
+                slotProps={{ input: { 'aria-label': 'Menu style' } }}
               >
                 {Object.entries(VARIANT_CONFIG).map(([id, cfg]) => (
                   <MenuItem key={id} value={Number(id)}>

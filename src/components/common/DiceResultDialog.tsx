@@ -122,8 +122,8 @@ const DiceResultDialog: React.FC<DiceResultDialogProps> = ({
           )}
           <Typography
             variant="h3"
-            fontWeight="bold"
             sx={{
+              fontWeight: 'bold',
               color: criticalColor
                 ? (critical === 'success' ? 'success.contrastText' : 'error.contrastText')
                 : 'text.primary',

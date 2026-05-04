@@ -303,7 +303,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                         type="number"
                         value={levelsToDelevel}
                         onChange={(e) => setLevelsToDelevel(e.target.value)}
-                        InputProps={{ inputProps: { min: 1, max: (character?.level || 1) - 1 } }}
+                        slotProps={{ htmlInput: { min: 1, max: (character?.level || 1) - 1 } }}
                         variant="outlined"
                         fullWidth
                         sx={{ mb: 2 }}
@@ -341,7 +341,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                     <Typography variant="body1" sx={{ mt: 2 }}>
                         Are you sure you want to delete this character?
                     </Typography>
-                    <Box display="flex" justifyContent="center" sx={{ gap: '16px', mt: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: '16px', mt: 2 }}>
                         <Button variant="contained" color="error" onClick={handleConfirmDelete}>
                             Delete
                         </Button>

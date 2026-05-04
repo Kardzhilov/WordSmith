@@ -823,7 +823,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 type="number"
                 value={formData.health}
                 onChange={(e) => handleInputChange('health', parseInt(e.target.value) || 0)}
-                inputProps={{ min: 1 }}
+                slotProps={{ htmlInput: { min: 1 } }}
               />
             </Box>
             <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
@@ -833,7 +833,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 type="number"
                 value={formData.defense}
                 onChange={(e) => handleInputChange('defense', parseInt(e.target.value) || 0)}
-                inputProps={{ min: 0 }}
+                slotProps={{ htmlInput: { min: 0 } }}
               />
             </Box>
             <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
@@ -843,7 +843,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 type="number"
                 value={formData.actions}
                 onChange={(e) => handleInputChange('actions', parseInt(e.target.value) || 0)}
-                inputProps={{ min: 1 }}
+                slotProps={{ htmlInput: { min: 1 } }}
               />
             </Box>
             <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
@@ -853,7 +853,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 type="number"
                 value={formData.speed}
                 onChange={(e) => handleInputChange('speed', parseInt(e.target.value) || 0)}
-                inputProps={{ min: 1 }}
+                slotProps={{ htmlInput: { min: 1 } }}
               />
             </Box>
             <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
@@ -863,7 +863,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                 type="number"
                 value={formData.restCheck}
                 onChange={(e) => handleInputChange('restCheck', parseInt(e.target.value) || 0)}
-                inputProps={{ min: 1 }}
+                slotProps={{ htmlInput: { min: 1 } }}
               />
             </Box>
             <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", md: "25%" } }}>
@@ -1007,7 +1007,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
                       type="number"
                       value={attack.exertion}
                       onChange={(e) => handleAttackChange(index, 'exertion', parseInt(e.target.value) || 0)}
-                      inputProps={{ min: 0 }}
+                      slotProps={{ htmlInput: { min: 0 } }}
                     />
                   </Box>
                   <Box sx={{ width: "100%" }}>

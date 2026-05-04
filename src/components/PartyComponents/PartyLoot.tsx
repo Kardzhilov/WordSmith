@@ -236,7 +236,7 @@ const PartyLoot: React.FC = () => {
               type="number"
               value={lootQuantity}
               onChange={(e) => setLootQuantity(parseInt(e.target.value) || 1)}
-              inputProps={{ min: 1 }}
+              slotProps={{ htmlInput: { min: 1 } }}
               fullWidth
               required
               disabled={partySaveInProgress}
@@ -333,16 +333,14 @@ const PartyLoot: React.FC = () => {
             label={isIncreasing ? "Amount to Add" : "Amount to Spend"}
             type="number"
             fullWidth
-            inputProps={{ min: 0 }}
+            slotProps={{
+              htmlInput: { min: 0 },
+              inputLabel: { sx: { fontSize: '0.875rem' } },
+              input: { sx: { fontSize: '0.9375rem' } }
+            }}
             value={creditsAmount}
             onChange={(e) => setCreditsAmount(Math.max(0, parseInt(e.target.value) || 0))}
             size="small"
-            InputLabelProps={{ 
-              sx: { fontSize: '0.875rem' } 
-            }}
-            InputProps={{ 
-              sx: { fontSize: '0.9375rem' } 
-            }}
           />
           {!isIncreasing && party.credits < creditsAmount && (
             <Typography 

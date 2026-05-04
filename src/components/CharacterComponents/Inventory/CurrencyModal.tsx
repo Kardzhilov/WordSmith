@@ -88,7 +88,7 @@ const CurrencyModal: React.FC<CurrencyModalProps> = ({
                     type="number"
                     value={currencyAmount}
                     onChange={(e) => setCurrencyAmount(e.target.value)}
-                    InputProps={{ inputProps: { step: "any", min: "0" } }}
+                    slotProps={{ htmlInput: { step: "any", min: "0" } }}
                     fullWidth
                     sx={{ mb: 2 }}
                 />

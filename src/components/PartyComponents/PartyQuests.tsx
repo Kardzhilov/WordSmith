@@ -470,7 +470,7 @@ const PartyQuests: React.FC = () => {
                         variant="standard"
                         onClick={(e) => e.stopPropagation()}
                         sx={{ flexGrow: 1, mr: 1, fontSize: { xs: '0.9375rem', sm: '1rem' } }}
-                        InputProps={{ sx: { fontWeight: 'medium', fontSize: { xs: '0.9375rem', sm: '1rem' } } }}
+                        slotProps={{ input: { sx: { fontWeight: 'medium', fontSize: { xs: '0.9375rem', sm: '1rem' } } } }}
                         autoFocus
                       />
                     ) : (
@@ -548,8 +548,10 @@ const PartyQuests: React.FC = () => {
                           multiline
                           rows={3}
                           size="small"
-                          InputLabelProps={{ sx: { fontSize: '0.75rem' } }}
-                          InputProps={{ sx: { fontSize: '0.8125rem' } }}
+                          slotProps={{
+                            inputLabel: { sx: { fontSize: '0.75rem' } },
+                            input: { sx: { fontSize: '0.8125rem' } }
+                          }}
                         />
                       ) : (
                         <Typography 
@@ -592,11 +594,9 @@ const PartyQuests: React.FC = () => {
                         size="small"
                         placeholder="Quest reward..."
                         sx={{ mb: { xs: 1, sm: 2 }, fontSize: '0.8125rem' }}
-                        InputLabelProps={{ 
-                          sx: { fontSize: '0.75rem' } 
-                        }}
-                        InputProps={{ 
-                          sx: { fontSize: '0.8125rem' } 
+                        slotProps={{
+                          inputLabel: { sx: { fontSize: '0.75rem' } },
+                          input: { sx: { fontSize: '0.8125rem' } }
                         }}
                       />
 
@@ -634,11 +634,9 @@ const PartyQuests: React.FC = () => {
                         variant="outlined"
                         size="small"
                         placeholder="Add notes about this quest here..."
-                        InputLabelProps={{ 
-                          sx: { fontSize: '0.75rem' } 
-                        }}
-                        InputProps={{ 
-                          sx: { fontSize: '0.8125rem' } 
+                        slotProps={{
+                          inputLabel: { sx: { fontSize: '0.75rem' } },
+                          input: { sx: { fontSize: '0.8125rem' } }
                         }}
                       />
                     </Box>

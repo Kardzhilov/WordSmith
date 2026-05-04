@@ -108,12 +108,12 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
         <Box sx={boxSx} className="subpage-content">
             <Paper elevation={2} sx={{ p: 1, mb: 1 }}>
                 <Typography variant="h6" sx={{ mb: 0.5 }}>Actions</Typography>
-                <Box display="flex" justifyContent="center" alignItems="center" sx={{ mb: 1, gap: '8px', minHeight: 20 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mb: 1, gap: '8px', minHeight: 20 }}>
                     {Array.from({ length: actions }, (_, index) => (
                         index < spentActions ? <FaRegCircle key={index} /> : <FaCircle key={index} />
                     ))}
                 </Box>
-                <Box display="flex" justifyContent="space-between" alignItems="center">
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Button
                         variant="outlined"
                         color="secondary"

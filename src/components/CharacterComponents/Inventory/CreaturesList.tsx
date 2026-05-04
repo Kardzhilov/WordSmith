@@ -237,7 +237,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                                     type="number" 
                                     value={creature.count || 1} 
                                     onChange={(e) => onCreatureChange(index, 'count', parseInt(e.target.value) || 1)} 
-                                    InputProps={{ inputProps: { min: 1 } }} 
+                                    slotProps={{ htmlInput: { min: 1 } }} 
                                     margin="dense" 
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>

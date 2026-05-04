@@ -198,12 +198,14 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
             placeholder="Search monsters..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              )
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                )
+              }
             }}
             size="small"
           />
@@ -247,7 +249,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
                 onChange={handleAccordionChange(rank)}
               >
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <Typography variant="subtitle1" fontWeight="bold">
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                     Rank {rank} ({monstersByRank[rank].length})
                   </Typography>
                 </AccordionSummary>
@@ -276,7 +278,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
                             label={
                               <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
                                 <Box sx={{ flex: 1 }}>
-                                  <Typography variant="body1" fontWeight={selected ? 'bold' : 'normal'}>
+                                  <Typography variant="body1" sx={{ fontWeight: selected ? 'bold' : 'normal' }}>
                                     {monster.name}
                                   </Typography>
                                   <Typography variant="caption" color="text.secondary">
@@ -294,7 +296,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
                               size="small"
                               value={quantity}
                               onChange={(e) => handleQuantityChange(monster, e.target.value)}
-                              inputProps={{ min: 1, max: 99 }}
+                              slotProps={{ htmlInput: { min: 1, max: 99 } }}
                               sx={{ width: 80 }}
                               label="Qty"
                               onClick={(e) => e.stopPropagation()}

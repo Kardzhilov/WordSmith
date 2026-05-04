@@ -113,7 +113,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                 }}
             >
                 {words.map((word, index) => (
-                    <Box key={index} mb={isMobile ? 1 : 1}>
+                    <Box key={index} sx={{ mb: isMobile ? 1 : 1 }}>
                         <TextField
                             sx={textFieldSx}
                             label={word ? "" : `Word ${index + 1}`}
@@ -123,11 +123,13 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                             fullWidth
                             disabled={!hasChannelingStone}
                             size={isMobile ? "small" : "medium"}
-                            InputProps={{
-                                sx: {
-                                    borderRadius: '4px',
-                                    '&.Mui-focused': {
-                                        boxShadow: '0 0 0 2px var(--ws-border-focus)',
+                            slotProps={{
+                                input: {
+                                    sx: {
+                                        borderRadius: '4px',
+                                        '&.Mui-focused': {
+                                            boxShadow: '0 0 0 2px var(--ws-border-focus)',
+                                        }
                                     }
                                 }
                             }}

@@ -115,7 +115,7 @@ export const RollInitiativeDialog: React.FC<RollInitiativeDialogProps> = ({
                   bonus: parseInt(e.target.value) || 0
                 })
               }
-              inputProps={{ min: -50, max: 50 }}
+              slotProps={{ htmlInput: { min: -50, max: 50 } }}
             />
           </Box>
         </Box>

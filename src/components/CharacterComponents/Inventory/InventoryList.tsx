@@ -376,7 +376,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                         onItemChange(index, 'count', 1);
                                                     }
                                                 }}
-                                                InputProps={{ inputProps: { min: 1 } }} 
+                                                slotProps={{ htmlInput: { min: 1 } }} 
                                                 margin="dense" 
                                                 sx={{ flex: 1 }}
                                             />
@@ -395,7 +395,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                         }
                                                     }
                                                 }} 
-                                                InputProps={{ inputProps: { step: "any" } }}
+                                                slotProps={{ htmlInput: { step: "any" } }}
                                                 margin="dense" 
                                                 sx={{ flex: 1 }}
                                             />
@@ -413,7 +413,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 type="number" 
                                                 value={item.charges || ''} 
                                                 onChange={(e) => onItemChange(index, 'charges', parseInt(e.target.value) || 0)} 
-                                                InputProps={{ inputProps: { min: 0 } }} 
+                                                slotProps={{ htmlInput: { min: 0 } }} 
                                                 margin="dense" 
                                                 sx={{ flex: 1 }}
                                             />
@@ -422,7 +422,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 type="number" 
                                                 value={item.maxCharges || ''} 
                                                 onChange={(e) => onItemChange(index, 'maxCharges', parseInt(e.target.value) || 0)} 
-                                                InputProps={{ inputProps: { min: 0 } }} 
+                                                slotProps={{ htmlInput: { min: 0 } }} 
                                                 margin="dense" 
                                                 sx={{ flex: 1 }}
                                             />
@@ -434,7 +434,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                             type="number" 
                                             value={item.expiryDays || ''} 
                                             onChange={(e) => onItemChange(index, 'expiryDays', parseInt(e.target.value) || 0)} 
-                                            InputProps={{ inputProps: { min: 0 } }} 
+                                            slotProps={{ htmlInput: { min: 0 } }} 
                                             margin="dense" 
                                             helperText={item.expiryDays ? `Expires in ${getDaysUntilExpiry(item)} days` : ''}
                                         />

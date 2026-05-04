@@ -19,7 +19,7 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
   if (options.length === 0) {
     return (
       <Box sx={{ my: 1 }}>
-        <Typography variant="body2" color="text.secondary" fontStyle="italic" fontSize="0.85rem">
+        <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', fontSize: '0.85rem' }}>
           No options selected
         </Typography>
       </Box>
@@ -45,7 +45,7 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
               <ListItemText
                 primary={
                   <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography variant="body2" component="span" fontWeight="medium" fontSize="0.85rem">
+                    <Typography variant="body2" component="span" sx={{ fontWeight: 'medium', fontSize: '0.85rem' }}>
                       {option.name}
                     </Typography>
                     <Box sx={{ ml: 'auto', display: 'flex', gap: 0.5 }}>
@@ -80,11 +80,11 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
                   </Box>
                 }
                 secondary={
-                  <Typography variant="body2" color="text.secondary" fontSize="0.8rem">
+                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
                     {option.description}
                   </Typography>
                 }
-                secondaryTypographyProps={{ variant: 'body2' }}
+                slotProps={{ secondary: { variant: 'body2' } }}
               />
             </ListItem>
           </React.Fragment>

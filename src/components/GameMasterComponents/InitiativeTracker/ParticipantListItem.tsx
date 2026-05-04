@@ -104,7 +104,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
             />
           ) : (
             <>
-              <Typography variant="body1" fontWeight={isCurrentTurn ? 'bold' : 'normal'}>
+              <Typography variant="body1" sx={{ fontWeight: isCurrentTurn ? 'bold' : 'normal' }}>
                 {participant.name}
                 {participant.instanceNumber && ` #${participant.instanceNumber}`}
               </Typography>

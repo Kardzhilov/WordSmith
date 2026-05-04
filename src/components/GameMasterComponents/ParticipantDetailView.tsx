@@ -131,10 +131,10 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         <Typography variant="h5" gutterBottom>
           Combat Management
         </Typography>
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Click on any participant in the initiative tracker to view their details.
         </Typography>
-        <Typography variant="body2" paragraph>
+        <Typography variant="body2" sx={{ mb: 2 }}>
           From here you can:
         </Typography>
         <Box component="ul" sx={{ textAlign: 'left', pl: 4 }}>
@@ -423,7 +423,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 value={damageAmount}
                 onChange={(e) => setDamageAmount(e.target.value)}
                 type="number"
-                inputProps={{ min: 0 }}
+                slotProps={{ input: { min: 0 } }}
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
@@ -446,7 +446,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 value={healAmount}
                 onChange={(e) => setHealAmount(e.target.value)}
                 type="number"
-                inputProps={{ min: 0 }}
+                slotProps={{ input: { min: 0 } }}
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
@@ -514,7 +514,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                   <ListItemText
                     primary={
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" fontWeight="bold">
+                        <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
                           {effect.name}
                         </Typography>
                         <Chip
@@ -587,7 +587,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 onChange={(e) => setNewEffectDuration(e.target.value)}
                 size="small"
                 type="number"
-                inputProps={{ min: -1 }}
+                slotProps={{ htmlInput: { min: -1 } }}
                 helperText="Leave empty or -1 for permanent"
                 sx={{ flex: 1 }}
               />
@@ -625,10 +625,10 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           
           {monsterData ? (
             <Box>
-              <Typography variant="subtitle1" gutterBottom fontWeight="bold">
+              <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 'bold' }}>
                 {monsterData.name}
               </Typography>
-              <Typography variant="body2" paragraph>
+              <Typography variant="body2" sx={{ mb: 2 }}>
                 {monsterData.description}
               </Typography>
               
@@ -649,7 +649,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.type && monsterData.type.length > 0 && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Type:
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -677,7 +677,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.movement_types && monsterData.movement_types.length > 0 && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Movement Types:
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -690,7 +690,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.immunities && monsterData.immunities.length > 0 && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Immunities:
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -703,7 +703,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.weaknesses && monsterData.weaknesses.length > 0 && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Weaknesses:
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -716,7 +716,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.resistances && monsterData.resistances.length > 0 && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Resistances:
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -729,12 +729,12 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.attacks && monsterData.attacks.length > 0 && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Attacks:
                   </Typography>
                   {monsterData.attacks.map((attack, index) => (
                     <Paper key={index} variant="outlined" sx={{ p: 1, mb: 1 }}>
-                      <Typography variant="body2" fontWeight="bold">
+                      <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
                         {attack.name}
                         {attack.damageType && attack.damageType !== 'Normal' && (
                           <Chip label={attack.damageType} size="small" color="warning" sx={{ ml: 1, height: 20 }} />
@@ -797,7 +797,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
               {monsterData.specialAbilities && monsterData.specialAbilities.length > 0 && (
                 <Box>
-                  <Typography variant="body2" fontWeight="bold" gutterBottom>
+                  <Typography variant="body2" sx={{ fontWeight: 'bold' }} gutterBottom>
                     Special Abilities:
                   </Typography>
                   <Box>

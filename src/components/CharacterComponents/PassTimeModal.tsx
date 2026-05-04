@@ -63,13 +63,13 @@ const PassTimeModal: React.FC<PassTimeModalProps> = ({ open, onClose, setCharact
                     </Typography>
                 </Box>
                 <Box sx={{ p: 3, overflowY: 'auto' }}>
-                    <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} justifyContent="center" alignItems="center" gap={2} mt={1}>
+                    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'center', alignItems: 'center', gap: 2, mt: 1 }}>
                         <TextField
                             label="Days"
                             type="number"
                             value={days}
                             onChange={(e) => setDays(Math.max(1, parseInt(e.target.value)))}
-                            inputProps={{ min: 1 }}
+                            slotProps={{ htmlInput: { min: 1 } }}
                             sx={{ width: { xs: '100%', sm: '8em' } }}
                             size="small"
                         />

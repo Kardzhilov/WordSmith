@@ -270,7 +270,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                       value={damageAmount}
                       onChange={(e) => setDamageAmount(e.target.value)}
                       type="number"
-                      inputProps={{ min: 0 }}
+                      slotProps={{ input: { min: 0 } }}
                       endAdornment={
                         <InputAdornment position="end">
                           <IconButton
@@ -293,7 +293,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                       value={healAmount}
                       onChange={(e) => setHealAmount(e.target.value)}
                       type="number"
-                      inputProps={{ min: 0 }}
+                      slotProps={{ input: { min: 0 } }}
                       endAdornment={
                         <InputAdornment position="end">
                           <IconButton
@@ -330,7 +330,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                         <ListItemText
                           primary={
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                              <Typography variant="body2" fontWeight="bold">
+                              <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
                                 {effect.name}
                               </Typography>
                               <Chip
@@ -403,7 +403,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                       onChange={(e) => setNewEffectDuration(e.target.value)}
                       size="small"
                       type="number"
-                      inputProps={{ min: -1 }}
+                      slotProps={{ htmlInput: { min: -1 } }}
                       helperText="Leave empty or -1 for permanent"
                       sx={{ flex: 1 }}
                     />

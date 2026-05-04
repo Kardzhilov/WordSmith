@@ -122,8 +122,10 @@ export const DelayTurnDialog: React.FC<DelayTurnDialogProps> = ({
                   <ListItemText
                     primary={participant.name}
                     secondary={`Initiative: ${participant.initiative}`}
-                    primaryTypographyProps={{
-                      fontWeight: isSelected ? 'bold' : 'normal'
+                    slotProps={{
+                      primary: {
+                        sx: { fontWeight: isSelected ? 'bold' : 'normal' }
+                      }
                     }}
                   />
                 </ListItemButton>

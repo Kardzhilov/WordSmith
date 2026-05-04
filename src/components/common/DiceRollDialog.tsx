@@ -57,11 +57,11 @@ const DiceRollDialog: React.FC<DiceRollDialogProps> = ({
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      TransitionProps={{ onEnter: handleEnter }}
+      slotProps={{ transition: { onEnter: handleEnter } }}
     >
       <DialogTitle>Roll Dice</DialogTitle>
       <DialogContent>
-        <Typography variant="body1" fontWeight="bold" sx={{ mb: 1 }}>
+        <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 1 }}>
           {request.label}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -78,7 +78,7 @@ const DiceRollDialog: React.FC<DiceRollDialogProps> = ({
               value={extraDiceStr}
               onChange={(e) => setExtraDiceStr(e.target.value)}
               placeholder="0"
-              inputProps={{ min: -parsed.count, max: 50 }}
+              slotProps={{ htmlInput: { min: -parsed.count, max: 50 } }}
               helperText={`Total: ${effectiveDiceCount}d${parsed.sides}`}
               sx={{ flex: '1 1 45%' }}
             />
@@ -90,7 +90,7 @@ const DiceRollDialog: React.FC<DiceRollDialogProps> = ({
             value={flatBonusStr}
             onChange={(e) => setFlatBonusStr(e.target.value)}
             placeholder="0"
-            inputProps={{ min: -999, max: 999 }}
+            slotProps={{ htmlInput: { min: -999, max: 999 } }}
             helperText={flatBonus > 0 ? `+${flatBonus} to result` : flatBonus < 0 ? `${flatBonus} to result` : 'No adjustment'}
             sx={{ flex: '1 1 45%' }}
           />

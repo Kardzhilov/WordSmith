@@ -70,12 +70,12 @@ const CookieConsent: React.FC<CookieConsentProps> = ({ onAccept, onDecline }) =>
       </DialogTitle>
       
       <DialogContent sx={{ mt: 1 }}>
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           WordSmith uses cookies to enhance your experience and keep you logged in between visits. 
           We only use essential cookies necessary for authentication and to remember your session.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Your data is stored in your Google Drive, not on our servers. The cookies we use simply
           help maintain your login state so you don't need to log in every time you visit.
         </Typography>

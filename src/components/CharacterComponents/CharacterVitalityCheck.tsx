@@ -128,8 +128,8 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
     };
 
     return (
-        <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" mt={2} position="relative">
-            <Box display="flex" justifyContent="center" alignItems="center" sx={{ gap: '8px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', mt: 2, position: 'relative' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
                 <BiSolidHappy size={24} />
                 {Array.from({ length: 10 }, (_, index) => (
                     <Box
@@ -148,7 +148,7 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
                 ))}
                 <GiGrimReaper size={24} />
             </Box>
-            <Box display="flex" justifyContent="center" sx={{ gap: '8px', mt: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', gap: '8px', mt: 2 }}>
                 <Button variant="contained" color="success" onClick={() => handleVitalityCheck(true)}>Pass</Button>
                 <Button variant="contained" color="error" onClick={() => handleVitalityCheck(false)}>Fail</Button>
                 <Tooltip title={`Roll d10 — pass on ${regenRate} or lower`}>
@@ -164,28 +164,28 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
                 </Tooltip>
                 <Button variant="contained" onClick={handleResetVitalityChecks}>Reset</Button>
             </Box>
-            <Box display="flex" justifyContent="center" sx={{ gap: '8px', mt: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', gap: '8px', mt: 2 }}>
                 <Button variant="contained" onClick={handleCombatOver}>Combat Over</Button>
             </Box>
             <Modal open={openModal} onClose={handleCloseModal}>
                 <Box
-                    display="flex"
-                    flexDirection="column"
-                    justifyContent="center"
-                    alignItems="center"
-                    position="absolute"
-                    top="50%"
-                    left="50%"
                     sx={{ 
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
                         transform: 'translate(-50%, -50%)', 
                         transition: 'all 1s ease-in-out', 
                         width: expandBox ? 'auto' : 'auto', 
                         height: expandBox ? 'auto' : 'auto',
-                        padding: expandBox ? '16px' : '8px'
+                        padding: expandBox ? '16px' : '8px',
+                        bgcolor: 'background.paper',
+                        borderRadius: 1,
+                        boxShadow: 24,
                     }}
-                    bgcolor="background.paper"
-                    borderRadius={1}
-                    boxShadow={24}
                 >
                     <Typography 
                         variant="h4" 

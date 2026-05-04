@@ -43,11 +43,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
   if (!monster) {
     return (
       <Box 
-        display="flex" 
-        alignItems="center" 
-        justifyContent="center" 
-        height="100%"
-        sx={{ color: 'text.secondary' }}
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary' }}
       >
         <Typography variant="h6">
           Select a monster from the sidebar to view details

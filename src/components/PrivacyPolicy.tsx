@@ -12,13 +12,13 @@ const PrivacyPolicy: React.FC = () => {
           Privacy Policy
         </Typography>
         
-        <Typography variant="subtitle2" color="text.secondary" paragraph>
+        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
           Last updated: {new Date().toLocaleDateString()}
         </Typography>
         
         <Divider sx={{ my: 3 }} />
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Welcome to WordSmith. This Privacy Policy explains how we collect, use, and protect your information when you use our application.
         </Typography>
         
@@ -26,15 +26,15 @@ const PrivacyPolicy: React.FC = () => {
           1. Information We Collect
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           <strong>Personal Information:</strong> We do not collect or store your personal information on our servers. When you authenticate with Google using OAuth 2.0, we receive your email address for identification purposes only. This information is stored locally in your browser's localStorage.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           <strong>Google Drive Data:</strong> WordSmith creates a folder named "WordSmith" in your Google Drive to store your character data, party information, and Game Master content. All data remains under your complete control in your Google Drive account. We have zero server-side storage - everything lives in your Drive.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           <strong>Authentication Tokens:</strong> OAuth 2.0 access tokens and refresh tokens are stored locally in your browser's localStorage to maintain your login session. These tokens are automatically refreshed when needed and expire after a period of inactivity.
         </Typography>
         
@@ -42,7 +42,7 @@ const PrivacyPolicy: React.FC = () => {
           2. How We Use Your Information
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           We use the information solely to provide and improve the WordSmith application:
         </Typography>
         
@@ -68,11 +68,11 @@ const PrivacyPolicy: React.FC = () => {
           3. Data Storage and Security
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           <strong>Zero Server-Side Storage:</strong> WordSmith operates entirely in your browser and does not have any backend servers. All your character data, party information, and Game Master content is stored exclusively in your personal Google Drive account. We cannot access your data unless you are actively using the application.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           <strong>Data Structure:</strong> Your data is organized in your Google Drive as follows:
         </Typography>
         
@@ -99,7 +99,7 @@ const PrivacyPolicy: React.FC = () => {
           </li>
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           <strong>Security:</strong> We rely on Google's industry-standard OAuth 2.0 authentication and Google Drive's encryption for data security. All communication with Google's APIs occurs over HTTPS. Authentication tokens are stored securely in your browser's localStorage and automatically expire after a period of inactivity. However, no method of transmission over the Internet is 100% secure.
         </Typography>
         
@@ -107,7 +107,7 @@ const PrivacyPolicy: React.FC = () => {
           4. Local Storage
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           WordSmith stores authentication and session data locally in your browser using localStorage. No cookies are used. The following data is stored:
         </Typography>
         
@@ -139,7 +139,7 @@ const PrivacyPolicy: React.FC = () => {
           </li>
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           This data is stored indefinitely in localStorage until you sign out or clear your browser data. You can clear it at any time through your browser settings.
         </Typography>
         
@@ -147,7 +147,7 @@ const PrivacyPolicy: React.FC = () => {
           5. Third-Party Services
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           WordSmith uses the following third-party services:
         </Typography>
         
@@ -164,11 +164,11 @@ const PrivacyPolicy: React.FC = () => {
           </li>
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ mt: 2 }}>
+        <Typography variant="body1" sx={{ mt: 2, mb: 2 }}>
           WordSmith's use and transfer of information received from Google APIs adheres to the <Link href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</Link>, including the <Link href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes" target="_blank" rel="noopener noreferrer">Limited Use requirements</Link>.
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Key commitments under this policy:
         </Typography>
         
@@ -195,7 +195,7 @@ const PrivacyPolicy: React.FC = () => {
           </li>
         </Typography>
         
-        <Typography variant="body1" paragraph sx={{ mt: 2 }}>
+        <Typography variant="body1" sx={{ mt: 2, mb: 2 }}>
           Additional Google policies that apply:
         </Typography>
         
@@ -216,7 +216,7 @@ const PrivacyPolicy: React.FC = () => {
           6. Your Rights and Data Control
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Since your data is stored exclusively in your Google Drive account, you have complete control over it:
         </Typography>
         
@@ -252,7 +252,7 @@ const PrivacyPolicy: React.FC = () => {
           7. Changes to This Privacy Policy
         </Typography>
         
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last updated" date.
         </Typography>
         
