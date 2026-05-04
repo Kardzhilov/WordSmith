@@ -17,8 +17,9 @@ sim:
 
 updateProd:
 	git pull origin main
-	npm ci
-	npm run build
+	docker compose down
+	docker compose build
+	docker compose up -d
 
 # ── Docker (production) ──────────────────────────────────────
 docker-build:
