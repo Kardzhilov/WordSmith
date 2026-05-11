@@ -11,6 +11,9 @@ import {
   Button,
   Chip,
   Divider,
+  List,
+  ListItem,
+  ListItemText,
   IconButton,
   Dialog,
   DialogTitle,
@@ -24,6 +27,8 @@ import {
   Select,
   MenuItem,
   InputAdornment,
+  Collapse,
+  Tooltip,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -35,6 +40,9 @@ import {
   Save as SaveIcon,
   Cancel as CancelIcon,
   Search as SearchIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+  Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import { TbRefresh } from 'react-icons/tb';
 import { NPC, Party, PeopleData, LOCATION_DATA } from '../../types/People';
@@ -91,22 +99,117 @@ const PeopleSubPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // GM live parties (native users only) — parties where user's character has role 'gm'
-  interface GmPartyMember { characterId: string; role: string; joinedAt: string; character: { id: string; name: string; species?: string; level?: number; sharedStats?: { stats: unknown; shareToken: string; lastUpdated: string } | null } }
-  interface GmParty { id: string; name: string; rank: string; members: GmPartyMember[] }
+  // GM live parties (native users only) — all parties the user is involved in
+  interface GmCharacter {
+    id: string; name: string; species?: string; level?: number;
+    xp?: number; currentHealth?: number; maxHealth?: number;
+    currentStamina?: number; maxStamina?: number;
+    defense?: number; regenerationRate?: number; speed?: number;
+    words?: string[];
+    sharedStats?: { stats: unknown; shareToken: string; lastUpdated: string } | null;
+  }
+  interface GmPartyMember { characterId: string; role: string; joinedAt: string; character: GmCharacter }
+  interface GmObserver { id: string; userId: string; joinedAt: string; user: { id: string; displayName: string; email: string } }
+  interface GmParty { id: string; name: string; rank: string; createdById: string; members: GmPartyMember[]; gmObservers?: GmObserver[] }
+
   const [gmParties, setGmParties] = useState<GmParty[]>([]);
   const [gmPartiesLoading, setGmPartiesLoading] = useState(false);
+  const [expandedPartyId, setExpandedPartyId] = useState<string | null>(null);
+  const [refreshingMember, setRefreshingMember] = useState<string | null>(null);
+  // memberStats: partyId -> characterId -> live stats from API
+  const [memberStats, setMemberStats] = useState<Record<string, Record<string, GmCharacter>>>({});
+  // Full character profile dialog (GM read-only view)
+  interface GmCharacterProfile {
+    id: string; name: string; species?: string; level?: number; xp?: number;
+    growth?: number; age?: number;
+    currentHealth?: number; maxHealth?: number; currentStamina?: number; maxStamina?: number;
+    defense?: number; regenerationRate?: number; speed?: number; shield?: boolean;
+    words?: string[]; wordsNum?: number; credits?: number; channelingStone?: string | null;
+    learnedSkills?: unknown; inventory?: unknown; specialCombatAbilities?: unknown;
+    notes?: unknown; wordPresets?: unknown; modifiers?: unknown;
+  }
+  const [profileDialogCharId, setProfileDialogCharId] = useState<string | null>(null);
+  const [profileData, setProfileData] = useState<GmCharacterProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const handleViewFullProfile = async (characterId: string) => {
+    setProfileDialogCharId(characterId);
+    setProfileData(null);
+    setProfileError(null);
+    setProfileLoading(true);
+    try {
+      const data = await apiRequest<GmCharacterProfile>(`/gm/people/character-profile/${characterId}`);
+      setProfileData(data ?? null);
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : 'Failed to load profile');
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+  // Join-as-GM dialog
+  const [joinGmDialogOpen, setJoinGmDialogOpen] = useState(false);
+  const [joinGmCode, setJoinGmCode] = useState('');
+  const [joinGmLoading, setJoinGmLoading] = useState(false);
+  const [joinGmError, setJoinGmError] = useState<string | null>(null);
+
+  const loadGmParties = useCallback(() => {
     if (!useApi) return;
     let cancelled = false;
-    apiRequest<GmParty[]>('/gm/party-members')
+    setGmPartiesLoading(true);
+    apiRequest<GmParty[]>('/gm/people/party-members')
       .then(data => { if (!cancelled) setGmParties(data ?? []); })
       .catch(err => logger.error('Failed to load GM parties:', err))
       .finally(() => { if (!cancelled) setGmPartiesLoading(false); });
     return () => { cancelled = true; };
+  }, [useApi]);
+
+  useEffect(() => {
+    loadGmParties();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useApi]);
+
+  const handleRefreshMember = async (partyId: string, characterId: string) => {
+    setRefreshingMember(characterId);
+    try {
+      const data = await apiRequest<GmCharacter>(`/gm/people/character-stats/${characterId}`);
+      if (data) {
+        setMemberStats(prev => ({
+          ...prev,
+          [partyId]: { ...(prev[partyId] ?? {}), [characterId]: data },
+        }));
+      }
+    } catch (err) {
+      logger.error('Failed to refresh member stats:', err);
+    } finally {
+      setRefreshingMember(null);
+    }
+  };
+
+  const handleJoinAsGm = async () => {
+    if (!joinGmCode.trim()) return;
+    setJoinGmLoading(true);
+    setJoinGmError(null);
+    try {
+      await apiRequest('/parties/join-as-gm', { method: 'POST', body: { inviteCode: joinGmCode.trim() } });
+      setJoinGmDialogOpen(false);
+      setJoinGmCode('');
+      loadGmParties();
+    } catch (err: unknown) {
+      setJoinGmError(err instanceof Error ? err.message : 'Failed to join party');
+    } finally {
+      setJoinGmLoading(false);
+    }
+  };
+
+  const handleLeaveGmParty = async (partyId: string) => {
+    try {
+      await apiRequest(`/parties/${partyId}/leave-as-gm`, { method: 'POST', body: {} });
+      setGmParties(prev => prev.filter(p => p.id !== partyId));
+    } catch (err) {
+      logger.error('Failed to leave GM party:', err);
+    }
+  };
   
   // NPC Dialog states
   const [showNPCDialog, setShowNPCDialog] = useState(false);
@@ -530,7 +633,7 @@ const PeopleSubPage: React.FC = () => {
             iconPosition="start"
           />
           <Tab 
-            label={`Parties (${peopleData.parties.length})`} 
+            label={`Parties (${peopleData.parties.length + gmParties.length})`} 
             icon={<GroupIcon />} 
             iconPosition="start"
           />
@@ -638,42 +741,136 @@ const PeopleSubPage: React.FC = () => {
 
       {/* Parties Tab */}
       <TabPanel value={tabValue} index={1}>
-        {/* Live parties from API (native users with GM role) */}
+        {/* Live parties from API (native users) */}
         {useApi && (
           <Box sx={{ mb: 4 }}>
-            <Typography variant="h6" gutterBottom>
-              Live Parties (GM)
-            </Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+              <Typography variant="h6">Live Parties</Typography>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <Tooltip title="Refresh party list">
+                  <IconButton size="small" onClick={loadGmParties} disabled={gmPartiesLoading}>
+                    <TbRefresh />
+                  </IconButton>
+                </Tooltip>
+                <Button variant="outlined" size="small" startIcon={<AddIcon />} onClick={() => setJoinGmDialogOpen(true)}>
+                  Join as GM
+                </Button>
+              </Box>
+            </Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Parties where your character has the GM role — members&apos; stats are shown automatically.
+              Parties you created, joined, or are observing as GM.
             </Typography>
             {gmPartiesLoading ? (
               <CircularProgress size={24} />
             ) : gmParties.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
-                No live GM parties yet. Create a party or have someone grant you the GM role.
+                No live parties yet. Create a party in the Party tab, or join one as GM using the invite code.
               </Typography>
             ) : (
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 2 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {gmParties.map(gp => (
-                  <Box sx={{ width: '100%' }} key={gp.id}>
-                    <Card variant="outlined">
-                      <CardContent>
-                        <Typography variant="h6" gutterBottom>{gp.name} <Chip label={`Rank ${gp.rank}`} size="small" sx={{ ml: 1 }} /></Typography>
-                        <Typography variant="subtitle2" sx={{ mb: 1 }}>Members ({gp.members.length}):</Typography>
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                          {gp.members.map(m => (
-                            <Chip
-                              key={m.characterId}
-                              label={`${m.character.name}${m.character.species ? ` · ${m.character.species}` : ''}${m.character.level != null ? ` Lv${m.character.level}` : ''} [${m.role}]`}
-                              variant="outlined"
-                              size="small"
-                            />
-                          ))}
+                  <Card variant="outlined" key={gp.id}>
+                    <CardContent sx={{ pb: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="h6">{gp.name}</Typography>
+                          <Chip label={`Rank ${gp.rank ?? 'F'}`} size="small" />
+                          <Chip label={`${gp.members.length} member${gp.members.length !== 1 ? 's' : ''}`} size="small" variant="outlined" />
                         </Box>
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                          <Button size="small" onClick={() => setExpandedPartyId(expandedPartyId === gp.id ? null : gp.id)}>
+                            {expandedPartyId === gp.id ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                            {expandedPartyId === gp.id ? 'Hide' : 'View Members'}
+                          </Button>
+                          {/* Leave-as-GM — only available to actual GM observers, not member-based access */}
+                          {gp.gmObservers?.some(o => o.userId === nativeUser?.id) && (
+                            <Button size="small" color="error" variant="outlined" onClick={() => handleLeaveGmParty(gp.id)}>
+                              Leave GM
+                            </Button>
+                          )}
+                        </Box>
+                      </Box>
+                    </CardContent>
+
+                    <Collapse in={expandedPartyId === gp.id}>
+                      <CardContent sx={{ pt: 0 }}>
+                        <Typography variant="subtitle2" sx={{ mb: 1 }}>Members</Typography>
+                        {gp.members.map(m => {
+                          const live = memberStats[gp.id]?.[m.characterId];
+                          const char = live ?? m.character;
+                          return (
+                            <Box
+                              key={m.characterId}
+                              sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, p: 1.5, mb: 1 }}
+                            >
+                              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <Box>
+                                  <Typography variant="body1" sx={{ fontWeight: 'medium' }}>
+                                    {char.name}
+                                    {char.species && <Typography component="span" variant="body2" color="text.secondary"> · {char.species}</Typography>}
+                                    {char.level != null && <Typography component="span" variant="body2" color="text.secondary"> · Lv {char.level}</Typography>}
+                                  </Typography>
+                                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 0.5 }}>
+                                    {char.currentHealth != null && char.maxHealth != null && (
+                                      <Chip size="small" label={`HP ${char.currentHealth}/${char.maxHealth}`} color={char.currentHealth <= (char.maxHealth ?? 1) * 0.3 ? 'error' : 'default'} variant="outlined" />
+                                    )}
+                                    {char.currentStamina != null && char.maxStamina != null && (
+                                      <Chip size="small" label={`SP ${char.currentStamina}/${char.maxStamina}`} variant="outlined" />
+                                    )}
+                                    {char.defense != null && char.defense > 0 && (
+                                      <Chip size="small" label={`DEF ${char.defense}`} variant="outlined" />
+                                    )}
+                                    {char.speed != null && char.speed > 0 && (
+                                      <Chip size="small" label={`SPD ${char.speed}`} variant="outlined" />
+                                    )}
+                                    {char.regenerationRate != null && char.regenerationRate > 0 && (
+                                      <Chip size="small" label={`REGEN ${char.regenerationRate}`} variant="outlined" />
+                                    )}
+                                    {char.xp != null && (
+                                      <Chip size="small" label={`XP ${char.xp}`} variant="outlined" />
+                                    )}
+                                  </Box>
+                                  {char.words && char.words.length > 0 && (
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+                                      {char.words.map((w, i) => (
+                                        <Chip key={i} size="small" label={String(w)} color="primary" variant="outlined" />
+                                      ))}
+                                    </Box>
+                                  )}
+                                </Box>
+                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                                  <Tooltip title="Refresh stats from server">
+                                    <IconButton
+                                      size="small"
+                                      onClick={() => handleRefreshMember(gp.id, m.characterId)}
+                                      disabled={refreshingMember === m.characterId}
+                                    >
+                                      {refreshingMember === m.characterId ? <CircularProgress size={16} /> : <RefreshIcon fontSize="small" />}
+                                    </IconButton>
+                                  </Tooltip>
+                                  <Tooltip title="View full character profile">
+                                    <Button size="small" variant="outlined" onClick={() => handleViewFullProfile(m.characterId)} sx={{ fontSize: '0.65rem', py: 0.25 }}>
+                                      Profile
+                                    </Button>
+                                  </Tooltip>
+                                </Box>
+                              </Box>
+                            </Box>
+                          );
+                        })}
+
+                        {/* GM Observers */}
+                        {gp.gmObservers && gp.gmObservers.length > 0 && (
+                          <Box sx={{ mt: 1 }}>
+                            <Typography variant="subtitle2" color="text.secondary">GM Observers</Typography>
+                            {gp.gmObservers.map(o => (
+                              <Chip key={o.id} size="small" label={`${o.user.displayName} (GM)`} color="warning" variant="outlined" sx={{ mr: 0.5, mt: 0.5 }} />
+                            ))}
+                          </Box>
+                        )}
                       </CardContent>
-                    </Card>
-                  </Box>
+                    </Collapse>
+                  </Card>
                 ))}
               </Box>
             )}
@@ -760,6 +957,32 @@ const PeopleSubPage: React.FC = () => {
           </Box>
         )}
       </TabPanel>
+
+      {/* Join-as-GM Dialog */}
+      <Dialog open={joinGmDialogOpen} onClose={() => { setJoinGmDialogOpen(false); setJoinGmCode(''); setJoinGmError(null); }} maxWidth="xs" fullWidth>
+        <DialogTitle>Join Party as GM</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Enter the party invite code to join as a GM observer. You won't need a character — your username will appear in the GM observers list.
+          </Typography>
+          {joinGmError && <Alert severity="error" sx={{ mb: 2 }}>{joinGmError}</Alert>}
+          <TextField
+            autoFocus
+            label="Invite Code"
+            fullWidth
+            value={joinGmCode}
+            onChange={e => setJoinGmCode(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleJoinAsGm()}
+            disabled={joinGmLoading}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setJoinGmDialogOpen(false); setJoinGmCode(''); setJoinGmError(null); }}>Cancel</Button>
+          <Button onClick={handleJoinAsGm} variant="contained" disabled={joinGmLoading || !joinGmCode.trim()}>
+            {joinGmLoading ? <CircularProgress size={20} /> : 'Join as GM'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* NPC Dialog */}
       <Dialog 
@@ -1399,6 +1622,131 @@ const PeopleSubPage: React.FC = () => {
           }}>
             Close
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* GM Full Character Profile Dialog */}
+      <Dialog
+        open={profileDialogCharId !== null}
+        onClose={() => { setProfileDialogCharId(null); setProfileData(null); setProfileError(null); }}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          {profileData ? `${profileData.name} — Full Profile` : 'Character Profile'}
+        </DialogTitle>
+        <DialogContent dividers>
+          {profileLoading && <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress /></Box>}
+          {profileError && <Alert severity="error">{profileError}</Alert>}
+          {profileData && !profileLoading && (() => {
+            const p = profileData;
+            const notesText = typeof p.notes === 'string' ? p.notes
+              : p.notes && typeof p.notes === 'object' && 'text' in (p.notes as Record<string,unknown>) ? String((p.notes as Record<string,unknown>).text)
+              : p.notes ? JSON.stringify(p.notes) : null;
+            const inventoryItems: Array<{name?: string; quantity?: number; description?: string}> = Array.isArray(p.inventory) ? p.inventory as Array<{name?: string; quantity?: number; description?: string}> : [];
+            const skills: Array<{name?: string; description?: string}> = Array.isArray(p.learnedSkills) ? p.learnedSkills as Array<{name?: string; description?: string}> : [];
+            const abilities: Array<{name?: string; description?: string}> = Array.isArray(p.specialCombatAbilities) ? p.specialCombatAbilities as Array<{name?: string; description?: string}> : [];
+            return (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                {/* Basic info */}
+                <Box>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Overview</Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {p.species && <Chip size="small" label={p.species} />}
+                    {p.level != null && <Chip size="small" label={`Lv ${p.level}`} />}
+                    {p.xp != null && <Chip size="small" label={`${p.xp} XP`} variant="outlined" />}
+                    {p.age != null && p.age > 0 && <Chip size="small" label={`Age ${p.age}`} variant="outlined" />}
+                    {p.credits != null && p.credits > 0 && <Chip size="small" label={`${p.credits} credits`} color="success" variant="outlined" />}
+                    {p.channelingStone && <Chip size="small" label={`Stone: ${p.channelingStone}`} color="primary" variant="outlined" />}
+                  </Box>
+                </Box>
+
+                {/* Stats */}
+                <Box>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Stats</Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {p.currentHealth != null && <Chip size="small" label={`HP ${p.currentHealth}/${p.maxHealth}`} color={p.currentHealth <= (p.maxHealth ?? 1) * 0.3 ? 'error' : 'default'} variant="outlined" />}
+                    {p.currentStamina != null && <Chip size="small" label={`SP ${p.currentStamina}/${p.maxStamina}`} variant="outlined" />}
+                    {p.defense != null && <Chip size="small" label={`DEF ${p.defense}`} variant="outlined" />}
+                    {p.regenerationRate != null && <Chip size="small" label={`REGEN ${p.regenerationRate}`} variant="outlined" />}
+                    {p.speed != null && <Chip size="small" label={`SPD ${p.speed}`} variant="outlined" />}
+                    {p.shield && <Chip size="small" label="Shield" color="info" variant="outlined" />}
+                  </Box>
+                </Box>
+
+                {/* Words */}
+                {p.words && p.words.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Known Words ({p.words.length}/{p.wordsNum ?? p.words.length})</Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                      {p.words.map((w, i) => <Chip key={i} size="small" label={String(w)} color="primary" variant="outlined" />)}
+                    </Box>
+                  </Box>
+                )}
+
+                {/* Skills */}
+                {skills.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Skills ({skills.length})</Typography>
+                    <List dense disablePadding>
+                      {skills.map((s, i) => (
+                        <ListItem key={i} disablePadding sx={{ py: 0.25 }}>
+                          <ListItemText primary={s.name ?? `Skill ${i + 1}`} secondary={s.description} />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Box>
+                )}
+
+                {/* Special combat abilities */}
+                {abilities.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Abilities ({abilities.length})</Typography>
+                    <List dense disablePadding>
+                      {abilities.map((a, i) => (
+                        <ListItem key={i} disablePadding sx={{ py: 0.25 }}>
+                          <ListItemText primary={a.name ?? `Ability ${i + 1}`} secondary={a.description} />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Box>
+                )}
+
+                {/* Inventory */}
+                {inventoryItems.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Inventory ({inventoryItems.length} items)</Typography>
+                    <List dense disablePadding>
+                      {inventoryItems.map((item, i) => (
+                        <ListItem key={i} disablePadding sx={{ py: 0.25 }}>
+                          <ListItemText
+                            primary={`${item.name ?? `Item ${i + 1}`}${item.quantity != null && item.quantity > 1 ? ` ×${item.quantity}` : ''}`}
+                            secondary={item.description}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Box>
+                )}
+
+                {/* Notes */}
+                {notesText && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Notes</Typography>
+                    <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', color: 'text.secondary' }}>{notesText}</Typography>
+                  </Box>
+                )}
+
+                {/* Empty state */}
+                {skills.length === 0 && abilities.length === 0 && inventoryItems.length === 0 && !notesText && !(p.words?.length) && (
+                  <Typography variant="body2" color="text.secondary">No additional data recorded for this character.</Typography>
+                )}
+              </Box>
+            );
+          })()}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setProfileDialogCharId(null); setProfileData(null); setProfileError(null); }}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

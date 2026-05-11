@@ -1,0 +1,347 @@
+// WordSmith — Prisma schema (Phase 1)
+// Mirrors the data model in plan/research.md §4 and ADRs 003/006/007.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StorageBackend {
+  DRIVE
+  API
+}
+
+enum AuthProvider {
+  NATIVE
+  GOOGLE
+}
+
+enum MigrationStatus {
+  PENDING
+  RUNNING
+  COMPLETE
+  FAILED
+}
+
+enum QuestStatus {
+  ACTIVE
+  COMPLETED
+  FAILED
+  ABANDONED
+}
+
+model User {
+  id              String         @id @default(uuid()) @db.Uuid
+  email           String         @unique
+  passwordHash    String?
+  googleId        String?        @unique
+  displayName     String
+  emailVerifiedAt DateTime?
+  storageBackend  StorageBackend @default(DRIVE)
+  migratedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  characters             Character[]
+  preferences            UserPreferences?
+  partiesCreated         Party[]               @relation("PartyCreator")
+  combatSessions         CombatSession[]
+  customMonsters         CustomMonster[]
+  linkedCharacters       LinkedCharacter[]
+  refreshTokens          RefreshToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens    PasswordResetToken[]
+  migrationJobs          MigrationJob[]
+  gmPeopleData           GmPeopleData?
+  partyGmObservers       PartyGmObserver[]
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  issuedAt    DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  replacedById String?
+  userAgent   String?
+  ip          String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Character {
+  id                     String         @id @default(uuid()) @db.Uuid
+  userId                 String         @db.Uuid
+  user                   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Idempotency for Drive→DB migration
+  driveFileId            String?        @unique
+
+  name                   String
+  species                String
+  level                  Int            @default(1)
+  xp                     Int            @default(0)
+  growth                 Int            @default(0)
+  growthGain             Int            @default(0)
+  age                    Int            @default(0)
+  currentHealth          Int            @default(0)
+  maxHealth              Int            @default(0)
+  defense                Int            @default(0)
+  regenerationRate       Int            @default(0)
+  currentStamina         Int            @default(0)
+  maxStamina             Int            @default(0)
+  speed                  Int            @default(0)
+  shield                 Boolean        @default(false)
+  words                  String[]       @default([])
+  wordsNum               Int            @default(0)
+  favAbility             Boolean        @default(false)
+  interjections          Int            @default(0)
+  credits                Int            @default(0)
+  schemaVersion          Int            @default(1)
+
+  modifiers              Json?
+  notes                  Json?
+  vitalityChecks         Json?
+  learnedSkills          Json?
+  wordPresets            Json?
+  proficientWeapons      Json?
+  creatures              Json?
+  inventory              Json?
+  specialCombatAbilities Json?
+  sharingInfo            Json?
+  parties                Json?
+  channelingStone        String?
+
+  portraitFile           String?
+
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  partyMemberships       PartyMember[]
+  sharedStats            SharedStats?
+  heldLoot               PartyLoot[]    @relation("LootHolder")
+
+  @@index([userId])
+}
+
+model UserPreferences {
+  id                    String   @id @default(uuid()) @db.Uuid
+  userId                String   @unique @db.Uuid
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme                 String?
+  fontSize              String?
+  fontFamily            String?
+  menuStyle             Int?
+  notificationsEnabled  Boolean  @default(true)
+  autoSave              Boolean  @default(true)
+  customThemeBase       String?
+  customPrimary         String?
+  customSecondary       String?
+  showPortrait          Boolean  @default(true)
+  customSettings        Json?
+  updatedAt             DateTime @updatedAt
+}
+
+model Party {
+  id              String        @id @default(uuid()) @db.Uuid
+  name            String
+  description     String?
+  rank            String?
+  credits         Int           @default(0)
+  createdById     String        @db.Uuid
+  createdBy       User          @relation("PartyCreator", fields: [createdById], references: [id])
+  notes           String?
+  questsCompleted Int           @default(0)
+  rankProgress    Int           @default(0)
+  schemaVersion   Int           @default(1)
+  inviteCode      String        @unique
+  driveFolderId   String?       @unique
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  members     PartyMember[]
+  quests      Quest[]
+  loot        PartyLoot[]
+  campaigns   Campaign[]
+  gmObservers PartyGmObserver[]
+
+  @@index([createdById])
+}
+
+model PartyMember {
+  id          String    @id @default(uuid()) @db.Uuid
+  partyId     String    @db.Uuid
+  party       Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  characterId String    @db.Uuid
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  role        String    @default("standard")
+  joinedAt    DateTime  @default(now())
+
+  @@unique([partyId, characterId])
+  @@index([characterId])
+}
+
+model Quest {
+  id          String      @id @default(uuid()) @db.Uuid
+  partyId     String      @db.Uuid
+  party       Party       @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      QuestStatus @default(ACTIVE)
+  rank        String?
+  reward      String?
+  notes       String?
+  points      Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([partyId])
+}
+
+model PartyGmObserver {
+  id       String   @id @default(uuid()) @db.Uuid
+  partyId  String   @db.Uuid
+  party    Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now())
+
+  @@unique([partyId, userId])
+  @@index([userId])
+}
+
+model PartyLoot {
+  id                String     @id @default(uuid()) @db.Uuid
+  partyId           String     @db.Uuid
+  party             Party      @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  quantity          Int        @default(1)
+  holderCharacterId String?    @db.Uuid
+  holder            Character? @relation("LootHolder", fields: [holderCharacterId], references: [id], onDelete: SetNull)
+  createdAt         DateTime   @default(now())
+
+  @@index([partyId])
+}
+
+model CombatSession {
+  id                    String   @id @default(uuid()) @db.Uuid
+  userId                String   @unique @db.Uuid
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  round                 Int      @default(1)
+  currentParticipantId  String?
+  isActive              Boolean  @default(true)
+  participants          Json     @default("[]")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model CustomMonster {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  rank      String
+  data      Json
+  driveFileId String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@unique([userId, name, rank])
+}
+
+model SharedStats {
+  id          String    @id @default(uuid()) @db.Uuid
+  characterId String    @unique @db.Uuid
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  shareToken  String    @unique
+  stats       Json
+  lastUpdated DateTime  @default(now()) @updatedAt
+}
+
+model LinkedCharacter {
+  id            String    @id @default(uuid()) @db.Uuid
+  gmUserId      String    @db.Uuid
+  gmUser        User      @relation(fields: [gmUserId], references: [id], onDelete: Cascade)
+  shareToken    String
+  characterName String
+  status        String    @default("linked")
+  cachedStats   Json?
+  lastFetched   DateTime  @default(now())
+
+  @@index([gmUserId])
+  @@unique([gmUserId, shareToken])
+}
+
+model Campaign {
+  id          String   @id @default(uuid()) @db.Uuid
+  partyId     String   @db.Uuid
+  party       Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  title       String
+  notes       String?
+  sessionLog  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([partyId])
+}
+
+model MigrationJob {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          MigrationStatus @default(PENDING)
+  charactersImported Int          @default(0)
+  monstersImported   Int          @default(0)
+  partiesImported    Int          @default(0)
+  preferencesImported Boolean     @default(false)
+  combatImported     Boolean      @default(false)
+  errorMessage    String?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  createdAt       DateTime        @default(now())
+
+  @@index([userId])
+}
+
+model GmPeopleData {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Json     @default("{\"npcs\":[],\"parties\":[]}")
+  updatedAt DateTime @updatedAt
+}

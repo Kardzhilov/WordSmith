@@ -106,6 +106,10 @@ const PartyPage: React.FC = () => {
   const isPartyCreator = party
     ? (nativeUser && !isSignedIn ? party.createdBy === nativeUser.id : !!(userEmail && party.createdBy === userEmail))
     : false;
+
+  // Admin and GM members can also manage party settings (update details, rank, quests, loot)
+  const currentMemberRole = party?.members.find(m => m.id === character?.id)?.role;
+  const canManageParty = isPartyCreator || currentMemberRole === 'admin' || currentMemberRole === 'gm';
   
   // Set the party page active status for polling
   useEffect(() => {
@@ -307,6 +311,7 @@ const PartyPage: React.FC = () => {
               <MorePartyOptions 
                 party={party}
                 isPartyCreator={isPartyCreator}
+                canManageParty={canManageParty}
                 onLeaveParty={leaveCurrentParty}
                 onDeleteParty={deleteParty}
               />

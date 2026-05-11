@@ -1,0 +1,38 @@
+/**
+ * Vitest setup: ensure a clean database before each test file.
+ * Uses TRUNCATE on every public table, with CASCADE.
+ */
+import { beforeEach, vi } from 'vitest';
+import { prisma } from '../src/lib/prisma.js';
+
+async function resetDb() {
+  const tables = await prisma.$queryRaw<Array<{ tablename: string }>>`
+    SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename NOT LIKE '_prisma_%'
+  `;
+  if (tables.length === 0) return;
+  const names = tables.map((t) => `"public"."${t.tablename}"`).join(', ');
+  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${names} RESTART IDENTITY CASCADE;`);
+}
+
+// Capture sent emails so tests can read verification/reset tokens.
+type CapturedMail = { to: string; subject: string; text: string };
+const captured: CapturedMail[] = [];
+
+vi.mock('../src/services/emailService.js', () => ({
+  sendVerificationEmail: vi.fn(async (to: string, token: string, displayName: string) => {
+    captured.push({ to, subject: 'Verify your WordSmith account', text: `verify:${token}:${displayName}` });
+  }),
+  sendPasswordResetEmail: vi.fn(async (to: string, token: string, displayName: string) => {
+    captured.push({ to, subject: 'Reset your WordSmith password', text: `reset:${token}:${displayName}` });
+  }),
+  sendMigrationCompleteEmail: vi.fn(async () => {}),
+}));
+
+export function consumeMail(): CapturedMail[] {
+  return captured.splice(0);
+}
+
+beforeEach(async () => {
+  captured.length = 0;
+  await resetDb();
+});

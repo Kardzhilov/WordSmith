@@ -1,7 +1,13 @@
-.PHONY: start
+.PHONY: start setup build beasts sim updateProd docker-build docker-up docker-down docker-logs docker-restart backend-dev frontend-dev migrate
 
-start:
-	npm run dev -- --host 0.0.0.0
+# ── Frontend dev ─────────────────────────────────────────────
+start: frontend-dev
+
+frontend-dev:
+	npm -w @wordsmith/frontend run dev -- --host 0.0.0.0
+
+backend-dev:
+	npm -w @wordsmith/backend run dev
 
 setup:
 	npm install
@@ -10,10 +16,13 @@ build:
 	npm run build
 
 beasts:
-	npm run generate-bestiary
+	npm -w @wordsmith/frontend run generate-bestiary
 
 sim:
 	npm run combat-sim -- $(ARGS)
+
+migrate:
+	npm -w @wordsmith/backend run prisma:migrate
 
 updateProd:
 	git pull origin main

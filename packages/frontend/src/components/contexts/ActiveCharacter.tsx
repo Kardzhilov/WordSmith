@@ -1,4 +1,4 @@
-import React, { createContext, useState, ReactNode, useContext, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useState, ReactNode, useContext, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 
 import { Character } from '../../types/Character';
 import { AuthContext } from './AuthContextProvider';
@@ -119,6 +119,11 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     const isSavingRef = useRef<boolean>(false);
     // If a save is skipped because one is in-flight, retry after it completes
     const pendingSaveRef = useRef<boolean>(false);
+    // Stable ref to the latest saveCharacter — ensures pending retry uses fresh updatedAt
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const saveCharacterRef = useRef<any>(null);
+    // Skip debounce for state updates that merely reflect a server-confirmed save
+    const wasJustSavedRef = useRef<boolean>(false);
     // Add a new ref to store the WordSmith folder ID
     const wordsmithFolderIdRef = useRef<string | null>(null);
     // Add a flag to skip auto-loading after character creation
@@ -436,6 +441,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                         method: 'PUT',
                         body: characterToSave,
                     });
+                    // Sync server-confirmed updatedAt back to state so any pending retry
+                    // uses the fresh timestamp and avoids a stale-version 409.
+                    if (updated.updatedAt) {
+                        wasJustSavedRef.current = true;
+                        setCharacter(prev => ({ ...prev, updatedAt: updated.updatedAt }));
+                    }
                     await setCachedCharacter(selectedFileId, updated.name || 'unnamed', updated, false).catch(() => {});
                 } else {
                     if (isCreatingFileRef.current) {
@@ -605,12 +616,20 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             setIsSaving(false);
             if (pendingSaveRef.current) {
                 pendingSaveRef.current = false;
-                // Schedule on next tick so React has flushed the state update
-                setTimeout(() => saveCharacter(), 0);
+                // Use saveCharacterRef (latest version) so the retry picks up the
+                // server-refreshed updatedAt rather than the stale closure value.
+                setTimeout(() => saveCharacterRef.current?.(), 0);
             }
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- isSavingRef/pendingSaveRef are refs (stable); saveCharacter self-ref via setTimeout is intentional for pending-save retry
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- isSavingRef/pendingSaveRef/saveCharacterRef/wasJustSavedRef are refs (stable)
     }, [character, selectedFileId, isCreatingNewCharacter, isOnline, nativeUser, isSignedIn, getWordsmithFolderId, setCharacter, finishCreatingCharacter, setIsSaving, setSelectedFileId]);
+
+    // Keep the ref current so the pending retry always calls the latest version of saveCharacter.
+    // useLayoutEffect runs synchronously after mutations and before setTimeout, so the ref
+    // is guaranteed to be fresh before any pending retry fires.
+    useLayoutEffect(() => {
+        saveCharacterRef.current = saveCharacter;
+    });
 
     // Global debounced save for any character changes
     useEffect(() => {
@@ -621,6 +640,13 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         // Skip if character was just loaded to prevent immediate save
         if (wasJustLoadedRef.current) {
             // logger.debug("ActiveCharacterContext: Character was just loaded, skipping auto-save debounce trigger");
+            return;
+        }
+
+        // Skip if the character update merely reflects a server-confirmed save (updatedAt sync).
+        // This prevents the pending-retry save from queuing yet another debounce round.
+        if (wasJustSavedRef.current) {
+            wasJustSavedRef.current = false;
             return;
         }
 

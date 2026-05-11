@@ -1,22 +1,14 @@
-# Dependencies (will be installed fresh in container)
 node_modules
-
-# Build output (will be generated in container)
+**/node_modules
 dist
-dist-ssr
-
-# Version control
+**/dist
 .git
 .gitignore
-
-# Test artifacts
 test-results
 playwright-report
 blob-report
 playwright/.cache
-tests
-
-# Dev/editor files
+**/tests
 .vscode
 .idea
 *.suo
@@ -25,18 +17,14 @@ tests
 *.sln
 *.sw?
 thoughts
-
-# Documentation (not needed in prod image)
 old_docs
 refactoring-docs
+plan
 *.md
 !README.md
-
-# Secrets (injected via BuildKit secret mount, not COPY)
 .secrets
-tests/e2e/test-credentials.json
-
-# Misc
+**/.secrets
+**/tests/e2e/test-credentials.json
 tmp
 *.xcf
 *.local

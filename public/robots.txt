@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /oauth2callback
-Disallow: /characters
-Disallow: /game-master
-Disallow: /test
-
-Sitemap: https://www.wordsmithrpg.com/sitemap.xml

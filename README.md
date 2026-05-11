@@ -1,69 +1,68 @@
 # WordSmith
 
-Run with 'npm run dev -- --host 0.0.0.0'
+WordSmith is a TTRPG companion web app built as an npm-workspaces monorepo.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Environment Setup
-
-This project uses environment variables for configuration:
-
-1. Non-sensitive configuration is stored in the `.env` file
-2. Sensitive API keys and credentials are stored in a `.secrets` file (git-ignored)
-
-To set up your environment:
-1. Copy `.secrets.example` to `.secrets`
-2. Add your actual Google API keys and credentials to the `.secrets` file
-3. The application will automatically load both files when running
-
-The Vite configuration is set up to merge these files, so environment variables from both sources will be available in your app.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```
+packages/
+  frontend/   React 19 + Vite + MUI 7 SPA (Drive-backed and API-backed)
+  backend/    Express + Prisma + Postgres REST API + native auth
+  shared/     Cross-cutting type contracts (consumed by both)
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Quick start (development)
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+Prereqs: Node 22+, Docker.
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```sh
+npm install            # installs all workspaces
+docker compose up -d postgres
+docker compose --profile dev up -d mailpit  # captured SMTP UI at http://localhost:8025
+
+# Apply DB migrations
+npm -w @wordsmith/backend exec -- prisma migrate deploy
+
+# Start backend (http://localhost:3000) and frontend (http://localhost:5173) in two shells
+npm -w @wordsmith/backend run dev
+npm -w @wordsmith/frontend run dev
 ```
+
+The Vite dev server proxies `/api/*` to `http://localhost:3000` automatically (override
+with `VITE_API_PROXY_TARGET`).
+
+### Authentication modes
+
+WordSmith Phase 1 supports two parallel auth backends:
+
+- **Google + Drive** (legacy): `/login` — character/party data is read/written via Drive.
+- **Native (email + password)**: `/account/login`, `/account/register` — data lives in
+  Postgres via the REST API. Verification & password-reset emails go through Mailpit
+  in dev (open http://localhost:8025 to grab tokens).
+
+Existing Google-Drive users keep their data; once the migration UI ships in a future
+phase, they can opt-in to copy their Drive contents into Postgres via
+`POST /api/auth/migrate`.
+
+## Build / lint / test
+
+```sh
+npm run build                       # builds shared, backend, frontend
+npm -w @wordsmith/backend run test  # vitest + supertest integration suite
+npm -w @wordsmith/frontend run lint
+npm -w @wordsmith/backend run lint
+```
+
+## Environment files
+
+- `packages/frontend/.env` — non-sensitive frontend vars
+- `packages/frontend/.secrets` — Google API keys (git-ignored)
+- `packages/backend/.env` — DATABASE_URL, JWT secrets, SMTP config (git-ignored)
+
+See `packages/backend/.env.example` for the full backend variable list.
+
+## Docs
+
+- [Maintenance.md](Maintenance.md) — operational notes, backups, secret rotation.
+- [`plan/architecture-decisions.md`](plan/architecture-decisions.md) — design rationale.
 
 ## License
 

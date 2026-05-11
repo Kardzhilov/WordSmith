@@ -27,7 +27,7 @@ const JoinPartyForm: React.FC<JoinPartyFormProps> = ({ onJoinParty }) => {
     }
 
     if (useInviteCode) {
-      const codePattern = /^[a-zA-Z0-9_-]{4,40}$/;
+      const codePattern = /^[a-zA-Z0-9!@#$%^&*\-_+=]{4,64}$/;
       if (!codePattern.test(trimmedId)) {
         setLocalError('Invalid invite code format.');
         return;

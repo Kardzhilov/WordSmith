@@ -23,7 +23,26 @@ interface ApiPartyResponse {
   inviteCode: string;
   createdAt: string;
   updatedAt: string;
-  members: Array<{ characterId: string; joinedAt: string; role: string; character: { name: string; species?: string; level?: number } }>;
+  members: Array<{
+    characterId: string;
+    joinedAt: string;
+    role: string;
+    character: {
+      name: string;
+      species?: string;
+      level?: number;
+      xp?: number;
+      currentHealth?: number;
+      maxHealth?: number;
+      currentStamina?: number;
+      maxStamina?: number;
+      defense?: number;
+      regenerationRate?: number;
+      speed?: number;
+      words?: string[];
+    };
+  }>;
+  gmObservers?: Array<{ id: string; userId: string; joinedAt: string; user: { id: string; displayName: string; email: string } }>;
   quests: Array<{ id: string; title: string; description: string | null; status: string; rank: string; reward: string | null; notes: string | null; points: number; createdAt: string; updatedAt: string }>;
   loot: Array<{ id: string; name: string; description: string | null; quantity: number; holderCharacterId: string | null; createdAt: string }>;
 }
@@ -33,7 +52,7 @@ const mapApiParty = (data: ApiPartyResponse): Party => ({
   id: data.id,
   name: data.name,
   description: '',
-  rank: data.rank as Party['rank'],
+  rank: (data.rank ?? 'F') as Party['rank'],
   credits: data.credits,
   createdBy: data.createdById,
   createdAt: data.createdAt ?? new Date().toISOString(),
@@ -49,6 +68,29 @@ const mapApiParty = (data: ApiPartyResponse): Party => ({
     level: m.character.level,
     joinedAt: m.joinedAt ?? new Date().toISOString(),
     role: m.role ?? 'standard',
+    linkedStats: (m.character.maxHealth != null || m.character.species) ? {
+      version: '1.0',
+      lastUpdated: data.updatedAt ?? new Date().toISOString(),
+      characterId: m.characterId,
+      characterName: m.character.name,
+      species: m.character.species ?? '???',
+      level: m.character.level ?? 0,
+      xp: m.character.xp ?? 0,
+      stats: {
+        health: { current: m.character.currentHealth ?? 0, max: m.character.maxHealth ?? 0 },
+        stamina: { current: m.character.currentStamina ?? 0, max: m.character.maxStamina ?? 0 },
+        defence: m.character.defense ?? 0,
+        regen: m.character.regenerationRate ?? 0,
+        speed: m.character.speed ?? 0,
+      },
+      words: m.character.words ?? [],
+    } : null,
+  })),
+  gmObservers: (data.gmObservers ?? []).map(o => ({
+    id: o.id,
+    userId: o.userId,
+    displayName: o.user.displayName,
+    joinedAt: o.joinedAt ?? new Date().toISOString(),
   })),
   quests: (data.quests ?? []).map(q => ({
     id: q.id,
@@ -95,6 +137,9 @@ interface PartyContextType {
   updateRankProgress: (value: number) => Promise<void>;
   importPartyFromCode: (exportCode: string) => Promise<void>;
   updateMemberRole: (characterId: string, role: 'standard' | 'admin' | 'gm') => Promise<void>;
+  kickMember: (characterId: string) => Promise<void>;
+  regenerateInviteCode: () => Promise<void>;
+  transferOwnership: (characterId: string) => Promise<void>;
 }
 
 // Create the context with a default value
@@ -828,6 +873,50 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } : null);
   };
 
+  // Kick a member from the party (admin+ only); auto-regenerates invite code
+  const kickMember = async (characterId: string): Promise<void> => {
+    if (!party || !useApi) return;
+    const result = await apiRequest<{ characterId: string; newInviteCode: string }>(
+      `/parties/${party.id}/members/${characterId}`,
+      { method: 'DELETE' },
+    );
+    setParty(prev => prev ? {
+      ...prev,
+      members: prev.members.filter(m => m.id !== characterId),
+      inviteCode: result?.newInviteCode ?? prev.inviteCode,
+    } : null);
+  };
+
+  // Transfer party ownership to another member (creator only)
+  const transferOwnership = async (characterId: string): Promise<void> => {
+    if (!party || !useApi) return;
+    const result = await apiRequest<{ newOwnerId: string; characterId: string }>(
+      `/parties/${party.id}/transfer-ownership`,
+      { method: 'POST', body: { characterId } },
+    );
+    if (result) {
+      setParty(prev => prev ? {
+        ...prev,
+        createdBy: result.newOwnerId,
+        members: prev.members.map(m =>
+          m.id === characterId ? { ...m, role: 'admin' } : m
+        ),
+      } : null);
+    }
+  };
+
+  // Regenerate the party invite code (admin+ only)
+  const regenerateInviteCode = async (): Promise<void> => {
+    if (!party || !useApi) return;
+    const result = await apiRequest<{ inviteCode: string }>(
+      `/parties/${party.id}/regenerate-invite`,
+      { method: 'POST' },
+    );
+    if (result?.inviteCode) {
+      setParty(prev => prev ? { ...prev, inviteCode: result.inviteCode } : null);
+    }
+  };
+
   // Import a party from a Google-export code (native users only)
   const importPartyFromCode = async (exportCode: string): Promise<void> => {
     if (!character || !useApi) {
@@ -937,6 +1026,9 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         updateRankProgress,
         importPartyFromCode,
         updateMemberRole,
+        kickMember,
+        regenerateInviteCode,
+        transferOwnership,
       }}
     >
       {children}

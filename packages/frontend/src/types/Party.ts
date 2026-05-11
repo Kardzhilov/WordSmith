@@ -50,13 +50,22 @@ export interface Party {
     createdBy: string;   // User email
     createdAt: string;   // ISO date string
     updatedAt: string;   // ISO date string
-    members: PartyMember[]; // Party members
+    members: PartyMember[]; // Party members (with characters)
+    gmObservers?: GmObserver[]; // GM observers (no character needed)
     quests: Quest[];     // Party quests
     loot: PartyLoot[];   // Party loot
     notes: string;       // Miscellaneous notes
     questsCompleted: number;  // Quests completed in current rank period (resets on rank-up)
     rankProgress: number;     // Progress toward next rank trial (0–10)
     inviteCode?: string;      // Invite code for API-backed parties (native users)
+}
+
+// GM observer — a user who joined the party as observer (no character in party)
+export interface GmObserver {
+    id: string;          // Observer record ID
+    userId: string;      // User ID
+    displayName: string; // User's display name
+    joinedAt: string;    // ISO date string
 }
 
 // Update to the Character type to track parties

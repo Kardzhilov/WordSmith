@@ -27,17 +27,21 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import { formatDistanceToNow } from 'date-fns';
 import { Party } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { AuthContext } from '../contexts/AuthContextProvider';
+import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { RANK_ORDER } from '../PartyCardComponents/rankConfig';
 import logger from '../../utils/logger';
 
 interface MorePartyOptionsProps {
   party: Party;
   isPartyCreator: boolean;
+  canManageParty: boolean;
   onLeaveParty: () => Promise<void>;
   onDeleteParty: () => Promise<void>;
 }
@@ -45,6 +49,7 @@ interface MorePartyOptionsProps {
 const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   party,
   isPartyCreator,
+  canManageParty,
   onLeaveParty,
   onDeleteParty,
 }) => {
@@ -55,15 +60,20 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   const [copySuccess, setCopySuccess] = useState(false);
   const [idVisible, setIdVisible] = useState(false);
   const [exportCopied, setExportCopied] = useState(false);
+  const [kickConfirmId, setKickConfirmId] = useState<string | null>(null);
+  const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
+  const [transferConfirmId, setTransferConfirmId] = useState<string | null>(null);
+  const [transferring, setTransferring] = useState(false);
 
   const { user: nativeUser } = useContext(NativeAuthContext);
   const { isSignedIn } = useContext(AuthContext);
+  const { character } = useContext(ActiveCharacterContext);
   const useApi = !!(nativeUser && !isSignedIn);
   // For native users use the invite code, for Drive users use the party folder ID
   const shareValue = useApi ? (party.inviteCode ?? party.id) : party.id;
   const shareLabel = useApi ? 'Invite Code' : 'Party ID';
 
-  const { updateParty, rankUpParty, updateRankProgress, updateMemberRole } = useParty();
+  const { updateParty, rankUpParty, updateRankProgress, updateMemberRole, kickMember, regenerateInviteCode, transferOwnership } = useParty();
 
   const handleMemberRoleChange = async (characterId: string, newRole: 'standard' | 'admin' | 'gm') => {
     try {
@@ -193,7 +203,40 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   };
 
   const nextRank = RANK_ORDER[RANK_ORDER.indexOf(party.rank) + 1] ?? null;
-  const canRankUp = isPartyCreator && (party.rankProgress ?? 0) >= 10 && party.rank !== 'S';
+  const canRankUp = canManageParty && (party.rankProgress ?? 0) >= 10 && party.rank !== 'S';
+
+  // Handle kicking a member
+  const handleKickMember = async (characterId: string) => {
+    try {
+      await kickMember(characterId);
+      setKickConfirmId(null);
+    } catch (error) {
+      logger.error('Error kicking member:', error);
+    }
+  };
+
+  // Handle transferring ownership
+  const handleTransferOwnership = async (characterId: string) => {
+    setTransferring(true);
+    try {
+      await transferOwnership(characterId);
+      setTransferConfirmId(null);
+    } catch (error) {
+      logger.error('Error transferring ownership:', error);
+    } finally {
+      setTransferring(false);
+    }
+  };
+
+  // Handle regenerating invite code
+  const handleRegenerateInvite = async () => {
+    try {
+      await regenerateInviteCode();
+      setRegenConfirmOpen(false);
+    } catch (error) {
+      logger.error('Error regenerating invite code:', error);
+    }
+  };
 
   return (
     <Box className="more-party-options">
@@ -239,6 +282,23 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         <Typography variant="body2" color="textSecondary" sx={{ mt: 1, mb: 2 }}>
           Share this {shareLabel.toLowerCase()} with others so they can join your party.
         </Typography>
+
+        {/* Regenerate invite code — admin+ only */}
+        {canManageParty && useApi && (
+          <Box sx={{ mt: 1 }}>
+            <Tooltip title="Generates a new code — current members stay, old code stops working">
+              <Button
+                startIcon={<RefreshIcon />}
+                variant="outlined"
+                size="small"
+                color="warning"
+                onClick={() => setRegenConfirmOpen(true)}
+              >
+                Regenerate Invite Code
+              </Button>
+            </Tooltip>
+          </Box>
+        )}
 
         {/* Export code for Google users — lets native users import this party */}
         {!useApi && (
@@ -304,10 +364,10 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
               <ListItem key={member.id} className="party-member-item">
                 <ListItemText
                   primary={member.name}
-                  secondary={`Joined ${formatDistanceToNow(new Date(member.joinedAt))} ago`}
+                  secondary={`${member.species ?? ''}${member.level ? ` · Lv${member.level}` : ''} · Joined ${formatDistanceToNow(new Date(member.joinedAt))} ago`}
                 />
-                {isPartyCreator && member.id !== party.createdBy ? (
-                  <ListItemSecondaryAction>
+                <ListItemSecondaryAction sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  {isPartyCreator ? (
                     <FormControl size="small" sx={{ minWidth: 110 }}>
                       <Select
                         value={member.role ?? 'standard'}
@@ -319,22 +379,77 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
                         <MenuItem value="gm">GM</MenuItem>
                       </Select>
                     </FormControl>
-                  </ListItemSecondaryAction>
-                ) : (
-                  <Chip
-                    label={roleLabel(member.id === party.createdBy ? 'gm' : member.role).label}
-                    color={roleLabel(member.id === party.createdBy ? 'gm' : member.role).color}
-                    size="small"
-                    sx={{ ml: 1 }}
-                  />
-                )}
+                  ) : (
+                    <Chip
+                      label={roleLabel(member.role ?? (member.id === party.createdBy ? 'admin' : 'standard')).label}
+                      color={roleLabel(member.role ?? (member.id === party.createdBy ? 'admin' : 'standard')).color}
+                      size="small"
+                      sx={{ ml: 1 }}
+                    />
+                  )}
+                  {/* Kick button — admin+ can kick non-creator members */}
+                  {canManageParty && useApi && member.id !== party.createdBy && (
+                    <Tooltip title={`Kick ${member.name}`}>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => setKickConfirmId(member.id)}
+                        aria-label={`Kick ${member.name}`}
+                      >
+                        <PersonRemoveIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </ListItemSecondaryAction>
               </ListItem>
             ))}
           </List>
         )}
+
+        {/* GM Observers section */}
+        {party.gmObservers && party.gmObservers.length > 0 && (
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>GM Observers</Typography>
+            <List dense>
+              {party.gmObservers.map(obs => (
+                <ListItem key={obs.id}>
+                  <ListItemText primary={obs.displayName} secondary={`Observing since ${formatDistanceToNow(new Date(obs.joinedAt))} ago`} />
+                  <Chip label="GM" color="error" size="small" sx={{ ml: 1 }} />
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        )}
+
+        {/* Transfer Ownership — creator only, requires at least one other member */}
+        {isPartyCreator && useApi && party.members.filter(m => m.id !== character?.id).length > 0 && (
+          <Box sx={{ mt: 3 }}>
+            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Transfer Ownership</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              Select a member to become the new party owner. You will become a regular Admin.
+            </Typography>
+            <List dense>
+              {party.members.filter(m => m.id !== character?.id).map(member => (
+                <ListItem key={member.id}>
+                  <ListItemText primary={member.name} secondary={member.species ? `${member.species}${member.level ? ` · Lv${member.level}` : ''}` : undefined} />
+                  <ListItemSecondaryAction>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="warning"
+                      onClick={() => setTransferConfirmId(member.id)}
+                    >
+                      Transfer
+                    </Button>
+                  </ListItemSecondaryAction>
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        )}
       </Box>
 
-      {isPartyCreator && (
+      {canManageParty && (
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" sx={{ mb: 2 }}>Settings</Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -487,6 +602,70 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           <Button onClick={() => setOpenRankUpDialog(false)}>Cancel</Button>
           <Button onClick={handleConfirmRankUp} variant="contained" color="success">
             Confirm Rank Up
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Kick member confirmation dialog */}
+      <Dialog open={kickConfirmId !== null} onClose={() => setKickConfirmId(null)}>
+        <DialogTitle>Kick Member</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Kick <strong>{party.members.find(m => m.id === kickConfirmId)?.name ?? 'this member'}</strong> from the party?
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            The invite code will be regenerated automatically so they cannot rejoin immediately.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setKickConfirmId(null)}>Cancel</Button>
+          <Button onClick={() => kickConfirmId && handleKickMember(kickConfirmId)} variant="contained" color="error">
+            Kick
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Regen invite code confirmation dialog */}
+      <Dialog open={regenConfirmOpen} onClose={() => setRegenConfirmOpen(false)}>
+        <DialogTitle>Regenerate Invite Code</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Generate a new invite code for <strong>{party.name}</strong>?
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Current members keep their membership. Anyone with the old code will no longer be able to join.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRegenConfirmOpen(false)}>Cancel</Button>
+          <Button onClick={handleRegenerateInvite} variant="contained" color="warning">
+            Regenerate
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Transfer ownership confirmation dialog */}
+      <Dialog open={transferConfirmId !== null} onClose={() => setTransferConfirmId(null)}>
+        <DialogTitle>Transfer Party Ownership</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Transfer ownership of <strong>{party.name}</strong> to{' '}
+            <strong>{party.members.find(m => m.id === transferConfirmId)?.name ?? 'this member'}</strong>?
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            They will become the new party owner. You will remain as an Admin member.
+            This action cannot be undone without their cooperation.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTransferConfirmId(null)} disabled={transferring}>Cancel</Button>
+          <Button
+            onClick={() => transferConfirmId && handleTransferOwnership(transferConfirmId)}
+            variant="contained"
+            color="warning"
+            disabled={transferring}
+          >
+            {transferring ? 'Transferring…' : 'Transfer Ownership'}
           </Button>
         </DialogActions>
       </Dialog>
