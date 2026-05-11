@@ -1,0 +1,58 @@
+/*
+ * CharacterSettingsPanel.module.css
+ *
+ * Styles for the inline settings action buttons that appear inside the
+ * ScrollNav panel when "Settings" is expanded.
+ */
+
+.actionList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0 4px;
+}
+
+.actionBtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--ws-border-default);
+    border-radius: 6px;
+    background: var(--ws-bg-surface);
+    color: var(--ws-text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.actionBtn:hover {
+    background: var(--ws-surface-hover);
+    border-color: var(--ws-border-hover);
+}
+
+:global([data-theme="dark"]) .actionBtn:hover {
+    background: var(--ws-bg-elevated);
+    border-color: var(--ws-border-hover);
+}
+
+.actionBtn:focus-visible {
+    outline: 2px solid var(--ws-border-focus);
+    outline-offset: 2px;
+}
+
+.actionBtn svg {
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.actionBtnDanger {
+    color: var(--ws-error);
+}
+
+.actionBtnDanger:hover {
+    background: var(--ws-error-bg);
+    border-color: var(--ws-error);
+}

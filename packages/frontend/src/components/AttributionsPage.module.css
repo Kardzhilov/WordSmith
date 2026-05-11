@@ -1,0 +1,107 @@
+/*
+ * AttributionsPage.module.css
+ *
+ * Colors come from CSS custom properties (--ws-*) set by the theme system.
+ */
+
+.container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 2rem;
+}
+
+.title {
+  font-size: 2.5rem;
+  color: var(--ws-text-primary);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.intro {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--ws-text-secondary);
+  max-width: 800px;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.section {
+  margin-bottom: 3rem;
+}
+
+.section h2 {
+  font-size: 1.8rem;
+  color: var(--ws-text-primary);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ws-border-default);
+}
+
+.attributionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.attributionItem {
+  background-color: var(--ws-bg-elevated);
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px var(--ws-shadow-light);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.attributionItem:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px var(--ws-shadow-medium);
+}
+
+.attributionItem h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+  color: var(--ws-text-primary);
+}
+
+.attributionItem p {
+  margin-bottom: 0.75rem;
+  color: var(--ws-text-secondary);
+}
+
+.attributionItem a {
+  color: var(--ws-primary);
+  text-decoration: none;
+  word-break: break-word;
+  transition: color 0.2s;
+}
+
+.attributionItem a:hover {
+  color: var(--ws-primary-dark);
+  text-decoration: underline;
+}
+
+.backLink {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.backLink a {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  background-color: transparent;
+  color: var(--ws-primary);
+  text-decoration: none;
+  border-radius: 6px;
+  border: 2px solid var(--ws-primary);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.backLink a:hover {
+  background-color: var(--ws-primary);
+  color: var(--ws-text-inverse);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px var(--ws-shadow-light);
+} 

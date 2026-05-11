@@ -1,0 +1,70 @@
+{
+    "freeActions": [
+        {
+            "name": "Talking",
+            "description": "You can speak short phrases or ask yes/no questions."
+        },
+        {
+            "name": "Walking",
+            "description": "You can move up to half your movement speed in distance for free."
+        },
+        {
+            "name": "Drawing",
+            "description": "You can draw a weapon or item from your inventory."
+        },
+        {
+            "name": "Dropping",
+            "description": "You can drop an item or weapon from your inventory."
+        },
+        {
+            "name": "Picking up",
+            "description": "You can pick up an item or weapon from the ground."
+        }
+    ],
+    "standardStaminaActions": [
+        {
+            "name": "Moving",
+            "description": "Move your movement speed in distance per 2 stamina points spent",
+            "cost": 2
+        },
+        {
+            "name": "Catch your breath",
+            "description": "Restore 1/4 of max stamina (minimum of 3)",
+            "characterDescription": "Restore 1/4 of max stamina"
+        },
+        {
+            "name": "Continued catch your breath",
+            "description": "Restore 1/2 of max stamina",
+            "characterDescription": "Restore 1/2 of max stamina (minimum of 5)"
+        },
+        {
+            "name": "Defend",
+            "description": "Double shield defense if shield equipped, otherwise +10 to Defence for 1 turn",
+            "cost": 1
+        }
+    ],
+    "standardStaminaAttacks": [
+        {
+            "name": "Unarmed attack",
+            "description": "Attacking without a weapon",
+            "hit": 0,
+            "damage": "1d4",
+            "cost": 2
+        },
+        {
+            "name": "Attack with improvised weapon",
+            "description": "Attacking with an improvised weapon",
+            "hit": -15,
+            "damage": "1d8",
+            "cost": 3
+        },
+        {
+            "name": "Attack with proficient weapon",
+            "description": "Attacking with a weapon you're proficient with",
+            "hit": 15,
+            "damage": "(1d8 to 1d12)",
+            "cost": 3,
+            "note": "Depending on the weapon type"
+        }
+    ]
+}

@@ -1,0 +1,242 @@
+{
+  "Human": {
+    "baseStats": {
+      "health": 13,
+      "stamina": 5,
+      "regeneration": 1,
+      "speed": 10,
+      "defense": 40
+    },
+    "levelStats": {
+      "growthGain": { "amount": 7 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 2 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Stubborn Adaptability",
+        "description": "Human stubbornness ensures that their descendants, even generations later, can survive and adapt to various uninviting environments without significant issue."
+      },
+      {
+        "name": "Universal Blood Compatibility",
+        "description": "Humans can donate and receive blood from individuals of any race without compatibility issues, making them essential in medical emergencies."
+      }
+    ]
+  },
+  "Arcan": {
+    "baseStats": {
+      "health": 15,
+      "stamina": 3,
+      "regeneration": 1,
+      "speed": 8,
+      "defense": 50
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 2, "amount": 1 },
+      "regeneration": { "cost": 2, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Camouflage",
+        "description": "Arcans can blend into natural surroundings, becoming almost invisible to the naked eye."
+      },
+      {
+        "name": "Mycelial Network",
+        "description": "The arcans can communicate with other fungi and mushrooms, gaining information about the surrounding environment."
+      },
+      {
+        "name": "Regeneration",
+        "description": "Arcans can regenerate lost limbs or other body parts, allowing them to recover from even the most severe injuries."
+      }
+    ]
+  },
+  "Beastkin": {
+    "baseStats": {
+      "health": 14,
+      "stamina": 3,
+      "regeneration": 2,
+      "speed": 8,
+      "defense": 40
+    },
+    "levelStats": {
+      "growthGain": { "amount": 7 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Beastkin Adaptation",
+        "description": "Beastkin possess a deep connection to their animal heritage, resulting in unique traits reflecting their chosen animal. This affinity grants specialized abilities, such as heightened senses or enhanced strength and resilience. The effect is usually unique to the individual."
+      },
+      {
+        "name": "Mind Control Resistance",
+        "description": "Beast people with this trait are immune to mind control and other forms of mental manipulation, making them difficult to control or deceive."
+      },
+      {
+        "name": "Animal Empathy",
+        "description": "Beastkin have an innate ability to communicate (not talk) with animals similar to them, making it easier to tame and train them."
+      }
+    ]
+  },
+  "Changeling": {
+    "baseStats": {
+      "health": 10,
+      "stamina": 4,
+      "regeneration": 1,
+      "speed": 8,
+      "defense": 50
+    },
+    "levelStats": {
+      "growthGain": { "amount": 7 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 2 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Shapeshift",
+        "description": "Changelings can perfectly mimic the appearance and voice of any humanoid they have observed, allowing them to seamlessly blend into different environments or impersonate specific individuals. While doing this they keep their original mass."
+      },
+      {
+        "name": "Low light vision",
+        "description": "Changelings see excellent in low light (not completely dark) environments."
+      },
+      {
+        "name": "Water retention",
+        "description": "Changelings store water in glands for long periods allowing them to go on long journeys while requiring fewer rations than others."
+      }
+    ]
+  },
+  "Dwarf": {
+    "baseStats": {
+      "health": 14,
+      "stamina": 4,
+      "regeneration": 1,
+      "speed": 8,
+      "defense": 50
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 2 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Low light vision",
+        "description": "Dwarves see excellent in low light (not completely dark) environments."
+      },
+      {
+        "name": "Alcohol Tolerance",
+        "description": "Dwarves can drink more alcohol than most races without getting drunk, allowing them to stay alert even in the face of temptation."
+      },
+      {
+        "name": "Stout Endurance",
+        "description": "Dwarves possess remarkable stamina and endurance, enabling them to withstand prolonged physical exertion and resist fatigue more effectively than other races."
+      }
+    ]
+  },
+  "Elf": {
+    "baseStats": {
+      "health": 12,
+      "stamina": 6,
+      "regeneration": 1,
+      "speed": 10,
+      "defense": 45
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 3, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Eternal Youth",
+        "description": "While Elves do not have an increased lifespan many do believe they do because to them Elves do not seem to age after they reach adolescence."
+      },
+      {
+        "name": "Keen Perception",
+        "description": "Elves possess a heightened perception, allowing them to discern the age of their fellow Elves with remarkable accuracy. This keen perception extends to interactions with other races, enabling Elves to easily read their emotions, intentions, and deceptions."
+      },
+      {
+        "name": "Trance Affinity",
+        "description": "Elves only experience the positive effects of recreational drugs, enjoying heightened sensory perception and euphoria without any negative consequences."
+      }
+    ]
+  },
+  "Ivoran": {
+    "baseStats": {
+      "health": 16,
+      "stamina": 6,
+      "regeneration": 2,
+      "speed": 9,
+      "defense": 45
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 2, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Tusks",
+        "description": "Ivorians have formidable tusks that they can use as natural weapons in combat, delivering devastating charges and powerful strikes."
+      },
+      {
+        "name": "Cold Resistance",
+        "description": "Adapted to frigid climates, mammoth people have a natural resistance to cold temperatures, allowing them to endure harsh winter conditions without issue."
+      },
+      {
+        "name": "Camouflage",
+        "description": "Ivorians can blend into natural surroundings containing dense forests or lots of snow, becoming almost invisible to the naked eye."
+      }
+    ]
+  },
+  "Moleman": {
+    "baseStats": {
+      "health": 10,
+      "stamina": 6,
+      "regeneration": 2,
+      "speed": 9,
+      "defense": 45
+    },
+    "levelStats": {
+      "growthGain": { "amount": 8 },
+      "health": { "cost": 1, "amount": 1 },
+      "stamina": { "cost": 1, "amount": 1 },
+      "regeneration": { "cost": 2, "amount": 1 },
+      "speed": { "cost": 5, "amount": 2 },
+      "defense": { "cost": 2, "amount": 5 }
+    },
+    "inheritedSkills": [
+      {
+        "name": "Echolocation",
+        "description": "Molemen can navigate in complete darkness by using echolocation, allowing them to detect enemies and obstacles more easily in the dark."
+      },
+      {
+        "name": "Poison Resistance",
+        "description": "Molemen have a natural resistance to poison and venom, making them less susceptible to their effects."
+      }
+    ]
+  }
+}

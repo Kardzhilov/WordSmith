@@ -1,0 +1,41 @@
+{
+  "name": "Cow",
+  "description": "A large, docile farm animal raised for milk and meat. Generally peaceful but can become dangerous when protecting calves or if startled by loud noises.",
+  "health": 12,
+  "defense": 2,
+  "actions": 1,
+  "speed": 3,
+  "movement_types": ["Land"],
+  "attacks": [
+    {
+      "name": "Kick",
+      "toHit": "+1",
+      "damage": "1d6+2",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 1
+    },
+    {
+      "name": "Trample",
+      "toHit": "+0",
+      "damage": "1d8",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 2
+    }
+  ],
+  "specialAbilities": [
+    "Stampede: When frightened, may cause other cattle to panic",
+    "Maternal Instinct: Becomes aggressive when protecting young"
+  ],
+  "restCheck": 6,
+  "immunities": [],
+  "relations": [
+    "Herd animals, follow group behavior",
+    "Protective of calves"
+  ],
+  "size": "Large",
+  "type": ["Beast", "Farm Animal"],
+  "rank": "F",
+  "attitude": "Friendly"
+}

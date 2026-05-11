@@ -1,0 +1,9 @@
+{
+  "baseCurrency": "Credits",
+  "exchangeCurrencies": [
+    { "name": "Shilling", "id": "shilling", "rateToCredit": 0.1, "symbol": "Sh" },
+    { "name": "Dinar", "id": "dinar", "rateToCredit": 0.5, "symbol": "D" },
+    { "name": "Mark", "id": "mark", "rateToCredit": 1.2, "symbol": "Mk" },
+    { "name": "Ruble", "id": "ruble", "rateToCredit": 0.05, "symbol": "Rb" }
+  ]
+} 

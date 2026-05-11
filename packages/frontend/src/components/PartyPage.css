@@ -1,0 +1,121 @@
+.party-page {
+  width: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.party-page.loading {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.party-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.party-error {
+  margin: 10px 0;
+  padding: 10px;
+  background-color: var(--ws-error-bg);
+}
+
+.party-action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.party-button {
+  min-width: 120px;
+}
+
+.party-content {
+  margin-top: 20px;
+}
+
+.party-tabpanel {
+  overflow-y: auto;
+}
+
+.party-members-list {
+  margin-top: 20px;
+}
+
+.party-member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid var(--ws-border-default);
+}
+
+.quest-list-item, .loot-list-item {
+  margin-bottom: 16px;
+}
+
+.quest-header, .loot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quest-actions, .loot-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.quest-form, .loot-form, .party-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.party-id-display {
+  margin: 20px 0;
+  padding: 10px;
+  background-color: var(--ws-surface-hover);
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.party-id-text {
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.party-notes-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.party-notes-editor {
+  flex-grow: 1;
+  margin-top: 16px;
+}
+
+/* Responsive styling */
+@media (max-width: 600px) {
+  .quest-header, .loot-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .party-id-display {
+    flex-direction: column;
+    gap: 8px;
+  }
+} 

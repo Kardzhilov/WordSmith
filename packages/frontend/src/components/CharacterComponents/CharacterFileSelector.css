@@ -1,0 +1,44 @@
+/*
+ * CharacterFileSelector.css
+ *
+ * Styles for the file-selector modal in the character view.
+ * Colors come from CSS custom properties (--ws-*) set by the theme system.
+ */
+
+.modal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  background-color: var(--ws-modal-bg);
+  border: 2px solid var(--ws-modal-border);
+  box-shadow: 0 8px 32px var(--ws-shadow-heavy);
+  padding: 16px;
+  border-radius: 10px;
+  color: var(--ws-text-primary);
+}
+
+.modal h2 {
+  color: var(--ws-text-primary);
+  margin-bottom: 16px;
+}
+
+.modal .select {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.modal .button {
+  background-color: var(--ws-surface-hover);
+  color: var(--ws-text-primary);
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-top: 16px;
+}
+
+.modal .button:hover {
+  background-color: var(--ws-surface-active);
+}

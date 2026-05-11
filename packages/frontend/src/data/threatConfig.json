@@ -1,0 +1,31 @@
+{
+  "healthWeight": 0.3,
+  "defenseWeight": 0.2,
+  "actionsWeight": 3,
+  "speedWeight": 0.4,
+  "speedMultiplier": 0.1,
+  "attacksWeight": 1,
+  "attackExertionMultiplier": 2,
+  "specialAbilitiesWeight": 4,
+  "specialAbilitiesMultiplier": 2,
+  "immunitiesWeight": 10,
+  "weaknessesWeight": -5,
+  "resistancesWeight": 8,
+  "sizeModifiers": {
+    "Tiny": 0.5,
+    "Small": 0.8,
+    "Average": 1.0,
+    "Large": 1.3,
+    "Huge": 1.6,
+    "Colossal": 2.0
+  },
+  "rankModifiers": {
+    "F": 0.5,
+    "E": 1.0,
+    "D": 1.5,
+    "C": 2.0,
+    "B": 3.0,
+    "A": 4.0,
+    "S": 5.0
+  }
+}

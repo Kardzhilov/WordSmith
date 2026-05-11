@@ -1,0 +1,261 @@
+/* ═══════════════════════════════════════════════════════════
+   TestPage — Holographic PartyCard sandbox
+   ═══════════════════════════════════════════════════════════ */
+
+.testPageWrapper {
+  min-height: 100vh;
+  max-width: 100vw;
+  box-sizing: border-box;
+  background-color: #0e0e12;
+  color: var(--ws-text-primary);
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Card stage ── */
+
+.cardStage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 16px 24px;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+
+/* ── Rank selector bar ── */
+
+.rankBar {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(20, 20, 28, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  max-width: calc(100vw - 32px);
+}
+
+.rankBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.rankBtn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.rankBtn:focus-visible {
+  outline: 2px solid var(--ws-accent-gold, #b8860b);
+  outline-offset: 1px;
+}
+
+.rankBtnActive {
+  background: rgba(192, 128, 255, 0.2);
+  color: #fff;
+  border-color: rgba(192, 128, 255, 0.6);
+}
+
+.rankBtnActive:hover {
+  background: rgba(192, 128, 255, 0.3);
+  border-color: rgba(192, 128, 255, 0.8);
+}
+
+.rankLabel {
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.45);
+  margin-left: 8px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+.separator {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 4px;
+}
+
+.orientBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.orientBtn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.orientBtn:focus-visible {
+  outline: 2px solid var(--ws-accent-gold, #b8860b);
+  outline-offset: 1px;
+}
+
+.orientLabel {
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+}
+
+/* ── Slider control ── */
+
+.sliderGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+
+.sliderLabel {
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  min-width: 72px;
+}
+
+.slider {
+  width: 90px;
+  height: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+
+/* ── Gem color select ── */
+
+.gemSelect {
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 3px 24px 3px 8px;
+  font-family: var(--ws-font-display, 'Cinzel', serif);
+  font-size: 0.72rem;
+  cursor: pointer;
+  outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+}
+
+.gemSelect:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.gemSelect option {
+  background: #1e1e22;
+  color: #eee;
+}
+
+/* ── Info bar ── */
+
+.infoBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px 16px;
+  opacity: 0.7;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background-color: var(--ws-warning, #ed6c02);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.infoText {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 600px) {
+  .cardStage {
+    padding: 52px 8px 16px;
+  }
+
+  .rankBar {
+    top: 56px;
+    gap: 4px;
+    padding: 4px 10px;
+  }
+
+  .rankBtn {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+}

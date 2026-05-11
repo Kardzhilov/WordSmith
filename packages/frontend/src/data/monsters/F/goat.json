@@ -1,0 +1,41 @@
+{
+  "name": "Goat",
+  "description": "A hardy farm animal known for eating almost anything and climbing steep terrain. Can be stubborn and mischievous, often escaping enclosures.",
+  "health": 6,
+  "defense": 3,
+  "actions": 2,
+  "speed": 5,
+  "movement_types": ["Land", "Climb"],
+  "attacks": [
+    {
+      "name": "Headbutt",
+      "toHit": "+2",
+      "damage": "1d4+1",
+      "range": "Melee",
+      "target": "Single",
+      "exertion": 1
+    },
+    {
+      "name": "Ram",
+      "toHit": "+1",
+      "damage": "1d6",
+      "range": "10 feet",
+      "target": "Single",
+      "exertion": 2
+    }
+  ],
+  "specialAbilities": [
+    "Sure-Footed: Advantage on climbing and balance checks",
+    "Iron Stomach: Can eat almost anything without harm"
+  ],
+  "restCheck": 7,
+  "immunities": ["Poison (food-based)"],
+  "relations": [
+    "Herd animals, protective of group",
+    "Curious about strangers"
+  ],
+  "size": "Small",
+  "type": ["Beast", "Farm Animal"],
+  "rank": "F",
+  "attitude": "Wary"
+}

@@ -1,0 +1,19 @@
+.gem {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.tier2 {
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+.tier3 {
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor);
+  animation: gemPulse 3s ease-in-out infinite;
+}
+
+@keyframes gemPulse {
+  0%, 100% { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
+  50% { filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor); }
+}

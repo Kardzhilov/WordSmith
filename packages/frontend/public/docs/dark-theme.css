@@ -1,0 +1,151 @@
+/* Dark theme styles for docsify */
+:root {
+  --theme-color: #42a5f5;
+  --dark-background: #121212;
+  --dark-sidebar-background: #1e1e1e;
+  --dark-text-color: rgba(255, 255, 255, 0.87);
+  --dark-text-color-secondary: rgba(255, 255, 255, 0.60);
+  --dark-border-color: #444;
+  --dark-code-background: #2d2d2d;
+  --dark-blockquote-border: #666;
+  --dark-blockquote-background: #252525;
+  --dark-link-color: #90caf9;
+  --dark-link-hover: #bbdefb;
+}
+
+body.dark-theme {
+  color: var(--dark-text-color);
+  background-color: var(--dark-background);
+}
+
+/* Sidebar */
+body.dark-theme .sidebar {
+  background-color: var(--dark-sidebar-background);
+  color: var(--dark-text-color);
+  border-right-color: var(--dark-border-color);
+}
+
+body.dark-theme .sidebar ul li a {
+  color: var(--dark-text-color);
+}
+
+body.dark-theme .sidebar ul li.active > a {
+  color: var(--theme-color);
+  border-right-color: var(--theme-color);
+}
+
+body.dark-theme .sidebar-toggle {
+  background-color: rgba(30, 30, 30, 0.8);
+}
+
+/* Links */
+body.dark-theme a {
+  color: var(--dark-link-color);
+}
+
+body.dark-theme a:hover {
+  color: var(--dark-link-hover);
+}
+
+/* Content */
+body.dark-theme .content {
+  background-color: var(--dark-background);
+}
+
+/* Headers */
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme h5,
+body.dark-theme h6 {
+  color: var(--dark-text-color);
+}
+
+/* Code blocks */
+body.dark-theme code,
+body.dark-theme pre {
+  background-color: var(--dark-code-background);
+  color: var(--dark-text-color);
+}
+
+/* Blockquotes */
+body.dark-theme blockquote {
+  border-left-color: var(--dark-blockquote-border);
+  background-color: var(--dark-blockquote-background);
+  color: var(--dark-text-color-secondary);
+}
+
+/* Tables */
+body.dark-theme table {
+  border-color: var(--dark-border-color);
+}
+
+body.dark-theme table th {
+  background-color: var(--dark-sidebar-background);
+}
+
+body.dark-theme table tr:nth-child(2n) {
+  background-color: #252525;
+}
+
+body.dark-theme table td,
+body.dark-theme table th {
+  border-color: var(--dark-border-color);
+}
+
+/* Search */
+body.dark-theme .search {
+  border-bottom-color: var(--dark-border-color);
+}
+
+body.dark-theme .search input {
+  background-color: var(--dark-sidebar-background);
+  color: var(--dark-text-color);
+}
+
+body.dark-theme .search input:focus {
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+body.dark-theme .search .results-panel {
+  background-color: var(--dark-sidebar-background);
+}
+
+body.dark-theme .search .matching-post {
+  border-bottom-color: var(--dark-border-color);
+}
+
+/* Alerts and callouts */
+body.dark-theme .alert {
+  background-color: var(--dark-blockquote-background);
+  border-color: var(--dark-blockquote-border);
+}
+
+/* Tabs */
+body.dark-theme .docsify-tabs__tab {
+  background-color: var(--dark-sidebar-background);
+  color: var(--dark-text-color);
+}
+
+body.dark-theme .docsify-tabs__tab--active {
+  background-color: var(--dark-background);
+  border-bottom-color: var(--theme-color);
+}
+
+body.dark-theme .docsify-tabs__content {
+  background-color: var(--dark-background);
+}
+
+/* Scrollbar */
+body.dark-theme ::-webkit-scrollbar-track {
+  background-color: var(--dark-background);
+}
+
+body.dark-theme ::-webkit-scrollbar-thumb {
+  background-color: #555;
+}
+
+body.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background-color: #777;
+} 

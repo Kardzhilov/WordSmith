@@ -1,0 +1,71 @@
+/* Custom fixes for Docsify layout issues */
+
+/* Hamburger menu positioning */
+.sidebar-toggle {
+  top: 7px !important;
+  bottom: unset !important;
+}
+
+/* Search bar positioning */
+.search .input-wrap {
+  margin-top: 42px !important;
+}
+
+/* Fix for footnotes */
+.footnote-item {
+  margin-bottom: 0.5em;
+}
+
+.footnote-backref {
+  margin-left: 0.5em;
+}
+
+/* Fix for flexible-alerts (callouts) */
+.alert.callout {
+  position: relative;
+  margin: 1.5em 0;
+  clear: both;
+}
+
+.alert.callout .content {
+  position: static;
+  overflow: visible;
+  padding: 0;
+}
+
+/* Fix for tabs */
+.docsify-tabs {
+  margin-bottom: 1.5em;
+}
+
+/* Fix for long tables that might overflow */
+.markdown-section table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Fix for nested content */
+.content > * {
+  height: auto;
+}
+
+.reference-notes {
+  background-color: #f6f8fa;
+  border-left: 4px solid #3d7ab3;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.dark-mode #combat-reference-sheet th {
+  background-color: #2b5a8a;
+}
+
+.dark-mode #combat-reference-sheet tr:nth-child(even) {
+  background-color: #2d2d2d;
+}
+
+.dark-mode .reference-notes {
+  background-color: #2d2d2d;
+  border-left-color: #2b5a8a;
+}
