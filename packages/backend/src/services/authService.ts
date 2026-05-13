@@ -302,4 +302,21 @@ export async function setPassword(userId: string, newPassword: string) {
   await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
 }
 
+/**
+ * Permanently delete a user account and all owned data.
+ *
+ * Most relations on `User` use `onDelete: Cascade`, but `Party.createdBy`
+ * does not. We delete parties created by the user first (which cascades to
+ * members, quests, loot, campaigns, GM observers within those parties),
+ * then delete the user (which cascades all remaining owned rows). Also
+ * clears the refresh cookie on the response.
+ */
+export async function deleteAccount(res: Response, userId: string) {
+  await prisma.$transaction([
+    prisma.party.deleteMany({ where: { createdById: userId } }),
+    prisma.user.delete({ where: { id: userId } }),
+  ]);
+  clearRefreshCookie(res);
+}
+
 export const REFRESH_COOKIE_NAME = REFRESH_COOKIE;

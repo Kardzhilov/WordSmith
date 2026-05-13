@@ -33,4 +33,13 @@ export default tseslint.config(
       ],
     },
   },
+  // Playwright fixture functions trip react-hooks/rules-of-hooks because
+  // they don't start with `use`. Disable those rules in the test folder.
+  {
+    files: ['tests/**/*.{ts,tsx}'],
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+      'no-empty-pattern': 'off',
+    },
+  },
 )

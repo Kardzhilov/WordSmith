@@ -2,11 +2,12 @@ import { useContext, useEffect, useState } from 'react';
 import {
   Box, Button, Paper, TextField, Typography, Alert, Stack,
   List, ListItem, ListItemText, Divider, IconButton, CircularProgress,
+  Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { ApiError, apiRequest } from '../../services/apiClient';
+import { ApiError, apiDeleteAccount, apiRequest } from '../../services/apiClient';
 
 interface CharacterSummary {
   id: string;
@@ -17,12 +18,17 @@ interface CharacterSummary {
 
 const NativeAccountPage = () => {
   const { user, isReady, signOut } = useContext(NativeAuthContext);
+  const navigate = useNavigate();
   const [chars, setChars] = useState<CharacterSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [species, setSpecies] = useState('');
   const [creating, setCreating] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmEmail, setDeleteConfirmEmail] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -69,6 +75,19 @@ const NativeAccountPage = () => {
       setChars((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Delete failed');
+    }
+  };
+
+  const onConfirmDeleteAccount = async () => {
+    if (!user) return;
+    setDeleteError(null);
+    setDeleting(true);
+    try {
+      await apiDeleteAccount();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setDeleteError(err instanceof ApiError ? err.message : 'Account deletion failed');
+      setDeleting(false);
     }
   };
 
@@ -121,6 +140,56 @@ const NativeAccountPage = () => {
             </Button>
           </Stack>
         </form>
+
+        <Divider sx={{ my: 3 }} />
+        <Typography variant="h6" gutterBottom color="error">Danger zone</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Permanently delete your account and all associated characters, parties,
+          monsters, combat sessions, and notes. This cannot be undone.
+        </Typography>
+        <Button
+          variant="outlined"
+          color="error"
+          data-testid="delete-account-open"
+          onClick={() => { setDeleteConfirmEmail(''); setDeleteError(null); setDeleteOpen(true); }}
+        >
+          Delete account
+        </Button>
+
+        <Dialog
+          open={deleteOpen}
+          onClose={() => !deleting && setDeleteOpen(false)}
+          aria-labelledby="delete-account-title"
+        >
+          <DialogTitle id="delete-account-title">Delete your account?</DialogTitle>
+          <DialogContent>
+            <DialogContentText sx={{ mb: 2 }}>
+              This will permanently remove your account and all data. To confirm,
+              type your email address (<strong>{user.email}</strong>) below.
+            </DialogContentText>
+            <TextField
+              autoFocus
+              fullWidth
+              label="Confirm email"
+              value={deleteConfirmEmail}
+              onChange={(e) => setDeleteConfirmEmail(e.target.value)}
+              slotProps={{ htmlInput: { 'data-testid': 'delete-account-confirm-email' } }}
+            />
+            {deleteError && <Alert severity="error" sx={{ mt: 2 }}>{deleteError}</Alert>}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setDeleteOpen(false)} disabled={deleting}>Cancel</Button>
+            <Button
+              color="error"
+              variant="contained"
+              onClick={onConfirmDeleteAccount}
+              disabled={deleting || deleteConfirmEmail.trim().toLowerCase() !== user.email.toLowerCase()}
+              data-testid="delete-account-confirm"
+            >
+              {deleting ? 'Deleting…' : 'Delete forever'}
+            </Button>
+          </DialogActions>
+        </Dialog>
       </Paper>
     </Box>
   );

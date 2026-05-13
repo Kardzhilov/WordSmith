@@ -138,3 +138,84 @@ describe('characters API', () => {
     expect(bDel.status).toBe(404);
   });
 });
+
+describe('DELETE /api/auth/me', () => {
+  it('requires authentication', async () => {
+    const res = await request(app).delete('/api/auth/me');
+    expect(res.status).toBe(401);
+  });
+
+  it('deletes the user and their owned data, then login fails', async () => {
+    await registerAndVerify();
+    const a = await login();
+
+    // Create owned data: a character and a party
+    const char = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${a.accessToken}`)
+      .send({ name: 'Hero', species: 'Human' });
+    expect(char.status).toBe(201);
+
+    const party = await request(app)
+      .post('/api/parties')
+      .set('Authorization', `Bearer ${a.accessToken}`)
+      .send({ name: 'Adventurers', characterId: char.body.id });
+    expect(party.status).toBe(201);
+
+    const del = await request(app)
+      .delete('/api/auth/me')
+      .set('Authorization', `Bearer ${a.accessToken}`);
+    expect(del.status).toBe(200);
+
+    // Subsequent login with same credentials must fail
+    const reLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: REGISTER.email, password: REGISTER.password });
+    expect(reLogin.status).toBe(401);
+
+    // The same email can be re-registered (uniqueness freed)
+    const reReg = await request(app).post('/api/auth/register').send(REGISTER);
+    expect(reReg.status).toBe(202);
+  });
+
+  it('cascades through parties created by the user', async () => {
+    await registerAndVerify();
+    const a = await login();
+    await registerAndVerify({ email: 'bob@example.com', displayName: 'Bob' });
+    const b = await login({ email: 'bob@example.com', password: REGISTER.password });
+
+    // Bob creates a character and a party
+    const bChar = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${b.accessToken}`)
+      .send({ name: 'Bobby', species: 'Human' });
+    const bParty = await request(app)
+      .post('/api/parties')
+      .set('Authorization', `Bearer ${b.accessToken}`)
+      .send({ name: 'Bs', characterId: bChar.body.id });
+
+    // Alice creates a character + her own party
+    const aChar = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${a.accessToken}`)
+      .send({ name: 'Alyx', species: 'Elf' });
+    await request(app)
+      .post('/api/parties')
+      .set('Authorization', `Bearer ${a.accessToken}`)
+      .send({ name: 'As', characterId: aChar.body.id });
+
+    // Delete Alice
+    const del = await request(app)
+      .delete('/api/auth/me')
+      .set('Authorization', `Bearer ${a.accessToken}`);
+    expect(del.status).toBe(200);
+
+    // Bob's party still exists
+    const list = await request(app)
+      .get('/api/parties')
+      .set('Authorization', `Bearer ${b.accessToken}`);
+    expect(list.status).toBe(200);
+    const ids = (list.body as Array<{ id: string }>).map((p) => p.id);
+    expect(ids).toContain(bParty.body.id);
+  });
+});

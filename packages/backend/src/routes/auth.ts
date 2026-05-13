@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
 import {
   REFRESH_COOKIE_NAME,
+  deleteAccount,
   loginWithGoogle,
   loginWithPassword,
   logoutSession,
@@ -177,6 +178,15 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       hasGoogleLink: !!user.googleId,
       migratedAt: user.migratedAt,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+authRouter.delete('/me', requireAuth, async (req, res, next) => {
+  try {
+    await deleteAccount(res, req.user!.sub);
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

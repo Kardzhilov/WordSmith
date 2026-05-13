@@ -1,0 +1,48 @@
+import { test as base, expect, type Page } from '@playwright/test';
+import {
+  createTestUser,
+  deleteTestUser,
+  type TestUser,
+} from './testUser';
+import { disconnectPrisma } from './prismaTestHelper';
+
+interface Fixtures {
+  /** A freshly-registered, email-verified throwaway user. Deleted after the test. */
+  account: TestUser;
+  /** A page already signed in via the native login flow. */
+  signedInPage: Page;
+}
+
+export const test = base.extend<Fixtures>({
+  account: async ({}, use) => {
+    const user = await createTestUser();
+    try {
+      await use(user);
+    } finally {
+      await deleteTestUser(user);
+    }
+  },
+
+  signedInPage: async ({ page, account }, use) => {
+    await signInViaUi(page, account);
+    await use(page);
+  },
+});
+
+/**
+ * Drive the native login form. Leaves the page on /account on success.
+ */
+export async function signInViaUi(page: Page, user: TestUser): Promise<void> {
+  await page.goto('/account/login');
+  await page.getByLabel(/email/i).fill(user.email);
+  await page.getByLabel(/password/i).fill(user.password);
+  await page.getByRole('button', { name: /^sign in$/i }).click();
+  await page.waitForURL(/\/account$/, { timeout: 10000 });
+}
+
+export { expect };
+
+// Tear down the shared Prisma client when the worker exits.
+test.afterAll(async () => {
+  await disconnectPrisma();
+});

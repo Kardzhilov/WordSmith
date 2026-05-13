@@ -180,6 +180,15 @@ export async function apiMe() {
   return apiRequest<SessionResponse['user']>('/auth/me');
 }
 
+export async function apiDeleteAccount() {
+  try {
+    await apiRequest<{ ok: true }>('/auth/me', { method: 'DELETE' });
+  } finally {
+    accessToken = null;
+    emitSession(null);
+  }
+}
+
 export async function apiBootstrap(): Promise<SessionResponse | null> {
   return tryRefresh();
 }
