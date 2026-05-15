@@ -25,6 +25,7 @@ RUN apk add --no-cache openssl tini \
  && mkdir -p /app/storage/portraits \
  && chown -R app:app /app
 COPY --from=build --chown=app:app /workspace/node_modules ./node_modules
+COPY --from=build --chown=app:app /workspace/package.json /workspace/package-lock.json* ./
 COPY --from=build --chown=app:app /workspace/packages ./packages
 USER app
 EXPOSE 3000
