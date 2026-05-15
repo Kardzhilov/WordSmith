@@ -17,7 +17,6 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import LazyLoadFallback from './components/common/LazyLoadFallback';
 import PrefetchManager from './components/common/PrefetchManager';
 import OfflineBanner, { type SyncStatus } from './components/common/OfflineBanner';
-import UpdatePrompt from './components/common/UpdatePrompt';
 import SyncConflictDialog from './components/common/SyncConflictDialog';
 import { ConnectivityContext } from './contexts/ConnectivityContext';
 import { processSyncQueue, type SyncConflict } from './services/syncService';
@@ -173,7 +172,6 @@ const AppContent = () => {
               <OfflineBanner syncStatus={syncStatus} pendingCount={pendingCount} />
               <AppRoutes />  
               <AuthErrorNotification />
-              <UpdatePrompt />
               {conflicts.length > 0 && (
                 <SyncConflictDialog conflicts={conflicts} onResolved={handleConflictsResolved} />
               )}

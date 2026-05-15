@@ -78,7 +78,7 @@ export default defineConfig(({ mode }) => {
         ]
       }),
       VitePWA({
-        registerType: 'prompt',
+        registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'feather-pen.png', 'icons/favicon-16x16.png', 'icons/favicon-32x32.png'],
         manifest: {
           name: 'WordSmith — TTRPG Companion',
@@ -109,8 +109,9 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // Claim control on first install so the SW serves cached assets immediately
+          // New SW takes over immediately on install
           clientsClaim: true,
+          skipWaiting: true,
           globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
           // Exclude large docs images from precaching — cache them lazily at runtime
           globIgnores: ['docs/_images/**'],
