@@ -14,6 +14,7 @@ RUN npm ci --workspaces --include-workspace-root
 FROM node:22-alpine AS build
 WORKDIR /workspace
 COPY --from=deps /workspace/node_modules ./node_modules
+COPY package.json package-lock.json* ./
 COPY tsconfig.base.json tsconfig.json ./
 COPY packages/shared ./packages/shared
 COPY packages/frontend ./packages/frontend
