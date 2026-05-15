@@ -931,7 +931,17 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       loot?: Array<{ name: string; description?: string; quantity?: number }>;
     };
     try {
-      payload = JSON.parse(atob(exportCode));
+      const raw = atob(exportCode);
+      // New exports are UTF-8 encoded (encodeURIComponent + btoa) so they can
+      // carry emojis / accented chars. Try the UTF-8 decode first, then fall
+      // back to a plain parse for legacy ASCII-only exports.
+      let json: string;
+      try {
+        json = decodeURIComponent(escape(raw));
+      } catch {
+        json = raw;
+      }
+      payload = JSON.parse(json);
     } catch {
       throw new Error('Invalid export code. Please check it and try again.');
     }
@@ -946,11 +956,15 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       });
       const newPartyId = created!.id;
 
-      // 2. Patch notes + credits if present
-      if (payload.notes || payload.credits !== undefined) {
+      // 2. Patch notes + credits + description if present
+      if (payload.notes || payload.credits !== undefined || payload.description) {
         await apiRequest(`/parties/${newPartyId}`, {
-          method: 'PATCH',
-          body: { notes: payload.notes ?? null, credits: payload.credits ?? 0 },
+          method: 'PUT',
+          body: {
+            notes: payload.notes ?? null,
+            credits: payload.credits ?? 0,
+            description: payload.description ?? undefined,
+          },
         });
       }
 

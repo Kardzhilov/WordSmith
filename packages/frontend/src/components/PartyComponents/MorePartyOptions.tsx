@@ -311,36 +311,67 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
                 startIcon={<FileUploadIcon />}
                 variant="outlined"
                 size="small"
-                onClick={() => {
-                  const payload = {
-                    name: party.name,
-                    description: party.description,
-                    notes: party.notes,
-                    credits: party.credits,
-                    quests: party.quests?.map(q => ({
-                      title: q.title,
-                      description: q.description,
-                      rank: q.rank,
-                      reward: q.reward,
-                      points: q.points,
-                    })),
-                    loot: party.loot?.map(l => ({
-                      name: l.name,
-                      description: l.description,
-                      quantity: l.quantity,
-                    })),
-                  };
-                  const code = btoa(JSON.stringify(payload));
-                  navigator.clipboard?.writeText(code).catch(() => {
-                    const ta = document.createElement('textarea');
-                    ta.value = code;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                  });
-                  setExportCopied(true);
-                  setTimeout(() => setExportCopied(false), 2500);
+                onClick={async () => {
+                  try {
+                    const payload = {
+                      name: party.name,
+                      description: party.description,
+                      notes: party.notes,
+                      credits: party.credits,
+                      quests: party.quests?.map(q => ({
+                        title: q.title,
+                        description: q.description,
+                        rank: q.rank,
+                        reward: q.reward,
+                        points: q.points,
+                      })),
+                      loot: party.loot?.map(l => ({
+                        name: l.name,
+                        description: l.description,
+                        quantity: l.quantity,
+                      })),
+                    };
+                    const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+
+                    // Prefer the async Clipboard API in secure contexts.
+                    let copied = false;
+                    if (navigator.clipboard && window.isSecureContext) {
+                      try {
+                        await navigator.clipboard.writeText(code);
+                        copied = true;
+                      } catch (err) {
+                        logger.warn('Clipboard API write failed, falling back to textarea', err);
+                      }
+                    }
+
+                    // Fallback: hidden textarea + execCommand('copy').
+                    if (!copied) {
+                      const ta = document.createElement('textarea');
+                      ta.value = code;
+                      ta.setAttribute('readonly', '');
+                      ta.style.position = 'fixed';
+                      ta.style.top = '-1000px';
+                      ta.style.opacity = '0';
+                      document.body.appendChild(ta);
+                      ta.select();
+                      try {
+                        copied = document.execCommand('copy');
+                      } finally {
+                        document.body.removeChild(ta);
+                      }
+                    }
+
+                    if (!copied) {
+                      // Last resort: show the code in a prompt so the user can copy manually.
+                      window.prompt('Copy the export code below:', code);
+                    }
+
+                    setExportCopied(true);
+                    setTimeout(() => setExportCopied(false), 2500);
+                  } catch (err) {
+                    logger.error('Failed to build/copy party export code', err);
+                    window.alert('Failed to copy export code. See console for details.');
+                  }
                 }}
               >
                 {exportCopied ? 'Copied!' : 'Copy Export Code'}
