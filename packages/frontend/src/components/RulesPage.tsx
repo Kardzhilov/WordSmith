@@ -1,105 +1,76 @@
-import { useEffect, useState, useContext, useRef, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { UserPreferencesContext } from './contexts/UserPreferencesContext';
-import { ConnectivityContext } from '../contexts/ConnectivityContext';
-import { Alert, AlertTitle, Box } from '@mui/material';
-import logger from '../utils/logger';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
+import RulesSidebar, { DRAWER_WIDTH } from './rules/RulesSidebar';
+import RulesContent from './rules/RulesContent';
+import type { RulesManifest } from '../types/RulesManifest';
+import rulesManifest from '../data/rulesManifest.json';
+
+const manifest = rulesManifest as RulesManifest;
 
 const RulesPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { preferences } = useContext(UserPreferencesContext);
-  const { isOnline } = useContext(ConnectivityContext);
-  const [iframeUrl, setIframeUrl] = useState(`/docs/index.html${location.hash}`);
-  const [iframeLoadFailed, setIframeLoadFailed] = useState(false);
-  const iframeElementRef = useRef<HTMLIFrameElement | null>(null);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
+  const [searchHighlight, setSearchHighlight] = useState('');
+  const highlightKeyRef = useRef(0);
+  const [highlightKey, setHighlightKey] = useState(0);
 
-  const setIframeRefCallback = useCallback((node: HTMLIFrameElement | null) => {
-    if (node) {
-      iframeElementRef.current = node;
-    } 
+  // Derive the active page path from the URL
+  const activePath = location.pathname
+    .replace(/^\/rules\/?/, '')
+    .replace(/\/$/, '');
+
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarOpen(prev => !prev);
   }, []);
 
-  const sendThemeToIframe = useCallback((theme: string) => {
-    const iframe = iframeElementRef.current;
-    if (iframe && iframe.contentWindow) {
-       logger.debug(`[Parent App] Sending theme '${theme}' to iframe.`);
-      iframe.contentWindow.postMessage({
-        type: 'themeChange',
-        theme: theme
-      }, '*');
-    } else {
-       logger.warn('[Parent App] Iframe content window not ready when trying to send theme.');
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.data.type === 'urlChange') {
-        const newUrl = event.data.url;
-        const relativeUrl = newUrl.replace(window.location.origin + '/docs/index.html', '');
-        navigate('/rules' + relativeUrl);
+  const handleNavigate = useCallback(
+    (path: string, searchQuery?: string) => {
+      const route = path === '' ? '/rules' : `/rules/${path}`;
+      navigate(route);
+      setSearchHighlight(searchQuery ?? '');
+      if (searchQuery) {
+        highlightKeyRef.current += 1;
+        setHighlightKey(highlightKeyRef.current);
       }
-    };
+      if (isMobile) setSidebarOpen(false);
+    },
+    [navigate, isMobile],
+  );
 
-    window.addEventListener('message', handleMessage);
-
-    return () => {
-      window.removeEventListener('message', handleMessage);
-    };
-  }, [navigate]);
-
+  // Sync sidebar with screen-size changes via media query subscription
   useEffect(() => {
-    setIframeUrl(`/docs/index.html${location.hash}`);
-  }, [location.hash]);
-
-  useEffect(() => {
-    sendThemeToIframe(preferences.theme);
-  }, [preferences.theme, sendThemeToIframe]);
-
-  useEffect(() => {
-    const iframeElement = iframeElementRef.current;
-
-    const handleLoad = () => {
-      logger.debug('[Parent App] Iframe loaded. Sending initial theme.');
-      sendThemeToIframe(preferences.theme); 
-    };
-
-    if (iframeElement) {
-      iframeElement.addEventListener('load', handleLoad);
-      logger.debug('[Parent App] Added load event listener to iframe.');
-
-      return () => {
-        iframeElement.removeEventListener('load', handleLoad);
-        logger.debug('[Parent App] Removed load event listener from iframe.');
-      };
-    }
-  }, [preferences.theme, sendThemeToIframe]);
+    const mql = window.matchMedia(theme.breakpoints.down('md').replace('@media ', ''));
+    const handler = (e: MediaQueryListEvent) => setSidebarOpen(!e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, [theme.breakpoints]);
 
   return (
-    <div style={{ height: 'calc(100vh)', bottom: 0 }}>
-      {(!isOnline && iframeLoadFailed) ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 'calc(100vh - 64px)', marginTop: '64px', p: 3 }}>
-          <Alert severity="info" sx={{ maxWidth: 480 }}>
-            <AlertTitle>Rules Unavailable Offline</AlertTitle>
-            Rules content requires an internet connection on first visit. Once you&apos;ve visited the rules while online, they&apos;ll be cached for offline reading.
-          </Alert>
-        </Box>
-      ) : (
-        <iframe
-          ref={setIframeRefCallback}
-          src={iframeUrl}
-          style={{
-            width: '100%',
-            height: 'calc(100vh - 64px)',
-            border: 'none',
-            marginTop: '64px',
-          }}
-          title="WordSmith Rules"
-          onError={() => setIframeLoadFailed(true)}
-        />
-      )}
-    </div>
+    <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden', mt: '64px' }}>
+      <RulesSidebar
+        sidebar={manifest.sidebar}
+        activePath={activePath}
+        open={sidebarOpen}
+        onToggle={handleToggleSidebar}
+        onNavigate={handleNavigate}
+      />
+      <Box
+        component="section"
+        sx={{
+          flexGrow: 1,
+          overflow: 'auto',
+          transition: 'margin-left 225ms cubic-bezier(0, 0, 0.2, 1)',
+          ml: isMobile ? 0 : sidebarOpen ? 0 : `-${DRAWER_WIDTH}px`,
+          width: '100%',
+        }}
+      >
+        <RulesContent pagePath={activePath} searchHighlight={searchHighlight} highlightKey={highlightKey} />
+      </Box>
+    </Box>
   );
 };
 

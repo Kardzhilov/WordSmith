@@ -38,4 +38,8 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Generated build artifacts
+packages/frontend/public/docs-processed/
+packages/frontend/src/data/rulesManifest.json
 /tmp/

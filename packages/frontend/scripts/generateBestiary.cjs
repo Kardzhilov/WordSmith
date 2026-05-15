@@ -362,24 +362,6 @@ function generateBestiary() {
     fs.writeFileSync(path.join(DOCS_DIR, 'bestiary.md'), indexMarkdown);
     console.log(`✅ Generated bestiary index`);
     
-    // Generate and update sidebars
-    console.log('📝 Updating sidebars...');
-    
-    const mainSidebarContent = readMainSidebar();
-    if (mainSidebarContent) {
-        const bestiaryEntries = generateBestiarySidebarEntries(rankGroupedMonsters);
-        const enhancedSidebar = updateSidebarWithBestiary(mainSidebarContent, bestiaryEntries);
-        
-        // Create sidebars for subdirectories that need them
-        const subdirectories = ['bestiary', 'combat', 'species'];
-        
-        for (const subdir of subdirectories) {
-            createSubdirectorySidebar(enhancedSidebar, subdir);
-        }
-        
-        console.log(`✅ Updated ${subdirectories.length} subdirectory sidebars`);
-    }
-    
     console.log(`🎉 Bestiary generation complete! Generated ${generatedFiles.length} creature pages.`);
 }
 

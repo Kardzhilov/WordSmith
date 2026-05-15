@@ -3,6 +3,7 @@
       "health": "<img src=\"/docs/_images/icons/react-icons/heart.svg\" alt=\"Health Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",
       "stamina": "<img src=\"/docs/_images/icons/react-icons/lightning-fill.svg\" alt=\"Stamina Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",
       "defence": "<img src=\"/docs/_images/icons/react-icons/checked-shield.svg\" alt=\"Defence Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",
+      "defense": "<img src=\"/docs/_images/icons/react-icons/checked-shield.svg\" alt=\"Defence Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",
       "movementSpeed": "<img src=\"/docs/_images/icons/react-icons/person-running.svg\" alt=\"Movement Speed Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",
       "regeneration": "<img src=\"/docs/_images/icons/react-icons/healing.svg\" alt=\"Regeneration Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",
       "growth": "<img src=\"/docs/_images/icons/react-icons/tree.svg\" alt=\"Growth Icon\" class=\"icon-spacing\" width=\"20\" height=\"20\" />",

@@ -72,45 +72,17 @@ const AttributionsPage: React.FC = () => {
             </div>
 
             <div className={styles.attributionItem}>
-              <h3>Docsify</h3>
-              <p>A magical documentation site generator.</p>
+              <h3>react-markdown</h3>
+              <p>React component to render markdown using remark.</p>
               <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/docsifyjs/docsify/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/docsifyjs/docsify/blob/master/LICENSE</a></p>
+              <p><a href="https://github.com/remarkjs/react-markdown/blob/main/license" target="_blank" rel="noopener noreferrer">https://github.com/remarkjs/react-markdown/blob/main/license</a></p>
             </div>
 
             <div className={styles.attributionItem}>
-              <h3>Docsify Themeable</h3>
-              <p>Themeable styling for Docsify.</p>
+              <h3>MiniSearch</h3>
+              <p>Tiny and powerful JavaScript full-text search engine.</p>
               <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/jhildenbiddle/docsify-themeable/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/jhildenbiddle/docsify-themeable/blob/master/LICENSE</a></p>
-            </div>
-
-            <div className={styles.attributionItem}>
-              <h3>Docsify Mustache</h3>
-              <p>Docsify plugin that allows rendering templates with data using Mustache.</p>
-              <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/docsify-mustache/docsify-mustache.github.io" target="_blank" rel="noopener noreferrer">https://github.com/docsify-mustache/docsify-mustache.github.io</a></p>
-            </div>
-
-            <div className={styles.attributionItem}>
-              <h3>Docsify Tabs</h3>
-              <p>A docsify.js plugin for displaying tabbed content from markdown.</p>
-              <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/jhildenbiddle/docsify-tabs/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/jhildenbiddle/docsify-tabs/blob/master/LICENSE</a></p>
-            </div>
-
-            <div className={styles.attributionItem}>
-              <h3>Docsify Footnote</h3>
-              <p>A plugin for docsify that creates footnotes.</p>
-              <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/sy-records/docsify-footnote/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/sy-records/docsify-footnote/blob/master/LICENSE</a></p>
-            </div>
-
-            <div className={styles.attributionItem}>
-              <h3>Docsify Flexible Alerts</h3>
-              <p>Docsify plugin to convert blockquotes into beautiful alerts.</p>
-              <p><strong>License:</strong> MIT</p>
-              <p><a href="https://github.com/fzankl/docsify-plugin-flexible-alerts/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/fzankl/docsify-plugin-flexible-alerts/blob/master/LICENSE</a></p>
+              <p><a href="https://github.com/lucaong/minisearch/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/lucaong/minisearch/blob/master/LICENSE</a></p>
             </div>
 
             <div className={styles.attributionItem}>

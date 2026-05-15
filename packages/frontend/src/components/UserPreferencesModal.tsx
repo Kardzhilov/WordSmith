@@ -20,7 +20,7 @@ import type { SelectChangeEvent } from '@mui/material';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
 import { VARIANT_CONFIG } from './CharacterComponents/ScrollNav';
 import ScrollNavTriggerPreview from './CharacterComponents/ScrollNavTriggerPreview';
-import type { MenuStyleVariant } from '../types/UserPreferences';
+import type { MenuStyleVariant, RulesTextAlign, RulesFont } from '../types/UserPreferences';
 import { AuthContext } from './contexts/AuthContextProvider';
 import MigrationModal from './MigrationModal';
 import './UserPreferencesModal.css';
@@ -176,6 +176,8 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
       customPrimary: defaultPrimary,
       customSecondary: defaultSecondary,
       showPortrait: false,
+      rulesTextAlign: 'left',
+      rulesFont: 'default',
     });
   };
 
@@ -338,6 +340,72 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
               </Select>
             </FormControl>
             <ScrollNavTriggerPreview variant={localPreferences.menuStyle ?? 1} />
+          </Box>
+        </Box>
+
+        {/* Rules Page Section */}
+        <Divider sx={{ mt: 3, mb: 2 }} />
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+          Rules Page
+        </Typography>
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fit, minmax(200px, 1fr))' },
+          gap: 3,
+        }}>
+          <Box className="preferences-section">
+            <FormControl component="fieldset">
+              <FormLabel component="legend">Text Alignment</FormLabel>
+              <RadioGroup
+                name="rulesTextAlign"
+                value={localPreferences.rulesTextAlign ?? 'left'}
+                onChange={(e) =>
+                  setLocalPreferences({
+                    ...localPreferences,
+                    rulesTextAlign: e.target.value as RulesTextAlign,
+                  })
+                }
+              >
+                <FormControlLabel value="left" control={<Radio />} label="Left" />
+                <FormControlLabel value="center" control={<Radio />} label="Center" />
+                <FormControlLabel value="right" control={<Radio />} label="Right" />
+              </RadioGroup>
+            </FormControl>
+          </Box>
+
+          <Box className="preferences-section">
+            <FormControl component="fieldset" fullWidth>
+              <FormLabel component="legend">Font</FormLabel>
+              <Select
+                value={localPreferences.rulesFont ?? 'default'}
+                onChange={(e) =>
+                  setLocalPreferences({
+                    ...localPreferences,
+                    rulesFont: e.target.value as RulesFont,
+                  })
+                }
+                size="small"
+                sx={{ mt: 1 }}
+                slotProps={{ input: { 'aria-label': 'Rules page font' } }}
+              >
+                <MenuItem value="default">Default (Theme Font)</MenuItem>
+                <MenuItem value="serif" sx={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+                  Serif
+                </MenuItem>
+                <MenuItem value="sans-serif" sx={{ fontFamily: '"Helvetica Neue", Arial, sans-serif' }}>
+                  Sans-Serif
+                </MenuItem>
+                <MenuItem value="monospace" sx={{ fontFamily: '"Fira Code", "Courier New", monospace' }}>
+                  Monospace
+                </MenuItem>
+                <MenuItem value="alegreya" sx={{ fontFamily: '"Alegreya", serif' }}>
+                  Alegreya
+                </MenuItem>
+                <MenuItem value="cinzel" sx={{ fontFamily: '"Cinzel", serif' }}>
+                  Cinzel
+                </MenuItem>
+              </Select>
+            </FormControl>
           </Box>
         </Box>
 

@@ -36,6 +36,33 @@ function jsonModulePlugin(): Plugin {
   }
 }
 
+/**
+ * Serve generated docs-processed/ files in dev mode.
+ *
+ * Vite 8 skips gitignored directories when serving public/ assets,
+ * so docs-processed/ (which is in .gitignore) needs an explicit
+ * middleware to be served during development.
+ */
+function docsProcessedPlugin(): Plugin {
+  const MIME: Record<string, string> = { '.md': 'text/markdown', '.json': 'application/json' }
+  return {
+    name: 'serve-docs-processed',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = (req.url ?? '').replace(/\?.*$/, '')
+        if (!url.startsWith('/docs-processed/')) return next()
+        const filePath = path.join(process.cwd(), 'public', url)
+        if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return next()
+        const ext = path.extname(filePath)
+        res.setHeader('Content-Type', MIME[ext] ?? 'application/octet-stream')
+        res.setHeader('Cache-Control', 'no-cache')
+        fs.createReadStream(filePath).pipe(res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Load env variables from .env file
@@ -67,6 +94,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      docsProcessedPlugin(),
       jsonModulePlugin(),
       react(),
       viteStaticCopy({
@@ -114,13 +142,13 @@ export default defineConfig(({ mode }) => {
           skipWaiting: true,
           globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
           // Exclude large docs images from precaching — cache them lazily at runtime
-          globIgnores: ['docs/_images/**'],
+          globIgnores: ['docs/_images/**', 'docs-processed/_images/**'],
           // Pre-cache rules docs for offline reading
           additionalManifestEntries: [],
           runtimeCaching: [
             {
-              // Cache rules markdown files for offline access
-              urlPattern: /\/docs\/.*\.md$/,
+              // Cache pre-processed rules markdown files for offline access
+              urlPattern: /\/docs-processed\/.*\.md$/,
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'rules-docs',
@@ -128,27 +156,8 @@ export default defineConfig(({ mode }) => {
               },
             },
             {
-              // Cache Docsify data JSON files used by Mustache templating
-              urlPattern: /\/data\/.*\.json$/,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'rules-data',
-                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              },
-            },
-            {
-              // Cache Docsify CDN scripts & stylesheets for offline rules
-              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'docsify-cdn',
-                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            {
               // Lazily cache docs images (accessed via rules pages)
-              urlPattern: /\/docs\/_images\/.*/,
+              urlPattern: /\/docs-processed\/_images\/.*/,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'docs-images',

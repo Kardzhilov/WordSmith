@@ -57,9 +57,12 @@ const isDevHost = () => {
 /** Routes with ErrorBoundary that resets on navigation (needs to be inside Router). */
 const AppRoutes = () => {
   const { pathname } = useLocation();
+  // Use the top-level route segment as the key so sub-path changes
+  // (e.g. /rules → /rules/characterCreation) don't remount the tree.
+  const routeKey = '/' + (pathname.split('/')[1] || '');
   return (
     <Box component="main" id="main-content" tabIndex={-1} className='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden', outline: 'none' }}>
-      <ErrorBoundary key={pathname}>
+      <ErrorBoundary key={routeKey}>
         <Suspense fallback={<LazyLoadFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
