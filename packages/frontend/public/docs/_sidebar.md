@@ -29,7 +29,22 @@
     - [Magic](/magic.md)
     - [Currency / Costs](/currency.md)
     - [Adventurers Guild](/adventurersGuild.md)
+- GM / Running the Game
+    - [Welcome Game Master](/game-master.md)
+    - Extra Mechanics
+        - [Racing](/extra/racing.md)
+        - [Boss Battles](/extra/boss-battles.md)
+
     - [Bestiary](/bestiary.md)
+        - Rank F
+            - [Chicken](/bestiary/chicken.md)
+            - [Cow](/bestiary/cow.md)
+            - [Goat](/bestiary/goat.md)
+            - [Pig](/bestiary/pig.md)
+            - [Sheep](/bestiary/sheep.md)
+        - Rank E
+            - [Goblin](/bestiary/goblin.md)
+
 
 - Dev Stuff
     - [Formatting](/formatting.md)
