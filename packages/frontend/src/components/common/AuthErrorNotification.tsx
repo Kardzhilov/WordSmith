@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Snackbar, Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { AuthContext } from '../contexts/AuthContextProvider';
+import { NativeAuthContext } from '../contexts/NativeAuthContext';
 
 // Global error tracking for auth errors
 let authErrorOccurred = false;
@@ -40,7 +40,7 @@ const AuthErrorNotification: React.FC = () => {
   const [message, setMessage] = useState(authErrorMessage);
   const [needsInteraction, setNeedsInteraction] = useState(false);
   const [showRefreshDialog, setShowRefreshDialog] = useState(false);
-  const { setIsSignedIn } = useContext(AuthContext);
+  const { signOut } = useContext(NativeAuthContext);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -108,7 +108,7 @@ const AuthErrorNotification: React.FC = () => {
     if (needsInteraction && window.refreshTokenHandler) {
       window.refreshTokenHandler();
     } else {
-      setIsSignedIn(false); // Clear authentication state
+      signOut(); // Clear authentication state
       navigate('/login'); // Redirect to login page
     }
   };
@@ -160,7 +160,7 @@ const AuthErrorNotification: React.FC = () => {
             {message || "Your session has expired due to inactivity."}
           </Typography>
           <Typography sx={{ mb: 2 }}>
-            Click the button below to continue without losing your current work. You'll briefly see Google's sign-in screen.
+            Click the button below to sign in again.
           </Typography>
         </DialogContent>
         <DialogActions>

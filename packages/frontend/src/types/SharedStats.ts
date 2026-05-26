@@ -1,6 +1,6 @@
 /**
  * Shared character stats for GM viewing
- * This represents the read-only data structure shared via Google Drive links
+ * This represents the read-only data structure shared via player share links
  */
 
 export interface SharedStats {
@@ -32,7 +32,7 @@ export interface SharedStats {
  */
 export interface CharacterSharingInfo {
   isSharing: boolean;
-  shareFileId?: string; // Google Drive file ID of the shared stats file
+  shareFileId?: string; // Identifier of the shared stats file
   shareLink?: string; // Full shareable link
   lastShared?: string; // ISO 8601 timestamp
 }

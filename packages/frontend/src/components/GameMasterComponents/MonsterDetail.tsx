@@ -25,15 +25,14 @@ import {
   ContentCopy as CopyIcon,
   Delete as DeleteIcon
 } from '@mui/icons-material';
-import { MonsterWithSource } from '../../services/monsterService';
-import { GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
+import { CombinedMonster, CustomMonster } from '../../services/monsterService';
 import { getMonsterThreatLevel } from '../../types/Monster';
 
 interface MonsterDetailProps {
-  monster: MonsterWithSource | GoogleDriveMonster | null;
-  onEdit?: (monster: GoogleDriveMonster) => void;
-  onCopy?: (monster: MonsterWithSource | GoogleDriveMonster) => Promise<void>;
-  onDelete?: (monster: GoogleDriveMonster) => void;
+  monster: CombinedMonster | null;
+  onEdit?: (monster: CustomMonster) => void;
+  onCopy?: (monster: CombinedMonster) => Promise<void>;
+  onDelete?: (monster: CustomMonster) => void;
 }
 
 const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, onDelete }) => {
@@ -57,7 +56,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
 
   const handleEdit = () => {
     if (isUserCreated && onEdit) {
-      onEdit(monster as GoogleDriveMonster);
+      onEdit(monster as CustomMonster);
     }
   };
 
@@ -78,7 +77,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
 
   const handleDeleteConfirm = () => {
     if (isUserCreated && onDelete) {
-      onDelete(monster as GoogleDriveMonster);
+      onDelete(monster as CustomMonster);
     }
     setDeleteDialogOpen(false);
   };
@@ -335,7 +334,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         <DialogContent>
           <DialogContentText id="delete-dialog-description">
             Are you sure you want to delete "{monster.name}"? This action cannot be undone.
-            The monster will be permanently removed from your Google Drive.
+            The monster will be permanently removed from your account.
           </DialogContentText>
         </DialogContent>
         <DialogActions>

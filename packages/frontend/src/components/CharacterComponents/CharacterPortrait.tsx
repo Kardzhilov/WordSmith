@@ -8,8 +8,6 @@ import {
 } from '@mui/material';
 import { FaCamera, FaUserCircle, FaTrashAlt, FaExchangeAlt } from 'react-icons/fa';
 import PortraitCropModal from './PortraitCropModal';
-import { uploadImageFile, getImageBlobUrl, deleteFile } from '../../services/driveService';
-import { ensureImagesFolderExists } from '../../logic/utils/driveFolderUtils';
 import { Character } from '../../types/Character';
 import logger from '../../utils/logger';
 import styles from './CharacterPortrait.module.css';
@@ -32,7 +30,7 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
   useEffect(() => {
     const portraitId = character.portraitFileId;
 
-    if (!portraitId) {
+    if (!portraitId || !character.id) {
       setBlobUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
         return null;
@@ -41,31 +39,11 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
       return;
     }
 
-    let cancelled = false;
     setIsLoading(true);
 
-    getImageBlobUrl(portraitId)
-      .then((url) => {
-        if (cancelled) {
-          if (url) URL.revokeObjectURL(url);
-          return;
-        }
-        setBlobUrl((prev) => {
-          if (prev) URL.revokeObjectURL(prev);
-          return url;
-        });
-      })
-      .catch((err) => {
-        logger.warn('Failed to load portrait image:', err);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [character.portraitFileId]);
+    setBlobUrl(`/api/portraits/${encodeURIComponent(character.id)}?t=${Date.now()}`);
+    setIsLoading(false);
+  }, [character.portraitFileId, character.id]);
 
   // Clean up blob URL on unmount
   useEffect(() => {
@@ -113,25 +91,21 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
     setIsUploading(true);
 
     try {
-      // Ensure the Images folder exists
-      const imagesFolderId = await ensureImagesFolderExists();
+      if (!character.id) {
+        throw new Error('Character must be saved before uploading a portrait.');
+      }
 
-      // Build a human-readable filename
-      const charName = character.name?.trim() || 'character';
-      const safeName = charName.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `${safeName}-portrait.webp`;
+      const file = new File([croppedBlob], 'portrait.webp', { type: 'image/webp' });
+      const form = new FormData();
+      form.append('file', file);
 
-      // Upload the cropped image
-      const newFileId = await uploadImageFile(fileName, croppedBlob, imagesFolderId);
-
-      // Delete old portrait file from Drive if replacing
-      const oldPortraitId = character.portraitFileId;
-      if (oldPortraitId) {
-        try {
-          await deleteFile(oldPortraitId);
-        } catch (err) {
-          logger.warn('Failed to delete old portrait:', err);
-        }
+      const response = await fetch(`/api/portraits/${encodeURIComponent(character.id)}`, {
+        method: 'POST',
+        body: form,
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error(`Portrait upload failed (${response.status})`);
       }
 
       // Revoke old blob URL and display the new one immediately
@@ -143,16 +117,16 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
       // Update character state with the new portrait file ID (triggers autosave)
       setCharacter((prev) => ({
         ...prev,
-        portraitFileId: newFileId,
+        portraitFileId: character.id,
       }));
 
-      logger.debug('Portrait uploaded successfully:', newFileId);
+      logger.debug('Portrait uploaded successfully');
     } catch (err) {
       logger.error('Failed to upload portrait:', err);
     } finally {
       setIsUploading(false);
     }
-  }, [character.name, character.portraitFileId, setCharacter]);
+  }, [character.id, setCharacter]);
 
   const handleCropCancel = useCallback(() => {
     setCropModalOpen(false);
@@ -167,15 +141,6 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
   const handleDeletePortrait = useCallback(async () => {
     setPreviewOpen(false);
 
-    const portraitId = character.portraitFileId;
-    if (portraitId) {
-      try {
-        await deleteFile(portraitId);
-      } catch (err) {
-        logger.warn('Failed to delete portrait from Drive:', err);
-      }
-    }
-
     setBlobUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return null;
@@ -186,7 +151,7 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
       delete updated.portraitFileId;
       return updated;
     });
-  }, [character.portraitFileId, setCharacter]);
+  }, [setCharacter]);
 
   const showSpinner = isLoading || isUploading;
 

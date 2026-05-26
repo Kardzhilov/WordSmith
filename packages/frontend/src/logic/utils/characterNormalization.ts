@@ -4,7 +4,7 @@ import { Character } from '../../types/Character';
  * Normalize a raw or partial Character object into a well-formed Character.
  *
  * This is a pure function — it never mutates its inputs and has no side effects.
- * Use it after loading a character from Drive or before committing to state.
+ * Use it after loading a character from storage or before committing to state.
  *
  * @param newData      The incoming character data (full load or partial update).
  * @param defaults     The default character template.

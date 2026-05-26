@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
-import { Box, Typography, Button, Tabs, Tab, CircularProgress, Paper, Divider, Alert, TextField } from '@mui/material';
+import { Box, Typography, Button, Tabs, Tab, CircularProgress, Paper, Divider, Alert } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useParty } from './contexts/PartyContext';
 import { useContext } from 'react';
-import { AuthContext } from './contexts/AuthContextProvider';
 import { NativeAuthContext } from './contexts/NativeAuthContext';
 import { ActiveCharacterContext } from './contexts/ActiveCharacter';
 import './PartyPage.css';
@@ -51,11 +50,6 @@ function TabPanel(props: TabPanelProps) {
 const PartyPage: React.FC = () => {
   const [tabValue, setTabValue] = useState(0);
   const [showJoinParty, setShowJoinParty] = useState(false);
-  const [showImportParty, setShowImportParty] = useState(false);
-  const [importCode, setImportCode] = useState('');
-  const [importError, setImportError] = useState<string | null>(null);
-  const [isImporting, setIsImporting] = useState(false);
-  const [authRefreshStatus, setAuthRefreshStatus] = useState<string | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showCardScreen, setShowCardScreen] = useState(false);
 
@@ -94,17 +88,14 @@ const PartyPage: React.FC = () => {
     leaveCurrentParty,
     deleteParty,
     setIsPartyPageActive,
-    importPartyFromCode,
   } = useParty();
   
-  const { isSignedIn, refreshUserEmail, userEmail, signOut } = useContext(AuthContext);
   const { user: nativeUser } = useContext(NativeAuthContext);
   const { character } = useContext(ActiveCharacterContext);
   
   // Check if the current user is the party creator
-  // For native users, party.createdBy stores the createdById UUID
   const isPartyCreator = party
-    ? (nativeUser && !isSignedIn ? party.createdBy === nativeUser.id : !!(userEmail && party.createdBy === userEmail))
+    ? !!(nativeUser && party.createdBy === nativeUser.id)
     : false;
 
   // Admin and GM members can also manage party settings (update details, rank, quests, loot)
@@ -125,34 +116,6 @@ const PartyPage: React.FC = () => {
     setTabValue(newValue);
   };
   
-  // Handle auth refresh
-  const handleAuthRefresh = async () => {
-    try {
-      setAuthRefreshStatus('refreshing');
-      const email = await refreshUserEmail();
-      
-      if (email) {
-        setAuthRefreshStatus('success');
-        setTimeout(() => setAuthRefreshStatus(null), 5000);
-      } else {
-        setAuthRefreshStatus('failed');
-        setTimeout(() => setAuthRefreshStatus(null), 5000);
-      }
-    } catch (_error) {
-      setAuthRefreshStatus('failed');
-      setTimeout(() => setAuthRefreshStatus(null), 5000);
-    }
-  };
-
-  // Handle complete sign out and sign in again
-  const handleSignOutAndSignIn = () => {
-    if (window.confirm('This will sign you out completely. You will need to sign in again. Continue?')) {
-      signOut();
-      // Redirect to login page
-      window.location.href = '/login';
-    }
-  };
-  
   return (
     <Box 
       className="subpage-content party-page"
@@ -164,7 +127,7 @@ const PartyPage: React.FC = () => {
         width: '100%'
       }}
     >
-      {!isSignedIn && !nativeUser ? (
+      {!nativeUser ? (
         <Box sx={{ textAlign: 'center', my: 4 }}>
           <Typography variant="h5">
             Please sign in to access party features.
@@ -370,29 +333,6 @@ const PartyPage: React.FC = () => {
             </Alert>
           )}
 
-          {error && error.includes('Unable to get user email') && (
-            <Alert 
-              severity="warning" 
-              action={
-                <Box sx={{ display: 'flex', gap: 1 }}>
-                  <Button color="inherit" size="small" onClick={handleAuthRefresh}>
-                    Refresh Auth
-                  </Button>
-                  <Button color="inherit" size="small" onClick={handleSignOutAndSignIn}>
-                    Sign Out & In
-                  </Button>
-                </Box>
-              }
-              sx={{ mb: 3 }}
-            >
-              Authentication issue detected. Try refreshing your authentication or sign out and back in.
-              {userEmail ? ` Current email: ${userEmail}` : ' No email detected.'}
-              {authRefreshStatus === 'refreshing' && ' Refreshing authentication...'}
-              {authRefreshStatus === 'success' && ' Authentication refreshed successfully!'}
-              {authRefreshStatus === 'failed' && ' Failed to refresh authentication.'}
-            </Alert>
-          )}
-          
           <Box 
             sx={{ 
               display: 'flex', 
@@ -403,74 +343,25 @@ const PartyPage: React.FC = () => {
             }}
           >
             <Button 
-              variant={!showJoinParty && !showImportParty ? "contained" : "outlined"} 
-              onClick={() => { setShowJoinParty(false); setShowImportParty(false); }}
+              variant={!showJoinParty ? "contained" : "outlined"} 
+              onClick={() => { setShowJoinParty(false); }}
               sx={{ minWidth: '120px' }}
             >
               Create Party
             </Button>
             <Button 
               variant={showJoinParty ? "contained" : "outlined"} 
-              onClick={() => { setShowJoinParty(true); setShowImportParty(false); }}
+              onClick={() => { setShowJoinParty(true); }}
               sx={{ minWidth: '120px' }}
             >
               Join Party
             </Button>
-            {/* Import from Google is only shown to native (password) users */}
-            {nativeUser && !isSignedIn && (
-              <Button
-                variant={showImportParty ? "contained" : "outlined"}
-                onClick={() => { setShowImportParty(true); setShowJoinParty(false); }}
-                sx={{ minWidth: '120px' }}
-              >
-                Import from Google
-              </Button>
-            )}
           </Box>
           
           <Divider sx={{ my: 3 }} />
           
           <Box sx={{ maxWidth: '600px', mx: 'auto' }}>
-            {showImportParty ? (
-              <Box component="form" onSubmit={async (e) => {
-                e.preventDefault();
-                setImportError(null);
-                setIsImporting(true);
-                try {
-                  await importPartyFromCode(importCode.trim());
-                  setImportCode('');
-                } catch (err) {
-                  setImportError(err instanceof Error ? err.message : 'Failed to import party.');
-                } finally {
-                  setIsImporting(false);
-                }
-              }}>
-                <Typography variant="h6" sx={{ mb: 1 }}>Import Party from Google Account</Typography>
-                <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                  Ask the Google-account party creator to go to their party's <strong>More Options</strong> tab and click <strong>Copy Export Code</strong>. Paste it here.
-                </Typography>
-                {importError && <Alert severity="error" sx={{ mb: 2 }}>{importError}</Alert>}
-                <TextField
-                  label="Export Code"
-                  value={importCode}
-                  onChange={(e) => setImportCode(e.target.value)}
-                  fullWidth
-                  required
-                  multiline
-                  rows={3}
-                  disabled={isImporting}
-                  placeholder="Paste the export code here…"
-                  sx={{ mb: 2 }}
-                />
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={isImporting || !importCode.trim()}
-                >
-                  {isImporting ? 'Importing…' : 'Import Party'}
-                </Button>
-              </Box>
-            ) : showJoinParty ? (
+            {showJoinParty ? (
               <JoinPartyForm onJoinParty={joinExistingParty} />
             ) : (
               <CreatePartyForm onCreateParty={createNewParty} />

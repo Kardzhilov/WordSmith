@@ -19,13 +19,12 @@ import {
   ExpandMore as ExpandMoreIcon,
   Add as AddIcon
 } from '@mui/icons-material';
-import { MonsterWithSource } from '../../services/monsterService';
-import { GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
+import { CombinedMonster } from '../../services/monsterService';
 
 interface MonsterSidebarProps {
-  monsters: (MonsterWithSource | GoogleDriveMonster)[];
+  monsters: CombinedMonster[];
   selectedMonsterId: string | null;
-  onMonsterSelect: (monster: MonsterWithSource | GoogleDriveMonster) => void;
+  onMonsterSelect: (monster: CombinedMonster) => void;
   onCreateMonster: () => void;
 }
 
@@ -46,7 +45,7 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
   );
 
   // Group filtered monsters by rank
-  const monstersByRank: Record<string, (MonsterWithSource | GoogleDriveMonster)[]> = {};
+  const monstersByRank: Record<string, CombinedMonster[]> = {};
   filteredMonsters.forEach(monster => {
     if (!monstersByRank[monster._rank]) {
       monstersByRank[monster._rank] = [];

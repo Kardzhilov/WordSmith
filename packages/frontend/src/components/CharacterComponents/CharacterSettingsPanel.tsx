@@ -11,19 +11,15 @@ import {
     useTheme,
     useMediaQuery,
 } from '@mui/material';
-import { FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaShareAlt, FaDownload, FaUpload } from 'react-icons/fa';
+import { FaArrowCircleDown, FaSave, FaEdit, FaTrashAlt, FaDownload, FaUpload } from 'react-icons/fa';
 import CharacterModifiersBase from './CharacterModifiersBase';
 import CharacterModifiersWords from './CharacterModifiersWords';
 import CharacterModifiersGrowth from './CharacterModifiersGrowth';
 import CharacterModifiersOther from './CharacterModifiersOther';
-import ShareStatsModal from './ShareStatsModal';
 import { Character } from '../../types/Character';
-import { deleteFile } from '../../logic/utils';
 import { apiRequest } from '../../services/apiClient';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
-import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import { processDelevel } from '../../services/characterService';
 import { exportCharacter, importCharacter } from '../../logic/utils/characterImportExport';
 import styles from './CharacterSettingsPanel.module.css';
@@ -42,7 +38,6 @@ interface CharacterSettingsPanelProps {
 const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPanelProps) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [isShareStatsModalOpen, setIsShareStatsModalOpen] = useState(false);
     const [isDelevelModalOpen, setIsDelevelModalOpen] = useState(false);
     const [levelsToDelevel, setLevelsToDelevel] = useState<string>('1');
     const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
@@ -51,9 +46,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
 
     const navigate = useNavigate();
     const { setCharacterToDefault, saveCharacter } = useContext(ActiveCharacterContext);
-    const { user: nativeUser } = useContext(NativeAuthContext);
-    const { isSignedIn } = useContext(AuthContext);
-    const useApi = !!(nativeUser && !isSignedIn);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -72,11 +64,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
     const handleConfirmDelete = useCallback(async () => {
         try {
             if (character.id) {
-                if (useApi) {
-                    await apiRequest(`/characters/${character.id}`, { method: 'DELETE' });
-                } else {
-                    await deleteFile(character.id);
-                }
+                await apiRequest(`/characters/${character.id}`, { method: 'DELETE' });
                 logger.debug('Character deleted successfully');
             } else {
                 logger.error('Character ID is undefined');
@@ -87,7 +75,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
         } catch (error) {
             logger.error('Error deleting character:', error);
         }
-    }, [character.id, setCharacterToDefault, navigate, useApi]);
+    }, [character.id, setCharacterToDefault, navigate]);
 
     const handleConfirmDelevel = useCallback(() => {
         const numLevels = parseInt(levelsToDelevel);
@@ -148,13 +136,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                     <FaEdit aria-hidden="true" />
                     <span>Modify Values</span>
                 </button>
-                {/* ShareStats is Drive-based — hidden for native users */}
-                {!useApi && (
-                <button className={styles.actionBtn} onClick={() => setIsShareStatsModalOpen(true)} type="button">
-                    <FaShareAlt aria-hidden="true" />
-                    <span>Share Stats with GM</span>
-                </button>
-                )}
                 <button className={styles.actionBtn} onClick={handleExport} type="button">
                     <FaDownload aria-hidden="true" />
                     <span>Export Character</span>
@@ -329,14 +310,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                     </Box>
                 </Box>
             </Modal>
-
-            {/* Share Stats Modal */}
-            <ShareStatsModal
-                open={isShareStatsModalOpen}
-                onClose={() => setIsShareStatsModalOpen(false)}
-                character={character}
-                setCharacter={setCharacter}
-            />
 
             {/* Delete Confirmation Modal */}
             <Modal open={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)}>

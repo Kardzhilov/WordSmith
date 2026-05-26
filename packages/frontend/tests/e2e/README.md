@@ -14,7 +14,7 @@ This directory contains Playwright end-to-end tests for WordSmith.
    cp tests/e2e/test-credentials.json.example tests/e2e/test-credentials.json
    ```
 
-3. Edit `tests/e2e/test-credentials.json` with your test Google account credentials
+3. Edit `tests/e2e/test-credentials.json` with your test account credentials
    **Note:** This file is git-ignored for security.
 
 ## Running Tests
@@ -30,7 +30,7 @@ npm run test:ui
 npx playwright test --headed
 
 # Run specific test
-npx playwright test google-login
+npx playwright test auth
 
 # Debug tests
 npm run test:debug
@@ -38,11 +38,9 @@ npm run test:debug
 
 ## Available Tests
 
-- `google-login.spec.ts` - Tests the complete Google OAuth login flow including:
+- `auth.spec.ts` - Tests the authentication flow including:
   - Cookie consent handling
-  - Google authentication
-  - OAuth consent screens
-  - Drive API permissions
+   - Account authentication
   - Successful redirect back to app
 
 ## Notes

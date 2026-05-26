@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /oauth2callback
 Disallow: /characters
 Disallow: /game-master
 Disallow: /test

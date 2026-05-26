@@ -33,7 +33,7 @@ test.describe('Party — create and inspect', () => {
         }
       }
     } else {
-      test.skip(true, 'Create Party button not visible — likely Drive-only path');
+      test.skip(true, 'Create Party button not visible in this UI path');
     }
 
     // Brief sanity that account fixture user is the owner

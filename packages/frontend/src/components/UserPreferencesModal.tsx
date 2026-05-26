@@ -13,16 +13,12 @@ import {
   Switch,
   Typography,
   Divider,
-  Alert,
 } from '@mui/material';
-import CloudSyncIcon from '@mui/icons-material/CloudSync';
 import type { SelectChangeEvent } from '@mui/material';
 import { UserPreferencesContext } from './contexts/UserPreferencesContext';
 import { VARIANT_CONFIG } from './CharacterComponents/ScrollNav';
 import ScrollNavTriggerPreview from './CharacterComponents/ScrollNavTriggerPreview';
 import type { MenuStyleVariant, RulesTextAlign, RulesFont } from '../types/UserPreferences';
-import { AuthContext } from './contexts/AuthContextProvider';
-import MigrationModal from './MigrationModal';
 import './UserPreferencesModal.css';
 
 interface UserPreferencesModalProps {
@@ -31,8 +27,6 @@ interface UserPreferencesModalProps {
 }
 
 const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOpen }) => {
-  const { isSignedIn } = useContext(AuthContext);
-  const [migrationOpen, setMigrationOpen] = useState(false);
   const { 
     preferences, 
     setPreferences, 
@@ -417,26 +411,8 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           <Button onClick={handleClose} color="secondary">Cancel</Button>
           <Button onClick={handleSave} color="primary" variant="contained">Save</Button>
         </Box>
-
-        {/* Migration CTA — only for Google / Drive users */}
-        {isSignedIn && (
-          <>
-            <Divider sx={{ mt: 3 }} />
-            <Alert severity="info" sx={{ mt: 2 }} icon={<CloudSyncIcon />}
-              action={
-                <Button size="small" variant="outlined" startIcon={<CloudSyncIcon />}
-                  onClick={() => setMigrationOpen(true)}>
-                  Migrate
-                </Button>
-              }>
-              Move your Drive characters, monsters &amp; party to the WordSmith database.
-            </Alert>
-          </>
-        )}
       </Box>
     </Modal>
-
-    <MigrationModal open={migrationOpen} onClose={() => setMigrationOpen(false)} />
     </>
   );
 };

@@ -37,7 +37,7 @@ const OfflineBanner: React.FC<OfflineBannerProps> = ({ syncStatus, pendingCount 
             : "You're offline — changes will sync when you reconnect";
     } else if (showSyncing) {
         severity = 'info';
-        message = 'Syncing changes to Drive...';
+        message = 'Syncing changes...';
     } else if (showDone) {
         severity = 'success';
         message = 'All changes synced';

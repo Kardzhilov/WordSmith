@@ -65,13 +65,6 @@ const AttributionsPage: React.FC = () => {
             </div>
 
             <div className={styles.attributionItem}>
-              <h3>Google Auth Library</h3>
-              <p>Google's officially supported node.js client library for using OAuth 2.0.</p>
-              <p><strong>License:</strong> Apache-2.0</p>
-              <p><a href="https://github.com/googleapis/google-auth-library-nodejs/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/googleapis/google-auth-library-nodejs/blob/main/LICENSE</a></p>
-            </div>
-
-            <div className={styles.attributionItem}>
               <h3>react-markdown</h3>
               <p>React component to render markdown using remark.</p>
               <p><strong>License:</strong> MIT</p>
@@ -129,7 +122,7 @@ const AttributionsPage: React.FC = () => {
 
             <div className={styles.attributionItem}>
               <h3>vite-plugin-pwa / Workbox</h3>
-              <p>Zero-config PWA plugin for Vite, powered by Google&apos;s Workbox.</p>
+              <p>Zero-config PWA plugin for Vite, powered by Workbox.</p>
               <p><strong>License:</strong> MIT</p>
               <p><a href="https://github.com/vite-pwa/vite-plugin-pwa/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">https://github.com/vite-pwa/vite-plugin-pwa/blob/main/LICENSE</a></p>
             </div>
@@ -209,7 +202,7 @@ const AttributionsPage: React.FC = () => {
               <p>Display serif typeface used for headings and rank badges.</p>
               <p><strong>Author:</strong> Natanael Gama</p>
               <p><strong>License:</strong> SIL Open Font License 1.1</p>
-              <p><a href="https://fonts.google.com/specimen/Cinzel" target="_blank" rel="noopener noreferrer">https://fonts.google.com/specimen/Cinzel</a></p>
+              <p><a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">https://openfontlicense.org/open-font-license-official-text/</a></p>
             </div>
 
             <div className={styles.attributionItem}>
@@ -217,7 +210,7 @@ const AttributionsPage: React.FC = () => {
               <p>Body serif typeface used for general text.</p>
               <p><strong>Author:</strong> Juan Pablo del Peral (Huerta Tipográfica)</p>
               <p><strong>License:</strong> SIL Open Font License 1.1</p>
-              <p><a href="https://fonts.google.com/specimen/Alegreya" target="_blank" rel="noopener noreferrer">https://fonts.google.com/specimen/Alegreya</a></p>
+              <p><a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">https://openfontlicense.org/open-font-license-official-text/</a></p>
             </div>
 
             <div className={styles.attributionItem}>
@@ -225,7 +218,7 @@ const AttributionsPage: React.FC = () => {
               <p>Variable font designed for improved reading proficiency, used as the dyslexia-friendly option.</p>
               <p><strong>Author:</strong> Bonnie Shaver-Troup, Thomas Jockin, et al.</p>
               <p><strong>License:</strong> SIL Open Font License 1.1</p>
-              <p><a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener noreferrer">https://fonts.google.com/specimen/Lexend</a></p>
+              <p><a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">https://openfontlicense.org/open-font-license-official-text/</a></p>
             </div>
           </div>
         </section>

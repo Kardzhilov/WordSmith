@@ -4,7 +4,6 @@ import { requireAuth } from '../middleware/auth.js';
 import {
   REFRESH_COOKIE_NAME,
   deleteAccount,
-  loginWithGoogle,
   loginWithPassword,
   logoutSession,
   refreshSession,
@@ -33,12 +32,6 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1).max(200),
-});
-
-const googleSchema = z.object({
-  code: z.string().min(1),
-  redirectUri: z.string().url(),
-  codeVerifier: z.string().min(1).optional(),
 });
 
 function ctxFrom(req: Request) {
@@ -88,16 +81,6 @@ authRouter.post('/login', async (req, res, next) => {
   try {
     const body = loginSchema.parse(req.body);
     const result = await loginWithPassword(res, body, ctxFrom(req));
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-});
-
-authRouter.post('/google', async (req, res, next) => {
-  try {
-    const body = googleSchema.parse(req.body);
-    const result = await loginWithGoogle(res, body, ctxFrom(req));
     res.json(result);
   } catch (err) {
     next(err);
@@ -162,7 +145,7 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       where: { id: req.user!.sub },
       select: {
         id: true, email: true, displayName: true, emailVerifiedAt: true,
-        storageBackend: true, googleId: true, migratedAt: true,
+        storageBackend: true,
       },
     });
     if (!user) {
@@ -175,8 +158,6 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       displayName: user.displayName,
       emailVerified: !!user.emailVerifiedAt,
       storageBackend: user.storageBackend,
-      hasGoogleLink: !!user.googleId,
-      migratedAt: user.migratedAt,
     });
   } catch (err) {
     next(err);

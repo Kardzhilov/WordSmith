@@ -2,7 +2,7 @@
  * Auth flow E2E tests (native email/password).
  *
  * Each test creates a uniquely-named user via the real /api/auth/register
- * endpoint, marks them email-verified directly in the DB, drives the UI,
+ * endpoint, marks them email-verified directly in the DB, exercises the UI,
  * and tears the user down through DELETE /api/auth/me.
  */
 import { test, expect, signInViaUi } from '../helpers/fixtures';

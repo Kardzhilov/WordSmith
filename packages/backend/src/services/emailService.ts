@@ -54,17 +54,6 @@ export function sendPasswordResetEmail(to: string, token: string, displayName: s
   });
 }
 
-export function sendMigrationCompleteEmail(to: string, displayName: string, counts: {
-  characters: number; monsters: number; parties: number;
-}): Promise<void> {
-  return sendMail({
-    to,
-    subject: 'WordSmith — Drive migration complete',
-    text: `Hi ${displayName},\n\nYour Drive data has been imported:\n• Characters: ${counts.characters}\n• Monsters: ${counts.monsters}\n• Parties: ${counts.parties}\n\nYour Drive files have not been deleted.`,
-    html: `<p>Hi ${escapeHtml(displayName)},</p><p>Your Drive data has been imported:</p><ul><li>Characters: ${counts.characters}</li><li>Monsters: ${counts.monsters}</li><li>Parties: ${counts.parties}</li></ul><p>Your Drive files have not been deleted.</p>`,
-  });
-}
-
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }

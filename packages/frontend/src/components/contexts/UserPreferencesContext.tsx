@@ -1,25 +1,14 @@
 import React, { createContext, useState, ReactNode, useContext, useEffect, useMemo } from 'react';
 import { UserPreferences, defaultUserPreferences, MenuStyleVariant } from '../../types/UserPreferences';
-import { AuthContext } from './AuthContextProvider';
 import { NativeAuthContext } from './NativeAuthContext';
 import { apiRequest } from '../../services/apiClient';
-import { 
-    createFileInFolder, 
-    updateFileInFolder, 
-    fetchFilesFromFolder, 
-    ensureMiscFolderExists, 
-    loadUserPreferences,
-    ensureMainFolderExists,
-    deleteFile
-} from '../../logic/utils';
-import type { DriveFile } from '../../logic/utils/types';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { buildMuiTheme, lightColors, darkColors, injectThemeTokens } from '../../theme';
 import { generateLightTokens, generateDarkTokens } from '../../utils/colorUtils';
 import '../../ThemeStyles.css';
 import logger from '../../utils/logger';
 import { ConnectivityContext } from '../../contexts/ConnectivityContext';
-import { getCachedPreferences, setCachedPreferences, addToSyncQueue } from '../../services/offlineDatabase';
+import { getCachedPreferences, setCachedPreferences } from '../../services/offlineDatabase';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const UserPreferencesContext = createContext<{
@@ -62,10 +51,9 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const [customThemeBase, setCustomThemeBase] = useState<'light' | 'dark'>(defaultUserPreferences.customThemeBase);
     const [customPrimary, setCustomPrimary] = useState<string>(defaultUserPreferences.customPrimary);
     const [customSecondary, setCustomSecondary] = useState<string>(defaultUserPreferences.customSecondary);
-    const { isSignedIn, isGapiReady } = useContext(AuthContext);
     const { user: nativeUser } = useContext(NativeAuthContext);
     const { isOnline } = useContext(ConnectivityContext);
-    const anyAuthed = isSignedIn || nativeUser !== null;
+    const anyAuthed = !!nativeUser;
     
     // Add data attributes to the body element for CSS styling
     useEffect(() => {
@@ -154,111 +142,24 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             return;
         }
 
-        // === NATIVE API PATH ===
-        if (nativeUser && !isSignedIn) {
-            if (!isOnline) {
-                getCachedPreferences().then(cached => {
-                    if (cached) { setPreferences(cached.data); setPreferencesFileId(cached.fileId); }
-                }).catch(() => {});
-                return;
-            }
-            apiRequest<Record<string, unknown>>('/preferences')
-                .then(prefs => {
-                    if (!prefs || Object.keys(prefs).length === 0) return;
-                    const migrated: UserPreferences = { ...defaultUserPreferences, ...prefs as Partial<UserPreferences> };
-                    delete (migrated as unknown as Record<string, unknown>)['sidebarPosition'];
-                    setPreferences(migrated);
-                    setPreferencesFileId('api');
-                    setCachedPreferences('api', migrated, false).catch(() => {});
-                })
-                .catch(err => logger.error('[UserPreferences] API load failed:', err));
+        if (!isOnline) {
+            getCachedPreferences().then(cached => {
+                if (cached) { setPreferences(cached.data); setPreferencesFileId(cached.fileId); }
+            }).catch(() => {});
             return;
         }
 
-        // === DRIVE PATH ===
-        // When offline, load preferences from IndexedDB cache
-        if (!isOnline) {
-            logger.debug('[UserPreferences] Offline — loading from IndexedDB cache');
-            getCachedPreferences().then(cached => {
-                if (cached) {
-                    setPreferences(cached.data);
-                    setPreferencesFileId(cached.fileId);
-                }
-            }).catch(err => logger.error('[UserPreferences] IDB load failed:', err));
-            return;
-        }
-        
-        // Wait for Google API to be ready
-        if (!isGapiReady) {
-            logger.debug('[UserPreferences] Waiting for Google API to be ready...');
-            return;
-        }
-        
-        const loadPreferences = async () => {
-            try {
-                // First, ensure the main WordSmith folder exists
-                const mainFolderId = await ensureMainFolderExists();
-                
-                // Then ensure the misc folder exists within it
-                const miscFolderId = await ensureMiscFolderExists(mainFolderId);
-                
-                // Then fetch files from the misc folder
-                const files = await fetchFilesFromFolder(miscFolderId);
-                
-                // Find all userPreferences files (might be multiple due to duplication)
-                const preferencesFiles = files.filter((file: DriveFile) => file.name === 'userPreferences');
-                
-                if (preferencesFiles.length > 0) {
-                    // Sort by modifiedTime in descending order to get the most recent file
-                    preferencesFiles.sort((a: DriveFile, b: DriveFile) => {
-                        return new Date(b.modifiedTime ?? 0).getTime() - new Date(a.modifiedTime ?? 0).getTime();
-                    });
-                    
-                    // Use the most recent file
-                    const mostRecentFile = preferencesFiles[0];
-                    logger.debug("Loading preferences from most recent file:", mostRecentFile.id);
-                    
-                    // If there are multiple files, clean up the duplicates
-                    if (preferencesFiles.length > 1) {
-                        logger.debug(`Found ${preferencesFiles.length} preference files. Using most recent and cleaning up duplicates.`);
-                        
-                        // Delete the older preference files (skip the most recent one)
-                        for (let i = 1; i < preferencesFiles.length; i++) {
-                            try {
-                                await deleteFile(preferencesFiles[i].id);
-                                logger.debug(`Deleted duplicate preferences file: ${preferencesFiles[i].id}`);
-                            } catch (deleteError) {
-                                logger.error("Error deleting duplicate preferences file:", deleteError);
-                            }
-                        }
-                    }
-                    
-                    // Use the updated function with token refresh handling
-                    const loaded = await loadUserPreferences(mostRecentFile.id);
-                    // Migrate legacy preferences: map old sidebarPosition to menuStyle
-                    const migrated: UserPreferences = {
-                        ...defaultUserPreferences,
-                        ...loaded,
-                        menuStyle: (loaded as UserPreferences).menuStyle
-                            ?? defaultUserPreferences.menuStyle,
-                    };
-                    // Strip the removed sidebarPosition field if present
-                    delete (migrated as unknown as Record<string, unknown>)['sidebarPosition'];
-                    setPreferences(migrated);
-                    setPreferencesFileId(mostRecentFile.id);
-                    
-                    // Cache to IndexedDB for offline access
-                    setCachedPreferences(mostRecentFile.id, migrated, false).catch(
-                        err => logger.error('[UserPreferences] IDB cache failed:', err)
-                    );
-                }
-            } catch (error) {
-                logger.error("Error loading user preferences:", error);
-            }
-        };
-        
-        loadPreferences();
-    }, [anyAuthed, isSignedIn, isGapiReady, isOnline, nativeUser]);
+        apiRequest<Record<string, unknown>>('/preferences')
+            .then(prefs => {
+                if (!prefs || Object.keys(prefs).length === 0) return;
+                const migrated: UserPreferences = { ...defaultUserPreferences, ...prefs as Partial<UserPreferences> };
+                delete (migrated as unknown as Record<string, unknown>)['sidebarPosition'];
+                setPreferences(migrated);
+                setPreferencesFileId('api');
+                setCachedPreferences('api', migrated, false).catch(() => {});
+            })
+            .catch(err => logger.error('[UserPreferences] API load failed:', err));
+    }, [anyAuthed, isOnline, nativeUser]);
     
     // Save preferences function
     const savePreferences = async () => {
@@ -275,124 +176,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             customSecondary,
         };
 
-        // === NATIVE API PATH ===
-        if (nativeUser && !isSignedIn) {
-            await apiRequest('/preferences', { method: 'PUT', body: currentPrefs }).catch(
-                err => logger.error('[UserPreferences] API save failed:', err)
-            );
-            setPreferences(currentPrefs);
-            setCachedPreferences('api', currentPrefs, false).catch(() => {});
-            return;
-        }
-
-        // === DRIVE PATH ===
-        const preferencesData = JSON.stringify(currentPrefs);
-        
-        // When offline, save to IndexedDB + sync queue
-        if (!isOnline) {
-            logger.debug('[UserPreferences] Offline — saving to IndexedDB');
-            const existingEntry = await getCachedPreferences();
-            await setCachedPreferences(preferencesFileId || 'current', currentPrefs, true);
-            if (preferencesFileId) {
-                await addToSyncQueue({
-                    type: 'update',
-                    store: 'preferences',
-                    fileId: preferencesFileId,
-                    data: currentPrefs,
-                    timestamp: new Date().toISOString(),
-                    baseTimestamp: existingEntry?.lastModified ?? new Date().toISOString(),
-                });
-            }
-            setPreferences(currentPrefs);
-            return;
-        }
-        
-        // First ensure the main WordSmith folder exists
-        const mainFolderId = await ensureMainFolderExists();
-        
-        // Then ensure the misc folder exists within it
-        const miscFolderId = await ensureMiscFolderExists(mainFolderId);
-        
-        if (preferencesFileId) {
-            try {
-                // Update existing preferences file
-                await updateFileInFolder(
-                    preferencesFileId,
-                    'userPreferences',
-                    preferencesData,
-                    miscFolderId
-                );
-                
-                // Update preferences state with current values
-                setPreferences(prev => ({
-                    ...prev,
-                    theme,
-                    fontSize,
-                    fontFamily,
-                    menuStyle,
-                    customThemeBase,
-                    customPrimary,
-                    customSecondary,
-                }));
-                
-                // Cache to IndexedDB
-                setCachedPreferences(preferencesFileId, currentPrefs, false).catch(
-                    err => logger.error('[UserPreferences] IDB cache after save failed:', err)
-                );
-            } catch (error) {
-                logger.error("Error updating preferences file:", error);
-                setPreferencesFileId('');
-            }
-        } else {
-            // Check if a userPreferences file already exists in the misc folder
-            try {
-                const files = await fetchFilesFromFolder(miscFolderId);
-                const existingPrefFile = files.find((file: DriveFile) => file.name === 'userPreferences');
-                
-                if (existingPrefFile) {
-                    // Use the existing file instead of creating a new one
-                    await updateFileInFolder(
-                        existingPrefFile.id,
-                        'userPreferences',
-                        preferencesData,
-                        miscFolderId
-                    );
-                    setPreferencesFileId(existingPrefFile.id);
-                    setPreferences(prev => ({
-                        ...prev,
-                        id: existingPrefFile.id,
-                        theme,
-                        fontSize,
-                        fontFamily,
-                        menuStyle,
-                        customThemeBase,
-                        customPrimary,
-                        customSecondary,
-                    }));
-                } else {
-                    // Create new preferences file only if none exists
-                    const newFileId = await createFileInFolder(
-                        miscFolderId,
-                        'userPreferences',
-                        preferencesData
-                    );
-                    setPreferencesFileId(newFileId);
-                    setPreferences(prev => ({
-                        ...prev,
-                        id: newFileId,
-                        theme,
-                        fontSize,
-                        fontFamily,
-                        menuStyle,
-                        customThemeBase,
-                        customPrimary,
-                        customSecondary,
-                    }));
-                }
-            } catch (error) {
-                logger.error("Error checking or creating preferences file:", error);
-            }
-        }
+        await apiRequest('/preferences', { method: 'PUT', body: currentPrefs }).catch(
+            err => logger.error('[UserPreferences] API save failed:', err)
+        );
+        setPreferences(currentPrefs);
+        setCachedPreferences('api', currentPrefs, false).catch(() => {});
     };
     
     return (

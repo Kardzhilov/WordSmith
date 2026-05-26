@@ -26,14 +26,12 @@ import {
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import FileUploadIcon from '@mui/icons-material/FileUpload';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import { formatDistanceToNow } from 'date-fns';
 import { Party } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { RANK_ORDER } from '../PartyCardComponents/rankConfig';
 import logger from '../../utils/logger';
@@ -59,19 +57,16 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   const [newPartyDescription, setNewPartyDescription] = useState(party.description || '');
   const [copySuccess, setCopySuccess] = useState(false);
   const [idVisible, setIdVisible] = useState(false);
-  const [exportCopied, setExportCopied] = useState(false);
   const [kickConfirmId, setKickConfirmId] = useState<string | null>(null);
   const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
   const [transferConfirmId, setTransferConfirmId] = useState<string | null>(null);
   const [transferring, setTransferring] = useState(false);
 
   const { user: nativeUser } = useContext(NativeAuthContext);
-  const { isSignedIn } = useContext(AuthContext);
   const { character } = useContext(ActiveCharacterContext);
-  const useApi = !!(nativeUser && !isSignedIn);
-  // For native users use the invite code, for Drive users use the party folder ID
-  const shareValue = useApi ? (party.inviteCode ?? party.id) : party.id;
-  const shareLabel = useApi ? 'Invite Code' : 'Party ID';
+  const useApi = !!nativeUser;
+  const shareValue = party.inviteCode ?? party.id;
+  const shareLabel = 'Invite Code';
 
   const { updateParty, rankUpParty, updateRankProgress, updateMemberRole, kickMember, regenerateInviteCode, transferOwnership } = useParty();
 
@@ -133,7 +128,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
 
   // Handle leave party button click
   const handleLeaveParty = async () => {
-    if (window.confirm('Are you sure you want to leave this party? You can rejoin later with the party ID.')) {
+    if (window.confirm('Are you sure you want to leave this party? You can rejoin later with a valid invite code.')) {
       await onLeaveParty();
     }
   };
@@ -300,85 +295,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           </Box>
         )}
 
-        {/* Export code for Google users — lets native users import this party */}
-        {!useApi && (
-          <Box sx={{ mt: 2 }}>
-            <Typography variant="body2" sx={{ mb: 1 }}>
-              Export party data for players who use password login:
-            </Typography>
-            <Tooltip title={exportCopied ? 'Copied!' : 'Copy export code to clipboard'}>
-              <Button
-                startIcon={<FileUploadIcon />}
-                variant="outlined"
-                size="small"
-                onClick={async () => {
-                  try {
-                    const payload = {
-                      name: party.name,
-                      description: party.description,
-                      notes: party.notes,
-                      credits: party.credits,
-                      quests: party.quests?.map(q => ({
-                        title: q.title,
-                        description: q.description,
-                        rank: q.rank,
-                        reward: q.reward,
-                        points: q.points,
-                      })),
-                      loot: party.loot?.map(l => ({
-                        name: l.name,
-                        description: l.description,
-                        quantity: l.quantity,
-                      })),
-                    };
-                    const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-
-                    // Prefer the async Clipboard API in secure contexts.
-                    let copied = false;
-                    if (navigator.clipboard && window.isSecureContext) {
-                      try {
-                        await navigator.clipboard.writeText(code);
-                        copied = true;
-                      } catch (err) {
-                        logger.warn('Clipboard API write failed, falling back to textarea', err);
-                      }
-                    }
-
-                    // Fallback: hidden textarea + execCommand('copy').
-                    if (!copied) {
-                      const ta = document.createElement('textarea');
-                      ta.value = code;
-                      ta.setAttribute('readonly', '');
-                      ta.style.position = 'fixed';
-                      ta.style.top = '-1000px';
-                      ta.style.opacity = '0';
-                      document.body.appendChild(ta);
-                      ta.select();
-                      try {
-                        copied = document.execCommand('copy');
-                      } finally {
-                        document.body.removeChild(ta);
-                      }
-                    }
-
-                    if (!copied) {
-                      // Last resort: show the code in a prompt so the user can copy manually.
-                      window.prompt('Copy the export code below:', code);
-                    }
-
-                    setExportCopied(true);
-                    setTimeout(() => setExportCopied(false), 2500);
-                  } catch (err) {
-                    logger.error('Failed to build/copy party export code', err);
-                    window.alert('Failed to copy export code. See console for details.');
-                  }
-                }}
-              >
-                {exportCopied ? 'Copied!' : 'Copy Export Code'}
-              </Button>
-            </Tooltip>
-          </Box>
-        )}
+        {/* Legacy export path removed in API-only flow */}
       </Box>
 
       <Divider sx={{ my: 3 }} />

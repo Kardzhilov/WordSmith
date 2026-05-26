@@ -76,8 +76,8 @@ const CookieConsent: React.FC<CookieConsentProps> = ({ onAccept, onDecline }) =>
         </Typography>
         
         <Typography variant="body1" sx={{ mb: 2 }}>
-          Your data is stored in your Google Drive, not on our servers. The cookies we use simply
-          help maintain your login state so you don't need to log in every time you visit.
+          Your data is stored in your WordSmith account and browser cache. The cookies we use simply
+          help maintain your login state so you do not need to log in every time you visit.
         </Typography>
         
         <Box 

@@ -7,7 +7,7 @@ interface CardTiltOptions {
   glare: boolean;
   /** Overall effect intensity multiplier 0–1 */
   intensity: number;
-  /** Multiplier for gyroscope-driven tilt (0–1, default 0.35). */
+  /** Multiplier for gyroscope tilt (0–1, default 0.35). */
   gyroScale?: number;
 }
 

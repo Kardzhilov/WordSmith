@@ -2,7 +2,7 @@ import { SharedStats } from './SharedStats';
 
 // Basic party member information
 export interface PartyMember {
-    id: string;          // Character ID (Drive file ID)
+    id: string;          // Character ID
     name: string;        // Character name
     species?: string;    // Character species (synced on load)
     level?: number;      // Character level (synced on load)
@@ -42,7 +42,7 @@ export interface PartyLoot {
 // Main party interface
 export interface Party {
     schemaVersion?: number; // Schema version for migration support
-    id: string;          // Party ID (folder ID in Google Drive)
+    id: string;          // Party ID
     name: string;        // Party name
     description: string; // Party description
     rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S'; // Party rank
@@ -72,7 +72,7 @@ export interface GmObserver {
 export interface CharacterParties {
     activePartyId?: string;    // Currently selected party
     joinedParties: {           // All parties this character has joined
-        id: string;            // Party ID (folder ID)
+        id: string;            // Party ID
         name: string;          // Party name
         joinedAt: string;      // ISO date string
     }[];

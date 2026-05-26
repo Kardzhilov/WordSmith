@@ -1,8 +1,8 @@
 /**
  * useInitiativeSession Hook
  * 
- * Manages combat session state and Google Drive persistence:
- * - Loading session from Drive on mount
+ * Manages combat session state and API persistence:
+ * - Loading session data on mount
  * - Auto-saving with debounce and retry logic
  * - Error handling and notifications
  * - Session creation and deletion
@@ -12,7 +12,6 @@ import { useState, useEffect, useRef, useCallback, useContext } from 'react';
 import { CombatSession } from '../../../types/Combat';
 import * as combatService from '../../../services/combatService';
 import { NativeAuthContext } from '../../contexts/NativeAuthContext';
-import { AuthContext } from '../../contexts/AuthContextProvider';
 import logger from '../../../utils/logger';
 
 interface UseInitiativeSessionReturn {
@@ -28,8 +27,6 @@ interface UseInitiativeSessionReturn {
 
 export function useInitiativeSession(): UseInitiativeSessionReturn {
   const { user: nativeUser } = useContext(NativeAuthContext);
-  const { isSignedIn } = useContext(AuthContext);
-  const useApi = !!(nativeUser && !isSignedIn);
 
   const [session, setSession] = useState<CombatSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,9 +41,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
     const loadSession = async () => {
       setIsLoading(true);
       try {
-        const savedSession = useApi
-          ? await combatService.loadCombatSessionApi()
-          : await combatService.loadCombatSession();
+        const savedSession = await combatService.loadCombatSessionApi();
         if (savedSession) {
           setSession(savedSession);
         }
@@ -57,8 +52,13 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
       }
     };
     
-    loadSession();
-  }, [useApi]);
+    if (nativeUser) {
+      loadSession();
+    } else {
+      setSession(null);
+      setIsLoading(false);
+    }
+  }, [nativeUser]);
   
   // Save session with debounce and retry logic
   useEffect(() => {
@@ -74,7 +74,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
     // Debounce save by 200ms
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        await (useApi ? combatService.saveCombatSessionApi(session) : combatService.saveCombatSession(session));
+        await combatService.saveCombatSessionApi(session);
         
         // Reset failure count on successful save
         saveFailureCountRef.current = 0;
@@ -97,7 +97,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
           
           retryTimeoutRef.current = setTimeout(async () => {
             try {
-              await (useApi ? combatService.saveCombatSessionApi(session) : combatService.saveCombatSession(session));
+              await combatService.saveCombatSessionApi(session);
               saveFailureCountRef.current = 0;
               setSaveError(null);
             } catch (retryError) {
@@ -123,7 +123,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
         clearTimeout(retryTimeoutRef.current);
       }
     };
-  }, [session, useApi]);
+  }, [session]);
   const updateSession = useCallback((updater: (prev: CombatSession) => CombatSession) => {
     setSession(prev => {
       if (!prev) return prev;
@@ -143,7 +143,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
   const deleteSession = useCallback(async () => {
     if (session) {
       try {
-        await (useApi ? combatService.deleteCombatSessionApi() : combatService.deleteCombatSession());
+        await combatService.deleteCombatSessionApi();
       } catch (error) {
         logger.error('Failed to delete combat session:', error);
       }
@@ -151,7 +151,7 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
     setSession(null);
     saveFailureCountRef.current = 0;
     setSaveError(null);
-  }, [session, useApi]);
+  }, [session]);
 
   // Manual retry save
   const retrySave = useCallback(async () => {
@@ -161,12 +161,12 @@ export function useInitiativeSession(): UseInitiativeSessionReturn {
     saveFailureCountRef.current = 0;
     
     try {
-      await (useApi ? combatService.saveCombatSessionApi(session) : combatService.saveCombatSession(session));
+      await combatService.saveCombatSessionApi(session);
     } catch (error) {
       logger.error('Manual retry failed:', error);
       setSaveError('Combat session could not be saved. Check your connection.');
     }
-  }, [session, useApi]);
+  }, [session]);
   
   // Dismiss error notification
   const dismissError = useCallback(() => {

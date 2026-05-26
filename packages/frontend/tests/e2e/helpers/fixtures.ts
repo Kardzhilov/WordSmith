@@ -30,7 +30,7 @@ export const test = base.extend<Fixtures>({
 });
 
 /**
- * Drive the native login form. Leaves the page on /account on success.
+ * Fill and submit the native login form. Leaves the page on /account on success.
  */
 export async function signInViaUi(page: Page, user: TestUser): Promise<void> {
   await page.goto('/account/login');

@@ -24,7 +24,7 @@ export interface SyncQueueEntry {
     fileId: string;
     data: Character | UserPreferences;
     timestamp: string;
-    /** ISO timestamp of the Drive version this edit was based on */
+    /** ISO timestamp of the server version this edit was based on */
     baseTimestamp: string;
 }
 

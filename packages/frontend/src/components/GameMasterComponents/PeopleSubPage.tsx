@@ -47,8 +47,8 @@ import {
 import { TbRefresh } from 'react-icons/tb';
 import { NPC, Party, PeopleData, LOCATION_DATA } from '../../types/People';
 import {
-  loadPeopleFromDrive,
-  savePeopleToDrive,
+  loadPeopleData,
+  savePeopleData,
   createNPC,
   createParty,
   saveNPC,
@@ -63,7 +63,6 @@ import {
   fetchSharedStats, 
   extractFileIdFromLink 
 } from '../../logic/utils/linkedCharactersUtils';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { apiRequest } from '../../services/apiClient';
 import logger from '../../utils/logger';
@@ -91,9 +90,8 @@ function TabPanel(props: TabPanelProps) {
 }
 
 const PeopleSubPage: React.FC = () => {
-  const { isSignedIn } = useContext(AuthContext);
   const { user: nativeUser } = useContext(NativeAuthContext);
-  const useApi = !!(nativeUser && !isSignedIn);
+  const useApi = !!nativeUser;
   const [tabValue, setTabValue] = useState(0);
   const [peopleData, setPeopleData] = useState<PeopleData>({ npcs: [], parties: [] });
   const [saving, setSaving] = useState(false);
@@ -239,12 +237,12 @@ const PeopleSubPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortBy, setSortBy] = useState<'alphabetical' | 'country' | 'lastCreated'>('lastCreated');
 
-  // Auth-aware loader — uses API for native users, Drive for Google users
+  // Auth-aware loader for API and compatibility storage modes
   const peopleLoader = useCallback((): Promise<PeopleData> => {
     if (useApi) {
       return apiRequest<PeopleData>('/gm/people').then(d => d ?? { npcs: [], parties: [] });
     }
-    return loadPeopleFromDrive();
+    return loadPeopleData();
   }, [useApi]);
 
   // Use cached data for people
@@ -287,7 +285,7 @@ const PeopleSubPage: React.FC = () => {
       if (useApi) {
         await apiRequest('/gm/people', { method: 'PUT', body: data });
       } else {
-        await savePeopleToDrive(data);
+        await savePeopleData(data);
       }
       setHasUnsavedChanges(false);
       setError(null);
@@ -1378,7 +1376,7 @@ const PeopleSubPage: React.FC = () => {
                 <TextField
                   fullWidth
                   label="Player Character Share Link (Optional)"
-                  placeholder="https://drive.google.com/file/d/{fileId}/view"
+                  placeholder="https://example.com/share/{fileId}"
                   value={editingMember.shareLink || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, shareLink: e.target.value })}
                   helperText="Link player's shared stats for real-time stat updates"

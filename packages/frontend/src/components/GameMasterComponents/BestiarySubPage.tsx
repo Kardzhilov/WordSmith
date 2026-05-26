@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Box, Paper, CircularProgress, Typography } from '@mui/material';
-import { monsterService, CombinedMonster } from '../../services/monsterService';
-import { GoogleDriveMonster, saveMonsterToDrive, deleteMonsterFromDrive } from '../../logic/utils/monsterDriveUtils';
+import { monsterService, CombinedMonster, CustomMonster } from '../../services/monsterService';
 import { apiRequest } from '../../services/apiClient';
 import { Monster } from '../../types/Monster';
 import MonsterSidebar from './MonsterSidebar';
@@ -9,20 +8,18 @@ import MonsterDetail from './MonsterDetail';
 import MonsterForm from './MonsterForm';
 import useCachedData from '../../hooks/useCachedData';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import logger from '../../utils/logger';
 
 type ViewMode = 'detail' | 'create' | 'edit';
 
 const BestiarySubPage: React.FC = () => {
   const { user: nativeUser } = useContext(NativeAuthContext);
-  const { isSignedIn } = useContext(AuthContext);
-  const useApi = !!(nativeUser && !isSignedIn);
+  const useApi = !!nativeUser;
 
   const [selectedMonster, setSelectedMonster] = useState<CombinedMonster | null>(null);
   const [selectedMonsterId, setSelectedMonsterId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('detail');
-  const [editingMonster, setEditingMonster] = useState<GoogleDriveMonster | null>(null);
+  const [editingMonster, setEditingMonster] = useState<CustomMonster | null>(null);
 
   // Use cached data for monsters
   const {
@@ -64,7 +61,7 @@ const BestiarySubPage: React.FC = () => {
     setSelectedMonsterId(null);
   };
 
-  const handleEditMonster = (monster: GoogleDriveMonster) => {
+  const handleEditMonster = (monster: CustomMonster) => {
     setEditingMonster(monster);
     setViewMode('edit');
   };
@@ -95,12 +92,7 @@ const BestiarySubPage: React.FC = () => {
         attitude: monster.attitude
       };
       
-      // Save the copy to Drive or API
-      if (useApi) {
-        await apiRequest('/monsters/custom', { method: 'POST', body: { name: monsterToCopy.name, rank: monsterToCopy.rank, data: monsterToCopy } });
-      } else {
-        await saveMonsterToDrive(monsterToCopy);
-      }
+      await apiRequest('/monsters/custom', { method: 'POST', body: { name: monsterToCopy.name, rank: monsterToCopy.rank, data: monsterToCopy } });
       
       // Refresh cached data and select the new copy
       const updatedMonsters = await refreshMonsters();
@@ -145,13 +137,9 @@ const BestiarySubPage: React.FC = () => {
     }
   };
 
-  const handleDeleteMonster = async (monster: GoogleDriveMonster) => {
+  const handleDeleteMonster = async (monster: CustomMonster) => {
     try {
-      if (useApi) {
-        await apiRequest(`/monsters/custom/${monster._driveFileId}`, { method: 'DELETE' });
-      } else {
-        await deleteMonsterFromDrive(monster._driveFileId);
-      }
+      await apiRequest(`/monsters/custom/${monster._customMonsterId}`, { method: 'DELETE' });
       
       // Refresh cached data to remove the deleted one from the list
       await refreshMonsters();
@@ -236,7 +224,6 @@ const BestiarySubPage: React.FC = () => {
             onSave={handleSaveMonster}
             onCancel={handleCancelForm}
             isEdit={viewMode === 'edit'}
-            useApi={useApi}
           />
         )}
       </Paper>

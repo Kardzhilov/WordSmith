@@ -2,11 +2,12 @@ import type { RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { getEnv } from '../config/env.js';
 import { UnauthorizedError, ForbiddenError } from '../lib/errors.js';
+import type { StorageBackend } from '@wordsmith/shared';
 
 export interface AccessTokenClaims {
   sub: string;
   email: string;
-  storageBackend: 'DRIVE' | 'API';
+  storageBackend: StorageBackend;
   emailVerified: boolean;
 }
 

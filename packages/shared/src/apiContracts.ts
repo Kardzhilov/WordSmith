@@ -4,7 +4,7 @@
  * so it remains tree-shakeable in browser bundles.
  */
 
-export type StorageBackend = 'DRIVE' | 'API';
+export type StorageBackend = 'API';
 
 export interface AuthUser {
   id: string;
@@ -12,8 +12,6 @@ export interface AuthUser {
   displayName: string;
   emailVerified: boolean;
   storageBackend: StorageBackend;
-  hasGoogleLink?: boolean;
-  migratedAt?: string | null;
 }
 
 export interface SessionResponse {
@@ -32,21 +30,6 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface GoogleLoginRequest {
-  code: string;
-  redirectUri: string;
-  codeVerifier?: string;
-}
-
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
-}
-
-export interface MigrationResultResponse {
-  status: 'COMPLETE';
-  characters: number;
-  monsters: number;
-  parties: number;
-  preferences: boolean;
-  combat: boolean;
 }

@@ -1,6 +1,5 @@
 import React, {useContext} from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import LoadingScreen from './LoadingScreen';
@@ -10,20 +9,17 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ element }) => {
-  const { isSignedIn } = useContext(AuthContext);
   const { user: nativeUser, isReady: nativeReady } = useContext(NativeAuthContext);
   const { isLoading } = useContext(ActiveCharacterContext);
   const location = useLocation();
 
-  const authed = isSignedIn || nativeUser !== null;
-
-  // Native auth bootstraps from a cookie — wait until it's resolved before redirecting
-  if (!authed && !nativeReady) {
+  // Wait until auth is resolved before redirecting
+  if (!nativeUser && !nativeReady) {
     return <LoadingScreen message="Loading..." />;
   }
 
-  // If not signed in by any method, redirect to login
-  if (!authed) {
+  // If not signed in, redirect to login
+  if (!nativeUser) {
     sessionStorage.setItem('loginRedirectPath', location.pathname);
     return <Navigate to="/login" state={{ from: location }} replace />;
   }

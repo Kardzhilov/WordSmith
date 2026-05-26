@@ -1,7 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { Box, TextField, Button, Typography } from '@mui/material';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import logger from '../../utils/logger';
 
 interface JoinPartyFormProps {
@@ -10,8 +9,7 @@ interface JoinPartyFormProps {
 
 const JoinPartyForm: React.FC<JoinPartyFormProps> = ({ onJoinParty }) => {
   const { user: nativeUser } = useContext(NativeAuthContext);
-  const { isSignedIn } = useContext(AuthContext);
-  const useInviteCode = !!(nativeUser && !isSignedIn);
+  const useInviteCode = !!nativeUser;
 
   const [partyId, setPartyId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,19 +24,10 @@ const JoinPartyForm: React.FC<JoinPartyFormProps> = ({ onJoinParty }) => {
       return;
     }
 
-    if (useInviteCode) {
-      const codePattern = /^[a-zA-Z0-9!@#$%^&*\-_+=]{4,64}$/;
-      if (!codePattern.test(trimmedId)) {
-        setLocalError('Invalid invite code format.');
-        return;
-      }
-    } else {
-      // Google Drive IDs are typically around 33 characters and alphanumeric with some special chars
-      const idPattern = /^[a-zA-Z0-9_-]{20,}$/;
-      if (!idPattern.test(trimmedId)) {
-        setLocalError('Invalid party ID format. Please check the ID and try again.');
-        return;
-      }
+    const codePattern = /^[a-zA-Z0-9!@#$%^&*\-_+=]{4,64}$/;
+    if (!codePattern.test(trimmedId)) {
+      setLocalError('Invalid invite code format.');
+      return;
     }
     
     try {
@@ -65,20 +54,18 @@ const JoinPartyForm: React.FC<JoinPartyFormProps> = ({ onJoinParty }) => {
       )}
       
       <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-        {useInviteCode
-          ? 'Enter the invite code provided by the party creator.'
-          : 'Enter the party ID provided by the party creator. This ID is a unique identifier that allows you to connect to a specific party.'}
+        Enter the invite code provided by the party creator.
       </Typography>
       
       <TextField
-        label={useInviteCode ? 'Invite Code' : 'Party ID'}
+        label={'Invite Code'}
         value={partyId}
         onChange={(e) => setPartyId(e.target.value)}
         fullWidth
         required
         disabled={isSubmitting}
-        placeholder={useInviteCode ? 'e.g., ABC123XYZ' : 'e.g., 1AbCdEfGhIjKlMnOpQrStUvWxYz123456'}
-        helperText={useInviteCode ? 'The invite code shared by the party creator' : 'This is the folder ID shared by the party creator'}
+        placeholder={'e.g., ABC123XYZ'}
+        helperText={'The invite code shared by the party creator'}
       />
       
       <Button

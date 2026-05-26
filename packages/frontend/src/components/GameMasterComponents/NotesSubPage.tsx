@@ -33,7 +33,7 @@ import {
 } from '@mui/icons-material';
 import { Campaign } from '../../types/Campaign';
 import {
-  loadCampaignsFromDrive,
+  loadCampaignsData,
   saveSingleCampaign,
   createCampaign,
   endSession,
@@ -68,7 +68,7 @@ const NotesSubPage: React.FC = () => {
     data: cachedCampaigns,
     loading,
     error: cacheError
-  } = useCachedData(loadCampaignsFromDrive, { 
+  } = useCachedData(loadCampaignsData, {
     cacheKey: 'campaigns',
     cacheDuration: 5 * 60 * 1000 // 5 minutes
   });

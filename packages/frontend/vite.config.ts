@@ -165,30 +165,6 @@ export default defineConfig(({ mode }) => {
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
-            {
-              // Cache Google Fonts stylesheets
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-stylesheets',
-                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              },
-            },
-            {
-              // Cache Google Fonts webfont files
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-webfonts',
-                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            {
-              // Google APIs — never cache (auth tokens, Drive data handled by IDB)
-              urlPattern: /^https:\/\/(www\.googleapis\.com|apis\.google\.com|accounts\.google\.com|oauth2\.googleapis\.com|content\.googleapis\.com)\/.*/i,
-              handler: 'NetworkOnly',
-            },
           ],
         },
       }),
@@ -230,7 +206,6 @@ export default defineConfig(({ mode }) => {
               'react-router': ['react-router-dom'],
               'mui-bundle': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled', '@mui/x-charts'],
               'charts': ['chart.js', 'react-chartjs-2'],
-              'google': ['@react-oauth/google', 'google-auth-library', 'gapi-script'],
               'utils': ['date-fns', 'uuid']
             }
             for (const [name, deps] of Object.entries(chunks)) {

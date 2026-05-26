@@ -1,6 +1,5 @@
 /**
- * GM Notes tab — minimal smoke. Notes sub-page is largely Drive-backed in the
- * current code path, so we only verify the tab loads.
+ * GM Notes tab — minimal smoke. We verify the tab loads and renders.
  */
 import { test, expect } from '../helpers/fixtures';
 

@@ -17,7 +17,6 @@ import { monstersRouter } from './routes/monsters.js';
 import { shareRouter, linkedCharactersRouter } from './routes/share.js';
 import { campaignsRouter } from './routes/campaigns.js';
 import { portraitsRouter } from './routes/portraits.js';
-import { migrateRouter } from './routes/migrate.js';
 import { gmPeopleRouter } from './routes/gm-people.js';
 
 export function createApp() {
@@ -53,7 +52,6 @@ export function createApp() {
   app.use('/api/linked-characters', linkedCharactersRouter);
   app.use('/api/campaigns', campaignsRouter);
   app.use('/api/portraits', portraitsRouter);
-  app.use('/api/migrate', migrateRouter);
   app.use('/api/gm/people', gmPeopleRouter);
 
   app.use(notFoundHandler);

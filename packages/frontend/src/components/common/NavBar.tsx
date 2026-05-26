@@ -4,7 +4,6 @@ import { Button, AppBar, Toolbar, Typography, Box, IconButton, MenuItem, Menu, u
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import MenuIcon from '@mui/icons-material/Menu';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { ConnectivityContext } from '../../contexts/ConnectivityContext';
 import ManageCharactersModal from '../CharacterComponents/ManageCharactersModal';
@@ -19,9 +18,8 @@ const isDevHost = () => {
 };
 
 const NavBar = () => {
-  const { isSignedIn, signOut } = useContext(AuthContext);
   const { user: nativeUser, signOut: nativeSignOut } = useContext(NativeAuthContext);
-  const anySignedIn = isSignedIn || !!nativeUser;
+  const anySignedIn = !!nativeUser;
   const [isOpen, setIsOpen] = useState(false);
   const [openLoadModal, setOpenLoadModal] = useState(false); 
   const [openPreferencesModal, setOpenPreferencesModal] = useState(false);
@@ -102,11 +100,7 @@ const NavBar = () => {
   
   const handleSignoutClickCallback = () => {
     handleMenuClose();
-    if (nativeUser && !isSignedIn) {
-      nativeSignOut();
-    } else {
-      signOut();
-    }
+    nativeSignOut();
     nav('/');
   };
 
@@ -199,21 +193,14 @@ const NavBar = () => {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         {anySignedIn ? [
-          // Manage Characters — all signed-in users (Google online or native)
-          ...((isSignedIn && isOnline) || !!nativeUser ? [
-            <MenuItem key="manage" onClick={openManageCharactersModal}>Manage Characters</MenuItem>,
-          ] : []),
-          // Game Master on mobile — all users
+          <MenuItem key="manage" onClick={openManageCharactersModal}>Manage Characters</MenuItem>,
           ...(isMobile ? [
             <MenuItem key="gm" component={Link} to="/game-master" onClick={handleMenuClose} disabled={!isOnline}>
               Game Master{!isOnline ? ' (online only)' : ''}
             </MenuItem>,
           ] : []),
           <MenuItem key="prefs" onClick={openUserPreferences}>User Preferences</MenuItem>,
-          // Logout — online only for Google (token revocation), always available for native
-          ...((isOnline || (nativeUser && !isSignedIn)) ? [
-            <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
-          ] : []),
+          <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
           ...(isDevHost() ? [
             <MenuItem key="debug" onClick={openDebugPanel}>Debug</MenuItem>,
           ] : []),

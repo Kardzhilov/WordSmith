@@ -1,5 +1,4 @@
 import { Monster } from '../types/Monster';
-import { GoogleDriveMonster, loadMonstersFromDrive } from '../logic/utils/monsterDriveUtils';
 import { apiRequest } from './apiClient';
 import logger from '../utils/logger';
 
@@ -11,7 +10,14 @@ export interface MonsterWithSource extends Monster {
   _rank: string;
 }
 
-export type CombinedMonster = MonsterWithSource | GoogleDriveMonster;
+export interface CustomMonster extends Monster {
+  _sourceFile: string;
+  _rank: string;
+  _customMonsterId: string;
+  _isUserCreated: true;
+}
+
+export type CombinedMonster = MonsterWithSource | CustomMonster;
 
 class MonsterService {
   private staticMonsters: MonsterWithSource[] = [];
@@ -65,34 +71,30 @@ class MonsterService {
     return this.staticMonsters;
   }
 
-  async loadAllMonsters(useApi = false): Promise<CombinedMonster[]> {
+  async loadAllMonsters(_useApi = true): Promise<CombinedMonster[]> {
     try {
       // Load static monsters
       const staticMonsters = await this.loadMonsters();
       
-      // Load user-created monsters: from API for native users, Drive for Google users
-      let driveMonsters: GoogleDriveMonster[] = [];
+      // Load user-created monsters from API
+      let customMonsters: CustomMonster[] = [];
       try {
-        if (useApi) {
-          const apiMonsters = await apiRequest<Array<{ id: string; name: string; rank: string; data: unknown }>>('/monsters/custom');
-          driveMonsters = (apiMonsters ?? []).map(m => ({
-            ...(m.data as Monster),
-            name: m.name,
-            rank: m.rank as Monster['rank'],
-            _sourceFile: `${m.name}.json`,
-            _rank: m.rank,
-            _driveFileId: m.id,
-            _isUserCreated: true as const,
-          }));
-        } else {
-          driveMonsters = await loadMonstersFromDrive();
-        }
+        const apiMonsters = await apiRequest<Array<{ id: string; name: string; rank: string; data: unknown }>>('/monsters/custom');
+        customMonsters = (apiMonsters ?? []).map(m => ({
+          ...(m.data as Monster),
+          name: m.name,
+          rank: m.rank as Monster['rank'],
+          _sourceFile: `${m.name}.json`,
+          _rank: m.rank,
+          _customMonsterId: m.id,
+          _isUserCreated: true as const,
+        }));
       } catch (error) {
         logger.warn('Failed to load custom monsters:', error);
       }
       
       // Combine and sort all monsters
-      const allMonsters: CombinedMonster[] = [...staticMonsters, ...driveMonsters];
+      const allMonsters: CombinedMonster[] = [...staticMonsters, ...customMonsters];
       const rankOrder = { 'S': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
       
       allMonsters.sort((a, b) => {

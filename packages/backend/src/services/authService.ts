@@ -18,8 +18,8 @@ import {
   ConflictError,
   UnauthorizedError,
 } from '../lib/errors.js';
-import { exchangeGoogleAuthCode } from '../lib/googleOAuth.js';
 import type { AccessTokenClaims } from '../middleware/auth.js';
+import type { StorageBackend } from '@wordsmith/shared';
 
 const REFRESH_COOKIE = 'wordsmith_refresh';
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -30,14 +30,16 @@ interface UserRecord {
   email: string;
   displayName: string;
   emailVerifiedAt: Date | null;
-  storageBackend: 'DRIVE' | 'API';
+  storageBackend: string;
 }
+
+const normalizeStorageBackend = (_value: unknown): StorageBackend => 'API';
 
 function toClaims(user: UserRecord): AccessTokenClaims {
   return {
     sub: user.id,
     email: user.email,
-    storageBackend: user.storageBackend,
+    storageBackend: normalizeStorageBackend(user.storageBackend),
     emailVerified: !!user.emailVerifiedAt,
   };
 }
@@ -85,7 +87,7 @@ async function issueSession(res: Response, user: UserRecord, ctx: { ip?: string;
       email: user.email,
       displayName: user.displayName,
       emailVerified: !!user.emailVerifiedAt,
-      storageBackend: user.storageBackend,
+      storageBackend: normalizeStorageBackend(user.storageBackend),
     },
   };
 }
@@ -168,39 +170,6 @@ export async function loginWithPassword(
   return issueSession(res, user, ctx);
 }
 
-export async function loginWithGoogle(
-  res: Response,
-  args: { code: string; redirectUri: string; codeVerifier?: string },
-  ctx: { ip?: string; userAgent?: string },
-) {
-  const profile = await exchangeGoogleAuthCode(args);
-  const email = profile.email.toLowerCase();
-
-  let user = await prisma.user.findFirst({
-    where: { OR: [{ googleId: profile.googleId }, { email }] },
-  });
-  if (!user) {
-    user = await prisma.user.create({
-      data: {
-        email,
-        googleId: profile.googleId,
-        displayName: profile.name ?? email.split('@')[0],
-        emailVerifiedAt: profile.emailVerified ? new Date() : null,
-        storageBackend: 'DRIVE',
-      },
-    });
-  } else if (!user.googleId) {
-    user = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        googleId: profile.googleId,
-        emailVerifiedAt: user.emailVerifiedAt ?? (profile.emailVerified ? new Date() : null),
-      },
-    });
-  }
-  return issueSession(res, user, ctx);
-}
-
 export async function refreshSession(
   res: Response,
   cookieToken: string | undefined,
@@ -244,7 +213,7 @@ export async function refreshSession(
       email: user.email,
       displayName: user.displayName,
       emailVerified: !!user.emailVerifiedAt,
-      storageBackend: user.storageBackend,
+      storageBackend: normalizeStorageBackend(user.storageBackend),
     },
   };
 }

@@ -5,7 +5,7 @@ import { migrateCharacter } from '../characterMigration';
  * Serialize a character to a downloadable JSON blob and trigger a browser download.
  */
 export const exportCharacter = (character: Character): void => {
-  // Strip the Drive file ID to avoid confusion when importing elsewhere
+  // Strip internal ID to avoid confusion when importing elsewhere
   const { id: _id, ...exportData } = character;
   const json = JSON.stringify(exportData, null, 2);
   const blob = new Blob([json], { type: 'application/json' });

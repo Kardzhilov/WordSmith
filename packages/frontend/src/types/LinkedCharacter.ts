@@ -7,15 +7,15 @@ import { SharedStats } from './SharedStats';
 export interface LinkedCharacter {
   id: string; // Unique ID for this linked character entry
   name: string; // Character name (auto-fetched from shared file)
-  shareFileId: string; // Google Drive file ID
-  shareLink: string; // Full Google Drive link
+  shareFileId: string; // Shared file identifier
+  shareLink: string; // Full share link
   lastFetched: string; // ISO 8601 timestamp of last successful fetch
   status: 'connected' | 'disconnected' | 'fetching'; // Connection status
   stats?: SharedStats; // Cached stats from last fetch
 }
 
 /**
- * Storage structure for linked characters in GM's Drive
+ * Storage structure for linked characters in GM data
  */
 export interface LinkedCharactersData {
   version: string;

@@ -10,11 +10,8 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { AuthContext } from '../contexts/AuthContextProvider';
 import { apiRequest } from '../../services/apiClient';
-import { fetchFiles, handleFileSelect, deleteFile } from '../../logic/utils';
 import { Character } from '../../types/Character';
-import { DriveFile } from '../../logic/utils/types';
 import logger from '../../utils/logger';
 
 interface CharEntry {
@@ -23,12 +20,6 @@ interface CharEntry {
     species?: string | null;
     level?: number | null;
 }
-
-const isCharacterFile = (file: DriveFile) =>
-    file.name !== 'userPreferences' &&
-    !file.name.startsWith('_') &&
-    !file.name.startsWith('.') &&
-    !['config', 'settings', 'readme', 'backup'].some(kw => file.name.toLowerCase().includes(kw));
 
 const ManageCharactersModal = ({
     open,
@@ -40,8 +31,6 @@ const ManageCharactersModal = ({
     const { setCharacter, setSelectedFileId, selectedFileId, setCharacterToDefault, setIsCreatingNewCharacter } =
         useContext(ActiveCharacterContext);
     const { user: nativeUser } = useContext(NativeAuthContext);
-    const { isSignedIn } = useContext(AuthContext);
-    const useApi = !!(nativeUser && !isSignedIn);
 
     const [chars, setChars] = useState<CharEntry[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -52,23 +41,14 @@ const ManageCharactersModal = ({
     const loadList = useCallback(async () => {
         setIsLoading(true);
         try {
-            if (useApi) {
-                const list = await apiRequest<CharEntry[]>('/characters');
-                setChars(list ?? []);
-            } else {
-                const files = await fetchFiles();
-                setChars(
-                    files
-                        .filter(isCharacterFile)
-                        .map((f: DriveFile) => ({ id: f.id, name: f.name }))
-                );
-            }
+            const list = await apiRequest<CharEntry[]>('/characters');
+            setChars(list ?? []);
         } catch (err) {
             logger.error('ManageCharactersModal: failed to load character list', err);
         } finally {
             setIsLoading(false);
         }
-    }, [useApi]);
+    }, []);
 
     useEffect(() => {
         if (open) loadList();
@@ -77,16 +57,9 @@ const ManageCharactersModal = ({
     const handleSelect = async (entry: CharEntry) => {
         if (entry.id === selectedFileId) return; // already active
         try {
-            if (useApi) {
-                const loaded = await apiRequest<Character>(`/characters/${entry.id}`);
-                setSelectedFileId(entry.id);
-                setCharacter(loaded);
-            } else {
-                await handleFileSelect(entry.id, (loadedChar) => {
-                    setSelectedFileId(entry.id);
-                    setCharacter(loadedChar);
-                });
-            }
+            const loaded = await apiRequest<Character>(`/characters/${entry.id}`);
+            setSelectedFileId(entry.id);
+            setCharacter(loaded);
             nav('/characters');
             setOpen(false);
         } catch (err) {
@@ -105,11 +78,7 @@ const ManageCharactersModal = ({
         if (!deleteTarget) return;
         setIsDeleting(true);
         try {
-            if (useApi) {
-                await apiRequest(`/characters/${deleteTarget.id}`, { method: 'DELETE' });
-            } else {
-                await deleteFile(deleteTarget.id);
-            }
+            await apiRequest(`/characters/${deleteTarget.id}`, { method: 'DELETE' });
             // If we deleted the active character, reset to new character state
             if (deleteTarget.id === selectedFileId) {
                 setIsCreatingNewCharacter(true);
@@ -162,6 +131,10 @@ const ManageCharactersModal = ({
                             <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
                                 <CircularProgress size={32} />
                             </Box>
+                        ) : !nativeUser ? (
+                            <Typography sx={{ p: 3, color: 'var(--ws-text-secondary)' }}>
+                                Sign in to manage characters.
+                            </Typography>
                         ) : chars.length === 0 ? (
                             <Typography sx={{ p: 3, color: 'var(--ws-text-secondary)' }}>
                                 No characters found.

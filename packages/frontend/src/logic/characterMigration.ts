@@ -21,7 +21,7 @@ const migrations: Record<number, Migration> = {
 };
 
 /**
- * Run all necessary migrations on raw character JSON loaded from Drive.
+ * Run all necessary migrations on raw character JSON loaded from storage.
  *
  * Characters saved before schema versioning will have `schemaVersion === undefined`,
  * which is treated as version 0.

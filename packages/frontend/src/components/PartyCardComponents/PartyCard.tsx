@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { type Rank, RANK_CONFIGS, RANK_ORDER } from './rankConfig';
 import type { PartyMember } from '../../types/Party';
 import type { SharedStats } from '../../types/SharedStats';
-import { getImageBlobUrl } from '../../services/driveService';
 import GemIcon from './GemIcon';
 import styles from './PartyCard.module.css';
 
@@ -156,15 +155,7 @@ const PartyCard = ({
       setPortraitUrl(null);
       return;
     }
-    let cancelled = false;
-    getImageBlobUrl(fileId).then((url) => {
-      if (!cancelled) setPortraitUrl(url);
-    }).catch(() => {
-      if (!cancelled) setPortraitUrl(null);
-    });
-    return () => {
-      cancelled = true;
-    };
+    setPortraitUrl(`/api/portraits/${encodeURIComponent(fileId)}?t=${Date.now()}`);
   }, [personalCard?.portraitFileId]);
 
   return (

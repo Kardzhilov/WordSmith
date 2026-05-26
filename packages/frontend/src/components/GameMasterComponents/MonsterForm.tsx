@@ -23,7 +23,7 @@ import {
   Shuffle as ShuffleIcon
 } from '@mui/icons-material';
 import { Monster, Attack, getMonsterThreatLevel, DamageType, DAMAGE_TYPES } from '../../types/Monster';
-import { saveMonsterToDrive, updateMonsterInDrive, renameMonsterFile, moveMonsterToRankFolder, GoogleDriveMonster } from '../../logic/utils/monsterDriveUtils';
+import { CombinedMonster } from '../../services/monsterService';
 import { apiRequest } from '../../services/apiClient';
 import logger from '../../utils/logger';
 
@@ -57,11 +57,10 @@ interface RankParams {
 }
 
 interface MonsterFormProps {
-  monster?: Monster | GoogleDriveMonster | null;
+  monster?: Monster | CombinedMonster | null;
   onSave: (monster: Monster) => void;
   onCancel: () => void;
   isEdit?: boolean;
-  useApi?: boolean;
 }
 
 const MOVEMENT_TYPES = ["Land", "Fly", "Swim", "Burrow", "Climb", "Teleport", "Hover", "Levitate"];
@@ -69,7 +68,7 @@ const SIZES = ["Tiny", "Small", "Average", "Large", "Huge", "Colossal"];
 const RANKS = ["F", "E", "D", "C", "B", "A", "S"];
 const ATTITUDES = ["Friendly", "Neutral", "Wary", "Hostile", "Predatory"];
 
-const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, isEdit = false, useApi = false }) => {
+const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, isEdit = false }) => {
   const [formData, setFormData] = useState<Monster>(() => {
     // Normalize movement types — expand "All Movement Types" and filter invalid values
     const normalizeMovement = (types: string[]): Monster["movement_types"] => {
@@ -207,34 +206,16 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
       setSaving(true);
       setError(null);
 
-      if (isEdit && monster && '_driveFileId' in monster) {
-        if (useApi) {
-          await apiRequest(`/monsters/custom/${monster._driveFileId}`, {
-            method: 'PUT',
-            body: { name: formData.name, rank: formData.rank, data: formData },
-          });
-        } else {
-          // Update existing monster
-          const originalName = monster.name;
-          const originalRank = monster.rank;
-          const newName = formData.name;
-          const newRank = formData.rank;
-          await updateMonsterInDrive(monster._driveFileId, formData);
-          const nameChanged = originalName !== newName;
-          const rankChanged = originalRank !== newRank;
-          if (rankChanged) await moveMonsterToRankFolder(monster._driveFileId, newRank);
-          if (nameChanged) await renameMonsterFile(monster._driveFileId, newName);
-        }
+      if (isEdit && monster && '_customMonsterId' in monster) {
+        await apiRequest(`/monsters/custom/${monster._customMonsterId}`, {
+          method: 'PUT',
+          body: { name: formData.name, rank: formData.rank, data: formData },
+        });
       } else {
-        if (useApi) {
-          await apiRequest('/monsters/custom', {
-            method: 'POST',
-            body: { name: formData.name, rank: formData.rank, data: formData },
-          });
-        } else {
-          // Create new monster
-          await saveMonsterToDrive(formData);
-        }
+        await apiRequest('/monsters/custom', {
+          method: 'POST',
+          body: { name: formData.name, rank: formData.rank, data: formData },
+        });
       }
 
       onSave(formData);

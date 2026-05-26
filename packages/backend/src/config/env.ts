@@ -18,9 +18,6 @@ const envSchema = z.object({
   FRONTEND_ORIGIN: z.string().url(),
   PUBLIC_BASE_URL: z.string().url(),
 
-  GOOGLE_CLIENT_ID: z.string().min(1),
-  GOOGLE_CLIENT_SECRET: z.string().min(1),
-
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_USER: z.string().optional().default(''),

@@ -1,9 +1,8 @@
 import './App.css';
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
-import { Suspense, lazy, useState, useCallback, useContext, useEffect, useRef } from 'react';
+import { Suspense, lazy, useState, useContext, useEffect, useRef } from 'react';
 import NavBar from './components/common/NavBar';
 import RouteAnnouncer from './components/common/RouteAnnouncer';
-import { AuthContextProvider } from './components/contexts/AuthContextProvider';
 import { NativeAuthProvider } from './components/contexts/NativeAuthContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { ActiveCharacterProvider } from './components/contexts/ActiveCharacter';
@@ -15,18 +14,14 @@ import { Box } from '@mui/material';
 import AuthErrorNotification from './components/common/AuthErrorNotification';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import LazyLoadFallback from './components/common/LazyLoadFallback';
-import PrefetchManager from './components/common/PrefetchManager';
 import OfflineBanner, { type SyncStatus } from './components/common/OfflineBanner';
-import SyncConflictDialog from './components/common/SyncConflictDialog';
 import { ConnectivityContext } from './contexts/ConnectivityContext';
-import { processSyncQueue, type SyncConflict } from './services/syncService';
 import { getSyncQueueCount } from './services/offlineDatabase';
 import logger from './utils/logger';
 
 // Lazy load components
 const HomePage = lazy(() => import('./components/HomePage'));
 const LoginPage = lazy(() => import('./components/LoginPage'));
-const OAuth2Callback = lazy(() => import('./components/OAuth2Callback').then(module => ({ default: module.OAuth2Callback })));
 const RulesPage = lazy(() => import('./components/RulesPage'));
 const CharactersPage = lazy(() => import('./components/CharactersPage'));
 const GameMasterPage = lazy(() => import('./components/GameMasterPage'));
@@ -67,7 +62,6 @@ const AppRoutes = () => {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/oauth2callback" element={<OAuth2Callback />} />
             <Route path="/account/login" element={<NativeLoginPage />} />
             <Route path="/account/register" element={<NativeRegisterPage />} />
             <Route path="/account/forgot" element={<ForgotPasswordPage />} />
@@ -100,7 +94,6 @@ const AppContent = () => {
   const { isOnline } = useContext(ConnectivityContext);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [pendingCount, setPendingCount] = useState(0);
-  const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
   const prevOnlineRef = useRef(isOnline);
 
   // Update pending count when offline
@@ -110,64 +103,23 @@ const AppContent = () => {
     }
   }, [isOnline]);
 
-  // Trigger sync when transitioning offline → online
-  const runSync = useCallback(async () => {
-    const count = await getSyncQueueCount();
-    if (count === 0) return;
-
-    setSyncStatus('syncing');
-    try {
-      const result = await processSyncQueue();
-      if (result.conflicts.length > 0) {
-        setConflicts(result.conflicts);
-      }
-      if (result.errors > 0) {
-        setSyncStatus('error');
-      } else {
-        setSyncStatus('done');
-        setPendingCount(0);
-        setTimeout(() => setSyncStatus('idle'), 3000);
-      }
-      logger.debug(`Sync complete: ${result.synced} synced, ${result.conflicts.length} conflicts, ${result.errors} errors`);
-    } catch (err) {
-      logger.error('Sync failed:', err);
-      setSyncStatus('error');
-    }
-  }, []);
-
+  // Detect offline → online transition
   useEffect(() => {
-    // Detect offline → online transition
     if (isOnline && !prevOnlineRef.current) {
-      logger.debug('Back online — triggering sync');
-      runSync();
+      logger.debug('Back online');
+      setSyncStatus('done');
+      setPendingCount(0);
+      setTimeout(() => setSyncStatus('idle'), 3000);
     }
     prevOnlineRef.current = isOnline;
-  }, [isOnline, runSync]);
-
-  // Also sync on mount if there are pending entries (user may have closed app while offline)
-  useEffect(() => {
-    if (isOnline) {
-      getSyncQueueCount().then(count => {
-        if (count > 0) runSync();
-      }).catch(() => {});
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleConflictsResolved = useCallback(() => {
-    setConflicts([]);
-    setSyncStatus('done');
-    setTimeout(() => setSyncStatus('idle'), 3000);
-  }, []);
+  }, [isOnline]);
 
   return (
-    <AuthContextProvider>
-      <NativeAuthProvider>
+    <NativeAuthProvider>
       <UserPreferencesProvider>
         <ActiveCharacterProvider>
           <PartyProvider>
             <CacheProvider>
-              <PrefetchManager />
               <Router>
               <a href="#main-content" className="skip-link">Skip to main content</a>
               <RouteAnnouncer />
@@ -175,16 +127,12 @@ const AppContent = () => {
               <OfflineBanner syncStatus={syncStatus} pendingCount={pendingCount} />
               <AppRoutes />  
               <AuthErrorNotification />
-              {conflicts.length > 0 && (
-                <SyncConflictDialog conflicts={conflicts} onResolved={handleConflictsResolved} />
-              )}
             </Router>
             </CacheProvider>
           </PartyProvider>
         </ActiveCharacterProvider>
       </UserPreferencesProvider>
-      </NativeAuthProvider>
-    </AuthContextProvider>
+    </NativeAuthProvider>
   );
 };
 

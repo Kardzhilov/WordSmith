@@ -25,7 +25,7 @@ import { Add as AddIcon, Refresh as RefreshIcon } from '@mui/icons-material';
 import { useParty } from '../contexts/PartyContext';
 import { PartyMember } from '../../types/Party';
 import { useCachedData } from '../../hooks/useCachedData';
-import { loadPeopleFromDrive } from '../../logic/utils/peopleUtils';
+import { loadPeopleData } from '../../logic/utils/peopleUtils';
 import { PeopleData } from '../../types/People';
 import logger from '../../utils/logger';
 
@@ -51,7 +51,7 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     data: peopleData,
     loading: peopleLoading,
     refresh: refreshPeopleData
-  } = useCachedData(loadPeopleFromDrive, { 
+  } = useCachedData(loadPeopleData, {
     cacheKey: 'people-data',
     cacheDuration: 5 * 60 * 1000
   });

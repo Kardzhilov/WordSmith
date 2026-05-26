@@ -31,7 +31,7 @@ export const PARTY_MAX_POLL_ERRORS = 5;
 export const PARTY_REFRESH_TIMEOUT_MS = 8000;
 
 // ── Folder lock ────────────────────────────────────────────
-/** A Drive-folder creation lock older than this is considered stale (ms). */
+/** A folder-creation lock older than this is considered stale (ms). */
 export const FOLDER_LOCK_STALE_THRESHOLD_MS = 30000;
 
 /** Delay before retrying when an active folder lock is detected (ms). */
