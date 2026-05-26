@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Tooltip } from '@mui/material';
+import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, FormControlLabel, Modal, Tooltip, ToggleButtonGroup, ToggleButton, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
 import { FaExpandAlt, FaArrowsAlt } from 'react-icons/fa';
-import { GiKnapsack, GiHorseHead, GiChestArmor, GiSwordBrandish, GiShield } from 'react-icons/gi';
+import { GiKnapsack, GiHorseHead, GiChestArmor, GiSwordBrandish, GiShield, GiCrystalBall, GiPowder } from 'react-icons/gi';
 import { Item } from '../../../types/Item';
 import { Creature } from '../../../types/Creature';
 import { Character } from '../../../types/Character';
@@ -9,6 +9,7 @@ import CreaturesList from './CreaturesList';
 import WeaponStatsEditor from './WeaponStatsEditor';
 import ArmorStatsEditor from './ArmorStatsEditor';
 import ShieldStatsEditor from './ShieldStatsEditor';
+import channelingStones from '../../../data/channelingStones.json';
 import logger from '../../../utils/logger';
 
 interface InventoryListProps {
@@ -61,6 +62,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
     calculateTotalWeight
 }) => {
     const [activeTab, setActiveTab] = useState<'gear' | 'creatures'>('gear');
+    const [equipFilter, setEquipFilter] = useState<'all' | 'equipped' | 'unequipped'>('all');
     
     // Drag and drop state for items
     const [draggedItem, setDraggedItem] = useState<number | null>(null);
@@ -221,13 +223,31 @@ const InventoryList: React.FC<InventoryListProps> = ({
                         Total Weight: {calculateTotalWeight()} Kg
                     </Typography>
 
-                    <Button onClick={onAddItem}>Add Item</Button>
-                    <Button onClick={onToggleMultiDeleteMode} color={multiDeleteMode ? "secondary" : "primary"}>
-                        {multiDeleteMode ? (selectedItems.length === 0 ? "Cancel" : "Delete Selected") : "Multi Delete"}
-                    </Button>
+                    {/* Filter + actions row */}
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', mb: 2 }}>
+                        <Button onClick={onAddItem}>Add Item</Button>
+                        <Button onClick={onToggleMultiDeleteMode} color={multiDeleteMode ? "secondary" : "primary"}>
+                            {multiDeleteMode ? (selectedItems.length === 0 ? "Cancel" : "Delete Selected") : "Multi Delete"}
+                        </Button>
+                        <ToggleButtonGroup
+                            value={equipFilter}
+                            exclusive
+                            onChange={(_, val) => { if (val !== null) setEquipFilter(val); }}
+                            size="small"
+                            sx={{ ml: 'auto' }}
+                        >
+                            <ToggleButton value="all">All</ToggleButton>
+                            <ToggleButton value="equipped">Equipped</ToggleButton>
+                            <ToggleButton value="unequipped">Unequipped</ToggleButton>
+                        </ToggleButtonGroup>
+                    </Box>
                     
                     {/* Inventory Items */}
-                    {inventory.map((item, index) => (
+                    {inventory.map((item, index) => {
+                        // Apply equip filter
+                        if (equipFilter === 'equipped' && !item.worn) return null;
+                        if (equipFilter === 'unequipped' && item.worn) return null;
+                        return (
                         <Box key={index} sx={{ display: 'flex', alignItems: 'center' }}>
                             {multiDeleteMode && (
                                 <Checkbox
@@ -491,7 +511,71 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                         label=""
                                                     />
                                                 </Tooltip>
+                                                <Tooltip title="This item is a channeling stone">
+                                                    <FormControlLabel
+                                                        control={
+                                                            <Checkbox 
+                                                                checked={item.isChannelingStone || false} 
+                                                                onChange={(e) => onItemChange(index, 'isChannelingStone', e.target.checked)}
+                                                                icon={<GiCrystalBall style={{ fontSize: '3rem' }} />}
+                                                                checkedIcon={<GiCrystalBall style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
+                                                            />
+                                                        }
+                                                        label=""
+                                                    />
+                                                </Tooltip>
+                                                <Tooltip title="This item is channeling stone dust">
+                                                    <FormControlLabel
+                                                        control={
+                                                            <Checkbox 
+                                                                checked={item.isChannelingStoneDust || false} 
+                                                                onChange={(e) => onItemChange(index, 'isChannelingStoneDust', e.target.checked)}
+                                                                icon={<GiPowder style={{ fontSize: '3rem' }} />}
+                                                                checkedIcon={<GiPowder style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
+                                                            />
+                                                        }
+                                                        label=""
+                                                    />
+                                                </Tooltip>
                                             </Box>
+
+                                            {/* Channeling Stone color picker */}
+                                            {item.isChannelingStone && (
+                                                <FormControl fullWidth margin="dense" sx={{ mt: 1 }}>
+                                                    <InputLabel id={`stone-color-label-${index}`}>Stone Color</InputLabel>
+                                                    <Select
+                                                        labelId={`stone-color-label-${index}`}
+                                                        value={item.channelingStoneColor || ''}
+                                                        onChange={(e) => onItemChange(index, 'channelingStoneColor', e.target.value)}
+                                                        label="Stone Color"
+                                                    >
+                                                        {channelingStones.stones.filter(s => s.color !== 'None').map((stone) => (
+                                                            <MenuItem key={stone.color} value={stone.color}>
+                                                                {stone.color} (Level {stone.minLevel}+)
+                                                            </MenuItem>
+                                                        ))}
+                                                    </Select>
+                                                </FormControl>
+                                            )}
+
+                                            {/* Channeling Stone Dust color picker */}
+                                            {item.isChannelingStoneDust && (
+                                                <FormControl fullWidth margin="dense" sx={{ mt: 1 }}>
+                                                    <InputLabel id={`dust-color-label-${index}`}>Dust Color</InputLabel>
+                                                    <Select
+                                                        labelId={`dust-color-label-${index}`}
+                                                        value={item.channelingStoneDustColor || ''}
+                                                        onChange={(e) => onItemChange(index, 'channelingStoneDustColor', e.target.value)}
+                                                        label="Dust Color"
+                                                    >
+                                                        {channelingStones.stones.filter(s => s.color !== 'None').map((stone) => (
+                                                            <MenuItem key={stone.color} value={stone.color}>
+                                                                {stone.color}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </Select>
+                                                </FormControl>
+                                            )}
 
                                             {/* Show age info in expanded section */}
                                             {item.ageWhenObtained !== undefined && (
@@ -559,7 +643,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                 </AccordionDetails>
                             </Accordion>
                         </Box>
-                    ))}
+                    );
+                    })}
                 </>
             ) : (
                 // Creatures tab

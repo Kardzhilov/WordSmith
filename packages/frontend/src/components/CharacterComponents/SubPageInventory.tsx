@@ -358,12 +358,13 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
     };
 
     const calculateTotalWeight = () => {
-        return inventory.reduce((total, item) => {
+        const raw = inventory.reduce((total, item) => {
             if (item.carrying) return total;
             const itemWeight = item.weight || 0;
             const itemCount = item.count || 1;
             return total + (itemWeight * itemCount);
         }, 0);
+        return Math.round(raw * 100) / 100;
     };
 
     const toggleMultiDeleteMode = () => {
@@ -445,6 +446,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         <Box sx={boxSx} className="subpage-content">
             <ChannelingStoneSection 
                 character={character}
+                inventory={inventory}
                 onStoneChange={handleChannelingStoneChange}
             />
             

@@ -1,15 +1,17 @@
 import React from 'react';
 import { Box, Paper, Typography, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
 import { Character } from '../../../types/Character';
+import { Item } from '../../../types/Item';
 import channelingStones from '../../../data/channelingStones.json';
 import ChannelingStoneIcon from '../ChannelingStoneIcon';
 
 interface ChannelingStoneSectionProps {
     character: Character;
+    inventory?: Item[];
     onStoneChange: (stoneColor: string) => void;
 }
 
-const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ character, onStoneChange }) => {
+const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ character, inventory: inventoryProp, onStoneChange }) => {
     const isStoneAvailable = (stoneMinLevel: number) => {
         return character.level >= stoneMinLevel;
     };
@@ -17,6 +19,19 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
     const getStoneModifier = (stoneColor: string) => {
         const stone = channelingStones.stones.find(stone => stone.color === stoneColor);
         return stone ? stone.modifier : 0;
+    };
+
+    // Count channeling stones and dust in inventory by color
+    const inventory: Item[] = inventoryProp || character.inventory || [];
+    const getInventoryStoneCount = (color: string) => {
+        return inventory
+            .filter(item => item.isChannelingStone && item.channelingStoneColor === color)
+            .reduce((sum, item) => sum + (item.count || 1), 0);
+    };
+    const getInventoryDustCount = (color: string) => {
+        return inventory
+            .filter(item => item.isChannelingStoneDust && item.channelingStoneDustColor === color)
+            .reduce((sum, item) => sum + (item.count || 1), 0);
     };
 
     return (
@@ -40,7 +55,10 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
                     onChange={(e) => onStoneChange(e.target.value)}
                     label="Stone Color"
                 >
-                    {channelingStones.stones.map((stone) => (
+                    {channelingStones.stones.map((stone) => {
+                        const stoneCount = stone.color !== 'None' ? getInventoryStoneCount(stone.color) : 0;
+                        const dustCount = stone.color !== 'None' ? getInventoryDustCount(stone.color) : 0;
+                        return (
                         <MenuItem 
                             key={stone.color} 
                             value={stone.color}
@@ -59,8 +77,10 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
                                         style={{ marginRight: '4px' }}
                                     />
                                     {stone.color}
-                                    {stone.color !== 'None' && ` (Level ${stone.minLevel}+, Modifier: ${stone.modifier})`}
-                                    {stone.color !== 'None' && !isStoneAvailable(stone.minLevel) && ' - Unavailable'}
+                                    {` (Level ${stone.minLevel}+, Modifier: ${stone.modifier})`}
+                                    {stoneCount > 0 && ` — ${stoneCount} in inventory`}
+                                    {dustCount > 0 && ` — ${dustCount} dust`}
+                                    {!isStoneAvailable(stone.minLevel) && ' - Unavailable'}
                                     <ChannelingStoneIcon 
                                         stoneColor={stone.color}
                                         size={14}
@@ -69,7 +89,8 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
                                 </Box>
                             )}
                         </MenuItem>
-                    ))}
+                        );
+                    })}
                 </Select>
             </FormControl>
             {character.channelingStone && character.channelingStone !== 'None' && (

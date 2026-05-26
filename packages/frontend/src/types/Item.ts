@@ -29,4 +29,8 @@ export interface Item {
         defense: number;
         description?: string;
     };
+    isChannelingStone?: boolean; // Whether this item is a channeling stone
+    channelingStoneColor?: string; // The color of the channeling stone (matches channelingStones.json)
+    isChannelingStoneDust?: boolean; // Whether this item is channeling stone dust
+    channelingStoneDustColor?: string; // The color of the channeling stone dust
 }

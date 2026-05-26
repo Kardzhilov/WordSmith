@@ -1644,10 +1644,13 @@
 }
 
 /* Settings Sub-panel */
+.navItem[aria-expanded="true"] {
+  border-radius: 4px 4px 0 0;
+}
+
 .settingsPanel {
   padding: 10px 14px 10px 44px; /* Indented to align with label */
   background: rgba(0, 0, 0, 0.03);
-  margin-top: -4px;
   margin-bottom: 4px;
   border-radius: 0 0 4px 4px;
   border-left: 2px solid rgba(139, 94, 60, 0.3);

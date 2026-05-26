@@ -165,6 +165,19 @@ partiesRouter.put('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Update party credits — any member can add/spend credits
+partiesRouter.patch('/:id/credits', async (req, res, next) => {
+  try {
+    await assertMember(req.params.id, req.user!.sub);
+    const { credits } = z.object({ credits: z.number().int().min(0) }).parse(req.body);
+    const updated = await prisma.party.update({
+      where: { id: req.params.id },
+      data: { credits },
+    });
+    res.json(updated);
+  } catch (e) { next(e); }
+});
+
 partiesRouter.delete('/:id', async (req, res, next) => {
   try {
     await assertCreator(req.params.id, req.user!.sub);

@@ -784,7 +784,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setError(null);
       
       if (useApi) {
-        await apiRequest(`/parties/${party.id}`, { method: 'PUT', body: { credits } });
+        await apiRequest(`/parties/${party.id}/credits`, { method: 'PATCH', body: { credits } });
         setParty(await getApiParty(party.id));
       } else {
         const updatedParty = await partyService.updatePartyCredits(party.id, credits);

@@ -107,6 +107,16 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     }
   }, [isOpen, isClosing]);
 
+  // Lock body scroll when panel is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [isOpen]);
+
   // Escape to close
   useEffect(() => {
     if (!isOpen) return;
