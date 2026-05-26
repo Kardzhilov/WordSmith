@@ -6,16 +6,18 @@ import { prisma } from '../lib/prisma.js';
 export const preferencesRouter = Router();
 preferencesRouter.use(requireAuth, requireVerified);
 
+const hexColorRegex = /^#[0-9a-fA-F]{6}$/;
+
 const prefsSchema = z.object({
-  theme: z.string().nullable().optional(),
-  fontSize: z.string().nullable().optional(),
-  fontFamily: z.string().nullable().optional(),
-  menuStyle: z.number().int().nullable().optional(),
+  theme: z.enum(['light', 'dark', 'custom']).nullable().optional(),
+  fontSize: z.enum(['small', 'medium', 'large']).nullable().optional(),
+  fontFamily: z.enum(['default', 'dyslexic']).nullable().optional(),
+  menuStyle: z.number().int().min(0).max(10).nullable().optional(),
   notificationsEnabled: z.boolean().optional(),
   autoSave: z.boolean().optional(),
-  customThemeBase: z.string().nullable().optional(),
-  customPrimary: z.string().nullable().optional(),
-  customSecondary: z.string().nullable().optional(),
+  customThemeBase: z.enum(['light', 'dark']).nullable().optional(),
+  customPrimary: z.string().regex(hexColorRegex, 'Must be a valid hex color').nullable().optional(),
+  customSecondary: z.string().regex(hexColorRegex, 'Must be a valid hex color').nullable().optional(),
   showPortrait: z.boolean().optional(),
   customSettings: z.unknown().optional(),
 });

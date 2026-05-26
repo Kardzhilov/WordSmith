@@ -8,6 +8,18 @@ import { ForbiddenError, NotFoundError, BadRequestError } from '../lib/errors.js
 export const partiesRouter = Router();
 partiesRouter.use(requireAuth, requireVerified);
 
+// Validate UUID format on all :id, :characterId, :qid, :lid params early
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+for (const paramName of ['id', 'characterId', 'qid', 'lid']) {
+  partiesRouter.param(paramName, (_req, res, next, value) => {
+    if (!UUID_RE.test(value)) {
+      res.status(400).json({ error: { code: 'BAD_REQUEST', message: `Invalid ${paramName} format` } });
+      return;
+    }
+    next();
+  });
+}
+
 const partyCreateSchema = z.object({
   name: z.string().min(1).max(120),
   description: z.string().max(2000).optional(),

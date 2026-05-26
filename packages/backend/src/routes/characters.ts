@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
+import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
 import { ConflictError, NotFoundError } from '../lib/errors.js';
 
@@ -68,8 +69,9 @@ charactersRouter.post('/', async (req, res, next) => {
 
 charactersRouter.get('/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const c = await prisma.character.findFirst({
-      where: { id: req.params.id, userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
     });
     if (!c) throw new NotFoundError('Character not found');
     res.json(c);
@@ -78,6 +80,7 @@ charactersRouter.get('/:id', async (req, res, next) => {
 
 charactersRouter.put('/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     // Optimistic concurrency: if client sends the updatedAt it last saw,
     // reject the write if the record has been updated since then.
     const clientUpdatedAt: string | undefined = req.body?.updatedAt;
@@ -85,7 +88,7 @@ charactersRouter.put('/:id', async (req, res, next) => {
 
     if (clientUpdatedAt) {
       const current = await prisma.character.findFirst({
-        where: { id: req.params.id, userId: req.user!.sub },
+        where: { id, userId: req.user!.sub },
         select: { updatedAt: true },
       });
       if (!current) throw new NotFoundError('Character not found');
@@ -101,19 +104,20 @@ charactersRouter.put('/:id', async (req, res, next) => {
     }
 
     const result = await prisma.character.updateMany({
-      where: { id: req.params.id, userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
       data: body as never,
     });
     if (result.count === 0) throw new NotFoundError('Character not found');
-    const updated = await prisma.character.findUnique({ where: { id: req.params.id } });
+    const updated = await prisma.character.findUnique({ where: { id } });
     res.json(updated);
   } catch (e) { next(e); }
 });
 
 charactersRouter.delete('/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const result = await prisma.character.deleteMany({
-      where: { id: req.params.id, userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
     });
     if (result.count === 0) throw new NotFoundError('Character not found');
     res.status(204).end();

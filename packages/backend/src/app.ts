@@ -6,7 +6,7 @@ import pinoHttp from 'pino-http';
 import { getEnv } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
-import { authRateLimit } from './middleware/rateLimit.js';
+import { authRateLimit, globalRateLimit } from './middleware/rateLimit.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { charactersRouter } from './routes/characters.js';
@@ -36,6 +36,9 @@ export function createApp() {
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
   app.use(pinoHttp({ logger }));
+
+  // Global rate limit on all API routes
+  app.use('/api', globalRateLimit);
 
   app.use('/api/health', healthRouter);
 

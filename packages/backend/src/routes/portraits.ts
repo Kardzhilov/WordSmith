@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
+import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
 import { getEnv } from '../config/env.js';
 import { BadRequestError, NotFoundError } from '../lib/errors.js';
@@ -23,8 +24,9 @@ portraitsRouter.use(requireAuth, requireVerified);
 
 portraitsRouter.get('/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const character = await prisma.character.findFirst({
-      where: { id: req.params.id, userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
       select: { portraitFile: true },
     });
     if (!character?.portraitFile) throw new NotFoundError('Portrait not set');
@@ -38,12 +40,13 @@ portraitsRouter.get('/:id', async (req, res, next) => {
 // canonical path `/api/portraits/:id`.
 portraitsRouter.post('/:id', upload.single('file'), async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     if (!req.file) throw new BadRequestError('Missing file upload (field name: "file")');
     if (!/^image\/(png|jpeg|webp)$/.test(req.file.mimetype)) {
       throw new BadRequestError('Unsupported image type');
     }
     const character = await prisma.character.findFirst({
-      where: { id: String(req.params.id), userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
       select: { id: true },
     });
     if (!character) throw new NotFoundError('Character not found');

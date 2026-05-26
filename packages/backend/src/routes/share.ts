@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { randomBytes } from 'crypto';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
+import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
 import { NotFoundError } from '../lib/errors.js';
 
@@ -16,7 +17,7 @@ export const shareRouter = Router();
 shareRouter.get('/:token', async (req, res, next) => {
   try {
     const shared = await prisma.sharedStats.findUnique({
-      where: { shareToken: req.params.token },
+      where: { shareToken: String(req.params.token) },
       include: { character: { select: { name: true } } },
     });
     if (!shared) throw new NotFoundError('Share token not found');
@@ -35,9 +36,10 @@ const enableSchema = z.object({ stats: z.unknown() });
 
 shareRouter.post('/:charId', async (req, res, next) => {
   try {
+    const charId = requireUuidParam(req, 'charId');
     const { stats } = enableSchema.parse(req.body);
     const character = await prisma.character.findFirst({
-      where: { id: req.params.charId, userId: req.user!.sub },
+      where: { id: charId, userId: req.user!.sub },
       select: { id: true },
     });
     if (!character) throw new NotFoundError('Character not found');
@@ -54,8 +56,9 @@ shareRouter.post('/:charId', async (req, res, next) => {
 
 shareRouter.delete('/:charId', async (req, res, next) => {
   try {
+    const charId = requireUuidParam(req, 'charId');
     const character = await prisma.character.findFirst({
-      where: { id: req.params.charId, userId: req.user!.sub },
+      where: { id: charId, userId: req.user!.sub },
       select: { id: true },
     });
     if (!character) throw new NotFoundError('Character not found');
@@ -104,8 +107,9 @@ linkedCharactersRouter.post('/', async (req, res, next) => {
 
 linkedCharactersRouter.delete('/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const result = await prisma.linkedCharacter.deleteMany({
-      where: { id: req.params.id, gmUserId: req.user!.sub },
+      where: { id, gmUserId: req.user!.sub },
     });
     if (result.count === 0) throw new NotFoundError('Link not found');
     res.status(204).end();
@@ -114,8 +118,9 @@ linkedCharactersRouter.delete('/:id', async (req, res, next) => {
 
 linkedCharactersRouter.post('/:id/refresh', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const linked = await prisma.linkedCharacter.findFirst({
-      where: { id: req.params.id, gmUserId: req.user!.sub },
+      where: { id, gmUserId: req.user!.sub },
     });
     if (!linked) throw new NotFoundError('Link not found');
     const shared = await prisma.sharedStats.findUnique({ where: { shareToken: linked.shareToken } });

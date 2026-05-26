@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
+import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
 import { NotFoundError } from '../lib/errors.js';
 
@@ -35,21 +36,23 @@ monstersRouter.post('/custom', async (req, res, next) => {
 
 monstersRouter.put('/custom/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const body = monsterSchema.partial().parse(req.body);
     const result = await prisma.customMonster.updateMany({
-      where: { id: req.params.id, userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
       data: body as never,
     });
     if (result.count === 0) throw new NotFoundError('Monster not found');
-    const updated = await prisma.customMonster.findUnique({ where: { id: req.params.id } });
+    const updated = await prisma.customMonster.findUnique({ where: { id } });
     res.json(updated);
   } catch (e) { next(e); }
 });
 
 monstersRouter.delete('/custom/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const result = await prisma.customMonster.deleteMany({
-      where: { id: req.params.id, userId: req.user!.sub },
+      where: { id, userId: req.user!.sub },
     });
     if (result.count === 0) throw new NotFoundError('Monster not found');
     res.status(204).end();

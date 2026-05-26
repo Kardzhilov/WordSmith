@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
+import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
 import { ForbiddenError, NotFoundError } from '../lib/errors.js';
 
@@ -48,12 +49,13 @@ campaignsRouter.post('/', async (req, res, next) => {
 
 campaignsRouter.put('/:id', async (req, res, next) => {
   try {
+    const id = requireUuidParam(req, 'id');
     const body = campaignSchema.partial().parse(req.body);
-    const existing = await prisma.campaign.findUnique({ where: { id: req.params.id } });
+    const existing = await prisma.campaign.findUnique({ where: { id } });
     if (!existing) throw new NotFoundError('Campaign not found');
     await assertPartyMember(existing.partyId, req.user!.sub);
     const updated = await prisma.campaign.update({
-      where: { id: req.params.id },
+      where: { id },
       data: body as never,
     });
     res.json(updated);
@@ -62,10 +64,11 @@ campaignsRouter.put('/:id', async (req, res, next) => {
 
 campaignsRouter.delete('/:id', async (req, res, next) => {
   try {
-    const existing = await prisma.campaign.findUnique({ where: { id: req.params.id } });
+    const id = requireUuidParam(req, 'id');
+    const existing = await prisma.campaign.findUnique({ where: { id } });
     if (!existing) throw new NotFoundError('Campaign not found');
     await assertPartyMember(existing.partyId, req.user!.sub);
-    await prisma.campaign.delete({ where: { id: req.params.id } });
+    await prisma.campaign.delete({ where: { id } });
     res.status(204).end();
   } catch (e) { next(e); }
 });
