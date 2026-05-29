@@ -3,9 +3,17 @@ import { Box, Typography, Paper, List, ListItem } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import AbilityCard from './AbilityCard';
 import logger from '../../../utils/logger';
+import ReviewBadge from '../../common/ReviewBadge';
+import ReviewNoteField from '../../common/ReviewNoteField';
+import RequestReviewButton from '../../common/RequestReviewButton';
+import { getReviewFor } from '../../../logic/reviews';
+import type { Character } from '../../../types/Character';
+import type { CharacterReviewRequest } from '@wordsmith/shared';
 
 interface AbilityListProps {
   abilities: SpecialCombatAbility[];
+  character: Character;
+  onReviewsUpdated?: (reviews: CharacterReviewRequest[]) => void;
   availableActions: number;
   characterStamina: number;
   characterLevel: number;
@@ -22,6 +30,8 @@ interface AbilityListProps {
 
 const AbilityList: React.FC<AbilityListProps> = ({
   abilities,
+  character,
+  onReviewsUpdated,
   availableActions,
   characterStamina,
   characterLevel,
@@ -210,6 +220,19 @@ const AbilityList: React.FC<AbilityListProps> = ({
               onSetFavoredAbility={onSetFavoredAbility}
               onUpdateFavoredRange={onUpdateFavoredRange}
             />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+              <ReviewBadge review={getReviewFor(character.reviewRequests, 'SPECIAL_COMBAT_ABILITY', ability.id)} />
+              <Box sx={{ flexGrow: 1 }} />
+              <RequestReviewButton
+                character={character}
+                itemType="SPECIAL_COMBAT_ABILITY"
+                itemKey={ability.id}
+                onReviewsUpdated={onReviewsUpdated}
+              />
+            </Box>
+            <Box sx={{ px: 1, pb: 1 }}>
+              <ReviewNoteField review={getReviewFor(character.reviewRequests, 'SPECIAL_COMBAT_ABILITY', ability.id)} />
+            </Box>
           </Paper>
         </ListItem>
       ))}

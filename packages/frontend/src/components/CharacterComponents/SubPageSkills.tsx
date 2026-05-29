@@ -23,11 +23,16 @@ import WordPresets from './WordPresets';
 import { SpeciesName, SpeciesStatsData, InheritedSkill as InheritedSkillType } from '../../types/speciesType'; // Assuming types are here
 import { Character as CharacterType } from '../../types/Character'; // Assuming Character type includes learnedSkills
 import logger from '../../utils/logger';
+import ReviewBadge from '../common/ReviewBadge';
+import RequestReviewButton from '../common/RequestReviewButton';
+import ReviewNoteField from '../common/ReviewNoteField';
+import { getReviewFor } from '../../logic/reviews';
 
 // Type assertion for the imported JSON
 const speciesData = speciesDataJson as SpeciesStatsData;
 
 interface LearnedSkill {
+    id?: string;
     name: string;
     description: string;
 }
@@ -157,7 +162,10 @@ const SubPageSkills: React.FC = () => {
     };
 
     const handleAddSkill = (name: string, description: string) => {
-        const newSkill = { name, description };
+        const newId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        const newSkill = { id: newId, name, description };
         setCharacter(prevChar => {
             const charToUpdate = prevChar as CharacterType;
             const updatedLearnedSkills = [...(charToUpdate.learnedSkills || []), newSkill];
@@ -171,7 +179,8 @@ const SubPageSkills: React.FC = () => {
         setCharacter(prevChar => {
             const charToUpdate = prevChar as CharacterType;
             const updatedLearnedSkills = [...(charToUpdate.learnedSkills || [])];
-            updatedLearnedSkills[skillToEdit.index] = { name, description };
+            const existing = updatedLearnedSkills[skillToEdit.index];
+            updatedLearnedSkills[skillToEdit.index] = { ...(existing ?? {}), id: existing?.id, name, description };
             return { ...charToUpdate, learnedSkills: updatedLearnedSkills } as CharacterType;
         });
         handleCloseEditSkillModal();
@@ -302,6 +311,9 @@ const SubPageSkills: React.FC = () => {
                                     <Typography variant="h6" sx={{ flexGrow: 1 }}>
                                         {skill.name}
                                     </Typography>
+                                    <Box sx={{ mr: 1 }}>
+                                        <ReviewBadge review={getReviewFor(typedCharacter.reviewRequests, 'LEARNED_SKILL', skill.id)} />
+                                    </Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                         <Tooltip title="Edit Skill">
                                             <Box
@@ -357,6 +369,15 @@ const SubPageSkills: React.FC = () => {
                                 <Typography sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
                                     {skill.description || 'No description provided.'}
                                 </Typography>
+                                <Box sx={{ mt: 1 }}>
+                                    <RequestReviewButton
+                                        character={typedCharacter}
+                                        itemType="LEARNED_SKILL"
+                                        itemKey={skill.id}
+                                        onReviewsUpdated={reviews => setCharacter(prev => ({ ...(prev as CharacterType), reviewRequests: reviews }))}
+                                    />
+                                </Box>
+                                <ReviewNoteField review={getReviewFor(typedCharacter.reviewRequests, 'LEARNED_SKILL', skill.id)} />
                             </AccordionDetails>
                         </Accordion>
                     ))

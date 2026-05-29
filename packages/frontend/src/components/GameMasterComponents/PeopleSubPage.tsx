@@ -11,9 +11,6 @@ import {
   Button,
   Chip,
   Divider,
-  List,
-  ListItem,
-  ListItemText,
   IconButton,
   Dialog,
   DialogTitle,
@@ -63,9 +60,11 @@ import {
   fetchSharedStats, 
   extractFileIdFromLink 
 } from '../../logic/utils/linkedCharactersUtils';
+import { actionsForStamina } from '../../logic/combat/actionCount';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { apiRequest } from '../../services/apiClient';
 import logger from '../../utils/logger';
+import GmCharacterProfileDialog from './GmCharacterProfileDialog';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -105,6 +104,7 @@ const PeopleSubPage: React.FC = () => {
     defense?: number; regenerationRate?: number; speed?: number;
     words?: string[];
     sharedStats?: { stats: unknown; shareToken: string; lastUpdated: string } | null;
+    pendingReviewCount?: number;
   }
   interface GmPartyMember { characterId: string; role: string; joinedAt: string; character: GmCharacter }
   interface GmObserver { id: string; userId: string; joinedAt: string; user: { id: string; displayName: string; email: string } }
@@ -116,34 +116,11 @@ const PeopleSubPage: React.FC = () => {
   const [refreshingMember, setRefreshingMember] = useState<string | null>(null);
   // memberStats: partyId -> characterId -> live stats from API
   const [memberStats, setMemberStats] = useState<Record<string, Record<string, GmCharacter>>>({});
-  // Full character profile dialog (GM read-only view)
-  interface GmCharacterProfile {
-    id: string; name: string; species?: string; level?: number; xp?: number;
-    growth?: number; age?: number;
-    currentHealth?: number; maxHealth?: number; currentStamina?: number; maxStamina?: number;
-    defense?: number; regenerationRate?: number; speed?: number; shield?: boolean;
-    words?: string[]; wordsNum?: number; credits?: number; channelingStone?: string | null;
-    learnedSkills?: unknown; inventory?: unknown; specialCombatAbilities?: unknown;
-    notes?: unknown; wordPresets?: unknown; modifiers?: unknown;
-  }
+  // Full character profile dialog (GM read-only view) — handled by GmCharacterProfileDialog.
   const [profileDialogCharId, setProfileDialogCharId] = useState<string | null>(null);
-  const [profileData, setProfileData] = useState<GmCharacterProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
 
-  const handleViewFullProfile = async (characterId: string) => {
+  const handleViewFullProfile = (characterId: string) => {
     setProfileDialogCharId(characterId);
-    setProfileData(null);
-    setProfileError(null);
-    setProfileLoading(true);
-    try {
-      const data = await apiRequest<GmCharacterProfile>(`/gm/people/character-profile/${characterId}`);
-      setProfileData(data ?? null);
-    } catch (err) {
-      setProfileError(err instanceof Error ? err.message : 'Failed to load profile');
-    } finally {
-      setProfileLoading(false);
-    }
   };
   // Join-as-GM dialog
   const [joinGmDialogOpen, setJoinGmDialogOpen] = useState(false);
@@ -803,17 +780,35 @@ const PeopleSubPage: React.FC = () => {
                             >
                               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                 <Box>
-                                  <Typography variant="body1" sx={{ fontWeight: 'medium' }}>
-                                    {char.name}
-                                    {char.species && <Typography component="span" variant="body2" color="text.secondary"> · {char.species}</Typography>}
-                                    {char.level != null && <Typography component="span" variant="body2" color="text.secondary"> · Lv {char.level}</Typography>}
-                                  </Typography>
+                                  <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+                                    <Typography variant="body1" component="span" sx={{ fontWeight: 'medium' }}>
+                                      {char.name}
+                                      {char.species && <Typography component="span" variant="body2" color="text.secondary"> · {char.species}</Typography>}
+                                      {char.level != null && <Typography component="span" variant="body2" color="text.secondary"> · Lv {char.level}</Typography>}
+                                    </Typography>
+                                    {(m.character.pendingReviewCount ?? 0) > 0 && (
+                                      <Chip
+                                        size="small"
+                                        color="warning"
+                                        label={`${m.character.pendingReviewCount} review${m.character.pendingReviewCount === 1 ? '' : 's'} needed`}
+                                        data-testid={`member-pending-reviews-${m.characterId}`}
+                                      />
+                                    )}
+                                  </Box>
                                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 0.5 }}>
                                     {char.currentHealth != null && char.maxHealth != null && (
                                       <Chip size="small" label={`HP ${char.currentHealth}/${char.maxHealth}`} color={char.currentHealth <= (char.maxHealth ?? 1) * 0.3 ? 'error' : 'default'} variant="outlined" />
                                     )}
                                     {char.currentStamina != null && char.maxStamina != null && (
-                                      <Chip size="small" label={`SP ${char.currentStamina}/${char.maxStamina}`} variant="outlined" />
+                                      <Chip size="small" label={`STAM ${char.currentStamina}/${char.maxStamina}`} variant="outlined" />
+                                    )}
+                                    {char.maxStamina != null && (
+                                      <Chip
+                                        size="small"
+                                        label={`Max actions ${actionsForStamina(char.maxStamina)}`}
+                                        variant="outlined"
+                                        data-testid={`member-max-actions-${m.characterId}`}
+                                      />
                                     )}
                                     {char.defense != null && char.defense > 0 && (
                                       <Chip size="small" label={`DEF ${char.defense}`} variant="outlined" />
@@ -1624,129 +1619,11 @@ const PeopleSubPage: React.FC = () => {
       </Dialog>
 
       {/* GM Full Character Profile Dialog */}
-      <Dialog
+      <GmCharacterProfileDialog
+        characterId={profileDialogCharId}
         open={profileDialogCharId !== null}
-        onClose={() => { setProfileDialogCharId(null); setProfileData(null); setProfileError(null); }}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>
-          {profileData ? `${profileData.name} — Full Profile` : 'Character Profile'}
-        </DialogTitle>
-        <DialogContent dividers>
-          {profileLoading && <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress /></Box>}
-          {profileError && <Alert severity="error">{profileError}</Alert>}
-          {profileData && !profileLoading && (() => {
-            const p = profileData;
-            const notesText = typeof p.notes === 'string' ? p.notes
-              : p.notes && typeof p.notes === 'object' && 'text' in (p.notes as Record<string,unknown>) ? String((p.notes as Record<string,unknown>).text)
-              : p.notes ? JSON.stringify(p.notes) : null;
-            const inventoryItems: Array<{name?: string; quantity?: number; description?: string}> = Array.isArray(p.inventory) ? p.inventory as Array<{name?: string; quantity?: number; description?: string}> : [];
-            const skills: Array<{name?: string; description?: string}> = Array.isArray(p.learnedSkills) ? p.learnedSkills as Array<{name?: string; description?: string}> : [];
-            const abilities: Array<{name?: string; description?: string}> = Array.isArray(p.specialCombatAbilities) ? p.specialCombatAbilities as Array<{name?: string; description?: string}> : [];
-            return (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                {/* Basic info */}
-                <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Overview</Typography>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                    {p.species && <Chip size="small" label={p.species} />}
-                    {p.level != null && <Chip size="small" label={`Lv ${p.level}`} />}
-                    {p.xp != null && <Chip size="small" label={`${p.xp} XP`} variant="outlined" />}
-                    {p.age != null && p.age > 0 && <Chip size="small" label={`Age ${p.age}`} variant="outlined" />}
-                    {p.credits != null && p.credits > 0 && <Chip size="small" label={`${p.credits} credits`} color="success" variant="outlined" />}
-                    {p.channelingStone && <Chip size="small" label={`Stone: ${p.channelingStone}`} color="primary" variant="outlined" />}
-                  </Box>
-                </Box>
-
-                {/* Stats */}
-                <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Stats</Typography>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                    {p.currentHealth != null && <Chip size="small" label={`HP ${p.currentHealth}/${p.maxHealth}`} color={p.currentHealth <= (p.maxHealth ?? 1) * 0.3 ? 'error' : 'default'} variant="outlined" />}
-                    {p.currentStamina != null && <Chip size="small" label={`SP ${p.currentStamina}/${p.maxStamina}`} variant="outlined" />}
-                    {p.defense != null && <Chip size="small" label={`DEF ${p.defense}`} variant="outlined" />}
-                    {p.regenerationRate != null && <Chip size="small" label={`REGEN ${p.regenerationRate}`} variant="outlined" />}
-                    {p.speed != null && <Chip size="small" label={`SPD ${p.speed}`} variant="outlined" />}
-                    {p.shield && <Chip size="small" label="Shield" color="info" variant="outlined" />}
-                  </Box>
-                </Box>
-
-                {/* Words */}
-                {p.words && p.words.length > 0 && (
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Known Words ({p.words.length}/{p.wordsNum ?? p.words.length})</Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                      {p.words.map((w, i) => <Chip key={i} size="small" label={String(w)} color="primary" variant="outlined" />)}
-                    </Box>
-                  </Box>
-                )}
-
-                {/* Skills */}
-                {skills.length > 0 && (
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Skills ({skills.length})</Typography>
-                    <List dense disablePadding>
-                      {skills.map((s, i) => (
-                        <ListItem key={i} disablePadding sx={{ py: 0.25 }}>
-                          <ListItemText primary={s.name ?? `Skill ${i + 1}`} secondary={s.description} />
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Box>
-                )}
-
-                {/* Special combat abilities */}
-                {abilities.length > 0 && (
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Abilities ({abilities.length})</Typography>
-                    <List dense disablePadding>
-                      {abilities.map((a, i) => (
-                        <ListItem key={i} disablePadding sx={{ py: 0.25 }}>
-                          <ListItemText primary={a.name ?? `Ability ${i + 1}`} secondary={a.description} />
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Box>
-                )}
-
-                {/* Inventory */}
-                {inventoryItems.length > 0 && (
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Inventory ({inventoryItems.length} items)</Typography>
-                    <List dense disablePadding>
-                      {inventoryItems.map((item, i) => (
-                        <ListItem key={i} disablePadding sx={{ py: 0.25 }}>
-                          <ListItemText
-                            primary={`${item.name ?? `Item ${i + 1}`}${item.quantity != null && item.quantity > 1 ? ` ×${item.quantity}` : ''}`}
-                            secondary={item.description}
-                          />
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Box>
-                )}
-
-                {/* Notes */}
-                {notesText && (
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>Notes</Typography>
-                    <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', color: 'text.secondary' }}>{notesText}</Typography>
-                  </Box>
-                )}
-
-                {/* Empty state */}
-                {skills.length === 0 && abilities.length === 0 && inventoryItems.length === 0 && !notesText && !(p.words?.length) && (
-                  <Typography variant="body2" color="text.secondary">No additional data recorded for this character.</Typography>
-                )}
-              </Box>
-            );
-          })()}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setProfileDialogCharId(null); setProfileData(null); setProfileError(null); }}>Close</Button>
-        </DialogActions>
-      </Dialog>
+        onClose={() => setProfileDialogCharId(null)}
+      />
     </Box>
   );
 };

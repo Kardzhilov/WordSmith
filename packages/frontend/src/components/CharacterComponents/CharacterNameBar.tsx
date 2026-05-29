@@ -114,21 +114,8 @@ const CharacterNameBar: React.FC<CharacterNameBarProps> = ({
     const shouldShowNameEditor = isNameEditing || isCreatingNewCharacter;
     const shouldShowSpeciesEditor = !lockedFields.species || !character.species || isCreatingNewCharacter;
 
-    logger.debug("Render CharacterNameBar:", {
-        isCreatingNewCharacter,
-        shouldShowNameEditor,
-        shouldShowSpeciesEditor,
-        characterName: character.name,
-        characterSpecies: character.species
-    });
-
     // When creating a new character, show a simplified version
     if (isCreatingNewCharacter) {
-        logger.debug("Rendering character creation form", {
-            name: character.name,
-            species: character.species
-        });
-        
         return (
             <h3>
                 <TextField

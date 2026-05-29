@@ -2,6 +2,24 @@
  * Vitest setup: ensure a clean database before each test file.
  * Uses TRUNCATE on every public table, with CASCADE.
  */
+
+// Tests exercise the verification-email flow, so disable the dev-only
+// auto-verify shortcut regardless of what .env says.
+process.env.AUTO_VERIFY_EMAIL = 'false';
+
+// Always run tests against a dedicated test database, never the dev DB.
+// Override BEFORE importing prisma so the client connects to the right DB.
+process.env.DATABASE_URL =
+  process.env.TEST_DATABASE_URL ??
+  'postgresql://wordsmith:wordsmith@localhost:5432/wordsmith_test';
+
+if (!/test/i.test(process.env.DATABASE_URL)) {
+  throw new Error(
+    `Refusing to run tests against non-test database: ${process.env.DATABASE_URL}. ` +
+      `Test DB name must contain "test".`,
+  );
+}
+
 import { beforeEach, vi } from 'vitest';
 import { prisma } from '../src/lib/prisma.js';
 

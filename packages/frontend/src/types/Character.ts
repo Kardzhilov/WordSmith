@@ -4,6 +4,7 @@ import { Weapon } from './Weapon';
 import { SpecialCombatAbility } from './SpecialCombatAbility';
 import { CharacterParties } from './Party';
 import { CharacterSharingInfo } from './SharedStats';
+import type { CharacterReviewRequest } from '@wordsmith/shared';
 
 // Define the modifier type separately for clarity
 export interface CharacterModifiers {
@@ -62,15 +63,19 @@ export interface Character {
     vitalityChecks: { passed: boolean }[];
     parties?: CharacterParties; // Add parties to track joined parties
     credits?: number; // Added for currency
-    learnedSkills?: { name: string; description: string; }[];
+    learnedSkills?: { id?: string; name: string; description: string; }[];
     wordPresets?: WordPreset[];
     sharingInfo?: CharacterSharingInfo;
     portraitFileId?: string;
     /** ISO timestamp of last backend save — used for optimistic concurrency */
     updatedAt?: string;
+    /** GM review requests for this character (populated by backend). */
+    reviewRequests?: CharacterReviewRequest[];
 }
 
 export interface WordPreset {
+    /** Stable id used to track GM review state across edits. */
+    id?: string;
     name: string;
     /** Indices into the character's `words` array that are active for this preset. */
     selectedWordIndices: number[];

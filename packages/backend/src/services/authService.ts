@@ -102,16 +102,20 @@ export async function registerUser(args: {
   if (existing) throw new ConflictError('An account with this email already exists');
 
   const passwordHash = await hashPassword(args.password);
+  const autoVerify = getEnv().AUTO_VERIFY_EMAIL;
   const user = await prisma.user.create({
     data: {
       email,
       passwordHash,
       displayName: args.displayName.trim(),
       storageBackend: 'API',
+      emailVerifiedAt: autoVerify ? new Date() : null,
     },
   });
 
-  await issueVerificationEmail(user.id, user.email, user.displayName);
+  if (!autoVerify) {
+    await issueVerificationEmail(user.id, user.email, user.displayName);
+  }
   return { id: user.id, email: user.email };
 }
 

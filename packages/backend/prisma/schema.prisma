@@ -34,6 +34,18 @@ enum QuestStatus {
   ABANDONED
 }
 
+enum ReviewItemType {
+  SPECIAL_COMBAT_ABILITY
+  WORD_PRESET
+  LEARNED_SKILL
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+}
+
 model User {
   id              String         @id @default(uuid()) @db.Uuid
   email           String         @unique
@@ -58,6 +70,7 @@ model User {
   migrationJobs          MigrationJob[]
   gmPeopleData           GmPeopleData?
   partyGmObservers       PartyGmObserver[]
+  reviewsActedOn         CharacterReviewRequest[] @relation("ReviewReviewer")
 
   @@index([email])
 }
@@ -153,6 +166,7 @@ model Character {
   partyMemberships       PartyMember[]
   sharedStats            SharedStats?
   heldLoot               PartyLoot[]    @relation("LootHolder")
+  reviewRequests         CharacterReviewRequest[]
 
   @@index([userId])
 }
@@ -344,4 +358,26 @@ model GmPeopleData {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   data      Json     @default("{\"npcs\":[],\"parties\":[]}")
   updatedAt DateTime @updatedAt
+}
+
+model CharacterReviewRequest {
+  id            String         @id @default(uuid()) @db.Uuid
+  characterId   String         @db.Uuid
+  character     Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  itemType      ReviewItemType
+  /// Stable per-item id (the `id` field on the SpecialCombatAbility / WordPreset / learnedSkill JSON).
+  itemKey       String
+  /// Last-submitted snapshot of the item, for GM context after edits.
+  itemSnapshot  Json
+  status        ReviewStatus   @default(PENDING)
+  playerNote    String?
+  gmNote        String?
+  reviewedById  String?        @db.Uuid
+  reviewedBy    User?          @relation("ReviewReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([characterId, itemType, itemKey])
+  @@index([characterId])
 }

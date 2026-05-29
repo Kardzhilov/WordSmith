@@ -3,9 +3,7 @@ import {
   Box,
   Typography,
   Paper,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
+  Collapse,
   Checkbox,
   FormControlLabel,
   Button,
@@ -25,6 +23,10 @@ import { Character, WordPreset } from '../../types/Character';
 import type { DiceRollRequest, DiceRollResult } from '../../types/DiceRoll';
 import DiceRollDialog from '../common/DiceRollDialog';
 import DiceResultDialog from '../common/DiceResultDialog';
+import ReviewBadge from '../common/ReviewBadge';
+import RequestReviewButton from '../common/RequestReviewButton';
+import ReviewNoteField from '../common/ReviewNoteField';
+import { getReviewFor } from '../../logic/reviews';
 
 /** Bonus multiplier per selected word. */
 const WORD_BONUS_MULTIPLIER = 5;
@@ -39,8 +41,17 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
   const [newPresetName, setNewPresetName] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editName, setEditName] = useState('');
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [rollRequest, setRollRequest] = useState<DiceRollRequest | null>(null);
   const [rollResult, setRollResult] = useState<DiceRollResult | null>(null);
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
 
   const presets: WordPreset[] = character.wordPresets ?? [];
   const words: string[] = character.words ?? [];
@@ -63,7 +74,10 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
   const handleAddPreset = () => {
     const name = newPresetName.trim();
     if (!name) return;
-    updatePresets(prev => [...prev, { name, selectedWordIndices: [] }]);
+    const newId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    updatePresets(prev => [...prev, { id: newId, name, selectedWordIndices: [] }]);
     setNewPresetName('');
     setIsAdding(false);
   };
@@ -188,96 +202,119 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
           idx => idx < words.length && words[idx].trim() !== '',
         ).length;
 
+        const presetReview = getReviewFor(character.reviewRequests, 'WORD_PRESET', preset.id);
+        const presetId = preset.id ?? `preset-${presetIndex}`;
+        const isExpanded = expandedIds.has(presetId);
         return (
-          <Accordion key={presetIndex} sx={{ mb: 1 }}>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', gap: 1 }}>
-                {editingIndex === presetIndex ? (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexGrow: 1 }} onClick={e => e.stopPropagation()}>
-                    <TextField
-                      value={editName}
-                      onChange={e => setEditName(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter') handleConfirmEdit();
-                        if (e.key === 'Escape') handleCancelEdit();
-                      }}
-                      size="small"
-                      autoFocus
-                      sx={{ flexGrow: 1 }}
-                    />
-                    <IconButton size="small" onClick={handleConfirmEdit} aria-label="Confirm rename">
-                      <CheckIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton size="small" onClick={handleCancelEdit} aria-label="Cancel rename">
-                      <CloseIcon fontSize="small" />
-                    </IconButton>
-                  </Box>
-                ) : (
-                  <>
-                    <Typography variant="h6" sx={{ flexGrow: 1 }}>
-                      {preset.name}
-                    </Typography>
-                    <Chip
-                      label={`+${bonus} (${selectedCount} word${selectedCount !== 1 ? 's' : ''})`}
-                      color={bonus > 0 ? 'primary' : 'default'}
-                      size="small"
-                      sx={{ mr: 0.5 }}
-                    />
-                    <Tooltip title={`Roll 1d100 + ${bonus}`}>
-                      <IconButton
-                        size="small"
-                        onClick={e => {
-                          e.stopPropagation();
-                          setRollRequest({ expression: '1d100', label: preset.name, prefilledModifier: bonus });
-                        }}
-                        aria-label={`Roll for ${preset.name}`}
-                      >
-                        <CasinoIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Rename">
-                      <IconButton
-                        size="small"
-                        onClick={e => { e.stopPropagation(); handleStartEdit(presetIndex); }}
-                        aria-label="Rename preset"
-                      >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton
-                        size="small"
-                        onClick={e => { e.stopPropagation(); handleDeletePreset(presetIndex); }}
-                        aria-label="Delete preset"
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </>
-                )}
-              </Box>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {wordEntries.map(({ word, index: wordIndex }) => (
-                  <FormControlLabel
-                    key={wordIndex}
-                    control={
-                      <Checkbox
-                        checked={preset.selectedWordIndices.includes(wordIndex)}
-                        onChange={() => handleToggleWord(presetIndex, wordIndex)}
-                        size="small"
-                      />
-                    }
-                    label={word}
+          <Paper key={presetIndex} variant="outlined" sx={{ mb: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', gap: 1, px: 2, py: 1 }}>
+              {editingIndex === presetIndex ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexGrow: 1 }}>
+                  <TextField
+                    value={editName}
+                    onChange={e => setEditName(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') handleConfirmEdit();
+                      if (e.key === 'Escape') handleCancelEdit();
+                    }}
+                    size="small"
+                    autoFocus
+                    sx={{ flexGrow: 1 }}
                   />
-                ))}
+                  <IconButton size="small" onClick={handleConfirmEdit} aria-label="Confirm rename">
+                    <CheckIcon fontSize="small" />
+                  </IconButton>
+                  <IconButton size="small" onClick={handleCancelEdit} aria-label="Cancel rename">
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              ) : (
+                <>
+                  <Typography variant="h6" sx={{ flexGrow: 1 }}>
+                    {preset.name}
+                  </Typography>
+                  <ReviewBadge review={presetReview} />
+                  <Chip
+                    label={`+${bonus} (${selectedCount} word${selectedCount !== 1 ? 's' : ''})`}
+                    color={bonus > 0 ? 'primary' : 'default'}
+                    size="small"
+                    sx={{ mr: 0.5 }}
+                  />
+                  <Tooltip title={`Roll 1d100 + ${bonus}`}>
+                    <IconButton
+                      size="small"
+                      onClick={() => setRollRequest({ expression: '1d100', label: preset.name, prefilledModifier: bonus })}
+                      aria-label={`Roll for ${preset.name}`}
+                    >
+                      <CasinoIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Rename">
+                    <IconButton
+                      size="small"
+                      onClick={() => handleStartEdit(presetIndex)}
+                      aria-label="Rename preset"
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete">
+                    <IconButton
+                      size="small"
+                      onClick={() => handleDeletePreset(presetIndex)}
+                      aria-label="Delete preset"
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title={isExpanded ? 'Collapse' : 'Expand'}>
+                    <IconButton
+                      size="small"
+                      onClick={() => toggleExpanded(presetId)}
+                      aria-label={isExpanded ? `Collapse ${preset.name}` : `Expand ${preset.name}`}
+                      aria-expanded={isExpanded}
+                    >
+                      <ExpandMoreIcon
+                        fontSize="small"
+                        sx={{ transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'none' }}
+                      />
+                    </IconButton>
+                  </Tooltip>
+                </>
+              )}
+            </Box>
+            <Collapse in={isExpanded} unmountOnExit>
+              <Box sx={{ px: 2, pb: 2 }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {wordEntries.map(({ word, index: wordIndex }) => (
+                    <FormControlLabel
+                      key={wordIndex}
+                      control={
+                        <Checkbox
+                          checked={preset.selectedWordIndices.includes(wordIndex)}
+                          onChange={() => handleToggleWord(presetIndex, wordIndex)}
+                          size="small"
+                        />
+                      }
+                      label={word}
+                    />
+                  ))}
+                </Box>
+                <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: 'bold' }}>
+                  Total Bonus: +{bonus}
+                </Typography>
+                <Box sx={{ mt: 1 }}>
+                  <RequestReviewButton
+                    character={character}
+                    itemType="WORD_PRESET"
+                    itemKey={preset.id}
+                    onReviewsUpdated={reviews => setCharacter(prev => ({ ...prev, reviewRequests: reviews }))}
+                  />
+                </Box>
+                <ReviewNoteField review={presetReview} />
               </Box>
-              <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: 'bold' }}>
-                Total Bonus: +{bonus}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
+            </Collapse>
+          </Paper>
         );
       })}
       <DiceRollDialog

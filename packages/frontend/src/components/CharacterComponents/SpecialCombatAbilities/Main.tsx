@@ -454,6 +454,8 @@ const CharacterSpecialCombatAbilities: React.FC<CharacterSpecialCombatAbilitiesP
               
               <AbilityList
                 abilities={character.specialCombatAbilities || []}
+                character={character}
+                onReviewsUpdated={reviews => setCharacter({ ...character, reviewRequests: reviews })}
                 onEditAbility={editAbility}
                 onDeleteAbility={handleDeleteAbility}
                 onUseAbility={handleUseAbility}

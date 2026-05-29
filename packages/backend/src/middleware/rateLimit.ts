@@ -7,7 +7,7 @@ const env = getEnv();
 /** Global rate limit applied to all API routes. */
 export const globalRateLimit = rateLimit({
   windowMs: env.RATE_LIMIT_WINDOW_MS,
-  max: 300, // generous global limit per window
+  max: env.RATE_LIMIT_GLOBAL_MAX,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   keyGenerator: (req: Request) => req.ip ?? '127.0.0.1',

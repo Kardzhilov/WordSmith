@@ -12,6 +12,7 @@ import { FinalStats } from '../../utils/characterStatsUtils';
 import levelingData from '../../data/leveling.json';
 import './SubPageCharacter.css'; // Import CSS for mobile styling
 import logger from '../../utils/logger';
+import ReviewBanner from '../common/ReviewBanner';
 
 // Helper function to calculate XP needed for a specific level
 const getXpNeededForLevel = (level: number): number => {
@@ -178,6 +179,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
 
     return (
         <div className="subpage-content">
+            <ReviewBanner character={character} setCharacter={setCharacter} />
             <div 
                 className="xp-field-container" 
                 onClick={handleOpenXpModal} 

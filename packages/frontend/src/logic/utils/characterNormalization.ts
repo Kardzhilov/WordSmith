@@ -51,5 +51,29 @@ export const normalizeCharacter = (
     char.parties = { joinedParties: [] };
   }
 
+  // Backfill stable ids on items that require GM review tracking.
+  // Browsers expose crypto.randomUUID(); fall back to a Math.random-based id
+  // for very old runtimes (tests / jsdom mocks).
+  const newId = (): string =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+  if (Array.isArray(char.wordPresets)) {
+    char.wordPresets = char.wordPresets.map(p =>
+      p && typeof p === 'object' && (!p.id || typeof p.id !== 'string') ? { ...p, id: newId() } : p,
+    );
+  }
+  if (Array.isArray(char.learnedSkills)) {
+    char.learnedSkills = char.learnedSkills.map(s =>
+      s && typeof s === 'object' && (!s.id || typeof s.id !== 'string') ? { ...s, id: newId() } : s,
+    );
+  }
+  if (Array.isArray(char.specialCombatAbilities)) {
+    char.specialCombatAbilities = char.specialCombatAbilities.map(a =>
+      a && typeof a === 'object' && (!a.id || typeof a.id !== 'string') ? { ...a, id: newId() } : a,
+    );
+  }
+
   return char;
 };
