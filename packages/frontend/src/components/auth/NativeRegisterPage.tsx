@@ -1,8 +1,12 @@
 import { useContext, useState } from 'react';
 import { Box, Button, Paper, TextField, Typography, Alert, Stack, Link as MuiLink } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { ApiError } from '../../services/apiClient';
+
+interface LocationState {
+  from?: string;
+}
 
 const NativeRegisterPage = () => {
   const { register } = useContext(NativeAuthContext);
@@ -12,6 +16,8 @@ const NativeRegisterPage = () => {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const location = useLocation();
+  const from = (location.state as LocationState)?.from ?? '/characters';
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +42,7 @@ const NativeRegisterPage = () => {
             <Alert severity="success">
               Account created. Check your inbox for a verification email, then sign in.
             </Alert>
-            <MuiLink component={Link} to="/account/login">Back to sign in</MuiLink>
+            <MuiLink component={Link} to="/account/login" state={{ from }}>Back to sign in</MuiLink>
           </Stack>
         ) : (
           <form onSubmit={onSubmit}>
@@ -55,7 +61,7 @@ const NativeRegisterPage = () => {
               <Button type="submit" variant="contained" disabled={submitting} fullWidth>
                 {submitting ? 'Creating…' : 'Create account'}
               </Button>
-              <MuiLink component={Link} to="/account/login" sx={{ alignSelf: 'center' }}>
+              <MuiLink component={Link} to="/account/login" state={{ from }} sx={{ alignSelf: 'center' }}>
                 Already have an account? Sign in
               </MuiLink>
             </Stack>

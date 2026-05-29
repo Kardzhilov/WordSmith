@@ -200,6 +200,7 @@ const NavBar = () => {
             </MenuItem>,
           ] : []),
           <MenuItem key="prefs" onClick={openUserPreferences}>User Preferences</MenuItem>,
+          <MenuItem key="account" component={Link} to="/account" onClick={handleMenuClose}>Account</MenuItem>,
           <MenuItem key="logout" onClick={handleSignoutClickCallback}>Logout</MenuItem>,
           ...(isDevHost() ? [
             <MenuItem key="debug" onClick={openDebugPanel}>Debug</MenuItem>,

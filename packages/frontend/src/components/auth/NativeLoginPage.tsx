@@ -1,8 +1,12 @@
 import { useContext, useState } from 'react';
 import { Box, Button, Paper, TextField, Typography, Alert, Stack, Link as MuiLink } from '@mui/material';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { ApiError } from '../../services/apiClient';
+
+interface LocationState {
+  from?: string;
+}
 
 const NativeLoginPage = () => {
   const { signIn, user } = useContext(NativeAuthContext);
@@ -11,9 +15,11 @@ const NativeLoginPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as LocationState)?.from ?? '/characters';
 
-  // Already logged in — send to account
-  if (user) return <Navigate to="/account" replace />;
+  // Already logged in — send to destination
+  if (user) return <Navigate to={from} replace />;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +27,7 @@ const NativeLoginPage = () => {
     setSubmitting(true);
     try {
       await signIn(email, password);
-      navigate('/account', { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Sign-in failed');
     } finally {
@@ -44,7 +50,7 @@ const NativeLoginPage = () => {
               {submitting ? 'Signing in…' : 'Sign in'}
             </Button>
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <MuiLink component={Link} to="/account/register">Create account</MuiLink>
+              <MuiLink component={Link} to="/account/register" state={{ from }}>Create account</MuiLink>
               <MuiLink component={Link} to="/account/forgot">Forgot password?</MuiLink>
             </Stack>
             <MuiLink component={Link} to="/login" sx={{ alignSelf: 'center' }}>
