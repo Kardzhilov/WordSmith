@@ -22,12 +22,13 @@ import { useParty } from '../contexts/PartyContext';
 import logger from '../../utils/logger';
 
 const PartyLoot: React.FC = () => {
-  const { party, addPartyLoot, partySaveInProgress, updatePartyCredits } = useParty();
+  const { party, addPartyLoot, partySaveInProgress, updatePartyCredits, deletePartyLoot } = useParty();
   const [showAddForm, setShowAddForm] = useState(false);
   const [lootName, setLootName] = useState('');
   const [lootDescription, setLootDescription] = useState('');
   const [lootQuantity, setLootQuantity] = useState(1);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   
   // Credits management
   const [openCreditsDialog, setOpenCreditsDialog] = useState(false);
@@ -306,7 +307,12 @@ const PartyLoot: React.FC = () => {
                   )}
                 </CardContent>
                 <CardActions sx={{ justifyContent: 'flex-end', p: 1 }}>
-                  <IconButton size="small" aria-label="delete" disabled={partySaveInProgress}>
+                  <IconButton
+                    size="small"
+                    aria-label={`Delete ${item.name}`}
+                    disabled={partySaveInProgress}
+                    onClick={() => setPendingDeleteId(item.id)}
+                  >
                     <DeleteIcon fontSize="small" />
                   </IconButton>
                 </CardActions>
@@ -361,6 +367,41 @@ const PartyLoot: React.FC = () => {
             size="small"
           >
             {isIncreasing ? 'Add' : 'Spend'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={pendingDeleteId !== null}
+        onClose={() => setPendingDeleteId(null)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>Delete loot item?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            This will permanently remove the item from your party's loot. This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPendingDeleteId(null)} size="small">Cancel</Button>
+          <Button
+            onClick={async () => {
+              const id = pendingDeleteId;
+              setPendingDeleteId(null);
+              if (!id) return;
+              try {
+                await deletePartyLoot(id);
+              } catch (err) {
+                logger.error('Error deleting loot:', err);
+              }
+            }}
+            color="error"
+            variant="contained"
+            size="small"
+            disabled={partySaveInProgress}
+          >
+            Delete
           </Button>
         </DialogActions>
       </Dialog>

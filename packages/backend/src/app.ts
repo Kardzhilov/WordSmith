@@ -45,7 +45,7 @@ export function createApp() {
   // Auth routes (stricter rate limit)
   app.use('/api/auth', authRateLimit, authRouter);
 
-  // Domain routes — wired now, implemented in subsequent steps
+  // Domain routes
   app.use('/api/characters', charactersRouter);
   app.use('/api/preferences', preferencesRouter);
   app.use('/api/parties', partiesRouter);

@@ -1,6 +1,7 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
+import { forgotPasswordRateLimit, resendVerificationRateLimit } from '../middleware/rateLimit.js';
 import {
   REFRESH_COOKIE_NAME,
   deleteAccount,
@@ -67,7 +68,7 @@ authRouter.post('/verify-email', async (req, res, next) => {
   }
 });
 
-authRouter.post('/resend-verification', async (req, res, next) => {
+authRouter.post('/resend-verification', resendVerificationRateLimit, async (req, res, next) => {
   try {
     const { email } = z.object({ email: emailSchema }).parse(req.body);
     await resendVerification(email);
@@ -107,7 +108,7 @@ authRouter.post('/logout', async (req, res, next) => {
   }
 });
 
-authRouter.post('/forgot-password', async (req, res, next) => {
+authRouter.post('/forgot-password', forgotPasswordRateLimit, async (req, res, next) => {
   try {
     const { email } = z.object({ email: emailSchema }).parse(req.body);
     await requestPasswordReset(email);

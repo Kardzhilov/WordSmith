@@ -9,9 +9,13 @@ import { prisma } from '../lib/prisma.js';
 import { getEnv } from '../config/env.js';
 import { BadRequestError, NotFoundError } from '../lib/errors.js';
 
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // F#3: 10 MB per upload
+const MAX_PORTRAIT_DIMENSION = 4096;
+const MAX_TOTAL_PORTRAIT_BYTES = 200 * 1024 * 1024; // 200 MB per-user storage cap
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: MAX_UPLOAD_BYTES },
 });
 
 async function ensureDir(dir: string) {
@@ -51,11 +55,60 @@ portraitsRouter.post('/:id', upload.single('file'), async (req, res, next) => {
     });
     if (!character) throw new NotFoundError('Character not found');
 
+    // Validate actual image bytes (magic-bytes + dimensions) before persisting.
+    let metadata;
+    try {
+      metadata = await sharp(req.file.buffer).metadata();
+    } catch {
+      throw new BadRequestError('Uploaded file is not a valid image');
+    }
+    if (!metadata.format || !['png', 'jpeg', 'webp'].includes(metadata.format)) {
+      throw new BadRequestError('Image format does not match the declared MIME type');
+    }
+    if (
+      (metadata.width ?? 0) > MAX_PORTRAIT_DIMENSION ||
+      (metadata.height ?? 0) > MAX_PORTRAIT_DIMENSION
+    ) {
+      throw new BadRequestError(
+        `Image dimensions exceed ${MAX_PORTRAIT_DIMENSION}px on a side`,
+      );
+    }
+
     const dir = getEnv().PORTRAIT_STORAGE_DIR;
     await ensureDir(dir);
     const filename = `${character.id}.webp`;
     const target = path.join(dir, filename);
-    await sharp(req.file.buffer).resize({ width: 1024, withoutEnlargement: true }).webp({ quality: 85 }).toFile(target);
+
+    // Enforce a per-user storage quota across all of this user's portraits.
+    const userCharacters = await prisma.character.findMany({
+      where: { userId: req.user!.sub, portraitFile: { not: null } },
+      select: { id: true, portraitFile: true },
+    });
+    let totalBytes = 0;
+    for (const c of userCharacters) {
+      if (!c.portraitFile) continue;
+      // Skip the file we're about to overwrite — its old bytes won't count.
+      if (c.id === character.id) continue;
+      try {
+        const stat = await fs.stat(path.join(dir, c.portraitFile));
+        totalBytes += stat.size;
+      } catch {
+        // Missing files on disk just don't add to the tally.
+      }
+    }
+
+    const buffer = await sharp(req.file.buffer)
+      .resize({ width: 1024, withoutEnlargement: true })
+      .webp({ quality: 85 })
+      .toBuffer();
+
+    if (totalBytes + buffer.byteLength > MAX_TOTAL_PORTRAIT_BYTES) {
+      throw new BadRequestError(
+        'Storage quota exceeded — delete an existing portrait to free space.',
+      );
+    }
+
+    await fs.writeFile(target, buffer);
 
     await prisma.character.update({
       where: { id: character.id },

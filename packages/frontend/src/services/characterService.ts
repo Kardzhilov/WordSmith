@@ -6,24 +6,38 @@ import logger from '../utils/logger';
 type LevelStatKeys = 'maxHealth' | 'maxStamina' | 'defense' | 'regenerationRate' | 'speed';
 
 /**
+ * Look up the XP threshold for the next level from leveling.json.
+ * Walks the level-range table so the data file is the single source of truth.
+ */
+const getXpNeededForLevel = (level: number): number => {
+    if (level < 1) level = 1;
+    // We need the XP cost to advance FROM `level` TO `level + 1`, which is
+    // the `xp` field on the level entry covering `level + 1`.
+    const target = level + 1;
+    for (const entry of levelingData.levels) {
+        const range = entry.levelRange;
+        if (range.includes('+')) {
+            const min = parseInt(range.replace('+', ''));
+            if (target >= min) return entry.xp;
+        } else if (range.includes('-')) {
+            const [min, max] = range.split('-').map(n => parseInt(n));
+            if (target >= min && target <= max) return entry.xp;
+        } else {
+            if (target === parseInt(range)) return entry.xp;
+        }
+    }
+    // Fallback to the last defined tier if no match
+    return levelingData.levels[levelingData.levels.length - 1]?.xp ?? 5;
+};
+
+/**
  * Check whether a character has enough XP to level up.
- *
- * Levels 1–3 require 3 XP; level 4+ requires 5 XP (see progression.md).
+ * Thresholds come from leveling.json — see getXpNeededForLevel above.
  */
 export const canLevelUp = (character: Character): boolean => {
     const level = character.level || 1;
     const xp = character.xp || 0;
-    const requiredXP = level < 4 ? 3 : 5;
-    return xp >= requiredXP;
-};
-
-// Helper function to get XP needed for a specific level based on progression.md
-const getXpNeededForLevel = (level: number): number => {
-    if (level < 1) level = 1; // Ensure level is at least 1
-    // Levels 1, 2, 3 need 3 XP to reach levels 2, 3, 4 respectively.
-    // Level 4+ needs 5 XP to reach the next level.
-    if (level < 4) return 3;
-    return 5;
+    return xp >= getXpNeededForLevel(level);
 };
 
 // Helper function to apply rewards (extracted and adapted from old processXpGain)

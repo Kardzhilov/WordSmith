@@ -24,7 +24,13 @@ function calculateThreatLevel(monster, config = DEFAULT_THREAT_CONFIG) {
   // Add immunities threat
   const immunitiesThreat = monster.immunities.length * config.immunitiesWeight;
   baseThreat += immunitiesThreat;
-  
+
+  // Weaknesses reduce, resistances increase — keep parity with threatCalculation.ts
+  const weaknessesThreat = (monster.weaknesses?.length || 0) * config.weaknessesWeight;
+  baseThreat += weaknessesThreat;
+  const resistancesThreat = (monster.resistances?.length || 0) * config.resistancesWeight;
+  baseThreat += resistancesThreat;
+
   // Add threat from special abilities
   const specialAbilitiesThreat = (monster.specialAbilities?.length || 0) * config.specialAbilitiesMultiplier;
   baseThreat += specialAbilitiesThreat * config.specialAbilitiesWeight;

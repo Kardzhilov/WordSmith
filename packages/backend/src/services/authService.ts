@@ -156,21 +156,69 @@ export async function verifyEmail(token: string) {
   ]);
 }
 
+// In-memory failed-login tracker (F#26). Acceptable per-process state because the
+// upstream rate limiter already caps IP+email abuse and the lockout windows are short.
+const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15-minute window
+const FAILED_LOGIN_THRESHOLD = 8;
+const FAILED_LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+const failedLoginMap = new Map<string, { count: number; firstFailureAt: number; lockedUntil: number }>();
+
+function getLockState(email: string) {
+  const now = Date.now();
+  const entry = failedLoginMap.get(email);
+  if (!entry) return null;
+  if (entry.lockedUntil > now) return entry;
+  if (now - entry.firstFailureAt > FAILED_LOGIN_WINDOW_MS) {
+    failedLoginMap.delete(email);
+    return null;
+  }
+  return entry;
+}
+
+function recordLoginFailure(email: string) {
+  const now = Date.now();
+  const entry = failedLoginMap.get(email);
+  if (!entry || now - entry.firstFailureAt > FAILED_LOGIN_WINDOW_MS) {
+    failedLoginMap.set(email, { count: 1, firstFailureAt: now, lockedUntil: 0 });
+    return;
+  }
+  entry.count += 1;
+  if (entry.count >= FAILED_LOGIN_THRESHOLD) {
+    entry.lockedUntil = now + FAILED_LOGIN_LOCKOUT_MS;
+  }
+}
+
+function clearLoginFailures(email: string) {
+  failedLoginMap.delete(email);
+}
+
 export async function loginWithPassword(
   res: Response,
   args: { email: string; password: string },
   ctx: { ip?: string; userAgent?: string },
 ) {
   const email = args.email.toLowerCase().trim();
+  const lock = getLockState(email);
+  if (lock && lock.lockedUntil > Date.now()) {
+    const minutes = Math.ceil((lock.lockedUntil - Date.now()) / 60000);
+    throw new UnauthorizedError(
+      `Account temporarily locked due to repeated failed sign-in attempts. Try again in ~${minutes} minute(s).`,
+    );
+  }
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !user.passwordHash) {
+    recordLoginFailure(email);
     throw new UnauthorizedError('Invalid email or password');
   }
   const ok = await verifyPassword(args.password, user.passwordHash);
-  if (!ok) throw new UnauthorizedError('Invalid email or password');
+  if (!ok) {
+    recordLoginFailure(email);
+    throw new UnauthorizedError('Invalid email or password');
+  }
   if (!user.emailVerifiedAt) {
     throw new UnauthorizedError('Please verify your email before signing in');
   }
+  clearLoginFailures(email);
   return issueSession(res, user, ctx);
 }
 

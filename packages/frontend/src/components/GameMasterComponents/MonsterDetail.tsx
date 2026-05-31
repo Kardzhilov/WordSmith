@@ -240,11 +240,13 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
             <Typography variant="h6" gutterBottom>Special Abilities</Typography>
             <Box component="ul" sx={{ m: 0, pl: 2 }}>
               {monster.specialAbilities.map((ability, index) => (
-                <Typography key={index} component="li" variant="body2" sx={{ mb: 0.5 }}>
+                <Typography key={index} component="li" variant="body2" sx={{ mb: 0.5, color: 'text.primary' }}>
                   {ability.includes(':') ? (
                     <>
-                      <strong>{ability.split(':')[0]}:</strong>
-                      {ability.split(':').slice(1).join(':').trim()}
+                      <strong>{ability.split(':')[0]}:</strong>{' '}
+                      <Box component="span" sx={{ color: 'text.primary' }}>
+                        {ability.split(':').slice(1).join(':').trim()}
+                      </Box>
                     </>
                   ) : (
                     ability

@@ -27,3 +27,32 @@ export const authRateLimit = rateLimit({
   },
   message: { error: { code: 'RATE_LIMITED', message: 'Too many requests, slow down.' } },
 });
+
+/**
+ * Per-action cooldown for forgot-password requests.
+ * Caps both raw IP and IP+email so attackers can't enumerate accounts or spam users.
+ */
+export const forgotPasswordRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req: Request) => {
+    const identifier = (req.body?.email as string | undefined)?.toLowerCase() ?? '';
+    return `${req.ip}:fp:${identifier}`;
+  },
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many password reset attempts. Try again later.' } },
+});
+
+/** Per-action cooldown for resend-verification emails. */
+export const resendVerificationRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req: Request) => {
+    const identifier = (req.body?.email as string | undefined)?.toLowerCase() ?? '';
+    return `${req.ip}:rv:${identifier}`;
+  },
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many verification email requests. Try again later.' } },
+});

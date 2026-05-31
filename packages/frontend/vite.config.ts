@@ -135,6 +135,36 @@ export default defineConfig(({ mode }) => {
               purpose: 'maskable',
             },
           ],
+          shortcuts: [
+            {
+              name: 'Characters',
+              short_name: 'Characters',
+              description: 'Jump to your character roster',
+              url: '/characters',
+              icons: [{ src: '/icons/android-chrome-192x192.png', sizes: '192x192' }],
+            },
+            {
+              name: 'Party',
+              short_name: 'Party',
+              description: 'Open the active party screen',
+              url: '/characters/party',
+              icons: [{ src: '/icons/android-chrome-192x192.png', sizes: '192x192' }],
+            },
+            {
+              name: 'Game Master',
+              short_name: 'GM',
+              description: 'Open Game Master tools',
+              url: '/game-master',
+              icons: [{ src: '/icons/android-chrome-192x192.png', sizes: '192x192' }],
+            },
+            {
+              name: 'Rules',
+              short_name: 'Rules',
+              description: 'Browse the rules reference',
+              url: '/rules',
+              icons: [{ src: '/icons/android-chrome-192x192.png', sizes: '192x192' }],
+            },
+          ],
         },
         workbox: {
           // New SW takes over immediately on install

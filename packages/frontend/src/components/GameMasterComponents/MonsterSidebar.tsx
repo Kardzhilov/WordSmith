@@ -157,14 +157,20 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
                   expandIcon={<ExpandMoreIcon />}
                   sx={{ 
                     minHeight: 48,
-                    '&.Mui-expanded': { minHeight: 48 }
+                    '&.Mui-expanded': { minHeight: 48 },
+                    '& .MuiAccordionSummary-content': { mr: 1 }
                   }}
                 >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, mr: 1 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                       Rank {rank}
                     </Typography>
-                    <Chip label={rankMonsters.length} size="small" color="primary" />
+                    <Chip
+                      label={rankMonsters.length}
+                      size="small"
+                      color="primary"
+                      sx={{ ml: 'auto', height: 20, minWidth: 28 }}
+                    />
                   </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ p: 0 }}>

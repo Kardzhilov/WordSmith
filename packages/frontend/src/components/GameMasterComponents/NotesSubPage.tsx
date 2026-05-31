@@ -287,7 +287,7 @@ const NotesSubPage: React.FC = () => {
 
     try {
       setSaving(true);
-      await deleteCampaign(campaignToDelete.name);
+      await deleteCampaign(campaignToDelete.id);
       
       // Remove the campaign from local state
       const updatedCampaigns = campaigns.filter(c => c.id !== campaignToDelete.id);

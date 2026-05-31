@@ -230,7 +230,6 @@ const TestPage = () => {
             value={flipSpeed}
             onChange={(e) => setFlipSpeed(parseFloat(e.target.value))}
             className={styles.slider}
-            disabled
           />
         </label>
         <label className={styles.sliderGroup}>

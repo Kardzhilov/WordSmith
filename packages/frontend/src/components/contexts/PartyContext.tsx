@@ -125,6 +125,7 @@ interface PartyContextType {
   updatePartyQuest: (questId: string, updates: Partial<Quest>) => Promise<void>;
   deletePartyQuest: (questId: string) => Promise<void>;
   addPartyLoot: (name: string, description: string, quantity: number) => Promise<void>;
+  deletePartyLoot: (lootId: string) => Promise<void>;
   updatePartyNotes: (notes: string) => Promise<void>;
   refreshParty: (forcePartyId?: string) => Promise<Party | undefined>;
   partySaveInProgress: boolean;
@@ -497,6 +498,22 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
   
+  // Delete a loot item from the party
+  const deletePartyLoot = async (lootId: string) => {
+    if (!party) return;
+    try {
+      setPartySaveInProgress(true);
+      setError(null);
+      await apiRequest(`/parties/${party.id}/loot/${lootId}`, { method: 'DELETE' });
+      setParty(await getApiParty(party.id));
+    } catch (err) {
+      logger.error('Error deleting loot:', err);
+      setError('Failed to delete loot. Please try again.');
+    } finally {
+      setPartySaveInProgress(false);
+    }
+  };
+  
   // Update party notes
   const updatePartyNotes = async (notes: string) => {
     if (!party) return;
@@ -745,6 +762,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         updatePartyQuest,
         deletePartyQuest,
         addPartyLoot,
+        deletePartyLoot,
         updatePartyNotes,
         refreshParty,
         partySaveInProgress,

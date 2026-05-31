@@ -312,29 +312,47 @@ const CharacterStats = ({
                     </TableRow>
                     <TableRow>
                         <TableCell sx={cellSx}>
-                            <Paper elevation={2} sx={paperSx}>
-                                <Typography variant={isMobile ? "subtitle1" : "h6"}>
-                                    <GiCheckedShield /> Defense: <span style={{ color: statColors.defense }}>{Math.round(displayStats.defense)}</span>
-                                </Typography>
-                            </Paper>
+                            <Tooltip
+                                title="Defense reduces incoming damage. Base = 10 + Coordination + worn armour bonuses + active modifiers."
+                                arrow
+                                enterDelay={400}
+                            >
+                                <Paper elevation={2} sx={paperSx}>
+                                    <Typography variant={isMobile ? "subtitle1" : "h6"}>
+                                        <GiCheckedShield /> Defense: <span style={{ color: statColors.defense }}>{Math.round(displayStats.defense)}</span>
+                                    </Typography>
+                                </Paper>
+                            </Tooltip>
                         </TableCell>
                     </TableRow>
                     <TableRow>
                         <TableCell sx={cellSx}>
-                            <Paper elevation={2} sx={paperSx}>
-                                <Typography variant={isMobile ? "subtitle1" : "h6"}>
-                                    <GiHealing /> Regen: <span style={{ color: statColors.regenerationRate }}>{Math.round(displayStats.regenerationRate)}</span>
-                                </Typography>
-                            </Paper>
+                            <Tooltip
+                                title="Regeneration restores Health between encounters. Derived from Strength, species traits, and any active modifiers."
+                                arrow
+                                enterDelay={400}
+                            >
+                                <Paper elevation={2} sx={paperSx}>
+                                    <Typography variant={isMobile ? "subtitle1" : "h6"}>
+                                        <GiHealing /> Regen: <span style={{ color: statColors.regenerationRate }}>{Math.round(displayStats.regenerationRate)}</span>
+                                    </Typography>
+                                </Paper>
+                            </Tooltip>
                         </TableCell>
                     </TableRow>
                     <TableRow>
                         <TableCell sx={cellSx}>
-                            <Paper elevation={2} sx={paperSx}>
-                                <Typography variant={isMobile ? "subtitle1" : "h6"}>
-                                    <FaRunning /> Speed: <span style={{ color: statColors.speed }}>{Math.round(displayStats.speed)}</span>
-                                </Typography>
-                            </Paper>
+                            <Tooltip
+                                title="Speed determines how far you can move per action. Base = species movement + Coordination bonuses + active modifiers."
+                                arrow
+                                enterDelay={400}
+                            >
+                                <Paper elevation={2} sx={paperSx}>
+                                    <Typography variant={isMobile ? "subtitle1" : "h6"}>
+                                        <FaRunning /> Speed: <span style={{ color: statColors.speed }}>{Math.round(displayStats.speed)}</span>
+                                    </Typography>
+                                </Paper>
+                            </Tooltip>
                         </TableCell>
                     </TableRow>
                 </TableBody>

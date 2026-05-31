@@ -15,6 +15,14 @@ const routeTitles: Record<string, string> = {
   '/attributions': 'Attributions',
   '/privacy': 'Privacy Policy',
   '/tos': 'Terms of Service',
+  '/account': 'Account',
+  '/account/login': 'Sign In',
+  '/account/register': 'Create Account',
+  '/account/forgot': 'Forgot Password',
+  '/account/reset': 'Reset Password',
+  '/account/verify': 'Verify Email',
+  '/verify-email': 'Verify Email',
+  '/reset-password': 'Reset Password',
 };
 
 /**
