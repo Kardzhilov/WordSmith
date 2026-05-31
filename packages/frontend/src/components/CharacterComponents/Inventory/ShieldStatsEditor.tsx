@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, TextField, Autocomplete, Typography, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import { FaExpandAlt } from 'react-icons/fa';
 import basicShields from '../../../data/combat/basicShields.json';
+import NumberField from '../../common/NumberField';
 
 interface ShieldStatsEditorProps {
     shieldStats?: {
@@ -68,11 +69,10 @@ const ShieldStatsEditor: React.FC<ShieldStatsEditorProps> = ({ shieldStats, onSh
             </Accordion>
 
             <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                <TextField
+                <NumberField
                     label="Defense Bonus"
-                    type="number"
-                    value={customStats.defense}
-                    onChange={(e) => handleCustomChange('defense', parseInt(e.target.value) || 0)}
+                    value={customStats.defense ?? 0}
+                    onChange={(n) => handleCustomChange('defense', n)}
                     margin="dense"
                     sx={{ flex: 1 }}
                 />

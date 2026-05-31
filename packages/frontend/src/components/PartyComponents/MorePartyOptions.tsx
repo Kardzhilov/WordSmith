@@ -34,6 +34,7 @@ import { useParty } from '../contexts/PartyContext';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { RANK_ORDER } from '../PartyCardComponents/rankConfig';
+import ConfirmDialog from '../common/ConfirmDialog';
 import logger from '../../utils/logger';
 
 interface MorePartyOptionsProps {
@@ -61,6 +62,8 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
   const [transferConfirmId, setTransferConfirmId] = useState<string | null>(null);
   const [transferring, setTransferring] = useState(false);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [deleteConfirmStep, setDeleteConfirmStep] = useState<0 | 1 | 2>(0);
 
   const { user: nativeUser } = useContext(NativeAuthContext);
   const { character } = useContext(ActiveCharacterContext);
@@ -127,19 +130,13 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   };
 
   // Handle leave party button click
-  const handleLeaveParty = async () => {
-    if (window.confirm('Are you sure you want to leave this party? You can rejoin later with a valid invite code.')) {
-      await onLeaveParty();
-    }
+  const handleLeaveParty = () => {
+    setLeaveConfirmOpen(true);
   };
 
   // Handle delete party button click
-  const handleDeleteParty = async () => {
-    if (window.confirm('Are you sure you want to DELETE this party? This action cannot be undone!')) {
-      if (window.confirm('This will permanently delete the party for ALL members. Are you absolutely sure?')) {
-        await onDeleteParty();
-      }
-    }
+  const handleDeleteParty = () => {
+    setDeleteConfirmStep(1);
   };
 
   // Handle opening the rename dialog
@@ -617,6 +614,39 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+      <ConfirmDialog
+        open={leaveConfirmOpen}
+        title="Leave party?"
+        message="Are you sure you want to leave this party? You can rejoin later with a valid invite code."
+        confirmLabel="Leave"
+        confirmColor="warning"
+        onConfirm={async () => {
+          setLeaveConfirmOpen(false);
+          await onLeaveParty();
+        }}
+        onCancel={() => setLeaveConfirmOpen(false)}
+      />
+      <ConfirmDialog
+        open={deleteConfirmStep === 1}
+        title="Delete party?"
+        message="Are you sure you want to DELETE this party? This action cannot be undone!"
+        confirmLabel="Continue"
+        confirmColor="error"
+        onConfirm={() => setDeleteConfirmStep(2)}
+        onCancel={() => setDeleteConfirmStep(0)}
+      />
+      <ConfirmDialog
+        open={deleteConfirmStep === 2}
+        title="Final confirmation"
+        message="This will permanently delete the party for ALL members. Are you absolutely sure?"
+        confirmLabel="Delete forever"
+        confirmColor="error"
+        onConfirm={async () => {
+          setDeleteConfirmStep(0);
+          await onDeleteParty();
+        }}
+        onCancel={() => setDeleteConfirmStep(0)}
+      />
     </Box>
   );
 };

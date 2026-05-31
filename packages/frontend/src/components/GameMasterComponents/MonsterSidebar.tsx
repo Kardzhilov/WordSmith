@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Box,
   TextField,
@@ -12,30 +12,89 @@ import {
   AccordionDetails,
   InputAdornment,
   Chip,
-  Button
+  Button,
+  Snackbar,
+  Alert
 } from '@mui/material';
 import {
   Search as SearchIcon,
   ExpandMore as ExpandMoreIcon,
-  Add as AddIcon
+  Add as AddIcon,
+  Download as DownloadIcon,
+  Upload as UploadIcon
 } from '@mui/icons-material';
 import { CombinedMonster } from '../../services/monsterService';
+import { apiRequest, API_BASE_URL, getAccessToken } from '../../services/apiClient';
+import logger from '../../utils/logger';
 
 interface MonsterSidebarProps {
   monsters: CombinedMonster[];
   selectedMonsterId: string | null;
   onMonsterSelect: (monster: CombinedMonster) => void;
   onCreateMonster: () => void;
+  onMonstersChanged?: () => void;
 }
 
 const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
   monsters,
   selectedMonsterId,
   onMonsterSelect,
-  onCreateMonster
+  onCreateMonster,
+  onMonstersChanged
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedRanks, setExpandedRanks] = useState<string[]>(['F', 'E', 'D']);
+  const [snack, setSnack] = useState<{ message: string; severity: 'success' | 'error' | 'info' } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = async () => {
+    try {
+      const token = getAccessToken();
+      const response = await fetch(`${API_BASE_URL}/monsters/custom/export`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error(`Export failed (${response.status})`);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wordsmith-bestiary-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setSnack({ message: 'Bestiary exported', severity: 'success' });
+    } catch (err) {
+      logger.error('Bestiary export failed', err);
+      setSnack({ message: 'Export failed', severity: 'error' });
+    }
+  };
+
+  const handleImportClick = () => fileInputRef.current?.click();
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const payload = JSON.parse(text);
+      const result = await apiRequest<{ imported: number; skipped: number }>(
+        '/monsters/custom/import',
+        { method: 'POST', body: JSON.stringify(payload) }
+      );
+      setSnack({
+        message: `Imported ${result.imported} monster${result.imported === 1 ? '' : 's'}${result.skipped ? `, skipped ${result.skipped} duplicate${result.skipped === 1 ? '' : 's'}` : ''}.`,
+        severity: 'success',
+      });
+      onMonstersChanged?.();
+    } catch (err) {
+      logger.error('Bestiary import failed', err);
+      setSnack({ message: 'Import failed. Check the file format.', severity: 'error' });
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   // Filter monsters based on search term
   const filteredMonsters = monsters.filter(monster =>
@@ -227,8 +286,45 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
           >
             Create Creature
           </Button>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Button
+              fullWidth
+              variant="outlined"
+              size="small"
+              startIcon={<DownloadIcon />}
+              onClick={handleExport}
+            >
+              Export
+            </Button>
+            <Button
+              fullWidth
+              variant="outlined"
+              size="small"
+              startIcon={<UploadIcon />}
+              onClick={handleImportClick}
+            >
+              Import
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={handleImportFile}
+            />
+          </Box>
         </Box>
       </Box>
+      <Snackbar
+        open={snack !== null}
+        autoHideDuration={5000}
+        onClose={() => setSnack(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity={snack?.severity ?? 'info'} onClose={() => setSnack(null)} variant="filled">
+          {snack?.message ?? ''}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

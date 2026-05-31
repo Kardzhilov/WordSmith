@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, TextField, Button, Paper, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox, Modal, Tooltip } from '@mui/material';
 import { FaExpandAlt, FaArrowsAlt } from 'react-icons/fa';
 import { Creature } from '../../../types/Creature';
+import NumberField from '../../common/NumberField';
 import logger from '../../../utils/logger';
 
 interface CreaturesListProps {
@@ -222,6 +223,8 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                                     onChange={(e) => onCreatureChange(index, 'name', e.target.value)} 
                                     fullWidth 
                                     margin="dense" 
+                                    autoFocus={!creature.name && expanded === index}
+                                    onFocus={(e) => e.target.select()}
                                 />
                                 <TextField 
                                     label="Description" 
@@ -232,13 +235,13 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                                     multiline 
                                     rows={2} 
                                 />
-                                <TextField 
-                                    label="Count" 
-                                    type="number" 
-                                    value={creature.count || 1} 
-                                    onChange={(e) => onCreatureChange(index, 'count', parseInt(e.target.value) || 1)} 
-                                    slotProps={{ htmlInput: { min: 1 } }} 
-                                    margin="dense" 
+                                <NumberField
+                                    label="Count"
+                                    value={creature.count ?? 1}
+                                    onChange={(n) => onCreatureChange(index, 'count', n)}
+                                    emptyValue={1}
+                                    min={1}
+                                    margin="dense"
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                                     <Button 

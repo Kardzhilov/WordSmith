@@ -173,3 +173,44 @@ authRouter.delete('/me', requireAuth, async (req, res, next) => {
     next(err);
   }
 });
+
+authRouter.get('/me/export', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user!.sub;
+    const [user, characters, parties, preferences, customMonsters, gmPeople] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, email: true, displayName: true, createdAt: true },
+      }),
+      prisma.character.findMany({ where: { userId } }),
+      prisma.party.findMany({
+        where: { createdById: userId },
+        include: { members: true, quests: true, loot: true, campaigns: true },
+      }),
+      prisma.userPreferences.findUnique({ where: { userId } }),
+      prisma.customMonster.findMany({ where: { userId } }),
+      prisma.gmPeopleData.findUnique({ where: { userId } }),
+    ]);
+    if (!user) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User not found' } });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="wordsmith-account-${new Date().toISOString().slice(0, 10)}.json"`
+    );
+    res.json({
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      user,
+      preferences,
+      characters,
+      parties,
+      customMonsters,
+      gmPeopleData: gmPeople,
+    });
+  } catch (err) {
+    next(err);
+  }
+});

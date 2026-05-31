@@ -1,6 +1,7 @@
 import React from 'react';
 import { Character, CharacterModifiers } from '../../types/Character';
-import { Table, TableBody, TableCell, TableRow, TextField } from '@mui/material';
+import { Table, TableBody, TableCell, TableRow } from '@mui/material';
+import NumberField from '../common/NumberField';
 
 type CharacterModifiersProps = {
     character: Character;
@@ -8,15 +9,13 @@ type CharacterModifiersProps = {
 };
 
 const CharacterModifiersBase: React.FC<CharacterModifiersProps> = ({ character, setCharacter }) => {
-    const handleModifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        const fieldName = name.split('.')[1] as keyof CharacterModifiers;
+    const handleModifierChange = (fieldName: keyof CharacterModifiers, nextValue: number) => {
         setCharacter(prevCharacter => {
             const updatedCharacter = {
                 ...prevCharacter,
                 modifiers: {
                     ...prevCharacter.modifiers,
-                    [fieldName]: parseInt(value) || 0
+                    [fieldName]: nextValue
                 }
             };
             if (fieldName === 'wordsNum') {
@@ -33,15 +32,13 @@ const CharacterModifiersBase: React.FC<CharacterModifiersProps> = ({ character, 
         });
     };
 
-    const renderFieldWithModifier = (label: string, fieldName: string) => (
+    const renderFieldWithModifier = (label: string, fieldName: keyof CharacterModifiers) => (
         <TableRow key={fieldName}>
             <TableCell>{label}</TableCell>
             <TableCell>
-                <TextField
-                    type="number"
-                    name={`modifiers.${fieldName}`}
-                    value={character.modifiers?.[fieldName as keyof CharacterModifiers] || 0}
-                    onChange={handleModifierChange}
+                <NumberField
+                    value={Number(character.modifiers?.[fieldName] ?? 0)}
+                    onChange={(n) => handleModifierChange(fieldName, n)}
                     placeholder={`${label} Modifier`}
                     variant="outlined"
                     size="small"

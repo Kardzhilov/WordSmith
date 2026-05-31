@@ -58,3 +58,42 @@ monstersRouter.delete('/custom/:id', async (req, res, next) => {
     res.status(204).end();
   } catch (e) { next(e); }
 });
+
+monstersRouter.get('/custom/export', async (req, res, next) => {
+  try {
+    const list = await prisma.customMonster.findMany({
+      where: { userId: req.user!.sub },
+      orderBy: { updatedAt: 'desc' },
+      select: { name: true, rank: true, data: true, createdAt: true, updatedAt: true },
+    });
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename="wordsmith-bestiary-${new Date().toISOString().slice(0, 10)}.json"`);
+    res.json({ version: 1, exportedAt: new Date().toISOString(), monsters: list });
+  } catch (e) { next(e); }
+});
+
+const importSchema = z.object({
+  version: z.number().optional(),
+  monsters: z.array(monsterSchema).max(500),
+});
+
+monstersRouter.post('/custom/import', async (req, res, next) => {
+  try {
+    const body = importSchema.parse(req.body);
+    const userId = req.user!.sub;
+    let imported = 0;
+    let skipped = 0;
+    for (const monster of body.monsters) {
+      try {
+        await prisma.customMonster.create({
+          data: { ...monster, userId } as never,
+        });
+        imported += 1;
+      } catch {
+        // Unique constraint (userId, name, rank) — skip duplicates
+        skipped += 1;
+      }
+    }
+    res.json({ imported, skipped });
+  } catch (e) { next(e); }
+});

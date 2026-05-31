@@ -30,6 +30,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import CloseIcon from '@mui/icons-material/Close';
 import { Quest } from '../../types/Party';
 import { useParty } from '../contexts/PartyContext';
+import ConfirmDialog from '../common/ConfirmDialog';
 import logger from '../../utils/logger';
 
 const PartyQuests: React.FC = () => {
@@ -48,6 +49,7 @@ const PartyQuests: React.FC = () => {
   const [editingQuestId, setEditingQuestId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [questPendingDelete, setQuestPendingDelete] = useState<{ id: string; title: string } | null>(null);
   
   // Sorting state
   const [sortBy, setSortBy] = useState<'chronological' | 'rank' | 'alphabetical' | 'status' | 'reward'>('chronological');
@@ -159,10 +161,16 @@ const PartyQuests: React.FC = () => {
   };
 
   // Delete a quest
-  const handleDeleteQuest = async (questId: string, questTitle: string) => {
-    if (!window.confirm(`Delete quest "${questTitle}"? This cannot be undone.`)) return;
+  const handleDeleteQuest = (questId: string, questTitle: string) => {
+    setQuestPendingDelete({ id: questId, title: questTitle });
+  };
+
+  const performQuestDelete = async () => {
+    const target = questPendingDelete;
+    setQuestPendingDelete(null);
+    if (!target) return;
     try {
-      await deletePartyQuest(questId);
+      await deletePartyQuest(target.id);
     } catch (err) {
       logger.error('Error deleting quest:', err);
     }
@@ -647,6 +655,16 @@ const PartyQuests: React.FC = () => {
           ))}
         </List>
       )}
+      <ConfirmDialog
+        open={questPendingDelete !== null}
+        title="Delete quest?"
+        message={`Delete quest "${questPendingDelete?.title ?? ''}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        confirmColor="error"
+        busy={partySaveInProgress}
+        onConfirm={performQuestDelete}
+        onCancel={() => setQuestPendingDelete(null)}
+      />
     </Box>
   );
 };

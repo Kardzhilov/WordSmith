@@ -1,7 +1,8 @@
 import React from 'react';
 import { Character, LevelStatKeys } from '../../types/Character';
-import { Table, TableBody, TableCell, TableRow, TextField } from '@mui/material';
+import { Table, TableBody, TableCell, TableRow } from '@mui/material';
 import speciesData from '../../data/speciesStartStats.json';
+import NumberField from '../common/NumberField';
 
 type CharacterModifiersProps = {
     character: Character;
@@ -10,37 +11,31 @@ type CharacterModifiersProps = {
 
 const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character, setCharacter }) => {
 
-    const handleLevelModifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        const [modifiersKey, levelStatsKey, fieldName, subField] = name.split('.') as [string, string, LevelStatKeys, string];
-        
+    const setLevelStatField = (fieldName: LevelStatKeys, subField: 'amount' | 'cost', nextValue: number) => {
         setCharacter(prevCharacter => {
-            if (modifiersKey === 'modifiers' && levelStatsKey === 'levelStats') {
-                const updatedCharacter = {
-                    ...prevCharacter,
-                    modifiers: {
-                        ...prevCharacter.modifiers,
-                        levelStats: {
-                            ...prevCharacter.modifiers?.levelStats,
-                            [fieldName]: {
-                                ...(prevCharacter.modifiers?.levelStats?.[fieldName] || {}),
-                                [subField]: parseInt(value) || 0
-                            }
+            const updatedCharacter = {
+                ...prevCharacter,
+                modifiers: {
+                    ...prevCharacter.modifiers,
+                    levelStats: {
+                        ...prevCharacter.modifiers?.levelStats,
+                        [fieldName]: {
+                            ...(prevCharacter.modifiers?.levelStats?.[fieldName] || {}),
+                            [subField]: nextValue
                         }
                     }
-                };
-                if (fieldName === 'growth') {
-                    let spentBonus = updatedCharacter.modifiers?.levelStats?.growthGainedAsBonus?.amount || 0;
-                    const modGrowth = updatedCharacter.modifiers?.levelStats?.growth?.amount || 0;
-                    const change = modGrowth - spentBonus;
-                    const newGrowth = updatedCharacter.growth + change;
-                    updatedCharacter.growth = newGrowth;
-                    spentBonus += change;
-                    updatedCharacter.modifiers.levelStats.growthGainedAsBonus = { amount: spentBonus };
                 }
-                return updatedCharacter;
+            };
+            if (fieldName === 'growth') {
+                let spentBonus = updatedCharacter.modifiers?.levelStats?.growthGainedAsBonus?.amount || 0;
+                const modGrowth = updatedCharacter.modifiers?.levelStats?.growth?.amount || 0;
+                const change = modGrowth - spentBonus;
+                const newGrowth = updatedCharacter.growth + change;
+                updatedCharacter.growth = newGrowth;
+                spentBonus += change;
+                updatedCharacter.modifiers.levelStats.growthGainedAsBonus = { amount: spentBonus };
             }
-            return prevCharacter;
+            return updatedCharacter;
         });
     };
 
@@ -56,22 +51,18 @@ const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character
                 <TableCell sx={{ width: '30%' }}>{label}</TableCell>
                 <TableCell sx={{ width: '70%' }}>
                     Gain {baseAmount} + 
-                    <TextField
-                        type="number"
-                        name={`modifiers.levelStats.${fieldName}.amount`}
+                    <NumberField
                         value={amountModifier}
-                        onChange={handleLevelModifierChange}
+                        onChange={(n) => setLevelStatField(fieldName, 'amount', n)}
                         placeholder="Modifier"
                         variant="outlined"
                         size="small"
                         sx={{ width: '60px', mx: 1 }}
                     />
                     {label} <br /> per {baseCost} + 
-                    <TextField
-                        type="number"
-                        name={`modifiers.levelStats.${fieldName}.cost`}
+                    <NumberField
                         value={costModifier}
-                        onChange={handleLevelModifierChange}
+                        onChange={(n) => setLevelStatField(fieldName, 'cost', n)}
                         placeholder="Modifier"
                         variant="outlined"
                         size="small"
@@ -87,11 +78,9 @@ const CharacterModifiersGrowth: React.FC<CharacterModifiersProps> = ({ character
         <TableRow key={fieldName}>
             <TableCell sx={{ width: '30%' }}>{label}</TableCell>
             <TableCell sx={{ width: '70%' }}>
-                <TextField
-                    type="number"
-                    name={`modifiers.levelStats.${fieldName}.amount`}
+                <NumberField
                     value={character.modifiers?.levelStats?.[fieldName]?.amount || 0}
-                    onChange={handleLevelModifierChange}
+                    onChange={(n) => setLevelStatField(fieldName, 'amount', n)}
                     placeholder={`${label} Modifier`}
                     variant="outlined"
                     size="small"

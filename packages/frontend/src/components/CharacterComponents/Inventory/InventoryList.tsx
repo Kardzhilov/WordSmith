@@ -9,6 +9,7 @@ import CreaturesList from './CreaturesList';
 import WeaponStatsEditor from './WeaponStatsEditor';
 import ArmorStatsEditor from './ArmorStatsEditor';
 import ShieldStatsEditor from './ShieldStatsEditor';
+import NumberField from '../../common/NumberField';
 import channelingStones from '../../../data/channelingStones.json';
 import logger from '../../../utils/logger';
 
@@ -370,6 +371,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                             onChange={(e) => onItemChange(index, 'name', e.target.value)} 
                                             fullWidth 
                                             margin="dense" 
+                                            autoFocus={!item.name && expanded === index}
+                                            onFocus={(e) => e.target.select()}
                                         />
                                         <TextField 
                                             label="Description" 
@@ -383,40 +386,22 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                         
                                         {/* Basic item properties */}
                                         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-                                            <TextField 
-                                                label="Count" 
-                                                type="number" 
-                                                value={item.count} 
-                                                onChange={(e) => {
-                                                    const val = e.target.value;
-                                                    onItemChange(index, 'count', val === '' ? '' : (parseInt(val) || 1));
-                                                }}
-                                                onBlur={(e) => {
-                                                    if (e.target.value === '' || parseInt(e.target.value) < 1) {
-                                                        onItemChange(index, 'count', 1);
-                                                    }
-                                                }}
-                                                slotProps={{ htmlInput: { min: 1 } }} 
-                                                margin="dense" 
+                                            <NumberField
+                                                label="Count"
+                                                value={item.count}
+                                                onChange={(n) => onItemChange(index, 'count', n)}
+                                                emptyValue={1}
+                                                min={1}
+                                                margin="dense"
                                                 sx={{ flex: 1 }}
                                             />
-                                            <TextField 
-                                                label="Weight (Kg)" 
-                                                type="number"
-                                                value={item.weight === undefined || item.weight === null ? '' : String(item.weight)} 
-                                                onChange={(e) => {
-                                                    const val = e.target.value;
-                                                    if (val === "") {
-                                                        onItemChange(index, 'weight', 0);
-                                                    } else {
-                                                        const parsedValue = parseFloat(val);
-                                                        if (!isNaN(parsedValue)) {
-                                                            onItemChange(index, 'weight', parsedValue);
-                                                        }
-                                                    }
-                                                }} 
-                                                slotProps={{ htmlInput: { step: "any" } }}
-                                                margin="dense" 
+                                            <NumberField
+                                                label="Weight (Kg)"
+                                                value={item.weight ?? 0}
+                                                onChange={(n) => onItemChange(index, 'weight', n)}
+                                                allowDecimal
+                                                min={0}
+                                                margin="dense"
                                                 sx={{ flex: 1 }}
                                             />
                                         </Box>
@@ -428,34 +413,31 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                         
                                         {/* Charges section */}
                                         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-                                            <TextField 
-                                                label="Current Charges" 
-                                                type="number" 
-                                                value={item.charges || ''} 
-                                                onChange={(e) => onItemChange(index, 'charges', parseInt(e.target.value) || 0)} 
-                                                slotProps={{ htmlInput: { min: 0 } }} 
-                                                margin="dense" 
+                                            <NumberField
+                                                label="Current Charges"
+                                                value={item.charges ?? 0}
+                                                onChange={(n) => onItemChange(index, 'charges', n)}
+                                                min={0}
+                                                margin="dense"
                                                 sx={{ flex: 1 }}
                                             />
-                                            <TextField 
-                                                label="Max Charges" 
-                                                type="number" 
-                                                value={item.maxCharges || ''} 
-                                                onChange={(e) => onItemChange(index, 'maxCharges', parseInt(e.target.value) || 0)} 
-                                                slotProps={{ htmlInput: { min: 0 } }} 
-                                                margin="dense" 
+                                            <NumberField
+                                                label="Max Charges"
+                                                value={item.maxCharges ?? 0}
+                                                onChange={(n) => onItemChange(index, 'maxCharges', n)}
+                                                min={0}
+                                                margin="dense"
                                                 sx={{ flex: 1 }}
                                             />
                                         </Box>
                                         
                                         {/* Expiry section */}
-                                        <TextField 
-                                            label="Expiry (days from creation)" 
-                                            type="number" 
-                                            value={item.expiryDays || ''} 
-                                            onChange={(e) => onItemChange(index, 'expiryDays', parseInt(e.target.value) || 0)} 
-                                            slotProps={{ htmlInput: { min: 0 } }} 
-                                            margin="dense" 
+                                        <NumberField
+                                            label="Expiry (days from creation)"
+                                            value={item.expiryDays ?? 0}
+                                            onChange={(n) => onItemChange(index, 'expiryDays', n)}
+                                            min={0}
+                                            margin="dense"
                                             helperText={item.expiryDays ? `Expires in ${getDaysUntilExpiry(item)} days` : ''}
                                         />
                                         

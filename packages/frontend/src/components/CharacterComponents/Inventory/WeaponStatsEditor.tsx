@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, TextField, Autocomplete, Typography, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import { FaExpandAlt } from 'react-icons/fa';
 import basicWeapons from '../../../data/combat/basicWeapons.json';
+import NumberField from '../../common/NumberField';
 
 interface WeaponStatsEditorProps {
     weaponStats?: {
@@ -69,11 +70,10 @@ const WeaponStatsEditor: React.FC<WeaponStatsEditorProps> = ({ weaponStats, onWe
             </Accordion>
 
             <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                <TextField
+                <NumberField
                     label="Hit Modifier"
-                    type="number"
-                    value={customStats.hit}
-                    onChange={(e) => handleCustomChange('hit', parseInt(e.target.value) || 0)}
+                    value={customStats.hit ?? 0}
+                    onChange={(n) => handleCustomChange('hit', n)}
                     margin="dense"
                     sx={{ flex: 1 }}
                 />

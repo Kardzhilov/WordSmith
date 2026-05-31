@@ -13,6 +13,7 @@
 import type { ApiErrorBody, SessionResponse } from '@wordsmith/shared';
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api';
+export const API_BASE_URL = API_BASE;
 
 let accessToken: string | null = null;
 let refreshPromise: Promise<SessionResponse | null> | null = null;

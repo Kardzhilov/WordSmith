@@ -6,6 +6,13 @@ import { CharacterParties } from './Party';
 import { CharacterSharingInfo } from './SharedStats';
 import type { CharacterReviewRequest } from '@wordsmith/shared';
 
+export interface LevelUpHistoryEntry {
+    timestamp: string;
+    fromLevel: number;
+    toLevel: number;
+    xpConsumed: number;
+}
+
 // Define the modifier type separately for clarity
 export interface CharacterModifiers {
     maxHealth?: number;
@@ -58,6 +65,7 @@ export interface Character {
         backstory?: string;
         other?: string;
     };
+    levelUpHistory?: LevelUpHistoryEntry[];
     modifiers?: CharacterModifiers;
     proficientWeapons?: Weapon[];
     vitalityChecks: { passed: boolean }[];

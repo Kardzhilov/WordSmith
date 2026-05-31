@@ -198,6 +198,7 @@ const BestiarySubPage: React.FC = () => {
           selectedMonsterId={selectedMonsterId}
           onMonsterSelect={handleMonsterSelect}
           onCreateMonster={handleCreateMonster}
+          onMonstersChanged={refreshMonsters}
         />
       </Paper>
 

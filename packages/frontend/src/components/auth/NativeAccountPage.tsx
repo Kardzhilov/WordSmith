@@ -7,7 +7,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
-import { ApiError, apiDeleteAccount, apiRequest } from '../../services/apiClient';
+import { ApiError, apiDeleteAccount, apiRequest, API_BASE_URL, getAccessToken } from '../../services/apiClient';
 
 interface CharacterSummary {
   id: string;
@@ -140,6 +140,40 @@ const NativeAccountPage = () => {
             </Button>
           </Stack>
         </form>
+
+        <Divider sx={{ my: 3 }} />
+        <Typography variant="h6" gutterBottom>Your data</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Download a JSON file containing all of your characters, parties, custom monsters,
+          preferences, and GM notes.
+        </Typography>
+        <Button
+          variant="outlined"
+          data-testid="export-account-data"
+          onClick={async () => {
+            try {
+              const token = getAccessToken();
+              const response = await fetch(`${API_BASE_URL}/auth/me/export`, {
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+                credentials: 'include',
+              });
+              if (!response.ok) throw new Error(`Export failed (${response.status})`);
+              const blob = await response.blob();
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `wordsmith-account-${new Date().toISOString().slice(0, 10)}.json`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+            } catch {
+              // Fallthrough; user can retry.
+            }
+          }}
+        >
+          Export my data
+        </Button>
 
         <Divider sx={{ my: 3 }} />
         <Typography variant="h6" gutterBottom color="error">Danger zone</Typography>

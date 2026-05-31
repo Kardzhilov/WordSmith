@@ -147,7 +147,15 @@ export const processXpGain = (character: Character): Character => {
             // Apply level-up rewards for the new 'currentLevel'
             // Pass the whole character object to be mutated by the rewards function.
             applyLevelUpRewards(updatedCharacter, currentLevel);
-            
+
+            updatedCharacter.levelUpHistory = updatedCharacter.levelUpHistory || [];
+            updatedCharacter.levelUpHistory.push({
+                timestamp: new Date().toISOString(),
+                fromLevel: previousLevel,
+                toLevel: currentLevel,
+                xpConsumed: xpNeededForThisLevelUp,
+            });
+
             logger.debug(`Leveled up from ${previousLevel} to ${currentLevel}. XP remaining: ${currentXp}`);
 
 

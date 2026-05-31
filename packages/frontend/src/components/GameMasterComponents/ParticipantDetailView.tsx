@@ -39,6 +39,7 @@ import type { DiceRollRequest, DiceRollResult } from '../../types/DiceRoll';
 import { parseToHit } from '../../utils/diceUtils';
 import DiceRollDialog from '../common/DiceRollDialog';
 import DiceResultDialog from '../common/DiceResultDialog';
+import AlertDialog from '../common/AlertDialog';
 
 interface ParticipantDetailViewProps {
   participant: InitiativeEntry | null;
@@ -61,6 +62,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [rollRequest, setRollRequest] = useState<DiceRollRequest | null>(null);
   const [rollResult, setRollResult] = useState<DiceRollResult | null>(null);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
 
   const handleOpenRoll = useCallback((expression: string, label: string, prefilledModifier?: number) => {
     setRollRequest({ expression, label, prefilledModifier });
@@ -88,7 +90,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
       }
     } catch (error) {
       logger.error('Failed to refresh linked stats:', error);
-      alert('Failed to refresh stats. The file may no longer be accessible.');
+      setRefreshError('Failed to refresh stats. The file may no longer be accessible.');
     } finally {
       setIsRefreshing(false);
     }
@@ -854,6 +856,12 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         open={rollResult !== null}
         result={rollResult}
         onClose={() => setRollResult(null)}
+      />
+      <AlertDialog
+        open={refreshError !== null}
+        message={refreshError ?? ''}
+        severity="error"
+        onClose={() => setRefreshError(null)}
       />
     </Box>
   );

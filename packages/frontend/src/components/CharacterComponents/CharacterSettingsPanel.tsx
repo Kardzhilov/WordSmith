@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
 import { processDelevel } from '../../services/characterService';
 import { exportCharacter, importCharacter } from '../../logic/utils/characterImportExport';
+import AlertDialog from '../common/AlertDialog';
 import styles from './CharacterSettingsPanel.module.css';
 import logger from '../../utils/logger';
 
@@ -42,6 +43,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
     const [levelsToDelevel, setLevelsToDelevel] = useState<string>('1');
     const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
     const [importError, setImportError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<{ message: string; severity: 'info' | 'warning' | 'error' | 'success' } | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const navigate = useNavigate();
@@ -80,11 +82,11 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
     const handleConfirmDelevel = useCallback(() => {
         const numLevels = parseInt(levelsToDelevel);
         if (isNaN(numLevels) || numLevels <= 0 || numLevels >= (character?.level || 1)) {
-            alert('Invalid number of levels to de-level. Must be at least 1 and less than current level.');
+            setNotice({ message: 'Invalid number of levels to de-level. Must be at least 1 and less than current level.', severity: 'error' });
             return;
         }
         if (!character) {
-            alert('No active character found.');
+            setNotice({ message: 'No active character found.', severity: 'error' });
             return;
         }
 
@@ -94,7 +96,7 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
             .then(() => logger.debug('Character saved after de-leveling.'))
             .catch((err: unknown) => logger.error('Error saving character after de-leveling:', err));
         setIsDelevelModalOpen(false);
-        alert(`Character de-leveled by ${numLevels} levels. Review changes and save if necessary.`);
+        setNotice({ message: `Character de-leveled by ${numLevels} levels. Review changes and save if necessary.`, severity: 'success' });
     }, [levelsToDelevel, character, setCharacter, saveCharacter]);
 
     const handleExport = useCallback(() => {
@@ -337,6 +339,12 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                     </Box>
                 </Box>
             </Modal>
+            <AlertDialog
+                open={notice !== null}
+                message={notice?.message ?? ''}
+                severity={notice?.severity ?? 'info'}
+                onClose={() => setNotice(null)}
+            />
         </>
     );
 };

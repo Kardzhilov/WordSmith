@@ -65,6 +65,8 @@ import { NativeAuthContext } from '../contexts/NativeAuthContext';
 import { apiRequest } from '../../services/apiClient';
 import logger from '../../utils/logger';
 import GmCharacterProfileDialog from './GmCharacterProfileDialog';
+import AlertDialog from '../common/AlertDialog';
+import NumberField from '../common/NumberField';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -95,6 +97,7 @@ const PeopleSubPage: React.FC = () => {
   const [peopleData, setPeopleData] = useState<PeopleData>({ npcs: [], parties: [] });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // GM live parties (native users only) — all parties the user is involved in
   interface GmCharacter {
@@ -494,7 +497,7 @@ const PeopleSubPage: React.FC = () => {
     try {
       const fileId = extractFileIdFromLink(viewingMember.shareLink);
       if (!fileId) {
-        alert('Invalid share link');
+        setNotice('Invalid share link');
         return;
       }
 
@@ -521,7 +524,7 @@ const PeopleSubPage: React.FC = () => {
       }
     } catch (error) {
       logger.error('Failed to refresh member stats:', error);
-      alert('Failed to refresh stats');
+      setNotice('Failed to refresh stats');
     }
   };
 
@@ -1340,13 +1343,14 @@ const PeopleSubPage: React.FC = () => {
                 </FormControl>
               </Box>
               <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
-                <TextField
+                <NumberField
                   fullWidth
                   label="Level"
-                  type="number"
-                  slotProps={{ htmlInput: { min: 1, max: 20 } }}
+                  min={1}
+                  max={20}
+                  emptyValue={1}
                   value={editingMember.level || 1}
-                  onChange={(e) => setEditingMember({ ...editingMember, level: parseInt(e.target.value) || 1 })}
+                  onChange={(n) => setEditingMember({ ...editingMember, level: n })}
                 />
               </Box>
               <Box sx={{ width: "100%" }}>
@@ -1623,6 +1627,12 @@ const PeopleSubPage: React.FC = () => {
         characterId={profileDialogCharId}
         open={profileDialogCharId !== null}
         onClose={() => setProfileDialogCharId(null)}
+      />
+      <AlertDialog
+        open={notice !== null}
+        message={notice ?? ''}
+        severity="error"
+        onClose={() => setNotice(null)}
       />
     </Box>
   );
