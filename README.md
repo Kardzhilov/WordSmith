@@ -4,7 +4,7 @@ WordSmith is a TTRPG companion web app built as an npm-workspaces monorepo.
 
 ```
 packages/
-  frontend/   React 19 + Vite + MUI 7 SPA (Drive-backed and API-backed)
+  frontend/   React 19 + Vite + MUI 7 SPA (API-backed)
   backend/    Express + Prisma + Postgres REST API + native auth
   shared/     Cross-cutting type contracts (consumed by both)
 ```
@@ -29,18 +29,9 @@ npm -w @wordsmith/frontend run dev
 The Vite dev server proxies `/api/*` to `http://localhost:3000` automatically (override
 with `VITE_API_PROXY_TARGET`).
 
-### Authentication modes
+### Authentication
 
-WordSmith Phase 1 supports two parallel auth backends:
-
-- **Google + Drive** (legacy): `/login` — character/party data is read/written via Drive.
-- **Native (email + password)**: `/account/login`, `/account/register` — data lives in
-  Postgres via the REST API. Verification & password-reset emails go through Mailpit
-  in dev (open http://localhost:8025 to grab tokens).
-
-Existing Google-Drive users keep their data; once the migration UI ships in a future
-phase, they can opt-in to copy their Drive contents into Postgres via
-`POST /api/auth/migrate`.
+WordSmith uses native authentication (email + password) via `/account/login` and `/account/register`. Data lives in Postgres via the REST API. Verification &amp; password-reset emails go through Mailpit in dev (open http://localhost:8025 to grab tokens).
 
 ## Build / lint / test
 
@@ -54,7 +45,6 @@ npm -w @wordsmith/backend run lint
 ## Environment files
 
 - `packages/frontend/.env` — non-sensitive frontend vars
-- `packages/frontend/.secrets` — Google API keys (git-ignored)
 - `packages/backend/.env` — DATABASE_URL, JWT secrets, SMTP config (git-ignored)
 
 See `packages/backend/.env.example` for the full backend variable list.
