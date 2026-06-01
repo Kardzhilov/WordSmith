@@ -4,35 +4,10 @@ Todo list
 Task list
 - [ ] Add grid option for displaying items and other things that end up being long lists (? Need examples)
 
-Big tasks
-- [ ] Add webtoon/anime visual aestetic as an option
-- [ ] Handle multiple people edititng Party sheet better
-
 Polish
-- [ ] Balance the radar chart limits
-    Update Radar Chart to use the new mui x radar chart, should be out in March 2025: https://mui.com/blog/mui-x-v8-alpha-zero/
-
-Bugs
-- [ ] autoselec textfield when adding new item
+- [ ] Balance the radar chart limit
 
 Extra:
-# Complete Auth Migration — Remove Legacy GIS Code
-
-**Files:** `authUtils.ts`, `pkceUtils.ts`, `tokenStorage.ts`, `AuthContextProvider.tsx`  
-**Issue:** The codebase has both the new PKCE flow AND remnants of the older Google Identity Services (GIS) implicit grant flow. Some functions reference both token formats.  
-**Fix:**
-- Complete the PKCE migration.
-- Remove any GIS-specific token handling (e.g., `gapi.auth.getToken()` patterns).
-- Ensure `refreshSession()` exclusively uses the PKCE refresh_token path.
-
-
-# Replace Direct `gapi.client.drive` Calls
-
-**Files:** Multiple services (`partyService.ts`, `combatService.ts`, `monsterService.ts`)  
-**Issue:** Some services call `gapi.client.drive.files.list/get/create` directly instead of going through `driveService.ts`. This means Drive API changes require updating multiple files.  
-**Fix:** Route ALL Drive API calls through `driveService.ts`. Services should never import `gapi` directly.
-
-
 
 # Add Unit Tests for Core Logic
 
@@ -62,8 +37,24 @@ Extra:
 - A new GM sub-page: "Encounter Builder."
 - Drag & drop monsters from the bestiary into an encounter.
 - Show calculated difficulty based on party level and monster threat levels.
-- Save encounters to Drive for reuse.
+- Save encounters for reuse.
 - One-click "Start Combat" to load the encounter into InitiativeTracker.
+**Addition:**
+- Have logic for running virutal encounters against your party. It would integrate with the party/gm system so that it pulls the actual characters stats and abilities.
+Then it would run many simulated battles against opponents of your choice and give you the probability of defeat/success. 
+The logic would have to handle: 
+- combatants moving around
+- having volnurabilities/immunites (for immunnities stopping that attack after the first one unless they have no other types of attack)
+- number of actions, and using the rest action when needed to reset stamina 
+- Keeping track of health/stamina as they go up and down.
+
+
+It would not have to keep track of:
+- Downed mechanic, for the sake of the simulator once you are downed you are dead
+- Special abilities that buff/debuff combatants, it should be added but it will be highly complex to do so, so it should be done at a later time.
+
+# Level-up history timeline 
+— undo log of XP/levelStat changes with rollback.
 
 # Sound effects 
 - for level up
@@ -78,68 +69,4 @@ Extra:
 - **Sound sprite:** Bundle related sounds (e.g., all combat sounds) into a single audio sprite file to reduce HTTP requests.
 
 
-Fields default to 0, should maybe be blank by default
-allow empty string and just skip
-
-
 :confetti_ball: DONE :confetti_ball:
-- [X] Better markdown rendering (include tables for example) Tables was not a markdown vanilla feature so its a nogo
-- [X] list of inventory: rearrange
-- [X] Edit skills
-- [X] Add ability to write number and heal/damage that much health
-- [X] Add ability to edit the levelStats modifiers
-    - [X] Add growth and growth rate modifiers to the modifier list
-    - [X] Modify the cost and gain of abilities using their modifiers
-- [X] Fix that the extra modifiers doesn't impact cost
-- [X] SignOut should send back to ho
-- [X] Fix most of the rednessmepage
-- [X] Making 2 files per new character one of which gets ignored
-- [X] The Homepage -> Character -> Google -> Character -> Character page loop
-- [X] Favicon not loading
-- [X] Name not being set as filename
-- [X] Make new character after you started making a new character. ATM you can only make one new character until you reload the page
-    - [X] Have last created character load by default
-- [X] Add Time progression
-- [X] Add healing over time
-- [X] Add inventory
-- [X] Add vitality checks
-- [X] Add basic combat actions
-- [X] Implement Main/Inventory/Abilities/Notes?/settings or modifiers/ tabs
-- [X] Add a way to delete characters
-- [X] Button toggle state visual indicator
-- [X] Implement user settings
-    - [X] Set sidebar side in user settings 
-- [X] ~~~Add Combat ability creation
-Rules
-- [X] Convert latex rules to a format that makes sense for the site
-    - [X] Markdown?
-Polish
-- [X] Add a loading screen
-- [X] Intuitive ui
-- [X] Add party system? Where you can track party inventory?
-    - Remove Party from Navbar
-    - Handle host deleting party, as in what happens to client
-- [X] Implement profile and settings pages?
-- [X] Add list of abilities to the character page, make it inherit species abilities plus any other abilities
-- [X] Add armour items / maybe general gear types of items?
-- [X] Add ability to colaborate on files
-- [X] DM screen where you can see all the characters
-- [X] Improve collapsable sidebar on mobile. Have some sort of indication that it exsists to educate the user
-
-
-- Dice
-    - Add option to roll results for you in app
-    both for characters and monsters in the GM side
-    as things get bigger more and more dice get added and it gets a bit much
-
--In Beasitary Next to each rank on the left there is a number displaying the number of creatures in said rank. That number overlaps with the end of the rank. 
-    - In dark mode special abilities can not be read due to contrast
-    - Higher rank generated monsters might have movement "All types of movement" and that can not be removed
-    - When you make a "New Creature" or copy one, there is a very long loading screen
-    - Need to balance higher level monsters 
-
-- [X] Import charcter portrait
-- [X] Add Guild card?
-- Beastiary:
-    -Add weakneses field
-    -Add ability to have "Attacks" with effects instead of damage
