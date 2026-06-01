@@ -163,6 +163,9 @@ test.describe('Auth — change password (set-password)', () => {
     const newPassword = 'a-totally-new-password-2025';
     try {
       await signInViaUi(page, user);
+      // Wait for the SPA's bootstrap refresh to settle, so the cookie we send
+      // below is the latest rotation rather than a stale one.
+      await page.waitForLoadState('networkidle');
       // page.request doesn't carry the in-memory access token; call the
       // refresh endpoint first (it uses the httpOnly cookie) to get one.
       const refreshRes = await page.request.post('/api/auth/refresh');
@@ -190,7 +193,7 @@ test.describe('Auth — change password (set-password)', () => {
       // New password succeeds
       await page.getByLabel(/password/i).fill(newPassword);
       await page.getByRole('button', { name: /^sign in$/i }).click();
-      await page.waitForURL(/\/account$/);
+      await page.waitForURL((url) => !/\/account\/login$/.test(url.pathname), { timeout: 10000 });
     } finally {
       // Use the new password for cleanup
       await deleteTestUser({ ...user, password: newPassword });
@@ -254,7 +257,7 @@ test.describe('Auth — verify-from-DB token round-trip', () => {
     await page.getByLabel(/email/i).fill(email);
     await page.getByLabel(/password/i).fill(password);
     await page.getByRole('button', { name: /^sign in$/i }).click();
-    await page.waitForURL(/\/account$/);
+    await page.waitForURL((url) => !/\/account\/login$/.test(url.pathname), { timeout: 10000 });
 
     await deleteTestUser({ email, password, displayName: 'Verify Round-trip' });
   });

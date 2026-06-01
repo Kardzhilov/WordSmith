@@ -30,13 +30,17 @@ export const test = base.extend<Fixtures>({
 });
 
 /**
- * Fill and submit the native login form. Leaves the page on /account on success.
+ * Fill and submit the native login form. Leaves the page on /account on
+ * success (the app itself redirects to /characters by default; we navigate to
+ * /account afterwards so the existing test contract holds).
  */
 export async function signInViaUi(page: Page, user: TestUser): Promise<void> {
   await page.goto('/account/login');
   await page.getByLabel(/email/i).fill(user.email);
   await page.getByLabel(/password/i).fill(user.password);
   await page.getByRole('button', { name: /^sign in$/i }).click();
+  await page.waitForURL((url) => !/\/account\/login$/.test(url.pathname), { timeout: 10000 });
+  await page.goto('/account');
   await page.waitForURL(/\/account$/, { timeout: 10000 });
 }
 

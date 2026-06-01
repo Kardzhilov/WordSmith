@@ -56,8 +56,8 @@ export const allAbilityCategories: AbilityCategory[] = [
 
 // Helper function to get all options by type
 export const getOptionsByType = (type: 'damage' | 'movement' | 'effect', subType?: string): AbilityOptionType[] => {
-  let options: Record<string, Omit<AbilityOptionType, "id">> = {};
-  
+  let options: Record<string, Omit<AbilityOptionType, "id">>;
+
   switch(type) {
     case 'damage':
       options = damage.options;

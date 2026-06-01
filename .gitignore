@@ -28,10 +28,10 @@ tests/e2e/test-credentials.json
 !tests/e2e/test-credentials.example.json
 
 # Playwright
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 
 # Other
 node_modules

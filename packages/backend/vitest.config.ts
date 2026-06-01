@@ -8,5 +8,8 @@ export default defineConfig({
     globals: true,
     pool: 'forks',
     poolOptions: { forks: { singleFork: true } },
+    // Tests share a single Postgres database; run files serially so per-file
+    // truncate-in-beforeEach doesn't wipe another file's just-created data.
+    fileParallelism: false,
   },
 });

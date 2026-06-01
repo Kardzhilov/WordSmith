@@ -46,12 +46,27 @@ export default defineConfig({
     },
   ],
 
-  /* Start the Vite dev server if not already running. Uses reuseExistingServer
-     so that running `npm run dev` in a separate terminal also works. */
-  webServer: {
-    command: 'npm run dev -- --host 0.0.0.0',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
-    timeout: 120000,
-  },
+  /* Start the Vite dev server and a test-configured backend. Both honour
+     reuseExistingServer so a developer running `npm run dev` separately is
+     supported. Backend forces AUTO_VERIFY_EMAIL=false so verification-flow
+     tests exercise the real email path (separate from the local-dev default). */
+  webServer: [
+    {
+      command: 'npm -w @wordsmith/frontend run dev -- --host 0.0.0.0',
+      cwd: '../..',
+      url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 120000,
+    },
+    {
+      command: 'npm -w @wordsmith/backend run dev',
+      cwd: '../..',
+      url: 'http://localhost:3000/api/health',
+      reuseExistingServer: true,
+      timeout: 120000,
+      env: {
+        AUTO_VERIFY_EMAIL: 'false',
+      },
+    },
+  ],
 });

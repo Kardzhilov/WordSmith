@@ -8,8 +8,8 @@ export const gmPeopleRouter = Router();
 gmPeopleRouter.use(requireAuth, requireVerified);
 
 const peopleDataSchema = z.object({
-  npcs: z.array(z.record(z.unknown())).default([]),
-  parties: z.array(z.record(z.unknown())).default([]),
+  npcs: z.array(z.record(z.string(), z.unknown())).default([]),
+  parties: z.array(z.record(z.string(), z.unknown())).default([]),
 });
 
 /** GET /api/gm/people — return the user's GM people data (or empty) */

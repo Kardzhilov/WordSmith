@@ -10,6 +10,7 @@
  *   postgresql://wordsmith:wordsmith@localhost:5432/wordsmith
  */
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
 let cached: PrismaClient | null = null;
 
@@ -18,7 +19,8 @@ export function getPrisma(): PrismaClient {
   const url =
     process.env.DATABASE_URL ??
     'postgresql://wordsmith:wordsmith@localhost:5432/wordsmith';
-  cached = new PrismaClient({ datasources: { db: { url } } });
+  const adapter = new PrismaPg({ connectionString: url });
+  cached = new PrismaClient({ adapter });
   return cached;
 }
 

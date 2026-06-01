@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import type { Request } from 'express';
 import { getEnv } from '../config/env.js';
 
@@ -10,7 +10,7 @@ export const globalRateLimit = rateLimit({
   max: env.RATE_LIMIT_GLOBAL_MAX,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  keyGenerator: (req: Request) => req.ip ?? '127.0.0.1',
+  keyGenerator: (req: Request) => ipKeyGenerator(req.ip ?? '127.0.0.1'),
   message: { error: { code: 'RATE_LIMITED', message: 'Too many requests, slow down.' } },
 });
 
@@ -23,7 +23,7 @@ export const authRateLimit = rateLimit({
   // Use IP + email/username so users on the same network are tracked independently
   keyGenerator: (req: Request) => {
     const identifier = req.body?.email || req.body?.username || '';
-    return `${req.ip}:${identifier}`;
+    return `${ipKeyGenerator(req.ip ?? '127.0.0.1')}:${identifier}`;
   },
   message: { error: { code: 'RATE_LIMITED', message: 'Too many requests, slow down.' } },
 });
@@ -39,7 +39,7 @@ export const forgotPasswordRateLimit = rateLimit({
   legacyHeaders: false,
   keyGenerator: (req: Request) => {
     const identifier = (req.body?.email as string | undefined)?.toLowerCase() ?? '';
-    return `${req.ip}:fp:${identifier}`;
+    return `${ipKeyGenerator(req.ip ?? '127.0.0.1')}:fp:${identifier}`;
   },
   message: { error: { code: 'RATE_LIMITED', message: 'Too many password reset attempts. Try again later.' } },
 });
@@ -52,7 +52,7 @@ export const resendVerificationRateLimit = rateLimit({
   legacyHeaders: false,
   keyGenerator: (req: Request) => {
     const identifier = (req.body?.email as string | undefined)?.toLowerCase() ?? '';
-    return `${req.ip}:rv:${identifier}`;
+    return `${ipKeyGenerator(req.ip ?? '127.0.0.1')}:rv:${identifier}`;
   },
   message: { error: { code: 'RATE_LIMITED', message: 'Too many verification email requests. Try again later.' } },
 });

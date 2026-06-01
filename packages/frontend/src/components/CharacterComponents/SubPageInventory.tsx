@@ -407,7 +407,7 @@ const SubPageInventory: React.FC<SubPageInventoryProps> = ({ character, setChara
         }
 
         const currentCredits = character.credits || 0;
-        let newCredits = currentCredits;
+        let newCredits: number;
 
         if (type === 'add') {
             newCredits = currentCredits + amountInCredits;

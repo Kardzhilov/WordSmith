@@ -3,9 +3,17 @@
  * Uses TRUNCATE on every public table, with CASCADE.
  */
 
+// Load .env so JWT secrets, SMTP, etc. are available to the backend env schema.
+import 'dotenv/config';
+
 // Tests exercise the verification-email flow, so disable the dev-only
 // auto-verify shortcut regardless of what .env says.
 process.env.AUTO_VERIFY_EMAIL = 'false';
+
+// Multiple test files share a single fork; bump auth rate limits high enough
+// that aggregate login/register calls don't trip the limiter.
+process.env.RATE_LIMIT_AUTH_MAX = process.env.RATE_LIMIT_AUTH_MAX ?? '10000';
+process.env.RATE_LIMIT_GLOBAL_MAX = process.env.RATE_LIMIT_GLOBAL_MAX ?? '10000';
 
 // Always run tests against a dedicated test database, never the dev DB.
 // Override BEFORE importing prisma so the client connects to the right DB.

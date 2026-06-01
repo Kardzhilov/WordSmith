@@ -239,7 +239,6 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
 
   useEffect(() => {
     if (open && characterId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       void load();
     } else if (!open) {
       setProfile(null);
