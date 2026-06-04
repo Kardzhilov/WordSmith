@@ -46,7 +46,6 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
   const [selectedPeopleMembers, setSelectedPeopleMembers] = useState<string[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Load People data to check for GM-created parties
   const {
     data: peopleData,
     loading: peopleLoading,
@@ -58,16 +57,13 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
 
   const peoples = useMemo(() => (peopleData as PeopleData) || { npcs: [], parties: [] }, [peopleData]);
 
-  // Manual refresh function
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
     try {
       logger.debug('Manual refresh started');
-      
-      // Refresh both party data and people data in parallel
+
       const refreshPromises = [];
-      
-      // Try to refresh party data if we have a party loaded
+
       if (party?.id) {
         logger.debug('Refreshing party with ID:', party.id);
         refreshPromises.push(refreshParty(party.id));
@@ -75,13 +71,12 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
         logger.debug('No party loaded, attempting general refresh');
         refreshPromises.push(refreshParty());
       }
-      
-      // Refresh people data to get latest GM-created parties
+
       logger.debug('Refreshing people data');
       refreshPromises.push(refreshPeopleData());
-      
+
       await Promise.allSettled(refreshPromises);
-      
+
       logger.debug('Manual refresh completed');
     } catch (error) {
       logger.error('Manual refresh failed:', error);
@@ -90,7 +85,6 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     }
   };
 
-  // Debug logging and refresh party data when dialog opens
   useEffect(() => {
     if (open) {
       logger.debug('PartyMemberSelectionDialog opened');
@@ -101,14 +95,13 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
         membersCount: party?.members?.length || 0,
         partyMembers: party?.members?.map(m => ({ id: m.id, name: m.name })) || []
       });
-      
-      // Refresh party data to ensure we have the latest members
+
       refreshParty().then(() => {
         logger.debug('Party refreshed for dialog');
       }).catch((error) => {
         logger.debug('Party refresh failed in dialog:', error);
       });
-      
+
       logger.debug('Party data:', party);
       logger.debug('Party members:', party?.members);
       logger.debug('Members count:', party?.members?.length || 0);
@@ -118,17 +111,14 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
     }
   }, [open, party, peoples, refreshParty]);
 
-  // Default to most recently updated GM party when dialog opens
   useEffect(() => {
     if (open && peoples.parties && peoples.parties.length > 0 && !selectedPeopleParty) {
-      // Sort parties by updatedAt descending (most recent first)
       const sortedParties = [...peoples.parties].sort((a, b) => {
         const dateA = new Date(a.updatedAt).getTime();
         const dateB = new Date(b.updatedAt).getTime();
         return dateB - dateA; // Most recent first
       });
-      
-      // Set the most recently updated party as default
+
       setSelectedPeopleParty(sortedParties[0].id);
     }
   }, [open, peoples.parties, selectedPeopleParty]);
@@ -146,22 +136,20 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
 
   const handleSelectAllCharacterMembers = () => {
     if (!party?.members) return;
-    
-    const allSelected = party.members.every(member => 
+
+    const allSelected = party.members.every(member =>
       selectedMembers.some(m => m.id === member.id)
     );
-    
+
     if (allSelected) {
-      // Deselect all character party members
-      setSelectedMembers(prev => 
-        prev.filter(selected => 
+      setSelectedMembers(prev =>
+        prev.filter(selected =>
           !party.members.some(member => member.id === selected.id)
         )
       );
     } else {
-      // Select all character party members
       setSelectedMembers(prev => {
-        const newMembers = party.members.filter(member => 
+        const newMembers = party.members.filter(member =>
           !prev.some(selected => selected.id === member.id)
         );
         return [...prev, ...newMembers];
@@ -182,24 +170,21 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
 
   const handleSelectAllPeopleMembers = () => {
     if (!selectedPeoplePartyData?.members) return;
-    
-    const allSelected = selectedPeoplePartyData.members.every(member => 
+
+    const allSelected = selectedPeoplePartyData.members.every(member =>
       selectedPeopleMembers.includes(member.id)
     );
-    
+
     if (allSelected) {
-      // Deselect all people party members
       setSelectedPeopleMembers([]);
     } else {
-      // Select all people party members
       setSelectedPeopleMembers(selectedPeoplePartyData.members.map(member => member.id));
     }
   };
 
   const handleAddMembers = () => {
     let membersToAdd: PartyMember[] = [...selectedMembers];
-    
-    // Convert selected people party members to PartyMember format
+
     if (selectedPeopleParty && selectedPeopleMembers.length > 0) {
       const peopleParty = peoples.parties.find(p => p.id === selectedPeopleParty);
       if (peopleParty) {
@@ -211,7 +196,6 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
               name: member.characterName,
               owner: member.playerName,
               joinedAt: new Date().toISOString(),
-              // Include linked stats data if available
               linkedStats: member.linkedStats,
               shareFileId: member.shareFileId,
               lastFetched: member.lastFetched
@@ -219,11 +203,11 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
           }
           return null;
         }).filter(Boolean) as PartyMember[];
-        
+
         membersToAdd = [...membersToAdd, ...convertedMembers];
       }
     }
-    
+
     onAddMembers(membersToAdd);
     setSelectedMembers([]);
     setSelectedPeopleMembers([]);
@@ -281,8 +265,8 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           Add Party Members to Initiative
           <Tooltip title="Refresh party data">
-            <IconButton 
-              onClick={handleManualRefresh} 
+            <IconButton
+              onClick={handleManualRefresh}
               disabled={isRefreshing}
               size="small"
             >
@@ -291,30 +275,30 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
           </Tooltip>
         </Box>
       </DialogTitle>
-      
+
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Select party members to add to the initiative tracker:
         </Typography>
-        
-        {/* Character Party Members */}
+
+
         {hasCharacterPartyMembers && (
           <>
             <Typography variant="h6" sx={{ mb: 1 }}>
               Character Party Members
             </Typography>
-            
-            {/* Select All Character Members */}
+
+
             <ListItem disablePadding sx={{ backgroundColor: 'var(--ws-surface-hover)', borderRadius: 1, mb: 1 }}>
               <ListItemButton onClick={handleSelectAllCharacterMembers}>
                 <Checkbox
-                  checked={party!.members.length > 0 && party!.members.every(member => 
+                  checked={party!.members.length > 0 && party!.members.every(member =>
                     selectedMembers.some(m => m.id === member.id)
                   )}
                   indeterminate={
-                    selectedMembers.some(selected => 
+                    selectedMembers.some(selected =>
                       party!.members.some(member => member.id === selected.id)
-                    ) && !party!.members.every(member => 
+                    ) && !party!.members.every(member =>
                       selectedMembers.some(m => m.id === member.id)
                     )
                   }
@@ -331,11 +315,11 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
                 />
               </ListItemButton>
             </ListItem>
-            
+
             <List>
               {party!.members.map((member) => {
                 const isSelected = selectedMembers.some(m => m.id === member.id);
-                
+
                 return (
                   <ListItem key={member.id} disablePadding>
                     <ListItemButton onClick={() => handleMemberToggle(member)}>
@@ -368,14 +352,14 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
           </>
         )}
 
-        {/* People Party Members */}
+
         {hasPeopleParties && (
           <>
             {hasCharacterPartyMembers && <Divider sx={{ my: 2 }} />}
             <Typography variant="h6" sx={{ mb: 1 }}>
               GM Party Members
             </Typography>
-            
+
             <FormControl fullWidth sx={{ mb: 2 }}>
               <InputLabel>Select Party</InputLabel>
               <Select
@@ -396,16 +380,16 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
 
             {selectedPeopleParty && selectedPeoplePartyData && (
               <>
-                {/* Select All People Members */}
+
                 <ListItem disablePadding sx={{ backgroundColor: 'var(--ws-surface-hover)', borderRadius: 1, mb: 1 }}>
                   <ListItemButton onClick={handleSelectAllPeopleMembers}>
                     <Checkbox
-                      checked={selectedPeoplePartyData.members.length > 0 && selectedPeoplePartyData.members.every(member => 
+                      checked={selectedPeoplePartyData.members.length > 0 && selectedPeoplePartyData.members.every(member =>
                         selectedPeopleMembers.includes(member.id)
                       )}
                       indeterminate={
-                        selectedPeopleMembers.length > 0 && 
-                        !selectedPeoplePartyData.members.every(member => 
+                        selectedPeopleMembers.length > 0 &&
+                        !selectedPeoplePartyData.members.every(member =>
                           selectedPeopleMembers.includes(member.id)
                         )
                       }
@@ -422,16 +406,16 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
                     />
                   </ListItemButton>
                 </ListItem>
-                
+
                 <List>
                   {selectedPeoplePartyData.members.map((member) => {
                     const isSelected = selectedPeopleMembers.includes(member.id);
-                    
+
                     return (
                       <ListItem key={member.id} disablePadding sx={{ mb: 1 }}>
-                        <ListItemButton 
+                        <ListItemButton
                           onClick={() => handlePeopleMemberToggle(member.id)}
-                          sx={{ 
+                          sx={{
                             backgroundColor: 'background.paper',
                             borderRadius: 1,
                             border: '1px solid',
@@ -482,7 +466,7 @@ const PartyMemberSelectionDialog: React.FC<PartyMemberSelectionDialogProps> = ({
         <Button onClick={handleClose}>Cancel</Button>
         <Tooltip title={totalSelectedCount === 0 ? "Please select at least one party member" : ""}>
           <span>
-            <Button 
+            <Button
               onClick={handleAddMembers}
               variant="contained"
               disabled={totalSelectedCount === 0}

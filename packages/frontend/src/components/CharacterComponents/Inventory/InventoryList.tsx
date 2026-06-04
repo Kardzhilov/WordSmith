@@ -64,19 +64,15 @@ const InventoryList: React.FC<InventoryListProps> = ({
 }) => {
     const [activeTab, setActiveTab] = useState<'gear' | 'creatures'>('gear');
     const [equipFilter, setEquipFilter] = useState<'all' | 'equipped' | 'unequipped'>('all');
-    
-    // Drag and drop state for items
+
     const [draggedItem, setDraggedItem] = useState<number | null>(null);
     const [dragOverItem, setDragOverItem] = useState<number | null>(null);
-    
-    // Drag and drop state for creatures
+
     const [draggedCreature, setDraggedCreature] = useState<number | null>(null);
     const [dragOverCreature, setDragOverCreature] = useState<number | null>(null);
-    
-    // State for tracking if drag is active (to lock page scrolling)
+
     const [isDragging, setIsDragging] = useState(false);
-    
-    // Effect to lock/unlock page scrolling during drag
+
     useEffect(() => {
         if (isDragging) {
             document.body.style.overflow = 'hidden';
@@ -85,15 +81,13 @@ const InventoryList: React.FC<InventoryListProps> = ({
             document.body.style.overflow = '';
             document.body.style.touchAction = '';
         }
-        
-        // Cleanup on unmount
+
         return () => {
             document.body.style.overflow = '';
             document.body.style.touchAction = '';
         };
     }, [isDragging]);
 
-    // Drag handlers for items
     const handleItemDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         logger.debug('Drag start:', index);
         setDraggedItem(index);
@@ -125,7 +119,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
         setIsDragging(false);
     };
 
-    // Touch event handlers for mobile
     const handleTouchStart = (index: number, e: React.TouchEvent) => {
         logger.debug('Touch start:', index);
         setDraggedItem(index);
@@ -135,9 +128,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     const handleTouchMove = (e: React.TouchEvent) => {
         if (draggedItem === null) return;
-        e.preventDefault(); // Prevent scrolling
-        
-        // Find which item we're hovering over
+        e.preventDefault();
+
         const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
         if (elementAtPoint) {
             const accordion = elementAtPoint.closest('[data-accordion-index]');
@@ -160,28 +152,25 @@ const InventoryList: React.FC<InventoryListProps> = ({
         setIsDragging(false);
         e.stopPropagation();
     };
-    
-    // Helper function to calculate item age
+
     const getItemAge = (item: Item) => {
         if (!item.ageWhenObtained || !character.age) return 0;
         return character.age - item.ageWhenObtained;
     };
-    
-    // Helper function to calculate days until expiry
+
     const getDaysUntilExpiry = (item: Item) => {
         if (!item.expiryDays || !item.ageWhenObtained || !character.age) return null;
         const itemAge = getItemAge(item);
         return Math.max(0, item.expiryDays - itemAge);
     };
-    
-    // Helper function to use item charges
+
     const consumeItemCharge = (index: number) => {
         const item = inventory[index];
         if (item.charges && item.charges > 0) {
             onItemChange(index, 'charges', item.charges - 1);
         }
     };
-    
+
     const modalStyle = {
         position: 'absolute' as const,
         top: '50%',
@@ -196,7 +185,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
 
     return (
         <>
-            {/* Tab Navigation */}
             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2, borderBottom: 1, borderColor: 'divider' }}>
                 <Button
                     onClick={() => setActiveTab('gear')}
@@ -216,15 +204,12 @@ const InventoryList: React.FC<InventoryListProps> = ({
                 </Button>
             </Box>
 
-            {/* Content based on active tab */}
             {activeTab === 'gear' ? (
                 <>
-                    {/* Total Weight - only shown for Gear tab */}
                     <Typography variant="h6" sx={{ mb: 2 }}>
                         Total Weight: {calculateTotalWeight()} Kg
                     </Typography>
 
-                    {/* Filter + actions row */}
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', mb: 2 }}>
                         <Button onClick={onAddItem}>Add Item</Button>
                         <Button onClick={onToggleMultiDeleteMode} color={multiDeleteMode ? "secondary" : "primary"}>
@@ -242,10 +227,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                             <ToggleButton value="unequipped">Unequipped</ToggleButton>
                         </ToggleButtonGroup>
                     </Box>
-                    
-                    {/* Inventory Items */}
+
                     {inventory.map((item, index) => {
-                        // Apply equip filter
                         if (equipFilter === 'equipped' && !item.worn) return null;
                         if (equipFilter === 'unequipped' && item.worn) return null;
                         return (
@@ -256,14 +239,14 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                     onChange={() => onSelectItem(index)}
                                 />
                             )}
-                                                        <Accordion 
-                                key={index} 
+                                                        <Accordion
+                                key={index}
                                 expanded={expanded === index}
                                 onChange={onAccordionChange(index)}
                                 onDragOver={(e) => handleItemDragOver(index, e)}
                                 onDrop={(e) => handleItemDrop(index, e)}
                                 data-accordion-index={index}
-                                sx={{ 
+                                sx={{
                                     marginBottom: 1,
                                     ...(item.expiryDays && getDaysUntilExpiry(item) === 0 && {
                                         backgroundColor: 'error.light',
@@ -292,7 +275,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                     <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                                         <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                                                {/* Drag handle */}
                                                 <Tooltip title="Drag to reorder">
                                                     <Box
                                                         draggable
@@ -301,7 +283,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                         onTouchStart={(e) => handleTouchStart(index, e)}
                                                         onTouchMove={handleTouchMove}
                                                         onTouchEnd={handleTouchEnd}
-                                                        sx={{ 
+                                                        sx={{
                                                             mr: 1,
                                                             cursor: 'grab',
                                                             '&:active': { cursor: 'grabbing' },
@@ -323,16 +305,15 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                     {item.name || "Item Name"}
                                                 </Typography>
                                                 <Typography sx={{ color: 'text.secondary', flex: 1 }}>
-                                                    {item.count !== 1 && `Count: ${item.count}`} 
+                                                    {item.count !== 1 && `Count: ${item.count}`}
                                                     {item.carrying ? " (Stored away)" : ""}
                                                     {item.worn ? " (Worn)" : ""}
                                                     {item.charges && ` (${item.charges}/${item.maxCharges || item.charges} charges)`}
                                                 </Typography>
-                                                {/* Use button for items with charges */}
                                                 {item.charges && item.charges > 0 && (
-                                                    <Button 
-                                                        size="small" 
-                                                        variant="outlined" 
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             consumeItemCharge(index);
@@ -343,18 +324,17 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                     </Button>
                                                 )}
                                             </Box>
-                                            {/* Show expiry info if applicable */}
                                             <Box sx={{ display: 'flex', gap: 2, mt: 0.5 }}>
                                                 {item.expiryDays && (
-                                                    <Typography 
-                                                        variant="caption" 
-                                                        sx={{ 
-                                                            color: getDaysUntilExpiry(item) === 0 ? 'error.main' : 
-                                                                   getDaysUntilExpiry(item) !== null && getDaysUntilExpiry(item)! <= 3 ? 'warning.main' : 
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            color: getDaysUntilExpiry(item) === 0 ? 'error.main' :
+                                                                   getDaysUntilExpiry(item) !== null && getDaysUntilExpiry(item)! <= 3 ? 'warning.main' :
                                                                    'text.secondary'
                                                         }}
                                                     >
-                                                        {getDaysUntilExpiry(item) === 0 ? 'EXPIRED' : 
+                                                        {getDaysUntilExpiry(item) === 0 ? 'EXPIRED' :
                                                          getDaysUntilExpiry(item) !== null ? `Expires in ${getDaysUntilExpiry(item)} days` : ''}
                                                     </Typography>
                                                 )}
@@ -363,28 +343,26 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                     </Box>
                                 </AccordionSummary>
                                 <AccordionDetails>
-                                    {/* Item details form - this will be extensive */}
                                     <Paper sx={{ display: 'flex', flexDirection: 'column', mb: 2, p: 2 }}>
-                                        <TextField 
-                                            label="Name" 
-                                            value={item.name} 
-                                            onChange={(e) => onItemChange(index, 'name', e.target.value)} 
-                                            fullWidth 
-                                            margin="dense" 
+                                        <TextField
+                                            label="Name"
+                                            value={item.name}
+                                            onChange={(e) => onItemChange(index, 'name', e.target.value)}
+                                            fullWidth
+                                            margin="dense"
                                             autoFocus={!item.name && expanded === index}
                                             onFocus={(e) => e.target.select()}
                                         />
-                                        <TextField 
-                                            label="Description" 
-                                            value={item.description || ''} 
-                                            onChange={(e) => onItemChange(index, 'description', e.target.value)} 
-                                            fullWidth 
-                                            margin="dense" 
-                                            multiline 
-                                            rows={2} 
+                                        <TextField
+                                            label="Description"
+                                            value={item.description || ''}
+                                            onChange={(e) => onItemChange(index, 'description', e.target.value)}
+                                            fullWidth
+                                            margin="dense"
+                                            multiline
+                                            rows={2}
                                         />
-                                        
-                                        {/* Basic item properties */}
+
                                         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
                                             <NumberField
                                                 label="Count"
@@ -405,13 +383,11 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 sx={{ flex: 1 }}
                                             />
                                         </Box>
-                                        
-                                        {/* Age display */}
+
                                         <Typography variant="body2" sx={{ mt: 1, mb: 1 }}>
                                             Item Age: {getItemAge(item)} days
                                         </Typography>
-                                        
-                                        {/* Charges section */}
+
                                         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
                                             <NumberField
                                                 label="Current Charges"
@@ -430,8 +406,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 sx={{ flex: 1 }}
                                             />
                                         </Box>
-                                        
-                                        {/* Expiry section */}
+
                                         <NumberField
                                             label="Expiry (days from creation)"
                                             value={item.expiryDays ?? 0}
@@ -440,8 +415,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                             margin="dense"
                                             helperText={item.expiryDays ? `Expires in ${getDaysUntilExpiry(item)} days` : ''}
                                         />
-                                        
-                                        {/* Status checkboxes */}
+
                                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 1 }}>
                                             <FormControlLabel
                                                 control={<Checkbox checked={item.carrying || false} onChange={(e) => onItemChange(index, 'carrying', e.target.checked)} />}
@@ -451,14 +425,13 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 control={<Checkbox checked={item.worn || false} onChange={(e) => onItemChange(index, 'worn', e.target.checked)} />}
                                                 label="Currently worn/equipped"
                                             />
-                                            
-                                            {/* Equipment type checkboxes with icons in a horizontal line */}
+
                                             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'center', mt: 1 }}>
                                                 <Tooltip title="This item is a weapon">
                                                     <FormControlLabel
                                                         control={
-                                                            <Checkbox 
-                                                                checked={item.isWeapon || false} 
+                                                            <Checkbox
+                                                                checked={item.isWeapon || false}
                                                                 onChange={(e) => onItemChange(index, 'isWeapon', e.target.checked)}
                                                                 icon={<GiSwordBrandish style={{ fontSize: '3rem' }} />}
                                                                 checkedIcon={<GiSwordBrandish style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
@@ -470,8 +443,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 <Tooltip title="This item is armor">
                                                     <FormControlLabel
                                                         control={
-                                                            <Checkbox 
-                                                                checked={item.isArmor || false} 
+                                                            <Checkbox
+                                                                checked={item.isArmor || false}
                                                                 onChange={(e) => onItemChange(index, 'isArmor', e.target.checked)}
                                                                 icon={<GiChestArmor style={{ fontSize: '3rem' }} />}
                                                                 checkedIcon={<GiChestArmor style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
@@ -483,8 +456,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 <Tooltip title="This item is a shield">
                                                     <FormControlLabel
                                                         control={
-                                                            <Checkbox 
-                                                                checked={item.isShield || false} 
+                                                            <Checkbox
+                                                                checked={item.isShield || false}
                                                                 onChange={(e) => onItemChange(index, 'isShield', e.target.checked)}
                                                                 icon={<GiShield style={{ fontSize: '3rem' }} />}
                                                                 checkedIcon={<GiShield style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
@@ -496,8 +469,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 <Tooltip title="This item is a channeling stone">
                                                     <FormControlLabel
                                                         control={
-                                                            <Checkbox 
-                                                                checked={item.isChannelingStone || false} 
+                                                            <Checkbox
+                                                                checked={item.isChannelingStone || false}
                                                                 onChange={(e) => onItemChange(index, 'isChannelingStone', e.target.checked)}
                                                                 icon={<GiCrystalBall style={{ fontSize: '3rem' }} />}
                                                                 checkedIcon={<GiCrystalBall style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
@@ -509,8 +482,8 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 <Tooltip title="This item is channeling stone dust">
                                                     <FormControlLabel
                                                         control={
-                                                            <Checkbox 
-                                                                checked={item.isChannelingStoneDust || false} 
+                                                            <Checkbox
+                                                                checked={item.isChannelingStoneDust || false}
                                                                 onChange={(e) => onItemChange(index, 'isChannelingStoneDust', e.target.checked)}
                                                                 icon={<GiPowder style={{ fontSize: '3rem' }} />}
                                                                 checkedIcon={<GiPowder style={{ color: 'var(--ws-primary-dark)', fontSize: '3rem' }} />}
@@ -521,7 +494,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 </Tooltip>
                                             </Box>
 
-                                            {/* Channeling Stone color picker */}
                                             {item.isChannelingStone && (
                                                 <FormControl fullWidth margin="dense" sx={{ mt: 1 }}>
                                                     <InputLabel id={`stone-color-label-${index}`}>Stone Color</InputLabel>
@@ -540,7 +512,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 </FormControl>
                                             )}
 
-                                            {/* Channeling Stone Dust color picker */}
                                             {item.isChannelingStoneDust && (
                                                 <FormControl fullWidth margin="dense" sx={{ mt: 1 }}>
                                                     <InputLabel id={`dust-color-label-${index}`}>Dust Color</InputLabel>
@@ -559,15 +530,13 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 </FormControl>
                                             )}
 
-                                            {/* Show age info in expanded section */}
                                             {item.ageWhenObtained !== undefined && (
                                                 <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
                                                     Owned for: {getItemAge(item)} days
                                                 </Typography>
                                             )}
                                         </Box>
-                                        
-                                        {/* Weapon stats editor */}
+
                                         {item.isWeapon && (
                                             <Accordion sx={{ mt: 2 }}>
                                                 <AccordionSummary expandIcon={<FaExpandAlt />}>
@@ -581,8 +550,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 </AccordionDetails>
                                             </Accordion>
                                         )}
-                                        
-                                        {/* Armor stats editor */}
+
                                         {item.isArmor && (
                                             <Accordion sx={{ mt: 2 }}>
                                                 <AccordionSummary expandIcon={<FaExpandAlt />}>
@@ -596,8 +564,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 </AccordionDetails>
                                             </Accordion>
                                         )}
-                                        
-                                        {/* Shield stats editor */}
+
                                         {item.isShield && (
                                             <Accordion sx={{ mt: 2 }}>
                                                 <AccordionSummary expandIcon={<FaExpandAlt />}>
@@ -611,11 +578,11 @@ const InventoryList: React.FC<InventoryListProps> = ({
                                                 </AccordionDetails>
                                             </Accordion>
                                         )}
-                                        
+
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-                                            <Button 
-                                                onClick={() => onRemoveItem(index)} 
-                                                color="error" 
+                                            <Button
+                                                onClick={() => onRemoveItem(index)}
+                                                color="error"
                                                 variant="outlined"
                                             >
                                                 Delete Item
@@ -629,7 +596,6 @@ const InventoryList: React.FC<InventoryListProps> = ({
                     })}
                 </>
             ) : (
-                // Creatures tab
                 <CreaturesList
                     creatures={creatures}
                     expanded={expanded}
@@ -652,7 +618,7 @@ const InventoryList: React.FC<InventoryListProps> = ({
                     setDragOverCreature={setDragOverCreature}
                 />
             )}
-            
+
             <Modal
                 open={isModalOpen}
                 onClose={onCloseModal}

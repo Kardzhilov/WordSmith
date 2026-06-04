@@ -18,14 +18,12 @@ import type { CardOrientation } from './PartyCardComponents/PartyCard';
 
 const PartyCard = lazy(() => import('./PartyCardComponents/PartyCard'));
 
-// Interface for tab panel props
 interface TabPanelProps {
   children?: React.ReactNode;
   index: number;
   value: number;
 }
 
-// Tab panel component
 function TabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
 
@@ -53,7 +51,6 @@ const PartyPage: React.FC = () => {
   const [isFlipped, setIsFlipped] = useState(false);
   const [showCardScreen, setShowCardScreen] = useState(false);
 
-  // Secret 3-tap counter to reveal the card screen
   const tapCountRef = useRef(0);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const handleSecretTap = useCallback(() => {
@@ -67,7 +64,7 @@ const PartyPage: React.FC = () => {
       tapTimerRef.current = setTimeout(() => { tapCountRef.current = 0; }, 800);
     }
   }, []);
-  
+
   const getScreenOrientation = useCallback((): CardOrientation => {
     return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   }, []);
@@ -78,48 +75,44 @@ const PartyPage: React.FC = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [getScreenOrientation]);
-  
-  const { 
-    party, 
-    isLoadingParty, 
-    error, 
-    createNewParty, 
-    joinExistingParty, 
+
+  const {
+    party,
+    isLoadingParty,
+    error,
+    createNewParty,
+    joinExistingParty,
     leaveCurrentParty,
     deleteParty,
     setIsPartyPageActive,
   } = useParty();
-  
+
   const { user: nativeUser } = useContext(NativeAuthContext);
   const { character } = useContext(ActiveCharacterContext);
-  
-  // Check if the current user is the party creator
+
   const isPartyCreator = party
     ? !!(nativeUser && party.createdBy === nativeUser.id)
     : false;
 
-  // Admin and GM members can also manage party settings (update details, rank, quests, loot)
   const currentMemberRole = party?.members.find(m => m.id === character?.id)?.role;
   const canManageParty = isPartyCreator || currentMemberRole === 'admin' || currentMemberRole === 'gm';
-  
-  // Set the party page active status for polling
+
   useEffect(() => {
     setIsPartyPageActive(true);
-    
+
     return () => {
       setIsPartyPageActive(false);
     };
   }, [setIsPartyPageActive]);
-  
-  // Handle tab change
+
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
   };
-  
+
   return (
-    <Box 
+    <Box
       className="subpage-content party-page"
-      sx={{ 
+      sx={{
         maxWidth: '1200px',
         margin: '0 auto',
         padding: { xs: '8px', sm: '16px', md: '20px' },
@@ -140,12 +133,12 @@ const PartyPage: React.FC = () => {
           </Typography>
         </Box>
       ) : isLoadingParty ? (
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
             my: 4,
             minHeight: '300px'
           }}
@@ -157,20 +150,20 @@ const PartyPage: React.FC = () => {
         </Box>
       ) : party ? (
         <Box sx={{ width: '100%' }}>
-          <Paper 
+          <Paper
             elevation={0}
-            sx={{ 
-              p: { xs: 1.5, sm: 3 }, 
-              mb: { xs: 2, sm: 3 }, 
+            sx={{
+              p: { xs: 1.5, sm: 3 },
+              mb: { xs: 2, sm: 3 },
               borderRadius: 1,
               backgroundColor: 'background.paper'
             }}
           >
             <Box>
-              <Typography 
-                variant="h5" 
-                component="h1" 
-                sx={{ 
+              <Typography
+                variant="h5"
+                component="h1"
+                sx={{
                   fontSize: { xs: '1.25rem', sm: '1.5rem' },
                   display: 'flex',
                   alignItems: 'center',
@@ -187,12 +180,12 @@ const PartyPage: React.FC = () => {
                   {party.name}
                 </Box>
                 {party.rank && (
-                  <Typography 
-                    component="span" 
-                    variant="subtitle1" 
-                    color="primary" 
+                  <Typography
+                    component="span"
+                    variant="subtitle1"
+                    color="primary"
                     onClick={handleSecretTap}
-                    sx={{ 
+                    sx={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       bgcolor: 'primary.light',
@@ -211,8 +204,8 @@ const PartyPage: React.FC = () => {
                 )}
               </Typography>
               {party.description && (
-                <Typography 
-                  variant="body2" 
+                <Typography
+                  variant="body2"
                   color="text.secondary"
                   sx={{ mt: 1, maxWidth: '600px', fontSize: { xs: '0.875rem', sm: '1rem' } }}
                 >
@@ -221,24 +214,24 @@ const PartyPage: React.FC = () => {
               )}
             </Box>
           </Paper>
-          
+
           {error && (
             <Alert severity="error" sx={{ mb: 3 }}>
               {error}
             </Alert>
           )}
-          
-          <Paper 
-            elevation={1} 
-            sx={{ 
+
+          <Paper
+            elevation={1}
+            sx={{
               borderRadius: 1,
               overflow: 'hidden'
             }}
           >
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <Tabs 
-                value={tabValue} 
-                onChange={handleTabChange} 
+              <Tabs
+                value={tabValue}
+                onChange={handleTabChange}
                 aria-label="party tabs"
                 variant="fullWidth"
                 sx={{
@@ -257,21 +250,21 @@ const PartyPage: React.FC = () => {
                 <Tab label="More" />
               </Tabs>
             </Box>
-            
+
             <TabPanel value={tabValue} index={0}>
               <PartyQuests />
             </TabPanel>
-            
+
             <TabPanel value={tabValue} index={1}>
               <PartyLoot />
             </TabPanel>
-            
+
             <TabPanel value={tabValue} index={2}>
               <PartyNotes />
             </TabPanel>
-            
+
             <TabPanel value={tabValue} index={3}>
-              <MorePartyOptions 
+              <MorePartyOptions
                 party={party}
                 isPartyCreator={isPartyCreator}
                 canManageParty={canManageParty}
@@ -281,7 +274,7 @@ const PartyPage: React.FC = () => {
             </TabPanel>
           </Paper>
 
-          {/* Full-screen card overlay (secret 3-tap reveal) */}
+
           {showCardScreen && (
             <Box
               sx={{
@@ -323,43 +316,42 @@ const PartyPage: React.FC = () => {
           )}
         </Box>
       ) : (
-        // Character has no party, show create/join options
         <Box sx={{ width: '100%', maxWidth: '800px', mx: 'auto' }}>
           <Typography variant="h5" sx={{ mb: 3, textAlign: 'center' }}>Party System</Typography>
-          
+
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
             </Alert>
           )}
 
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              gap: 2, 
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 2,
               mb: 3,
               flexWrap: 'wrap',
             }}
           >
-            <Button 
-              variant={!showJoinParty ? "contained" : "outlined"} 
+            <Button
+              variant={!showJoinParty ? "contained" : "outlined"}
               onClick={() => { setShowJoinParty(false); }}
               sx={{ minWidth: '120px' }}
             >
               Create Party
             </Button>
-            <Button 
-              variant={showJoinParty ? "contained" : "outlined"} 
+            <Button
+              variant={showJoinParty ? "contained" : "outlined"}
               onClick={() => { setShowJoinParty(true); }}
               sx={{ minWidth: '120px' }}
             >
               Join Party
             </Button>
           </Box>
-          
+
           <Divider sx={{ my: 3 }} />
-          
+
           <Box sx={{ maxWidth: '600px', mx: 'auto' }}>
             {showJoinParty ? (
               <JoinPartyForm onJoinParty={joinExistingParty} />
@@ -373,4 +365,4 @@ const PartyPage: React.FC = () => {
   );
 };
 
-export default PartyPage; 
+export default PartyPage;

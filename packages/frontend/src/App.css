@@ -1,8 +1,3 @@
-/*
- * App.css — Root layout resets and frame sizing.
- * Colors come from CSS custom properties (--ws-*) set by the theme system.
- */
-
 #root {
   margin: 0;
   padding: 0;
@@ -26,7 +21,6 @@ html {
   min-height: 100vh;
 }
 
-/* Ensure full width in all cases */
 .frame {
   margin: 0 !important;
   width: 100% !important;

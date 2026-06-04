@@ -19,7 +19,6 @@ import { ConnectivityContext } from './contexts/ConnectivityContext';
 import { getSyncQueueCount } from './services/offlineDatabase';
 import logger from './utils/logger';
 
-// Lazy load components
 const HomePage = lazy(() => import('./components/HomePage'));
 const LoginPage = lazy(() => import('./components/LoginPage'));
 const RulesPage = lazy(() => import('./components/RulesPage'));
@@ -38,7 +37,7 @@ const ResetPasswordPage = lazy(() => import('./components/auth/ResetPasswordPage
 
 const navBarHeight = '64px';
 
-/** Redirect to `to` preserving the current search string (e.g. ?token=). */
+
 const SearchParamRedirect = ({ to }: { to: string }) => {
   const { search } = useLocation();
   return <Navigate to={`${to}${search}`} replace />;
@@ -49,11 +48,9 @@ const isDevHost = () => {
   return h === 'localhost' || h === '127.0.0.1' || h.startsWith('192.168.') || h.startsWith('10.') || h.startsWith('172.');
 };
 
-/** Routes with ErrorBoundary that resets on navigation (needs to be inside Router). */
+
 const AppRoutes = () => {
   const { pathname } = useLocation();
-  // Use the top-level route segment as the key so sub-path changes
-  // (e.g. /rules → /rules/characterCreation) don't remount the tree.
   const routeKey = '/' + (pathname.split('/')[1] || '');
   return (
     <Box component="main" id="main-content" tabIndex={-1} className='frame' sx={{ height: '100%', width: '100vw', marginTop: navBarHeight, overflow: 'hidden', outline: 'none' }}>
@@ -68,7 +65,6 @@ const AppRoutes = () => {
             <Route path="/account/reset" element={<ResetPasswordPage />} />
             <Route path="/account/verify" element={<VerifyEmailPage />} />
             <Route path="/account" element={<NativeAccountPage />} />
-            {/* Aliases for old email links — preserve the ?token= query string */}
             <Route path="/verify-email" element={<SearchParamRedirect to="/account/verify" />} />
             <Route path="/reset-password" element={<SearchParamRedirect to="/account/reset" />} />
             <Route path="/rules/*" element={<RulesPage />} />
@@ -89,21 +85,19 @@ const AppRoutes = () => {
   );
 };
 
-/** Inner component that can access ConnectivityContext (which wraps it). */
+
 const AppContent = () => {
   const { isOnline } = useContext(ConnectivityContext);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [pendingCount, setPendingCount] = useState(0);
   const prevOnlineRef = useRef(isOnline);
 
-  // Update pending count when offline
   useEffect(() => {
     if (!isOnline) {
       getSyncQueueCount().then(setPendingCount).catch(() => {});
     }
   }, [isOnline]);
 
-  // Detect offline → online transition
   useEffect(() => {
     if (isOnline && !prevOnlineRef.current) {
       logger.debug('Back online');
@@ -125,7 +119,7 @@ const AppContent = () => {
               <RouteAnnouncer />
               <NavBar />
               <OfflineBanner syncStatus={syncStatus} pendingCount={pendingCount} />
-              <AppRoutes />  
+              <AppRoutes />
               <AuthErrorNotification />
             </Router>
             </CacheProvider>

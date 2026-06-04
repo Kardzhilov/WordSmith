@@ -28,7 +28,6 @@ import RequestReviewButton from '../common/RequestReviewButton';
 import ReviewNoteField from '../common/ReviewNoteField';
 import { getReviewFor } from '../../logic/reviews';
 
-// Type assertion for the imported JSON
 const speciesData = speciesDataJson as SpeciesStatsData;
 
 interface LearnedSkill {
@@ -44,8 +43,7 @@ const SubPageSkills: React.FC = () => {
     const [isEditSkillModalOpen, setIsEditSkillModalOpen] = useState(false);
     const [skillToDelete, setSkillToDelete] = useState<{ index: number; name: string } | null>(null);
     const [skillToEdit, setSkillToEdit] = useState<{ index: number; skill: LearnedSkill } | null>(null);
-    
-    // Drag state
+
     const [draggedSkill, setDraggedSkill] = useState<number | null>(null);
     const [dragOverSkill, setDragOverSkill] = useState<number | null>(null);
     const [isDragging, setIsDragging] = useState(false);
@@ -55,7 +53,6 @@ const SubPageSkills: React.FC = () => {
     const inheritedSkills: InheritedSkillType[] = (currentSpecies && speciesData[currentSpecies]?.inheritedSkills) || [];
     const learnedSkills: LearnedSkill[] = typedCharacter?.learnedSkills || [];
 
-    // Effect to lock/unlock page scrolling during drag
     useEffect(() => {
         if (isDragging) {
             document.body.style.overflow = 'hidden';
@@ -64,8 +61,7 @@ const SubPageSkills: React.FC = () => {
             document.body.style.overflow = '';
             document.body.style.touchAction = '';
         }
-        
-        // Cleanup on unmount
+
         return () => {
             document.body.style.overflow = '';
             document.body.style.touchAction = '';
@@ -93,7 +89,6 @@ const SubPageSkills: React.FC = () => {
         setIsEditSkillModalOpen(false);
     };
 
-    // Drag handlers for skills
     const handleSkillDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         logger.debug('Skill drag start:', index);
         setDraggedSkill(index);
@@ -125,7 +120,6 @@ const SubPageSkills: React.FC = () => {
         setIsDragging(false);
     };
 
-    // Touch event handlers for mobile
     const handleTouchStart = (index: number, e: React.TouchEvent) => {
         logger.debug('Skill touch start:', index);
         setDraggedSkill(index);
@@ -136,8 +130,7 @@ const SubPageSkills: React.FC = () => {
     const handleTouchMove = (e: React.TouchEvent) => {
         if (draggedSkill === null) return;
         e.preventDefault(); // Prevent scrolling
-        
-        // Find which skill we're hovering over
+
         const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
         if (elementAtPoint) {
             const accordion = elementAtPoint.closest('[data-skill-index]');
@@ -218,7 +211,7 @@ const SubPageSkills: React.FC = () => {
 
     return (
         <Box sx={{ p: { xs: 1, sm: 2, md: 3 }, maxWidth: '1000px', margin: 'auto' }}>
-            {/* Inherited Skills Section */}
+
             <Paper elevation={2} sx={{ mb: 4, p: { xs: 2, sm: 3 } }}>
                 <Typography variant="h4" component="h2" gutterBottom sx={{ textAlign: 'center', mb: 2 }}>
                     Inherited Skills ({currentSpecies || 'N/A'})
@@ -241,10 +234,10 @@ const SubPageSkills: React.FC = () => {
                 )}
             </Paper>
 
-            {/* Word Presets Section — above Learned Skills */}
+
             <WordPresets character={typedCharacter} setCharacter={setCharacter} />
 
-            {/* Learned Skills Section */}
+
             <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                     <Typography variant="h4" component="h2">
@@ -261,27 +254,27 @@ const SubPageSkills: React.FC = () => {
                 </Box>
                 {learnedSkills.length > 0 ? (
                     learnedSkills.map((skill, index) => (
-                        <Accordion 
-                            key={`learned-${index}`} 
-                            sx={{ 
+                        <Accordion
+                            key={`learned-${index}`}
+                            sx={{
                                 mb: learnedSkills.length - 1 === index ? 0 : 1,
                                 ...(draggedSkill === index && { opacity: 0.5 }),
-                                ...(dragOverSkill === index && draggedSkill !== index && { 
-                                    borderLeft: '4px solid var(--ws-primary-dark)' 
+                                ...(dragOverSkill === index && draggedSkill !== index && {
+                                    borderLeft: '4px solid var(--ws-primary-dark)'
                                 })
                             }}
                             onDragOver={(e) => handleSkillDragOver(index, e)}
                             onDrop={(e) => handleSkillDrop(index, e)}
                             data-skill-index={index}
                         >
-                            <AccordionSummary 
-                                expandIcon={<ExpandMoreIcon />} 
-                                sx={{ 
+                            <AccordionSummary
+                                expandIcon={<ExpandMoreIcon />}
+                                sx={{
                                     '.MuiAccordionSummary-content': { alignItems: 'center', justifyContent: 'space-between' },
                                 }}
                             >
                                 <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                                    {/* Drag handle */}
+
                                     <Tooltip title="Drag to reorder">
                                         <Box
                                             draggable
@@ -290,7 +283,7 @@ const SubPageSkills: React.FC = () => {
                                             onTouchStart={(e) => handleTouchStart(index, e)}
                                             onTouchMove={handleTouchMove}
                                             onTouchEnd={handleTouchEnd}
-                                            sx={{ 
+                                            sx={{
                                                 mr: 1,
                                                 cursor: 'grab',
                                                 '&:active': { cursor: 'grabbing' },
@@ -319,11 +312,11 @@ const SubPageSkills: React.FC = () => {
                                             <Box
                                                 component="div"
                                                 aria-label="edit learned skill"
-                                                onClick={(event) => { 
+                                                onClick={(event) => {
                                                     event.stopPropagation();
-                                                    handleOpenEditSkillModal(index, skill); 
+                                                    handleOpenEditSkillModal(index, skill);
                                                 }}
-                                                sx={{ 
+                                                sx={{
                                                     mr: 1,
                                                     cursor: 'pointer',
                                                     display: 'inline-flex',
@@ -343,11 +336,11 @@ const SubPageSkills: React.FC = () => {
                                             <Box
                                                 component="div"
                                                 aria-label="delete learned skill"
-                                                onClick={(event) => { 
+                                                onClick={(event) => {
                                                     event.stopPropagation();
-                                                    handleOpenDeleteSkillModal(index, skill.name); 
+                                                    handleOpenDeleteSkillModal(index, skill.name);
                                                 }}
-                                                sx={{ 
+                                                sx={{
                                                     cursor: 'pointer',
                                                     display: 'inline-flex',
                                                     alignItems: 'center',
@@ -413,4 +406,4 @@ const SubPageSkills: React.FC = () => {
     );
 };
 
-export default SubPageSkills; 
+export default SubPageSkills;

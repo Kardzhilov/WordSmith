@@ -13,7 +13,6 @@ export interface LevelUpHistoryEntry {
     xpConsumed: number;
 }
 
-// Define the modifier type separately for clarity
 export interface CharacterModifiers {
     maxHealth?: number;
     defense?: number;
@@ -75,17 +74,17 @@ export interface Character {
     wordPresets?: WordPreset[];
     sharingInfo?: CharacterSharingInfo;
     portraitFileId?: string;
-    /** ISO timestamp of last backend save — used for optimistic concurrency */
+
     updatedAt?: string;
-    /** GM review requests for this character (populated by backend). */
+
     reviewRequests?: CharacterReviewRequest[];
 }
 
 export interface WordPreset {
-    /** Stable id used to track GM review state across edits. */
+
     id?: string;
     name: string;
-    /** Indices into the character's `words` array that are active for this preset. */
+
     selectedWordIndices: number[];
 }
 

@@ -26,7 +26,6 @@ const EditLearnedSkillModal: React.FC<EditLearnedSkillModalProps> = ({ open, onC
     const [skillDescription, setSkillDescription] = useState<string>('');
     const [nameError, setNameError] = useState<string>('');
 
-    // Initialize form fields when skill changes
     useEffect(() => {
         if (skill) {
             setSkillName(skill.name);

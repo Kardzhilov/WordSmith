@@ -1,9 +1,4 @@
-/*
- * CharacterSettingsPanel.module.css
- *
- * Styles for the inline settings action buttons that appear inside the
- * ScrollNav panel when "Settings" is expanded.
- */
+
 
 .actionList {
     display: flex;

@@ -45,16 +45,12 @@ const AbilityList: React.FC<AbilityListProps> = ({
   onSetFavoredAbility,
   onUpdateFavoredRange
 }) => {
-  // State for expanded abilities
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
-  // State for drag and drop
   const [draggedAbility, setDraggedAbility] = useState<number | null>(null);
   const [dragOverAbility, setDragOverAbility] = useState<number | null>(null);
-  
-  // State for tracking if drag is active (to lock page scrolling)
+
   const [isDragging, setIsDragging] = useState(false);
 
-  // Effect to lock/unlock page scrolling during drag
   useEffect(() => {
     if (isDragging) {
       document.body.style.overflow = 'hidden';
@@ -63,22 +59,18 @@ const AbilityList: React.FC<AbilityListProps> = ({
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
     }
-    
-    // Cleanup on unmount
+
     return () => {
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
     };
   }, [isDragging]);
 
-  // Initialize expanded state based on the abilities
   useEffect(() => {
     const initialExpandedState: string[] = [];
-    // We could initialize all as collapsed, or some as expanded
     setExpandedItems(initialExpandedState);
   }, [abilities]);
-  
-  // Toggle ability expansion
+
   const handleToggleExpand = (abilityId: string) => {
     if (expandedItems.includes(abilityId)) {
       setExpandedItems(prev => prev.filter(id => id !== abilityId));
@@ -86,8 +78,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
       setExpandedItems(prev => [...prev, abilityId]);
     }
   };
-  
-  // Drag and drop handlers
+
   const handleDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
     logger.debug('Ability drag start:', index);
     setDraggedAbility(index);
@@ -95,19 +86,19 @@ const AbilityList: React.FC<AbilityListProps> = ({
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', index.toString());
   };
-  
+
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
     e.preventDefault();
     setDragOverAbility(index);
   };
-  
+
   const handleDragEnd = () => {
     logger.debug('Ability drag end');
     setDraggedAbility(null);
     setDragOverAbility(null);
     setIsDragging(false);
   };
-  
+
   const handleDrop = (e: React.DragEvent<HTMLDivElement>, toIndex: number) => {
     e.preventDefault();
     logger.debug('Ability drop:', draggedAbility, '->', toIndex);
@@ -118,8 +109,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
     setDragOverAbility(null);
     setIsDragging(false);
   };
-  
-  // Touch event handlers for mobile
+
   const handleTouchStart = (index: number, e: React.TouchEvent) => {
     logger.debug('Ability touch start:', index);
     setDraggedAbility(index);
@@ -129,9 +119,8 @@ const AbilityList: React.FC<AbilityListProps> = ({
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (draggedAbility === null) return;
-    e.preventDefault(); // Prevent scrolling
-    
-    // Find which ability we're hovering over
+    e.preventDefault();
+
     const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
     if (elementAtPoint) {
       const listItem = elementAtPoint.closest('[data-ability-index]');
@@ -154,9 +143,8 @@ const AbilityList: React.FC<AbilityListProps> = ({
     setIsDragging(false);
     e.stopPropagation();
   };
-  
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number) => {
-    // Keyboard navigation for accessibility
     if (e.key === 'ArrowUp' && index > 0 && onReorderAbilities) {
       e.preventDefault();
       onReorderAbilities(index, index - 1);
@@ -165,8 +153,7 @@ const AbilityList: React.FC<AbilityListProps> = ({
       onReorderAbilities(index, index + 1);
     }
   };
-  
-  // If no abilities, show a message
+
   if (abilities.length === 0) {
     return (
       <Box sx={{ textAlign: 'center', py: 2 }}>
@@ -176,22 +163,22 @@ const AbilityList: React.FC<AbilityListProps> = ({
       </Box>
     );
   }
-  
+
   return (
     <List sx={{ p: 0 }}>
       {abilities.map((ability, index) => (
         <ListItem key={ability.id} disableGutters sx={{ display: 'block', mb: 2, p: 0 }}>
-          <Paper 
-            elevation={expandedItems.includes(ability.id) ? 3 : 1} 
+          <Paper
+            elevation={expandedItems.includes(ability.id) ? 3 : 1}
             data-ability-index={index}
             onDragOver={(e) => handleDragOver(e, index)}
             onDrop={(e) => handleDrop(e, index)}
-            sx={{ 
+            sx={{
               overflow: 'hidden',
               border: ability.isFavoredAbility ? '1px solid' : 'none',
               borderColor: 'warning.main',
               ...(draggedAbility === index && { opacity: 0.5 }),
-              ...(dragOverAbility === index && draggedAbility !== index && { 
+              ...(dragOverAbility === index && draggedAbility !== index && {
                 backgroundColor: 'primary.light'
               })
             }}
@@ -240,4 +227,4 @@ const AbilityList: React.FC<AbilityListProps> = ({
   );
 };
 
-export default AbilityList; 
+export default AbilityList;

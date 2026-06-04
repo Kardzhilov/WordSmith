@@ -123,13 +123,13 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         setCharacter(freshDefaultCharacter);
         setSelectedFileId('');
     };
-    
+
     const finishCreatingCharacter = useCallback(() => {
         logger.debug("Finishing character creation:", character.name, "the", character.species);
         skipNextAutoLoadRef.current = true;
         setIsCreatingNewCharacter(false);
     }, [character.name, character.species]);
-    
+
     const resetCharacter = () => {
         const freshDefaultCharacter = JSON.parse(JSON.stringify(defaultCharacter));
         setCharacter(freshDefaultCharacter);
@@ -141,7 +141,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             logger.warn("Attempted to set character with null or undefined data");
             return;
         }
-        
+
         try {
             if (typeof newCharacterData === 'function') {
                 setCharacter(prevChar => {
@@ -150,12 +150,12 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
                 });
                 return;
             }
-            
+
             if (isCreatingNewCharacter) {
                 setCharacter(newCharacterData);
                 return;
             }
-            
+
             const safeCharacter = normalizeCharacter(newCharacterData, defaultCharacter, character);
             setCharacter(safeCharacter);
         } catch (error) {
@@ -163,7 +163,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         }
     };
 
-    // Load character when signed in
     useEffect(() => {
         if (!nativeUser) {
             resetCharacter();
@@ -178,7 +177,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         setIsLoading(true);
 
         if (!isOnline) {
-            // Offline — load from IndexedDB cache
             getAllCachedCharacters().then(cached => {
                 if (cached.length > 0) {
                     const first = cached[0];
@@ -223,7 +221,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [nativeUser, selectedFileId, isLoading, isCreatingNewCharacter, isOnline]);
 
-    // Save character function
     const saveCharacter = useCallback(async (overrideCharacter?: Character) => {
         const charToUse = overrideCharacter ?? character;
 
@@ -252,7 +249,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             if (charToUse.id) characterToSave.id = charToUse.id;
 
             if (!isOnline) {
-                // Offline — save to IndexedDB + sync queue
                 if (selectedFileId && selectedFileId !== '-1') {
                     logger.debug('Offline — saving character to IndexedDB:', selectedFileId);
                     const existingEntry = await getCachedCharacter(selectedFileId);
@@ -326,7 +322,6 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
         saveCharacterRef.current = saveCharacter;
     });
 
-    // Global debounced save for any character changes
     useEffect(() => {
         if (!nativeUser) return;
 
@@ -347,7 +342,7 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
             if (isCreatingNewCharacter && (!character.species || !character.name)) {
                 return;
             }
-            
+
             if (!character.id && (!character.species || !character.name)) {
                 return;
             }
@@ -367,11 +362,11 @@ export const ActiveCharacterProvider: React.FC<{ children: ReactNode }> = ({ chi
     }, [JSON.stringify(character), isCreatingNewCharacter, saveCharacter]);
 
     return (
-        <ActiveCharacterContext.Provider value={{ 
-            character, 
-            setCharacter: safeSetCharacter, 
-            selectedFileId, 
-            setSelectedFileId, 
+        <ActiveCharacterContext.Provider value={{
+            character,
+            setCharacter: safeSetCharacter,
+            selectedFileId,
+            setSelectedFileId,
             setCharacterToDefault,
             finishCreatingCharacter,
             isLoading,

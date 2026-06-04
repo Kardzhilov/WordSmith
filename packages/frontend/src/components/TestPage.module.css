@@ -1,6 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
-   TestPage — Holographic PartyCard sandbox
-   ═══════════════════════════════════════════════════════════ */
+
 
 .testPageWrapper {
   min-height: 100vh;
@@ -15,7 +13,7 @@
   align-items: center;
 }
 
-/* ── Card stage ── */
+
 
 .cardStage {
   flex: 1;
@@ -28,7 +26,7 @@
   box-sizing: border-box;
 }
 
-/* ── Rank selector bar ── */
+
 
 .rankBar {
   position: fixed;
@@ -136,7 +134,7 @@
   letter-spacing: 0.03em;
 }
 
-/* ── Slider control ── */
+
 
 .sliderGroup {
   display: flex;
@@ -185,7 +183,7 @@
   cursor: pointer;
 }
 
-/* ── Gem color select ── */
+
 
 .gemSelect {
   appearance: none;
@@ -213,7 +211,7 @@
   color: #eee;
 }
 
-/* ── Info bar ── */
+
 
 .infoBar {
   display: flex;
@@ -240,7 +238,7 @@
   color: rgba(255, 255, 255, 0.4);
 }
 
-/* ── Responsive ── */
+
 
 @media (max-width: 600px) {
   .cardStage {

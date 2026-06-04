@@ -14,17 +14,16 @@ const CreatePartyForm: React.FC<CreatePartyFormProps> = ({ onCreateParty }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate form
+
     if (!partyName.trim()) {
       setLocalError('Party name is required');
       return;
     }
-    
+
     try {
       setIsSubmitting(true);
       setLocalError(null);
-      
+
       await onCreateParty(partyName.trim(), partyDescription.trim());
     } catch (err) {
       logger.error('Error creating party:', err);
@@ -37,13 +36,13 @@ const CreatePartyForm: React.FC<CreatePartyFormProps> = ({ onCreateParty }) => {
   return (
     <Box component="form" onSubmit={handleSubmit} className="party-form">
       <Typography variant="h6">Create a New Party</Typography>
-      
+
       {localError && (
         <Typography color="error" variant="body2">
           {localError}
         </Typography>
       )}
-      
+
       <TextField
         label="Party Name"
         value={partyName}
@@ -52,7 +51,7 @@ const CreatePartyForm: React.FC<CreatePartyFormProps> = ({ onCreateParty }) => {
         required
         disabled={isSubmitting}
       />
-      
+
       <TextField
         label="Party Description (optional)"
         value={partyDescription}
@@ -62,7 +61,7 @@ const CreatePartyForm: React.FC<CreatePartyFormProps> = ({ onCreateParty }) => {
         rows={3}
         disabled={isSubmitting}
       />
-      
+
       <Button
         type="submit"
         variant="contained"
@@ -75,4 +74,4 @@ const CreatePartyForm: React.FC<CreatePartyFormProps> = ({ onCreateParty }) => {
   );
 };
 
-export default CreatePartyForm; 
+export default CreatePartyForm;

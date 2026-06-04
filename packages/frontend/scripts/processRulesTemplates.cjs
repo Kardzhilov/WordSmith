@@ -1,20 +1,11 @@
 #!/usr/bin/env node
 
-/**
- * Pre-processes markdown files in public/docs/ by replacing Mustache-style
- * template variables with actual values from the JSON data files.
- *
- * Reads from public/docs/, writes processed files to public/docs-processed/.
- * This runs at build time so the React app can fetch pre-rendered markdown.
- */
-
 const fs = require('fs');
 const path = require('path');
 
 const DOCS_SRC = path.join(process.cwd(), 'public', 'docs');
 const DOCS_OUT = path.join(process.cwd(), 'public', 'docs-processed');
 
-/** JSON data files that provide template variables. */
 const DATA_FILES = [
   path.join(process.cwd(), 'src', 'data', 'speciesStartStats.json'),
   path.join(process.cwd(), 'src', 'data', 'imgLinks.json'),
@@ -24,7 +15,6 @@ const DATA_FILES = [
   path.join(process.cwd(), 'src', 'data', 'combat', 'rulesActionCount.json'),
 ];
 
-/** Load and merge all data files into a single flat+nested context object. */
 function loadTemplateData() {
   const context = {};
 
@@ -41,7 +31,6 @@ function loadTemplateData() {
   return context;
 }
 
-/** Deep merge source into target. */
 function mergeDeep(target, source) {
   for (const key of Object.keys(source)) {
     if (
@@ -57,7 +46,6 @@ function mergeDeep(target, source) {
   }
 }
 
-/** Resolve a dotted path like "Human.baseStats.health" from the context. */
 function resolvePath(context, dotPath) {
   const parts = dotPath.trim().split('.');
   let current = context;
@@ -70,36 +58,24 @@ function resolvePath(context, dotPath) {
   return current;
 }
 
-/**
- * Replace all Mustache-style templates in content.
- * {{{var}}} = unescaped (triple), {{var}} = escaped (double).
- * For our use case both resolve the same way since we trust the data.
- * Also fixes image paths to point to the original docs/_images location.
- */
 function processTemplates(content, context) {
-  // Triple mustache first (unescaped) — {{{path.to.value}}}
   content = content.replace(/\{\{\{([^}]+)\}\}\}/g, (_match, key) => {
     const val = resolvePath(context, key);
     return val !== undefined ? String(val) : _match;
   });
 
-  // Double mustache — {{path.to.value}}
   content = content.replace(/\{\{([^}]+)\}\}/g, (_match, key) => {
     const val = resolvePath(context, key);
     return val !== undefined ? String(val) : _match;
   });
 
-  // Fix image paths: /docs/_images/ -> /docs-processed/_images/
-  // (images are copied to docs-processed/_images by copyImages)
   content = content.replace(/\/docs\/_images\//g, '/docs-processed/_images/');
 
-  // Fix relative image paths like _images/ in markdown
   content = content.replace(/\((_images\/)/g, '(/docs-processed/_images/');
 
   return content;
 }
 
-/** Recursively copy and process all .md files from src to dest. */
 function processDirectory(srcDir, destDir, context) {
   if (!fs.existsSync(srcDir)) return 0;
 
@@ -115,7 +91,6 @@ function processDirectory(srcDir, destDir, context) {
     const destPath = path.join(destDir, entry.name);
 
     if (entry.isDirectory()) {
-      // Skip _ prefixed directories and non-content dirs
       if (entry.name.startsWith('_') && entry.name !== '_images') continue;
       count += processDirectory(srcPath, destPath, context);
     } else if (entry.name.endsWith('.md')) {
@@ -129,7 +104,6 @@ function processDirectory(srcDir, destDir, context) {
   return count;
 }
 
-/** Copy _images directory as-is (no processing). */
 function copyImages() {
   const imgSrc = path.join(DOCS_SRC, '_images');
   const imgDest = path.join(DOCS_OUT, '_images');
@@ -161,7 +135,6 @@ function copyDirRecursive(src, dest) {
 function main() {
   console.log('📝 Processing rules templates...');
 
-  // Clean output directory
   if (fs.existsSync(DOCS_OUT)) {
     fs.rmSync(DOCS_OUT, { recursive: true });
   }

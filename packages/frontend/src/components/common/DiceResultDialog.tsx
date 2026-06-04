@@ -44,7 +44,7 @@ const DiceResultDialog: React.FC<DiceResultDialogProps> = ({
           {formatRollSummary(result)}
         </Typography>
 
-        {/* Individual dice results */}
+
         {result.rolls.length > 0 && (
           <Box sx={{ mb: 2 }}>
             <Typography variant="caption" color="text.secondary">
@@ -68,7 +68,7 @@ const DiceResultDialog: React.FC<DiceResultDialogProps> = ({
           </Box>
         )}
 
-        {/* Modifier breakdown */}
+
         {(result.modifier !== 0 || result.flatBonus !== 0) && (
           <Box sx={{ mb: 2 }}>
             <Typography variant="caption" color="text.secondary">
@@ -100,7 +100,7 @@ const DiceResultDialog: React.FC<DiceResultDialogProps> = ({
           </Typography>
         )}
 
-        {/* Total */}
+
         <Box
           sx={{
             textAlign: 'center',

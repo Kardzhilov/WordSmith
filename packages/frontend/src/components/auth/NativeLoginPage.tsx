@@ -18,7 +18,6 @@ const NativeLoginPage = () => {
   const location = useLocation();
   const from = (location.state as LocationState)?.from ?? '/characters';
 
-  // Already logged in — send to destination
   if (user) return <Navigate to={from} replace />;
 
   const onSubmit = async (e: React.FormEvent) => {

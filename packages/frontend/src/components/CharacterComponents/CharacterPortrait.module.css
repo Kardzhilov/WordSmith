@@ -1,9 +1,4 @@
-/*
- * CharacterPortrait.module.css
- *
- * Circular avatar for the character portrait, displayed next to
- * the CharacterNameBar in the character sheet header row.
- */
+
 
 .wrapper {
   position: relative;
@@ -80,7 +75,7 @@
   }
 }
 
-/* Full-size preview modal */
+
 .previewContent {
   display: flex;
   justify-content: center;

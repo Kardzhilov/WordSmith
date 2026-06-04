@@ -11,12 +11,10 @@ type CharacterWordsProps = {
 };
 
 const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordChange }) => {
-    // Check if the character has a channeling stone
     const hasChannelingStone = character.channelingStone && character.channelingStone !== 'None';
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    
-    // Text field styling based on device size
+
     const textFieldSx = {
         width: '100%',
         '& .MuiInputBase-root': {
@@ -44,8 +42,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
             borderColor: 'var(--ws-border-hover)',
         },
     };
-    
-    // Guard against undefined words array
+
     if (!character.words) {
         return (
             <Box>
@@ -55,10 +52,8 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
         );
     }
 
-    // Ensure words array exists and has elements
     const words = Array.isArray(character.words) ? character.words : ["", "", ""];
-    
-    // Determine the number of columns based on screen size and word count
+
     let columns = 3;
     if (isMobile) {
         columns = 1;
@@ -67,7 +62,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
     }
 
     return (
-        <Box sx={{ 
+        <Box sx={{
             opacity: hasChannelingStone ? 1 : 0.5,
             position: 'relative',
             maxWidth: '100%',
@@ -75,16 +70,16 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
             padding: isMobile ? '8px 2px 0 2px' : '12px 0'
         }}
         className="character-words-container">
-            <Typography variant={isMobile ? "subtitle1" : "h5"} sx={{ 
-                display: 'flex', 
+            <Typography variant={isMobile ? "subtitle1" : "h5"} sx={{
+                display: 'flex',
                 alignItems: 'center',
                 marginBottom: isMobile ? '10px' : '16px',
                 fontSize: isMobile ? '1rem' : 'inherit',
                 fontWeight: isMobile ? 500 : 'inherit'
             }}>
                 {hasChannelingStone && (
-                    <ChannelingStoneIcon 
-                        stoneColor={character.channelingStone || 'None'} 
+                    <ChannelingStoneIcon
+                        stoneColor={character.channelingStone || 'None'}
                         size={isMobile ? 16 : 20}
                         style={{ marginRight: '8px' }}
                     />
@@ -98,7 +93,7 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                     </Tooltip>
                 )}
             </Typography>
-            
+
             <Box
                 className={`words-grid ${isMobile ? 'mobile-words-grid' : ''}`}
                 sx={{
@@ -137,12 +132,12 @@ const CharacterWords: React.FC<CharacterWordsProps> = ({ character, handleWordCh
                     </Box>
                 ))}
             </Box>
-            
+
             {!hasChannelingStone && (
-                <Box sx={{ 
-                    position: 'absolute', 
-                    top: '50%', 
-                    left: '50%', 
+                <Box sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
                     transform: 'translate(-50%, -50%)',
                     backgroundColor: 'var(--ws-surface-hover)',
                     p: isMobile ? 1 : 2,

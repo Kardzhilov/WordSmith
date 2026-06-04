@@ -18,7 +18,6 @@ export const deleteCombatSession = async (): Promise<void> => {
   await apiRequest('/combat', { method: 'DELETE' });
 };
 
-// Backward-compatible API-named aliases used by existing hooks
 export const saveCombatSessionApi = saveCombatSession;
 export const loadCombatSessionApi = loadCombatSession;
 export const deleteCombatSessionApi = deleteCombatSession;
@@ -83,5 +82,4 @@ export const endCombatSession = async (session: CombatSession): Promise<void> =>
 };
 
 export const clearCache = (): void => {
-  // No-op: API-backed implementation does not cache folder IDs.
 };

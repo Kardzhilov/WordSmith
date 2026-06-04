@@ -1,14 +1,4 @@
-/**
- * Lightweight HTTP client for the WordSmith REST API.
- *
- * Auth token lifecycle:
- *  - Access token is held in a module-scoped variable (memory only — XSS-safer
- *    than localStorage). The refresh token is kept by the browser as an httpOnly
- *    cookie set by the backend on `/api/auth/login` and rotated on `/api/auth/refresh`.
- *  - On a 401 response, the client transparently calls `/api/auth/refresh` once
- *    and retries the original request. All concurrent 401s share the same refresh
- *    promise.
- */
+
 
 import type { ApiErrorBody, SessionResponse } from '@wordsmith/shared';
 
@@ -34,7 +24,7 @@ export function onSessionChange(cb: (session: SessionResponse | null) => void): 
 
 function emitSession(session: SessionResponse | null) {
   sessionListeners.forEach((cb) => {
-    try { cb(session); } catch { /* ignore listener errors */ }
+    try { cb(session); } catch { return; }
   });
 }
 
@@ -54,9 +44,9 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
   body?: unknown;
   signal?: AbortSignal;
-  /** When false, do not attach the bearer token (useful for /auth/refresh). */
+
   authed?: boolean;
-  /** Form data for file uploads (overrides JSON body). */
+
   formData?: FormData;
 }
 
@@ -125,7 +115,6 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
       if (refreshed) {
         return rawRequest<T>(path, opts);
       }
-      // Still 401 — drop session
       accessToken = null;
       emitSession(null);
     }
@@ -133,7 +122,6 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
   }
 }
 
-// ---- Auth helpers ---------------------------------------------------------
 
 export async function apiRegister(body: { email: string; password: string; displayName: string }) {
   return apiRequest<{ id: string; email: string; message: string }>('/auth/register', {

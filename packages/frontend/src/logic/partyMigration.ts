@@ -1,23 +1,13 @@
 import { Party } from '../types/Party';
 import { questAwardsPoints } from './utils/partyRankUtils';
 
-/**
- * Current party schema version. Bump this whenever the Party shape changes
- * and add a corresponding migration step below.
- */
+
 export const CURRENT_PARTY_SCHEMA_VERSION = 3;
 
 type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
-/**
- * Registry of migrations keyed by the version they produce.
- * Each function receives the raw data and returns the upgraded shape.
- */
+
 const migrations: Record<number, Migration> = {
-  // Version 1: initial versioned schema
-  //  - adds schemaVersion field
-  //  - adds questsCompleted (derived from existing completed quests)
-  //  - adds rankProgress (defaults to 0)
   1: (data) => {
     const quests = Array.isArray(data.quests) ? data.quests : [];
     const questsCompleted = quests.filter(
@@ -32,8 +22,6 @@ const migrations: Record<number, Migration> = {
     };
   },
 
-  // Version 2: adds species + level to each member entry
-  //  - existing members get undefined species/level (will be populated via on-load sync)
   2: (data) => {
     const members = Array.isArray(data.members) ? data.members : [];
     const updatedMembers = members.map((m: Record<string, unknown>) => ({
@@ -49,9 +37,6 @@ const migrations: Record<number, Migration> = {
     };
   },
 
-  // Version 3: adds points field to each quest (defaults to 1)
-  //  - recalculates questsCompleted as sum of points from eligible completed quests
-  //  - only quests at party rank or one tier above count
   3: (data) => {
     const quests = Array.isArray(data.quests) ? data.quests : [];
     const partyRank = typeof data.rank === 'string' ? data.rank : 'F';
@@ -74,12 +59,7 @@ const migrations: Record<number, Migration> = {
   },
 };
 
-/**
- * Run all necessary migrations on raw party JSON loaded from storage.
- *
- * Parties saved before schema versioning will have `schemaVersion === undefined`,
- * which is treated as version 0.
- */
+
 export const migrateParty = (data: unknown): Party => {
   if (typeof data !== 'object' || data === null) {
     throw new Error('Invalid party data: expected an object');

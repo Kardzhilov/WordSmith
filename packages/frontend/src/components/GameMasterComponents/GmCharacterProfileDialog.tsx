@@ -324,7 +324,7 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
 
     return (
       <Stack spacing={1}>
-        {/* Stats */}
+
         <Accordion defaultExpanded disableGutters>
           <AccordionSummary expandIcon={<TbChevronDown />} aria-controls="gm-stats-panel">
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>Stats</Typography>
@@ -350,7 +350,7 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
           </AccordionDetails>
         </Accordion>
 
-        {/* Words */}
+
         <Accordion disableGutters>
           <AccordionSummary expandIcon={<TbChevronDown />}>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
@@ -369,7 +369,7 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
           </AccordionDetails>
         </Accordion>
 
-        {/* Notes */}
+
         <Accordion disableGutters>
           <AccordionSummary expandIcon={<TbChevronDown />}>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>Notes</Typography>
@@ -394,7 +394,7 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
           </AccordionDetails>
         </Accordion>
 
-        {/* Inventory */}
+
         <Accordion disableGutters>
           <AccordionSummary expandIcon={<TbChevronDown />}>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
@@ -455,7 +455,7 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
           </AccordionDetails>
         </Accordion>
 
-        {/* Combat */}
+
         <Accordion disableGutters>
           <AccordionSummary expandIcon={<TbChevronDown />}>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
@@ -565,7 +565,7 @@ const GmCharacterProfileDialog: React.FC<GmCharacterProfileDialogProps> = ({ cha
           </AccordionDetails>
         </Accordion>
 
-        {/* Skills */}
+
         <Accordion disableGutters>
           <AccordionSummary expandIcon={<TbChevronDown />}>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>

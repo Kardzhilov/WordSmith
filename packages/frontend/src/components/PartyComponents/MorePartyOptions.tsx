@@ -89,10 +89,8 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Function to copy party share value to clipboard
   const copyPartyId = () => {
     try {
-      // Fallback for browsers without clipboard API
       if (!navigator.clipboard) {
         const textArea = document.createElement('textarea');
         textArea.value = shareValue;
@@ -100,7 +98,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         document.body.appendChild(textArea);
         textArea.focus();
         textArea.select();
-        
+
         try {
           const successful = document.execCommand('copy');
           setCopySuccess(successful);
@@ -108,12 +106,11 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         } catch (err) {
           logger.error('Fallback: Could not copy text: ', err);
         }
-        
+
         document.body.removeChild(textArea);
         return;
       }
 
-      // Modern clipboard API
       navigator.clipboard.writeText(shareValue).then(() => {
         setCopySuccess(true);
         setTimeout(() => setCopySuccess(false), 2000);
@@ -123,35 +120,29 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Function to mask the party ID 
   const maskId = (id: string) => {
     if (!id) return '••••••••••';
     return idVisible ? id : '•'.repeat(id.length);
   };
 
-  // Handle leave party button click
   const handleLeaveParty = () => {
     setLeaveConfirmOpen(true);
   };
 
-  // Handle delete party button click
   const handleDeleteParty = () => {
     setDeleteConfirmStep(1);
   };
 
-  // Handle opening the rename dialog
   const handleOpenRenameDialog = () => {
     setNewPartyName(party.name);
     setNewPartyDescription(party.description || '');
     setOpenRenameDialog(true);
   };
 
-  // Handle closing the rename dialog
   const handleCloseRenameDialog = () => {
     setOpenRenameDialog(false);
   };
 
-  // Handle submitting the rename dialog
   const handleSubmitRename = async () => {
     try {
       if (updateParty) {
@@ -163,7 +154,6 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Handle party rank change
   const handlePartyRankChange = async (e: SelectChangeEvent<string>) => {
     try {
       const newRank = e.target.value as 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
@@ -175,7 +165,6 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Handle rank progress change
   const handleRankProgressChange = async (e: SelectChangeEvent<string>) => {
     try {
       await updateRankProgress(Number(e.target.value));
@@ -184,7 +173,6 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Handle rank-up confirmation
   const handleConfirmRankUp = async () => {
     try {
       await rankUpParty();
@@ -197,7 +185,6 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   const nextRank = RANK_ORDER[RANK_ORDER.indexOf(party.rank) + 1] ?? null;
   const canRankUp = canManageParty && (party.rankProgress ?? 0) >= 10 && party.rank !== 'S';
 
-  // Handle kicking a member
   const handleKickMember = async (characterId: string) => {
     try {
       await kickMember(characterId);
@@ -207,7 +194,6 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Handle transferring ownership
   const handleTransferOwnership = async (characterId: string) => {
     setTransferring(true);
     try {
@@ -220,7 +206,6 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
     }
   };
 
-  // Handle regenerating invite code
   const handleRegenerateInvite = async () => {
     try {
       await regenerateInviteCode();
@@ -236,11 +221,11 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         <Typography variant="h6" sx={{ mb: 2 }}>Share {shareLabel}</Typography>
         <Paper elevation={1} className="party-id-display" sx={{ p: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, overflow: 'hidden' }}>
-            <Typography 
-              variant="body2" 
-              className="party-id-text" 
-              sx={{ 
-                fontFamily: 'monospace', 
+            <Typography
+              variant="body2"
+              className="party-id-text"
+              sx={{
+                fontFamily: 'monospace',
                 letterSpacing: '1px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -251,8 +236,8 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
             >
               {maskId(shareValue)}
             </Typography>
-            <IconButton 
-              size="small" 
+            <IconButton
+              size="small"
               onClick={() => setIdVisible(!idVisible)}
               sx={{ ml: 1 }}
             >
@@ -260,8 +245,8 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
             </IconButton>
           </Box>
           <Tooltip title={copySuccess ? "Copied!" : "Copy to clipboard"}>
-            <Button 
-              startIcon={<ContentCopyIcon />} 
+            <Button
+              startIcon={<ContentCopyIcon />}
               onClick={copyPartyId}
               size="small"
               sx={{ ml: 1 }}
@@ -275,7 +260,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           Share this {shareLabel.toLowerCase()} with others so they can join your party.
         </Typography>
 
-        {/* Regenerate invite code — admin+ only */}
+
         {canManageParty && useApi && (
           <Box sx={{ mt: 1 }}>
             <Tooltip title="Generates a new code — current members stay, old code stops working">
@@ -292,7 +277,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           </Box>
         )}
 
-        {/* Legacy export path removed in API-only flow */}
+
       </Box>
 
       <Divider sx={{ my: 3 }} />
@@ -332,7 +317,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
                       sx={{ ml: 1 }}
                     />
                   )}
-                  {/* Kick button — admin+ can kick non-creator members */}
+
                   {canManageParty && useApi && member.id !== party.createdBy && (
                     <Tooltip title={`Kick ${member.name}`}>
                       <IconButton
@@ -351,7 +336,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           </List>
         )}
 
-        {/* GM Observers section */}
+
         {party.gmObservers && party.gmObservers.length > 0 && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>GM Observers</Typography>
@@ -366,7 +351,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
           </Box>
         )}
 
-        {/* Transfer Ownership — creator only, requires at least one other member */}
+
         {isPartyCreator && useApi && party.members.filter(m => m.id !== character?.id).length > 0 && (
           <Box sx={{ mt: 3 }}>
             <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Transfer Ownership</Typography>
@@ -406,7 +391,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
             >
               Update Party Details
             </Button>
-            
+
             <Box sx={{ mt: 2, mb: 2 }}>
               <FormControl sx={{ minWidth: 200 }}>
                 <InputLabel id="party-rank-label">Party Rank</InputLabel>
@@ -497,7 +482,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
 
       <Divider sx={{ my: 3 }} />
 
-      {/* Rename Party Dialog */}
+
       <Dialog open={openRenameDialog} onClose={handleCloseRenameDialog}>
         <DialogTitle>Update Party Details</DialogTitle>
         <DialogContent>
@@ -532,7 +517,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         </DialogActions>
       </Dialog>
 
-      {/* Rank Up Confirmation Dialog */}
+
       <Dialog open={openRankUpDialog} onClose={() => setOpenRankUpDialog(false)}>
         <DialogTitle>Rank Up Party</DialogTitle>
         <DialogContent>
@@ -551,7 +536,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         </DialogActions>
       </Dialog>
 
-      {/* Kick member confirmation dialog */}
+
       <Dialog open={kickConfirmId !== null} onClose={() => setKickConfirmId(null)}>
         <DialogTitle>Kick Member</DialogTitle>
         <DialogContent>
@@ -570,7 +555,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         </DialogActions>
       </Dialog>
 
-      {/* Regen invite code confirmation dialog */}
+
       <Dialog open={regenConfirmOpen} onClose={() => setRegenConfirmOpen(false)}>
         <DialogTitle>Regenerate Invite Code</DialogTitle>
         <DialogContent>
@@ -589,7 +574,7 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
         </DialogActions>
       </Dialog>
 
-      {/* Transfer ownership confirmation dialog */}
+
       <Dialog open={transferConfirmId !== null} onClose={() => setTransferConfirmId(null)}>
         <DialogTitle>Transfer Party Ownership</DialogTitle>
         <DialogContent>
@@ -651,4 +636,4 @@ const MorePartyOptions: React.FC<MorePartyOptionsProps> = ({
   );
 };
 
-export default MorePartyOptions; 
+export default MorePartyOptions;

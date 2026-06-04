@@ -15,7 +15,6 @@ import CharacterPortrait from './CharacterComponents/CharacterPortrait';
 import LazyLoadFallback from './common/LazyLoadFallback';
 import PassTimeModal from './CharacterComponents/PassTimeModal.tsx';
 
-// Lazy load subcomponents
 const SubPageCharacter = lazy(() => import('./CharacterComponents/SubPageCharacter'));
 const SubPageInventory = lazy(() => import('./CharacterComponents/SubPageInventory'));
 const SubPageNotes = lazy(() => import('./CharacterComponents/SubPageNotes'));
@@ -41,57 +40,49 @@ import {
 } from "@mui/material";
 import logger from '../utils/logger';
 
-// Character property keys that should be numeric
-const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'maxHealth', 
+const numericProps = ['level', 'xp', 'growth', 'growthGain', 'currentHealth', 'maxHealth',
                        'defense', 'regenerationRate', 'currentStamina', 'maxStamina', 'speed'] as const;
 
 type NumericPropKey = typeof numericProps[number];
 
-// Define props interface for CharacterPage
 interface CharactersPageProps {
   subpage?: string;
 }
 
 const CharacterPage = ({ subpage }: CharactersPageProps) => {
-    const { 
-        character, 
-        setCharacter, 
-        isSaving, 
-        isCreatingNewCharacter, 
+    const {
+        character,
+        setCharacter,
+        isSaving,
+        isCreatingNewCharacter,
         finishCreatingCharacter,
         saveConflict,
         clearSaveConflict,
     } = useContext(ActiveCharacterContext);
     const [saveMessage, setSaveMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
-    
+
     const [activePage, setActivePage] = useState<
         "character" | "inventory" | "notes" | "combat" | "party" | "skills"
     >(subpage === "party" ? "party" : "character");
 
     const { preferences } = useContext(UserPreferencesContext);
 
-    // Track previous party ID to detect changes
     const prevPartyIdRef = useRef<string | undefined>(undefined);
 
-    // Track previous character ID to reset page on character switch
     const prevCharIdRef = useRef<string | undefined>(character.id || undefined);
 
-    // Add an extra state to track UI words separately from Character words
     const [uiWords, setUiWords] = useState<string[]>(["", "", ""]);
 
-    // Effect to sync character words to UI words when character changes
     useEffect(() => {
         if (character.words && Array.isArray(character.words)) {
             setUiWords([...character.words]);
         }
     }, [character.words]);
 
-    // Ensure the character has all required properties initialized
     useEffect(() => {
         const initializedCharacter = { ...character };
         let needsUpdate = false;
 
-        // Check if any required properties are undefined and set defaults
         if (!initializedCharacter.words) {
             initializedCharacter.words = ["", "", ""];
             initializedCharacter.wordsNum = 3;
@@ -103,7 +94,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             needsUpdate = true;
         }
 
-        // Initialize other potentially undefined numeric properties
         numericProps.forEach(prop => {
             if (initializedCharacter[prop] === undefined) {
                 initializedCharacter[prop] = 0;
@@ -111,21 +101,18 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
             }
         });
 
-        // Update the character if any properties were initialized
         if (needsUpdate) {
             setCharacter(initializedCharacter);
         }
     }, [character, setCharacter]);
 
-    // Update equipment status when inventory changes
     useEffect(() => {
         if (character.inventory) {
             const updatedCharacter = updateCharacterShieldStatus(
                 updateProficientWeapons(character)
             );
-            
-            // Only update if something actually changed
-            if (updatedCharacter.shield !== character.shield || 
+
+            if (updatedCharacter.shield !== character.shield ||
                 JSON.stringify(updatedCharacter.proficientWeapons) !== JSON.stringify(character.proficientWeapons)) {
                 setCharacter(updatedCharacter);
             }
@@ -135,21 +122,18 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        
+
         logger.debug(`handleChange: ${name} = ${value}`);
-        
+
         if (name === "species" && value) {
             logger.debug(`Handling species selection: ${value}`);
-            
-            // Get species stats
+
             const speciesStats = (speciesData as SpeciesStatsData)[value];
             if (!speciesStats) {
                 logger.error(`No stats found for species: ${value}`);
                 return;
             }
-            
-            // Direct update for species changes - this creates a completely new character
-            // with the selected species stats
+
             const updatedCharacter = {
                 ...character,
                 species: value,
@@ -167,89 +151,74 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                 wordsNum: 3, // Default word count for level 1
                 words: character.words?.length > 0 ? character.words : ["", "", ""]
             };
-            
+
             logger.debug("Directly setting character with species:", updatedCharacter);
             setCharacter(updatedCharacter);
             return;
         }
-        
+
         if (name === "name") {
             logger.debug(`Setting name to: ${value}`);
-            // Direct update for name changes
             setCharacter({
                 ...character,
                 name: value
             });
             return;
         }
-        
-        // Standard field updates for other fields
+
         setCharacter(prevCharacter => {
-            // Create a deep copy of the previous character
             const updatedCharacter = { ...prevCharacter };
-            
-            // Always ensure these objects exist
+
             updatedCharacter.words = updatedCharacter.words || ["", "", ""];
             updatedCharacter.notes = updatedCharacter.notes || { appearance: '', backstory: '', other: '' };
             updatedCharacter.modifiers = updatedCharacter.modifiers || {
                 maxHealth: 0, defense: 0, regenerationRate: 0, maxStamina: 0, speed: 0, wordsNum: 0,
                 levelStats: {
                     growth: { amount: 0 }, growthGainedAsBonus: { amount: 0 }, growthGain: { amount: 0 },
-                    health: { cost: 0, amount: 0 }, stamina: { cost: 0, amount: 0 }, 
-                    regeneration: { cost: 0, amount: 0 }, speed: { cost: 0, amount: 0 }, 
+                    health: { cost: 0, amount: 0 }, stamina: { cost: 0, amount: 0 },
+                    regeneration: { cost: 0, amount: 0 }, speed: { cost: 0, amount: 0 },
                     defense: { cost: 0, amount: 0 }
                 }
             };
-            
-            // Handle different property types
+
             if (numericProps.includes(name as NumericPropKey)) {
-                // Handle numeric values (parse as number or default to 0)
                 (updatedCharacter as Record<string, unknown>)[name] = value === '' ? 0 : parseInt(value) || 0;
             } else {
-                // Handle string values (use empty string if undefined)
                 (updatedCharacter as Record<string, unknown>)[name] = value || '';
             }
-            
-            // Handle XP changes (calculate level ups)
+
             if (name === "xp") {
                 return processXpGain(updatedCharacter);
             }
-            
+
             return updatedCharacter;
         });
     };
 
-    // Function to handle word changes - completely rewritten for robustness
     const handleWordChange = (index: number, value: string) => {
-        // Update the UI words state directly
         const newUiWords = [...uiWords];
         newUiWords[index] = value;
-        
-        // Update UI words state
+
         setUiWords(newUiWords);
-        
-        // Also update character words to keep them in sync
+
         const currentCharacterWords = [...(character.words || ["", "", ""])];
         currentCharacterWords[index] = value;
-        
-        // Create a new character object with the updated words
+
         const updatedCharacter = {
             ...character,
             words: currentCharacterWords
         };
-        
-        // Update the character
+
         setCharacter(updatedCharacter);
     };
 
-    // Calculate the final stats with proper null/undefined handling and armor/shield effects
     const finalStats = calculateFinalStats(character);
-    
+
     const handleCloseSnackbar = () => {
         setSaveMessage(null);
     };
 
-    /** Navigation items for the ScrollNav table of contents. */
+
     const NAV_ITEMS: ScrollNavItem[] = useMemo(() => [
         { key: 'character', Icon: GiBarbute, label: 'Character' },
         { key: 'inventory', Icon: GiKnapsack, label: 'Inventory' },
@@ -266,14 +235,12 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         }
     };
 
-    // Effect to set active page based on subpage prop
     useEffect(() => {
         if (subpage === "party") {
             setActivePage("party");
         }
     }, [subpage]);
 
-    // Reset to main character page when switching characters
     useEffect(() => {
         if (prevCharIdRef.current && character.id && prevCharIdRef.current !== character.id) {
             setActivePage("character");
@@ -281,21 +248,17 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         prevCharIdRef.current = character.id || undefined;
     }, [character.id]);
 
-    // Add effect to track isCreatingNewCharacter changes
     useEffect(() => {
         logger.debug("isCreatingNewCharacter changed:", isCreatingNewCharacter);
-        
-        // If we're in creation mode, make sure the active page is 'character'
+
         if (isCreatingNewCharacter && activePage !== "character") {
             setActivePage("character");
         }
     }, [isCreatingNewCharacter, activePage]);
 
-    // Effect to turn off isCreatingNewCharacter once character has name and species
     useEffect(() => {
         if (isCreatingNewCharacter && character.name && character.species) {
             logger.debug("Character has name and species, turning off creation mode");
-            // Only turn off creation mode after a slight delay to ensure we're done with initial setup
             const timer = setTimeout(() => {
                 logger.debug("Turning off creation mode");
                 finishCreatingCharacter(); // Use our custom function instead of direct state update
@@ -304,7 +267,6 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         }
     }, [isCreatingNewCharacter, character.name, character.species, finishCreatingCharacter]);
 
-    // Effect to track character changes during creation
     useEffect(() => {
         if (isCreatingNewCharacter) {
             logger.debug("Character state during creation:", {
@@ -316,23 +278,18 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
         }
     }, [character, isCreatingNewCharacter]);
 
-    // Effect to check if party page should be active
     useEffect(() => {
-        // Only handle redirection if we're on the party page
         if (activePage !== "party") {
             return;
         }
 
-        // Get current party ID
         const currentPartyId = character?.parties?.activePartyId;
-        
-        // If we had a party before, but now it's gone, redirect to character page
+
         if (prevPartyIdRef.current && !currentPartyId) {
             logger.debug('Party was removed, switching to character page');
             setActivePage("character");
         }
-        
-        // Update previous party ID for next check
+
         prevPartyIdRef.current = currentPartyId;
     }, [character?.parties?.activePartyId, activePage]);
 
@@ -362,9 +319,9 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                                     setCharacter={setCharacter}
                                 />
                             )}
-                            <CharacterNameBar 
-                                character={character} 
-                                handleChange={handleChange} 
+                            <CharacterNameBar
+                                character={character}
+                                handleChange={handleChange}
                                 isCreatingNewCharacter={isCreatingNewCharacter}
                             />
                         </div>
@@ -417,17 +374,17 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                         </Suspense>
                     )}
                 </Box>
-                
-                {/* Pass Time Modal */}
+
+
                 {character && (
-                    <PassTimeModal 
+                    <PassTimeModal
                         open={isPassTimeModalOpen}
                         onClose={() => setIsPassTimeModalOpen(false)}
                         setCharacter={setCharacter}
                     />
                 )}
-                
-                {/* Conflict warning — another session saved a newer version */}
+
+
                 {saveConflict && (
                     <Box
                         role="alert"
@@ -452,8 +409,8 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                     </Box>
                 )}
 
-                {/* Small saving indicator (only visible when saving) */}
-                <Box 
+
+                <Box
                     role="status"
                     aria-live="polite"
                     sx={{
@@ -478,57 +435,25 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
                         </>
                     )}
                 </Box>
-                
-                {/* Snackbar for save notifications */}
-                <Snackbar 
-                    open={saveMessage !== null} 
-                    autoHideDuration={4000} 
+
+
+                <Snackbar
+                    open={saveMessage !== null}
+                    autoHideDuration={4000}
                     onClose={handleCloseSnackbar}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                 >
-                    <Alert 
-                        onClose={handleCloseSnackbar} 
-                        severity={saveMessage?.type || 'info'} 
+                    <Alert
+                        onClose={handleCloseSnackbar}
+                        severity={saveMessage?.type || 'info'}
                         sx={{ width: '100%' }}
                     >
                         {saveMessage?.text || ''}
                     </Alert>
                 </Snackbar>
-                
-                {/* Test button for token expiration - only in development mode */}
-                {/* {process.env.NODE_ENV === 'development' && (
-                    <Box 
-                        sx={{
-                            position: 'fixed',
-                            bottom: '20px',
-                            left: '20px',
-                            zIndex: 1000
-                        }}
-                    >
-                        <Button 
-                            variant="contained"
-                            color="warning"
-                            size="small"
-                            onClick={() => {
-                                // Force token expiration for testing
-                                const expired = forceTokenExpiration();
-                                if (expired) {
-                                    // Try to save right after expiring the token
-                                    logger.debug("Simulating save after token expiration");
-                                    saveCharacter()
-                                        .then(() => {
-                                            logger.debug("Save completed after token refresh");
-                                        })
-                                        .catch(err => {
-                                            logger.error("Save failed after token expiration test:", err);
-                                        });
-                                }
-                            }}
-                        >
-                            Test Token Expiration
-                        </Button>
-                    </Box>
-                )} */}
+
+
+
             </div>
         </div>
     );

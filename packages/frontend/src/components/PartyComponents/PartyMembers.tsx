@@ -1,11 +1,11 @@
 import React from 'react';
-import { 
-  Box, 
-  Typography, 
-  List, 
-  ListItem, 
-  ListItemText, 
-  Paper, 
+import {
+  Box,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
+  Paper,
   Divider,
   Button,
   Tooltip,
@@ -26,10 +26,8 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
   const [copySuccess, setCopySuccess] = React.useState(false);
   const [idVisible, setIdVisible] = React.useState(false);
 
-  // Function to copy party ID to clipboard
   const copyPartyId = () => {
     try {
-      // Fallback for browsers without clipboard API
       if (!navigator.clipboard) {
         const textArea = document.createElement('textarea');
         textArea.value = party.id;
@@ -37,7 +35,7 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
         document.body.appendChild(textArea);
         textArea.focus();
         textArea.select();
-        
+
         try {
           const successful = document.execCommand('copy');
           setCopySuccess(successful);
@@ -45,12 +43,11 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
         } catch (err) {
           logger.error('Fallback: Could not copy text: ', err);
         }
-        
+
         document.body.removeChild(textArea);
         return;
       }
 
-      // Modern clipboard API
       navigator.clipboard.writeText(party.id).then(() => {
         setCopySuccess(true);
         setTimeout(() => setCopySuccess(false), 2000);
@@ -60,7 +57,6 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
     }
   };
 
-  // Function to mask the party ID 
   const maskId = (id: string) => {
     if (!id) return '••••••••••';
     return idVisible ? id : '•'.repeat(id.length);
@@ -74,11 +70,11 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
 
       <Paper elevation={1} className="party-id-display" sx={{ p: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, overflow: 'hidden' }}>
-          <Typography 
-            variant="body2" 
-            className="party-id-text" 
-            sx={{ 
-              fontFamily: 'monospace', 
+          <Typography
+            variant="body2"
+            className="party-id-text"
+            sx={{
+              fontFamily: 'monospace',
               letterSpacing: '1px',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -89,8 +85,8 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
           >
             {maskId(party.id)}
           </Typography>
-          <IconButton 
-            size="small" 
+          <IconButton
+            size="small"
             onClick={() => setIdVisible(!idVisible)}
             sx={{ ml: 1 }}
           >
@@ -98,8 +94,8 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
           </IconButton>
         </Box>
         <Tooltip title={copySuccess ? "Copied!" : "Copy to clipboard"}>
-          <Button 
-            startIcon={<ContentCopyIcon />} 
+          <Button
+            startIcon={<ContentCopyIcon />}
             onClick={copyPartyId}
             size="small"
             sx={{ ml: 1 }}
@@ -139,4 +135,4 @@ const PartyMembers: React.FC<PartyMembersProps> = ({ party }) => {
   );
 };
 
-export default PartyMembers; 
+export default PartyMembers;

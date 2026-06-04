@@ -18,7 +18,6 @@ const RulesPage = () => {
   const highlightKeyRef = useRef(0);
   const [highlightKey, setHighlightKey] = useState(0);
 
-  // Derive the active page path from the URL
   const activePath = location.pathname
     .replace(/^\/rules\/?/, '')
     .replace(/\/$/, '');
@@ -41,7 +40,6 @@ const RulesPage = () => {
     [navigate, isMobile],
   );
 
-  // Sync sidebar with screen-size changes via media query subscription
   useEffect(() => {
     const mql = window.matchMedia(theme.breakpoints.down('md').replace('@media ', ''));
     const handler = (e: MediaQueryListEvent) => setSidebarOpen(!e.matches);

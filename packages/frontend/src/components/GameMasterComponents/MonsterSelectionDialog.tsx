@@ -45,13 +45,11 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
   const [selectedMonster, setSelectedMonster] = useState<CombinedMonster | null>(null);
   const [quantityInput, setQuantityInput] = useState('1');
 
-  // Helper function to parse quantity with fallback to 1
   const getValidQuantity = (): number => {
     const parsed = parseInt(quantityInput, 10);
     return isNaN(parsed) || parsed < 1 ? 1 : parsed;
   };
 
-  // Use cached monster data with background refresh
   const {
     data: monsters,
     loading,
@@ -66,7 +64,6 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
     }
   );
 
-  // Load monsters only when dialog opens, but avoid infinite loops
   useEffect(() => {
     if (open && !monsters && !loading) {
       logger.debug('Loading monsters for dialog...');
@@ -74,14 +71,12 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
     }
   }, [open, monsters, loading, refreshMonsters]);
 
-  // Filter monsters based on search term
   const filteredMonsters = (monsters || []).filter(monster =>
     monster.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     monster.type.some(type => type.toLowerCase().includes(searchTerm.toLowerCase())) ||
     monster.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Group filtered monsters by rank
   const monstersByRank: Record<string, CombinedMonster[]> = {};
   filteredMonsters.forEach(monster => {
     if (!monstersByRank[monster._rank]) {
@@ -94,8 +89,8 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
     _event: React.SyntheticEvent,
     isExpanded: boolean
   ) => {
-    setExpandedRanks(prev => 
-      isExpanded 
+    setExpandedRanks(prev =>
+      isExpanded
         ? [...prev, rank]
         : prev.filter(r => r !== rank)
     );
@@ -125,17 +120,17 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
   const ranks = ['S', 'A', 'B', 'C', 'D', 'E', 'F'];
 
   return (
-    <Dialog 
-      open={open} 
+    <Dialog
+      open={open}
       onClose={handleClose}
       maxWidth="md"
       fullWidth
       sx={{ '& .MuiDialog-paper': { height: '80vh' } }}
     >
       <DialogTitle>Add Monsters to Initiative</DialogTitle>
-      
+
       <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2 }}>
-        {/* Search Bar */}
+
         <TextField
           fullWidth
           size="small"
@@ -153,7 +148,7 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
           }}
         />
 
-        {/* Loading/Error States */}
+
         {loading && (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
             <CircularProgress />
@@ -164,16 +159,15 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
           <Alert severity="error">{error}</Alert>
         )}
 
-        {/* Monster List */}
+
         {!loading && !error && (
           <Box sx={{ flex: 1, overflow: 'auto' }}>
             {searchTerm ? (
-              // Show flat filtered results when searching
               <List dense>
                 {filteredMonsters.length === 0 ? (
                   <ListItem>
-                    <ListItemText 
-                      primary="No monsters found" 
+                    <ListItemText
+                      primary="No monsters found"
                       secondary="Try adjusting your search terms"
                     />
                   </ListItem>
@@ -188,16 +182,16 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
                           primary={
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                               <span>{monster.name}</span>
-                              <Chip 
-                                label={monster._rank} 
-                                size="small" 
+                              <Chip
+                                label={monster._rank}
+                                size="small"
                                 variant="outlined"
                                 sx={{ minWidth: 'auto', height: 20 }}
                               />
                               {'_isUserCreated' in monster && monster._isUserCreated && (
-                                <Chip 
-                                  label="Custom" 
-                                  size="small" 
+                                <Chip
+                                  label="Custom"
+                                  size="small"
                                   color="secondary"
                                   sx={{ minWidth: 'auto', height: 20 }}
                                 />
@@ -212,13 +206,12 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
                 )}
               </List>
             ) : (
-              // Show grouped by rank when not searching
               ranks.map(rank => {
                 const rankMonsters = monstersByRank[rank];
                 if (!rankMonsters || rankMonsters.length === 0) return null;
 
                 return (
-                  <Accordion 
+                  <Accordion
                     key={rank}
                     expanded={expandedRanks.includes(rank)}
                     onChange={handleAccordionChange(rank)}
@@ -242,9 +235,9 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <span>{monster.name}</span>
                                     {'_isUserCreated' in monster && monster._isUserCreated && (
-                                      <Chip 
-                                        label="Custom" 
-                                        size="small" 
+                                      <Chip
+                                        label="Custom"
+                                        size="small"
                                         color="secondary"
                                         sx={{ minWidth: 'auto', height: 20 }}
                                       />
@@ -265,7 +258,7 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
           </Box>
         )}
 
-        {/* Selected Monster Details */}
+
         {selectedMonster && (
           <Box sx={{ mt: 2, p: 2, bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 1 }}>
             <Typography variant="subtitle2" gutterBottom>
@@ -301,7 +294,7 @@ const MonsterSelectionDialog: React.FC<MonsterSelectionDialogProps> = ({
 
       <DialogActions>
         <Button onClick={handleClose}>Cancel</Button>
-        <Button 
+        <Button
           onClick={handleAddMonster}
           variant="contained"
           disabled={!selectedMonster}

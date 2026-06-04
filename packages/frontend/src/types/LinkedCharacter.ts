@@ -1,6 +1,4 @@
-/**
- * Linked character data structure for GM-side management
- */
+
 
 import { SharedStats } from './SharedStats';
 
@@ -14,18 +12,14 @@ export interface LinkedCharacter {
   stats?: SharedStats; // Cached stats from last fetch
 }
 
-/**
- * Storage structure for linked characters in GM data
- */
+
 export interface LinkedCharactersData {
   version: string;
   linkedCharacters: LinkedCharacter[];
   lastUpdated: string; // ISO 8601 timestamp
 }
 
-/**
- * Status effect applied to characters during combat (GM-only)
- */
+
 export interface StatusEffect {
   id: string;
   name: string;
@@ -35,9 +29,7 @@ export interface StatusEffect {
   appliedAt: string; // ISO 8601 timestamp
 }
 
-/**
- * Combat status effects mapping (stored in combat state)
- */
+
 export interface CombatStatusEffects {
   [characterId: string]: StatusEffect[];
 }

@@ -9,13 +9,12 @@ interface OptionsListProps {
 
 const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
   const [options, setOptions] = useState<AbilityOptionType[]>([]);
-  
+
   useEffect(() => {
-    // Fetch all options based on their IDs
     const fetchedOptions = optionIds.map(id => getAbilityOptionById(id)).filter(Boolean) as AbilityOptionType[];
     setOptions(fetchedOptions);
   }, [optionIds]);
-  
+
   if (options.length === 0) {
     return (
       <Box sx={{ my: 1 }}>
@@ -25,7 +24,7 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
       </Box>
     );
   }
-  
+
   return (
     <Box sx={{ my: 1 }}>
       <Typography variant="subtitle2" sx={{ fontSize: '0.85rem', fontWeight: 'medium', mb: 0.5 }}>
@@ -35,9 +34,9 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
         {options.map((option, index) => (
           <React.Fragment key={option.id}>
             {index > 0 && <Divider component="li" sx={{ my: 0.5 }} />}
-            <ListItem 
+            <ListItem
               disableGutters
-              sx={{ 
+              sx={{
                 py: 0.5,
                 px: 0,
               }}
@@ -50,28 +49,28 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
                     </Typography>
                     <Box sx={{ ml: 'auto', display: 'flex', gap: 0.5 }}>
                       {option.cost > 0 && (
-                        <Chip 
-                          label={`Cost: ${option.cost}`} 
-                          size="small" 
-                          color="primary" 
+                        <Chip
+                          label={`Cost: ${option.cost}`}
+                          size="small"
+                          color="primary"
                           variant="outlined"
                           sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
                         />
                       )}
                       {option.toHitModifier !== 0 && (
-                        <Chip 
-                          label={`To Hit: ${option.toHitModifier > 0 ? '+' : ''}${option.toHitModifier}`} 
-                          size="small" 
-                          color={option.toHitModifier > 0 ? 'success' : 'error'} 
+                        <Chip
+                          label={`To Hit: ${option.toHitModifier > 0 ? '+' : ''}${option.toHitModifier}`}
+                          size="small"
+                          color={option.toHitModifier > 0 ? 'success' : 'error'}
                           variant="outlined"
                           sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
                         />
                       )}
                       {option.damageModifier !== 0 && (
-                        <Chip 
-                          label={`Damage: ${option.damageModifier > 0 ? '+' : ''}${option.damageModifier}`} 
-                          size="small" 
-                          color={option.damageModifier > 0 ? 'success' : 'error'} 
+                        <Chip
+                          label={`Damage: ${option.damageModifier > 0 ? '+' : ''}${option.damageModifier}`}
+                          size="small"
+                          color={option.damageModifier > 0 ? 'success' : 'error'}
                           variant="outlined"
                           sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
                         />
@@ -94,4 +93,4 @@ const OptionsList: React.FC<OptionsListProps> = ({ optionIds }) => {
   );
 };
 
-export default OptionsList; 
+export default OptionsList;

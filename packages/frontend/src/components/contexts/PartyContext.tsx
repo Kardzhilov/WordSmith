@@ -8,7 +8,6 @@ import { PARTY_POLL_INTERVAL_MS, PARTY_MAX_POLL_ERRORS, PARTY_REFRESH_TIMEOUT_MS
 import { addPartyToCharacter, removePartyFromCharacter } from '../../logic/utils/partyMembership';
 import { rankUpParty as rankUpPartyPure } from '../../logic/partyRankUp';
 
-// Shape of the raw party response from the REST API
 interface ApiPartyResponse {
   id: string;
   name: string;
@@ -45,7 +44,7 @@ interface ApiPartyResponse {
   loot: Array<{ id: string; name: string; description: string | null; quantity: number; holderCharacterId: string | null; createdAt: string }>;
 }
 
-/** Map API party response to the frontend Party shape */
+
 const mapApiParty = (data: ApiPartyResponse): Party => ({
   id: data.id,
   name: data.name,
@@ -112,7 +111,6 @@ const mapApiParty = (data: ApiPartyResponse): Party => ({
   })),
 });
 
-// Define the shape of the context
 interface PartyContextType {
   party: Party | null;
   isLoadingParty: boolean;
@@ -141,10 +139,8 @@ interface PartyContextType {
   transferOwnership: (characterId: string) => Promise<void>;
 }
 
-// Create the context with a default value
 const PartyContext = createContext<PartyContextType | undefined>(undefined);
 
-// Party provider component
 export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [party, setParty] = useState<Party | null>(null);
   const [isLoadingParty, setIsLoadingParty] = useState<boolean>(false);
@@ -153,18 +149,17 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
   const [isPartyPageActive, setIsPartyPageActive] = useState<boolean>(false);
   const prevCharacterIdRef = useRef<string | undefined>(undefined);
-  
+
   const { character, setCharacter, saveCharacter } = useContext(ActiveCharacterContext);
   const { user: nativeUser } = useContext(NativeAuthContext);
   const anyAuthed = !!nativeUser;
 
-  /** Fetch full party from API and map to frontend shape */
+
   const getApiParty = async (id: string): Promise<Party> => {
     const data = await apiRequest<ApiPartyResponse>(`/parties/${id}`);
     return mapApiParty(data!);
   };
-  
-  // Effect to load party when character changes or on initial load
+
   useEffect(() => {
     if (!anyAuthed || !character) {
       if (party !== null) {
@@ -174,16 +169,16 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
       return;
     }
-    
+
     const currentCharacterId = character.id;
     const characterChanged = prevCharacterIdRef.current !== currentCharacterId;
-    
+
     if (characterChanged) {
       logger.debug(`Character changed from ${prevCharacterIdRef.current} to ${currentCharacterId}`);
     }
-    
+
     prevCharacterIdRef.current = currentCharacterId;
-    
+
     if (character.parties && character.parties.activePartyId) {
       const activePartyId = character.parties.activePartyId;
       loadParty(activePartyId);
@@ -201,22 +196,21 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [character?.id, character?.parties?.activePartyId, nativeUser]);
-  
-  // Set up polling to check for party updates
+
   useEffect(() => {
     if (pollInterval) {
       clearInterval(pollInterval);
       setPollInterval(null);
     }
-    
+
     if (!party || !anyAuthed || !isPartyPageActive) {
       return;
     }
-    
+
     logger.debug('Starting party polling as party page is active');
-    
+
     let errorCount = 0;
-    
+
     const interval = setInterval(async () => {
       try {
         await refreshParty();
@@ -231,17 +225,16 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }
       }
     }, PARTY_POLL_INTERVAL_MS);
-    
+
     setPollInterval(interval);
-    
+
     return () => {
       clearInterval(interval);
       setPollInterval(null);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [party?.id, nativeUser, isPartyPageActive]);
-  
-  // Load party data by ID
+
   const loadParty = async (partyId: string) => {
     try {
       logger.debug('Loading party with ID:', partyId);
@@ -257,8 +250,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsLoadingParty(false);
     }
   };
-  
-  // Create a new party
+
   const createNewParty = async (name: string, _description: string) => {
     try {
       if (!character || !anyAuthed) {
@@ -284,8 +276,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsLoadingParty(false);
     }
   };
-  
-  // Join an existing party
+
   const joinExistingParty = async (partyId: string) => {
     try {
       if (!character || !anyAuthed) {
@@ -314,14 +305,13 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsLoadingParty(false);
     }
   };
-  
-  // Leave the current party
+
   const leaveCurrentParty = async () => {
     try {
       if (!character || !party || !anyAuthed) {
         throw new Error('You must be signed in with an active character in a party to leave.');
       }
-      
+
       if (!party.id || party.id === 'undefined') {
         logger.error('Invalid party ID detected:', party.id);
         const updatedCharacter = removePartyFromCharacter(character, party.id);
@@ -334,20 +324,20 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }
         return;
       }
-      
+
       setIsLoadingParty(true);
       setError(null);
-      
+
       try {
         await apiRequest(`/parties/${party.id}/leave`, { method: 'POST', body: { characterId: character.id } });
       } catch (leaveError) {
         logger.error('Error from leave party API:', leaveError);
       }
-      
+
       const updatedCharacter = removePartyFromCharacter(character, party.id);
       setCharacter(updatedCharacter);
       setParty(null);
-      
+
       try {
         await saveCharacter(updatedCharacter);
       } catch (saveErr) {
@@ -361,8 +351,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsLoadingParty(false);
     }
   };
-  
-  // Delete the current party (only allowed for the creator)
+
   const deleteParty = async () => {
     try {
       if (!character || !party || !anyAuthed) {
@@ -389,8 +378,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsLoadingParty(false);
     }
   };
-  
-  // Refresh party data
+
   const refreshParty = async (forcePartyId?: string) => {
     if (partySaveInProgress) {
       logger.debug('RefreshParty skipped - save in progress');
@@ -403,31 +391,30 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       logger.debug('RefreshParty skipped - no party ID available');
       return;
     }
-    
+
     try {
       logger.debug('Refreshing party data for party:', partyIdToRefresh);
       const refreshedParty = await Promise.race([
         getApiParty(partyIdToRefresh),
-        new Promise((_, reject) => 
+        new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Party refresh timed out')), PARTY_REFRESH_TIMEOUT_MS)
         )
       ]) as Party;
-      
+
       if (!party || JSON.stringify(refreshedParty) !== JSON.stringify(party)) {
         setParty(refreshedParty);
       }
-      
+
       return refreshedParty;
     } catch (err) {
       logger.error('Error refreshing party data:', err);
       throw err;
     }
   };
-  
-  // Add a quest to the party
+
   const addPartyQuest = async (title: string, description: string, rank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S', reward: string, points: number = 1) => {
     if (!party) return;
-    
+
     try {
       setPartySaveInProgress(true);
       setError(null);
@@ -443,11 +430,10 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
-  
-  // Update a quest
+
   const updatePartyQuest = async (questId: string, updates: Partial<Quest>) => {
     if (!party) return;
-    
+
     try {
       setPartySaveInProgress(true);
       setError(null);
@@ -464,7 +450,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Delete a quest
   const deletePartyQuest = async (questId: string) => {
     if (!party) return;
 
@@ -480,11 +465,10 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
-  
-  // Add loot to the party
+
   const addPartyLoot = async (name: string, description: string, quantity: number) => {
     if (!party) return;
-    
+
     try {
       setPartySaveInProgress(true);
       setError(null);
@@ -497,8 +481,7 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
-  
-  // Delete a loot item from the party
+
   const deletePartyLoot = async (lootId: string) => {
     if (!party) return;
     try {
@@ -513,11 +496,10 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
-  
-  // Update party notes
+
   const updatePartyNotes = async (notes: string) => {
     if (!party) return;
-    
+
     try {
       setPartySaveInProgress(true);
       setError(null);
@@ -530,11 +512,10 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
-  
-  // Update party
+
   const updateParty = async (updates: { name?: string; description?: string; rank?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' }) => {
     if (!party) return;
-    
+
     try {
       setPartySaveInProgress(true);
       setError(null);
@@ -547,11 +528,10 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setPartySaveInProgress(false);
     }
   };
-  
-  // Update party credits
+
   const updatePartyCredits = async (credits: number) => {
     if (!party) return;
-    
+
     try {
       setPartySaveInProgress(true);
       setError(null);
@@ -565,7 +545,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Rank up the party to the next tier
   const rankUpParty = async () => {
     if (!party) return;
 
@@ -589,7 +568,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Update rank progress (0–10)
   const updateRankProgress = async (value: number) => {
     if (!party) return;
 
@@ -608,7 +586,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Update a party member's role (creator only)
   const updateMemberRole = async (characterId: string, role: 'standard' | 'admin' | 'gm'): Promise<void> => {
     if (!party) return;
     await apiRequest(`/parties/${party.id}/members/${characterId}/role`, {
@@ -621,7 +598,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } : null);
   };
 
-  // Kick a member from the party (admin+ only)
   const kickMember = async (characterId: string): Promise<void> => {
     if (!party) return;
     const result = await apiRequest<{ characterId: string; newInviteCode: string }>(
@@ -635,7 +611,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } : null);
   };
 
-  // Transfer party ownership to another member (creator only)
   const transferOwnership = async (characterId: string): Promise<void> => {
     if (!party) return;
     const result = await apiRequest<{ newOwnerId: string; characterId: string }>(
@@ -653,7 +628,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Regenerate the party invite code (admin+ only)
   const regenerateInviteCode = async (): Promise<void> => {
     if (!party) return;
     const result = await apiRequest<{ inviteCode: string }>(
@@ -665,7 +639,6 @@ export const PartyProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Import a party from an export code
   const importPartyFromCode = async (exportCode: string): Promise<void> => {
     if (!character) {
       throw new Error('Import requires an active character.');

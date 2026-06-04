@@ -21,7 +21,7 @@ const NavBar = () => {
   const { user: nativeUser, signOut: nativeSignOut } = useContext(NativeAuthContext);
   const anySignedIn = !!nativeUser;
   const [isOpen, setIsOpen] = useState(false);
-  const [openLoadModal, setOpenLoadModal] = useState(false); 
+  const [openLoadModal, setOpenLoadModal] = useState(false);
   const [openPreferencesModal, setOpenPreferencesModal] = useState(false);
   const [openDebugModal, setOpenDebugModal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -33,7 +33,6 @@ const NavBar = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-  // Detect iOS PWA standalone mode and fullscreen API support
   const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches
     || ('standalone' in navigator && (navigator as unknown as { standalone: boolean }).standalone);
   const hasFullscreenApi = typeof document.documentElement.requestFullscreen === 'function'
@@ -55,7 +54,6 @@ const NavBar = () => {
   };
 
   const toggleFullscreen = () => {
-    // Use vendor-prefixed API for webkit (iOS Safari doesn't support standard Fullscreen API)
     const docEl = document.documentElement as HTMLElement & {
       webkitRequestFullscreen?: () => Promise<void>;
     };
@@ -83,7 +81,6 @@ const NavBar = () => {
     }
   };
 
-  // Listen for fullscreen changes (standard + webkit)
   useEffect(() => {
     const doc = document as Document & { webkitFullscreenElement?: Element | null };
     const handleFullscreenChange = () => {
@@ -97,7 +94,7 @@ const NavBar = () => {
       document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
     };
   }, []);
-  
+
   const handleSignoutClickCallback = () => {
     handleMenuClose();
     nativeSignOut();
@@ -126,11 +123,11 @@ const NavBar = () => {
           <Link to="/" className={styles.brand}>WordSmith</Link>
         </Typography>
         <Box sx={{ flexGrow: 1 }} />
-        {/* Show Game Master button only on desktop */}
+
         {!isMobile && (
-          <Button 
-            component={Link} 
-            to="/game-master" 
+          <Button
+            component={Link}
+            to="/game-master"
             className={`${styles.navButton} ${location.pathname === '/game-master' ? styles.active : ''}`}
             disableRipple
             disabled={!isOnline}
@@ -139,9 +136,9 @@ const NavBar = () => {
             Game Master
           </Button>
         )}
-        {/* Show fullscreen toggle only on mobile when API is available */}
+
         {isMobile && !isStandalonePwa && hasFullscreenApi && (
-          <IconButton 
+          <IconButton
             onClick={toggleFullscreen}
             className={styles.fullscreenButton}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
@@ -149,18 +146,18 @@ const NavBar = () => {
             {isFullscreen ? <FullscreenExitIcon aria-hidden="true" /> : <FullscreenIcon aria-hidden="true" />}
           </IconButton>
         )}
-        <Button 
-          component={Link} 
-          to="/rules" 
+        <Button
+          component={Link}
+          to="/rules"
           className={`${styles.navButton} ${location.pathname === '/rules' ? styles.active : ''}`}
           disableRipple
           sx={{ mx: isMobile ? 0.25 : 1 }}
         >
           Rules
         </Button>
-        <Button 
-          component={Link} 
-          to="/characters" 
+        <Button
+          component={Link}
+          to="/characters"
           className={`${styles.navButton} ${location.pathname === '/characters' ? styles.active : ''}`}
           disableRipple
           sx={{ mx: isMobile ? 0.25 : 1 }}
@@ -168,7 +165,7 @@ const NavBar = () => {
           Characters
         </Button>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: isMobile ? '2px' : '8px' }}>
-          <IconButton 
+          <IconButton
             onClick={toggleMenu}
             className={styles.menuButton}
             aria-label="Navigation menu"

@@ -2,17 +2,11 @@ import styles from './ScrollNav.module.css';
 import previewStyles from './ScrollNavTriggerPreview.module.css';
 
 interface ScrollNavTriggerPreviewProps {
-    /** Variant ID (1–9) to preview. */
+
     variant: number;
 }
 
-/**
- * A non-interactive, scaled-down preview of a ScrollNav trigger shape.
- * Used in UserPreferencesModal to show what each menu style looks like.
- *
- * Reuses the existing ScrollNav CSS module classes for visual fidelity,
- * wrapped in a container that overrides positioning for inline display.
- */
+
 const ScrollNavTriggerPreview = ({ variant }: ScrollNavTriggerPreviewProps) => {
     const renderShape = () => {
         switch (variant) {

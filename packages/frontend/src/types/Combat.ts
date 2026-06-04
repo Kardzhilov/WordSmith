@@ -1,4 +1,3 @@
-// Combat-related types for the initiative tracker and combat management
 import { SharedStats } from './SharedStats';
 
 export interface StatusEffect {
@@ -16,19 +15,16 @@ export interface InitiativeEntry {
   initiative: number;
   isDown: boolean;
   statusEffects?: StatusEffect[];
-  
-  // For turn delay feature
+
   delayedThisTurn?: boolean; // Marks if participant delayed their turn this round
   delayTargetId?: string; // ID of participant to act relative to
   delayInsertBefore?: boolean; // If true, act before target; if false, act after target
-  
-  // For characters
+
   characterId?: string;
   linkedStats?: SharedStats | null; // Cached stats from player's shared file
   shareFileId?: string; // File ID for refreshing stats
   lastFetched?: string; // ISO timestamp of last stats fetch
-  
-  // For monsters  
+
   monsterId?: string;
   monsterData?: {
     health: number;
@@ -39,8 +35,7 @@ export interface InitiativeEntry {
     baseRestCheck?: number; // Original rest check value from monster template
     currentRestCheck?: number; // Current rest check value that increments
   };
-  
-  // For multiple instances of the same monster
+
   instanceNumber?: number;
 }
 

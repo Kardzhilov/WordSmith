@@ -20,7 +20,6 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
         other: false,
     });
 
-    // Clean up timeout on unmount
     useEffect(() => {
         return () => {
             if (debounceTimeout.current) {
@@ -42,7 +41,6 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
             clearTimeout(debounceTimeout.current);
         }
         debounceTimeout.current = setTimeout(() => {
-            // Save character using the context function
             if (saveCharacter) {
                 saveCharacter()
                     .then(() => {
@@ -102,10 +100,10 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
     };
 
     return (
-        <Box sx={{ 
-            width: '100%', 
-            maxWidth: 'calc(100% - 20px)', 
-            mx: 'auto' 
+        <Box sx={{
+            width: '100%',
+            maxWidth: 'calc(100% - 20px)',
+            mx: 'auto'
         }} className="subpage-content">
             <Accordion>
                 <AccordionSummary expandIcon={<FaExpandAlt />}>
@@ -131,7 +129,7 @@ const SubPageNotes: React.FC<SubPageNotesProps> = ({ character, setCharacter }) 
                     {renderNoteContent('other', character.notes?.other)}
                 </AccordionDetails>
             </Accordion>
-            
+
             <Alert severity="info" sx={{ mt: 2, mb: 1 }}>
                 Pro tip: Write your notes in Markdown format and switch to read mode to see them rendered with formatting.
                 <br />

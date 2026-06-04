@@ -9,9 +9,9 @@ import { prisma } from '../lib/prisma.js';
 import { getEnv } from '../config/env.js';
 import { BadRequestError, NotFoundError } from '../lib/errors.js';
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // F#3: 10 MB per upload
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_PORTRAIT_DIMENSION = 4096;
-const MAX_TOTAL_PORTRAIT_BYTES = 200 * 1024 * 1024; // 200 MB per-user storage cap
+const MAX_TOTAL_PORTRAIT_BYTES = 200 * 1024 * 1024;
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -22,7 +22,6 @@ async function ensureDir(dir: string) {
   await fs.mkdir(dir, { recursive: true });
 }
 
-// Public-ish read (still requires auth; ownership check below)
 export const portraitsRouter = Router();
 portraitsRouter.use(requireAuth, requireVerified);
 
@@ -39,9 +38,6 @@ portraitsRouter.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Upload route is mounted under /api/characters/:id/portrait by the
-// characters router — but for simplicity expose it here too with the
-// canonical path `/api/portraits/:id`.
 portraitsRouter.post('/:id', upload.single('file'), async (req, res, next) => {
   try {
     const id = requireUuidParam(req, 'id');

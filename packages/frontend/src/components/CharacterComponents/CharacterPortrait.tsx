@@ -26,7 +26,6 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
   const [previewOpen, setPreviewOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load the portrait image when the character's portraitFileId changes
   useEffect(() => {
     const portraitId = character.portraitFileId;
 
@@ -45,7 +44,6 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
     setIsLoading(false);
   }, [character.portraitFileId, character.id]);
 
-  // Clean up blob URL on unmount
   useEffect(() => {
     return () => {
       setBlobUrl((prev) => {
@@ -81,7 +79,6 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
     setSelectedFile(file);
     setCropModalOpen(true);
 
-    // Reset file input so the same file can be re-selected later
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
 
@@ -108,13 +105,11 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
         throw new Error(`Portrait upload failed (${response.status})`);
       }
 
-      // Revoke old blob URL and display the new one immediately
       setBlobUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
         return URL.createObjectURL(croppedBlob);
       });
 
-      // Update character state with the new portrait file ID (triggers autosave)
       setCharacter((prev) => ({
         ...prev,
         portraitFileId: character.id,
@@ -180,7 +175,6 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
         )}
       </div>
 
-      {/* Camera badge overlay */}
       <span className={styles.uploadOverlay} aria-hidden="true">
         <FaCamera />
       </span>
@@ -201,7 +195,6 @@ const CharacterPortrait: React.FC<CharacterPortraitProps> = ({ character, setCha
         onConfirm={handleCropConfirm}
       />
 
-      {/* Full-size portrait preview modal */}
       <Dialog
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}

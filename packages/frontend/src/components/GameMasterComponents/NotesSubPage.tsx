@@ -56,14 +56,11 @@ const NotesSubPage: React.FC = () => {
   const [editingSessionNotes, setEditingSessionNotes] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [campaignToDelete, setCampaignToDelete] = useState<Campaign | null>(null);
-  
-  // Local state for current session notes to avoid UI lag
+
   const [currentSessionNotes, setCurrentSessionNotes] = useState('');
-  
-  // Ref to track debounce timeout
+
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Use cached data for campaigns
   const {
     data: cachedCampaigns,
     loading,
@@ -73,14 +70,12 @@ const NotesSubPage: React.FC = () => {
     cacheDuration: 5 * 60 * 1000 // 5 minutes
   });
 
-  // Update local state when cached data changes
   useEffect(() => {
     if (cachedCampaigns) {
       setCampaigns(cachedCampaigns as Campaign[]);
     }
   }, [cachedCampaigns]);
 
-  // Update error state if cache error occurs
   useEffect(() => {
     if (cacheError) {
       setError(cacheError);
@@ -89,7 +84,6 @@ const NotesSubPage: React.FC = () => {
 
   const currentCampaign = campaigns.find(c => c.id === currentCampaignId);
 
-  // Set current campaign to last accessed one when campaigns load
   useEffect(() => {
     if (campaigns.length > 0 && !currentCampaignId) {
       const lastAccessed = getLastAccessedCampaign(campaigns);
@@ -101,7 +95,6 @@ const NotesSubPage: React.FC = () => {
     }
   }, [campaigns, currentCampaignId]);
 
-  // Sync local currentSessionNotes with campaign data when campaign changes
   useEffect(() => {
     if (currentCampaign) {
       setCurrentSessionNotes(currentCampaign.currentSessionNotes);
@@ -111,19 +104,17 @@ const NotesSubPage: React.FC = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally depends on campaign ID only; adding full currentCampaign would re-sync on every notes save
   }, [currentCampaign?.id]);
 
-  // Debounced save function
   const debouncedSave = useCallback(async (notes: string) => {
     if (!currentCampaign) return;
 
     try {
       setSaving(true);
       const updatedCampaign = updateCurrentSessionNotes(currentCampaign, notes);
-      
+
       await saveSingleCampaign(updatedCampaign);
-      
-      // Update the campaigns state
-      setCampaigns(prevCampaigns => 
-        prevCampaigns.map(campaign => 
+
+      setCampaigns(prevCampaigns =>
+        prevCampaigns.map(campaign =>
           campaign.id === currentCampaign.id ? updatedCampaign : campaign
         )
       );
@@ -135,7 +126,6 @@ const NotesSubPage: React.FC = () => {
     }
   }, [currentCampaign]);
 
-  // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
       if (saveTimeoutRef.current) {
@@ -150,9 +140,9 @@ const NotesSubPage: React.FC = () => {
     try {
       setSaving(true);
       const newCampaign = createCampaign(newCampaignName.trim());
-      
+
       await saveSingleCampaign(newCampaign);
-      
+
       const updatedCampaigns = [...campaigns, newCampaign];
       setCampaigns(updatedCampaigns);
       setCurrentCampaignId(newCampaign.id);
@@ -168,16 +158,15 @@ const NotesSubPage: React.FC = () => {
 
   const handleCampaignChange = async (campaignId: string) => {
     setCurrentCampaignId(campaignId);
-    
+
     try {
-      // Update last accessed time
       const campaignToUpdate = campaigns.find(c => c.id === campaignId);
       if (campaignToUpdate) {
         const updatedCampaign = { ...campaignToUpdate, lastAccessed: new Date().toISOString() };
-        
+
         await saveSingleCampaign(updatedCampaign);
-        
-        const updatedCampaigns = campaigns.map(campaign => 
+
+        const updatedCampaigns = campaigns.map(campaign =>
           campaign.id === campaignId ? updatedCampaign : campaign
         );
         setCampaigns(updatedCampaigns);
@@ -188,15 +177,12 @@ const NotesSubPage: React.FC = () => {
   };
 
   const handleCurrentNotesChange = (notes: string) => {
-    // Update local state immediately for responsive UI
     setCurrentSessionNotes(notes);
-    
-    // Clear existing timeout
+
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
-    
-    // Set new timeout to save after 1 second of inactivity
+
     saveTimeoutRef.current = setTimeout(() => {
       debouncedSave(notes);
     }, 1000);
@@ -205,7 +191,6 @@ const NotesSubPage: React.FC = () => {
   const handleEndSession = async () => {
     if (!currentCampaign) return;
 
-    // Clear any pending save timeout since we're ending the session
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
@@ -213,14 +198,12 @@ const NotesSubPage: React.FC = () => {
 
     try {
       setSaving(true);
-      // First update the current session notes with the latest local state
       const updatedCampaignWithNotes = updateCurrentSessionNotes(currentCampaign, currentSessionNotes);
-      // Then end the session
       const updatedCampaign = endSession(updatedCampaignWithNotes);
-      
+
       await saveSingleCampaign(updatedCampaign);
-      
-      const updatedCampaigns = campaigns.map(campaign => 
+
+      const updatedCampaigns = campaigns.map(campaign =>
         campaign.id === currentCampaign.id ? updatedCampaign : campaign
       );
       setCampaigns(updatedCampaigns);
@@ -237,10 +220,10 @@ const NotesSubPage: React.FC = () => {
     if (!currentCampaign) return;
 
     const updatedCampaign = toggleSessionCollapse(currentCampaign, sessionId);
-    const updatedCampaigns = campaigns.map(campaign => 
+    const updatedCampaigns = campaigns.map(campaign =>
       campaign.id === currentCampaign.id ? updatedCampaign : campaign
     );
-    
+
     setCampaigns(updatedCampaigns);
   };
 
@@ -255,10 +238,10 @@ const NotesSubPage: React.FC = () => {
     try {
       setSaving(true);
       const updatedCampaign = updateSessionNotes(currentCampaign, editingSessionId, editingSessionNotes);
-      
+
       await saveSingleCampaign(updatedCampaign);
-      
-      const updatedCampaigns = campaigns.map(campaign => 
+
+      const updatedCampaigns = campaigns.map(campaign =>
         campaign.id === currentCampaign.id ? updatedCampaign : campaign
       );
       setCampaigns(updatedCampaigns);
@@ -288,12 +271,10 @@ const NotesSubPage: React.FC = () => {
     try {
       setSaving(true);
       await deleteCampaign(campaignToDelete.id);
-      
-      // Remove the campaign from local state
+
       const updatedCampaigns = campaigns.filter(c => c.id !== campaignToDelete.id);
       setCampaigns(updatedCampaigns);
-      
-      // If we deleted the current campaign, switch to another one or clear selection
+
       if (currentCampaignId === campaignToDelete.id) {
         if (updatedCampaigns.length > 0) {
           setCurrentCampaignId(updatedCampaigns[0].id);
@@ -301,7 +282,7 @@ const NotesSubPage: React.FC = () => {
           setCurrentCampaignId(null);
         }
       }
-      
+
       setShowDeleteDialog(false);
       setCampaignToDelete(null);
       setError(null);
@@ -332,7 +313,7 @@ const NotesSubPage: React.FC = () => {
 
   return (
     <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
-      {/* Header */}
+
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h5" component="h2">
           Campaign Notes
@@ -346,14 +327,14 @@ const NotesSubPage: React.FC = () => {
         </Button>
       </Box>
 
-      {/* Error Alert */}
+
       {error && (
         <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
 
-      {/* Campaign Selector */}
+
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
           <FormControl fullWidth>
@@ -368,10 +349,10 @@ const NotesSubPage: React.FC = () => {
                 <MenuItem key={campaign.id} value={campaign.id}>
                   {campaign.name}
                   {campaign.sessions.length > 0 && (
-                    <Chip 
-                      label={`${campaign.sessions.length} sessions`} 
-                      size="small" 
-                      sx={{ ml: 1 }} 
+                    <Chip
+                      label={`${campaign.sessions.length} sessions`}
+                      size="small"
+                      sx={{ ml: 1 }}
                     />
                   )}
                 </MenuItem>
@@ -394,7 +375,7 @@ const NotesSubPage: React.FC = () => {
 
       {currentCampaign ? (
         <>
-          {/* Current Session Notes */}
+
           <Card sx={{ mb: 3 }}>
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -422,7 +403,7 @@ const NotesSubPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* Previous Sessions */}
+
           {currentCampaign.sessions.length > 0 && (
             <Typography variant="h6" sx={{ mb: 2 }}>
               Previous Sessions
@@ -456,7 +437,7 @@ const NotesSubPage: React.FC = () => {
                     <EditIcon />
                   </IconButton>
                 </CardActions>
-                
+
                 <Collapse in={!session.isCollapsed}>
                   <CardContent sx={{ pt: 0 }}>
                     {editingSessionId === session.id ? (
@@ -511,7 +492,7 @@ const NotesSubPage: React.FC = () => {
         </Typography>
       ) : null}
 
-      {/* New Campaign Dialog */}
+
       <Dialog open={showNewCampaignDialog} onClose={() => setShowNewCampaignDialog(false)}>
         <DialogTitle>Create New Campaign</DialogTitle>
         <DialogContent>
@@ -532,7 +513,7 @@ const NotesSubPage: React.FC = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setShowNewCampaignDialog(false)}>Cancel</Button>
-          <Button 
+          <Button
             onClick={handleCreateCampaign}
             disabled={!newCampaignName.trim()}
             variant="contained"
@@ -542,7 +523,7 @@ const NotesSubPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Delete Campaign Confirmation Dialog */}
+
       <Dialog open={showDeleteDialog} onClose={handleCancelDelete}>
         <DialogTitle>Delete Campaign</DialogTitle>
         <DialogContent>
@@ -555,7 +536,7 @@ const NotesSubPage: React.FC = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCancelDelete}>Cancel</Button>
-          <Button 
+          <Button
             onClick={handleConfirmDelete}
             disabled={saving}
             variant="contained"

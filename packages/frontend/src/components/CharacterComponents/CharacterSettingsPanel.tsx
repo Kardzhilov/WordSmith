@@ -31,11 +31,6 @@ interface CharacterSettingsPanelProps {
     setCharacter: React.Dispatch<React.SetStateAction<Character>>;
 }
 
-/**
- * Settings actions and modals for a character: Save, Modify Values,
- * Share Stats, and Delete. Extracted from the old SideBar component so
- * it can be embedded inside the ScrollNav inline settings panel.
- */
 const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPanelProps) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -119,7 +114,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
             setImportError(message);
             setTimeout(() => setImportError(null), 5000);
         } finally {
-            // Reset file input so the same file can be re-selected
             if (fileInputRef.current) fileInputRef.current.value = '';
         }
     }, [setCharacter]);
@@ -128,7 +122,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
 
     return (
         <>
-            {/* Action buttons */}
             <div className={styles.actionList}>
                 <button className={styles.actionBtn} onClick={handleSaveClick} type="button">
                     <FaSave aria-hidden="true" />
@@ -164,7 +157,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                 </button>
             </div>
 
-            {/* Save feedback toast */}
             {saveSuccess !== null && (
                 <Box
                     role="status"
@@ -187,7 +179,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                 </Box>
             )}
 
-            {/* Import error toast */}
             {importError && (
                 <Box
                     role="alert"
@@ -210,7 +201,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                 </Box>
             )}
 
-            {/* Modify Values Modal */}
             <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)} aria-labelledby="modify-values-title">
                 <Box sx={{
                     position: 'absolute',
@@ -273,7 +263,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                 </Box>
             </Modal>
 
-            {/* De-level Confirmation Modal */}
             <Modal open={isDelevelModalOpen} onClose={() => setIsDelevelModalOpen(false)}>
                 <Box sx={{
                     position: 'absolute',
@@ -313,7 +302,6 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                 </Box>
             </Modal>
 
-            {/* Delete Confirmation Modal */}
             <Modal open={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)}>
                 <Box sx={{
                     width: 400,

@@ -1,9 +1,4 @@
-/*
- * CharacterFileSelector.css
- *
- * Styles for the file-selector modal in the character view.
- * Colors come from CSS custom properties (--ws-*) set by the theme system.
- */
+
 
 .modal {
   position: absolute;

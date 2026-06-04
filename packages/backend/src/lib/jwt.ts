@@ -29,12 +29,10 @@ export function verifyRefreshToken(token: string): RefreshTokenPayload {
   return jwt.verify(token, getEnv().JWT_REFRESH_SECRET) as RefreshTokenPayload;
 }
 
-/** Hash a token (for DB storage) so we never persist a verifier we couldn't reissue. */
 export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-/** Create a URL-safe random opaque token for email links. */
 export function generateOpaqueToken(bytes = 32): string {
   return randomBytes(bytes).toString('base64url');
 }

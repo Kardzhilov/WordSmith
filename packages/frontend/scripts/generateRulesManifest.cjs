@@ -1,14 +1,5 @@
 #!/usr/bin/env node
 
-/**
- * Generates a rules manifest JSON from the docs folder structure.
- * Scans public/docs/ for markdown files, extracts titles from headings,
- * and builds a navigation tree for the rules sidebar.
- *
- * Supports optional `order` frontmatter field for custom ordering.
- * Default order is alphabetical by title.
- */
-
 const fs = require('fs');
 const path = require('path');
 
@@ -16,7 +7,6 @@ const DOCS_DIR = path.join(process.cwd(), 'public', 'docs');
 const DOCS_PROCESSED_DIR = path.join(process.cwd(), 'public', 'docs-processed');
 const OUTPUT_PATH = path.join(process.cwd(), 'src', 'data', 'rulesManifest.json');
 
-/** Files/folders to exclude from the manifest. */
 const IGNORE = new Set([
   '_sidebar.md',
   'index.html',
@@ -29,15 +19,6 @@ const IGNORE = new Set([
   'formatting.md',
 ]);
 
-/**
- * The sidebar definition. Each entry is either:
- * - A section header (label only, no path)
- * - A page link (label + path)
- * - A group with children
- *
- * This is the single source of truth for sidebar order and hierarchy.
- * Pages not listed here but present in docs/ are appended at the end.
- */
 const SIDEBAR_DEFINITION = [
   {
     label: 'Home',
@@ -99,12 +80,10 @@ const SIDEBAR_DEFINITION = [
         ],
       },
       { label: 'Bestiary', path: 'bestiary.md' },
-      // Bestiary children are injected dynamically below
     ],
   },
 ];
 
-/** Extract the first # heading from a markdown file. */
 function extractTitle(filePath) {
   try {
     const content = fs.readFileSync(filePath, 'utf8');
@@ -115,38 +94,24 @@ function extractTitle(filePath) {
   }
 }
 
-/**
- * Strip markdown content down to searchable plain text.
- * Preserves heading structure as §H{level}§Heading Text§ markers
- * so the search UI can find which subsection a match is in.
- */
 function extractPlainText(content) {
   return content
-    // Remove frontmatter
     .replace(/^---[\s\S]*?---\n?/, '')
-    // Remove HTML tags
     .replace(/<[^>]+>/g, '')
-    // Remove mustache templates (leftover after processing)
     .replace(/\{\{[^}]+\}\}/g, '')
     .replace(/\{\{\{[^}]+\}\}\}/g, '')
-    // Convert markdown headings to structured markers: §H2§Title§
     .replace(/^(#{1,6})\s+(.+)$/gm, (_match, hashes, title) => {
       const level = hashes.length;
       const cleanTitle = title.replace(/[*_`\[\]()]/g, '').trim();
       return `§H${level}§${cleanTitle}§`;
     })
-    // Remove remaining markdown formatting (but not § markers)
     .replace(/[*_`~\[\]()>|!]/g, ' ')
-    // Remove docsify tab markers
     .replace(/<!--\s*tabs?:(?:start|end)\s*-->/g, '')
-    // Remove docsify alert markers
     .replace(/\[!(?:NOTE|TIP|WARNING|ATTENTION)[^\]]*\]/g, '')
-    // Collapse whitespace (but preserve § markers)
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-/** Read bestiary monsters and create child entries for the sidebar. */
 function getBestiaryChildren() {
   const bestiaryDir = path.join(DOCS_DIR, 'bestiary');
   if (!fs.existsSync(bestiaryDir)) return [];
@@ -155,7 +120,6 @@ function getBestiaryChildren() {
   const files = fs.readdirSync(bestiaryDir)
     .filter(f => f.endsWith('.md') && !f.startsWith('_'));
 
-  // Group by rank by reading the main bestiary.md index
   const bestiaryIndex = path.join(DOCS_DIR, 'bestiary.md');
   if (fs.existsSync(bestiaryIndex)) {
     const content = fs.readFileSync(bestiaryIndex, 'utf8');
@@ -187,14 +151,12 @@ function getBestiaryChildren() {
   return children;
 }
 
-/** Convert a docs-relative path to a route path (e.g. 'combat/combat-order.md' -> 'combat/combat-order'). */
 function pathToRoute(docPath) {
   return docPath
     .replace(/\.md$/, '')
     .replace(/^README$/, '');
 }
 
-/** Build the manifest entries from the sidebar definition. */
 function buildManifestEntries(nodes) {
   const entries = [];
 
@@ -204,7 +166,6 @@ function buildManifestEntries(nodes) {
     if (node.path) {
       entry.path = pathToRoute(node.path);
       const rawPath = path.join(DOCS_DIR, node.path);
-      // Use processed files for searchText (contains resolved templates)
       const processedPath = path.join(DOCS_PROCESSED_DIR, node.path);
       const searchSource = fs.existsSync(processedPath) ? processedPath : rawPath;
 
@@ -230,7 +191,6 @@ function buildManifestEntries(nodes) {
 function generate() {
   console.log('📚 Generating rules manifest...');
 
-  // Inject bestiary children into the sidebar definition
   const gmSection = SIDEBAR_DEFINITION.find(s => s.label === 'GM / Running the Game');
   if (gmSection) {
     const bestiaryEntry = gmSection.children.find(c => c.label === 'Bestiary');
@@ -244,7 +204,6 @@ function generate() {
     sidebar: buildManifestEntries(SIDEBAR_DEFINITION),
   };
 
-  // Ensure output directory exists
   const outDir = path.dirname(OUTPUT_PATH);
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });

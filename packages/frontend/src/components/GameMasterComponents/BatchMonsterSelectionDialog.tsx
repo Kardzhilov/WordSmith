@@ -1,9 +1,4 @@
-/**
- * BatchMonsterSelectionDialog Component
- * 
- * Allows selecting multiple monsters at once with quantities for each
- * Replaces the one-at-a-time monster selection flow
- */
+
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -62,7 +57,6 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
   const [expandedRanks, setExpandedRanks] = useState<string[]>(['F', 'E', 'D']);
   const [selections, setSelections] = useState<Map<string, MonsterSelection>>(new Map());
 
-  // Use cached monster data with background refresh
   const {
     data: monsters,
     loading,
@@ -77,14 +71,12 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
     }
   );
 
-  // Load monsters when dialog opens
   useEffect(() => {
     if (open && !monsters && !loading) {
       refreshMonsters();
     }
   }, [open, monsters, loading, refreshMonsters]);
 
-  // Reset selections when dialog closes
   useEffect(() => {
     if (!open) {
       setSelections(new Map());
@@ -92,19 +84,17 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
     }
   }, [open]);
 
-  // Filter monsters
   const filteredMonsters = (monsters || []).filter(monster => {
-    const matchesSearch = 
+    const matchesSearch =
       monster.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       monster.type.some(type => type.toLowerCase().includes(searchTerm.toLowerCase())) ||
       monster.description.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesRank = rankFilter === 'all' || monster._rank === rankFilter;
-    
+
     return matchesSearch && matchesRank;
   });
 
-  // Group by rank
   const monstersByRank: Record<string, CombinedMonster[]> = {};
   filteredMonsters.forEach(monster => {
     if (!monstersByRank[monster._rank]) {
@@ -117,8 +107,8 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
     _event: React.SyntheticEvent,
     isExpanded: boolean
   ) => {
-    setExpandedRanks(prev => 
-      isExpanded 
+    setExpandedRanks(prev =>
+      isExpanded
         ? [...prev, rank]
         : prev.filter(r => r !== rank)
     );
@@ -127,20 +117,20 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
   const handleToggleMonster = (monster: CombinedMonster) => {
     const key = `${monster._rank}-${monster.name}`;
     const newSelections = new Map(selections);
-    
+
     if (newSelections.has(key)) {
       newSelections.delete(key);
     } else {
       newSelections.set(key, { monster, quantity: 1 });
     }
-    
+
     setSelections(newSelections);
   };
 
   const handleQuantityChange = (monster: CombinedMonster, quantity: string) => {
     const key = `${monster._rank}-${monster.name}`;
     const parsed = parseInt(quantity, 10);
-    
+
     if (parsed > 0) {
       const newSelections = new Map(selections);
       const existing = newSelections.get(key);
@@ -191,7 +181,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
       </DialogTitle>
 
       <DialogContent>
-        {/* Search and Filter */}
+
         <Box sx={{ mb: 2, display: 'flex', gap: 2 }}>
           <TextField
             fullWidth
@@ -209,7 +199,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
             }}
             size="small"
           />
-          
+
           <FormControl size="small" sx={{ minWidth: 120 }}>
             <InputLabel>Rank</InputLabel>
             <Select
@@ -225,21 +215,21 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
           </FormControl>
         </Box>
 
-        {/* Loading State */}
+
         {loading && (
           <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
             <CircularProgress />
           </Box>
         )}
 
-        {/* Error State */}
+
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             Failed to load monsters. Please try again.
           </Alert>
         )}
 
-        {/* Monster List */}
+
         {!loading && !error && (
           <Box sx={{ maxHeight: 500, overflow: 'auto' }}>
             {RANKS.filter(rank => monstersByRank[rank] && monstersByRank[rank].length > 0).map(rank => (
@@ -258,7 +248,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
                     {monstersByRank[rank].map((monster) => {
                       const selected = isMonsterSelected(monster);
                       const quantity = getMonsterQuantity(monster);
-                      
+
                       return (
                         <ListItem
                           key={`${monster._rank}-${monster.name}`}
@@ -289,7 +279,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
                             }
                             sx={{ flex: 1, mr: 0 }}
                           />
-                          
+
                           {selected && (
                             <TextField
                               type="number"

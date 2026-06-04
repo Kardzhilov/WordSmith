@@ -21,7 +21,6 @@ const BestiarySubPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('detail');
   const [editingMonster, setEditingMonster] = useState<CustomMonster | null>(null);
 
-  // Use cached data for monsters
   const {
     data: monsters,
     loading,
@@ -36,7 +35,6 @@ const BestiarySubPage: React.FC = () => {
     }
   );
 
-  // Auto-select first monster when monsters load
   useEffect(() => {
     if (monsters && monsters.length > 0 && !selectedMonster) {
       const firstMonster = monsters[0];
@@ -69,8 +67,7 @@ const BestiarySubPage: React.FC = () => {
   const handleCopyMonster = async (monster: CombinedMonster) => {
     try {
       const copyName = `${monster.name} - Copy`;
-      
-      // Create a new monster object from the source monster
+
       const monsterToCopy: Monster = {
         name: copyName,
         description: monster.description,
@@ -91,10 +88,9 @@ const BestiarySubPage: React.FC = () => {
         rank: monster.rank,
         attitude: monster.attitude
       };
-      
+
       await apiRequest('/monsters/custom', { method: 'POST', body: { name: monsterToCopy.name, rank: monsterToCopy.rank, data: monsterToCopy } });
-      
-      // Refresh cached data and select the new copy
+
       const updatedMonsters = await refreshMonsters();
       const copiedMonster = updatedMonsters?.find(m => m.name === copyName && m._rank === monster._rank);
       if (copiedMonster) {
@@ -107,16 +103,15 @@ const BestiarySubPage: React.FC = () => {
 
   const handleSaveMonster = async (monster: Monster) => {
     try {
-      // Refresh cached data and select the saved monster
       const updatedMonsters = await refreshMonsters();
-      const savedMonster = updatedMonsters?.find(m => 
+      const savedMonster = updatedMonsters?.find(m =>
         m.name === monster.name && m._rank === monster.rank
       );
-      
+
       if (savedMonster) {
         handleMonsterSelect(savedMonster);
       }
-      
+
       setViewMode('detail');
       setEditingMonster(null);
     } catch (error) {
@@ -127,8 +122,7 @@ const BestiarySubPage: React.FC = () => {
   const handleCancelForm = () => {
     setViewMode('detail');
     setEditingMonster(null);
-    
-    // If we were creating a new monster, select the first available monster
+
     if (!selectedMonster && monsters && monsters.length > 0) {
       const firstMonster = monsters[0];
       const firstId = `${firstMonster._rank}-${firstMonster.name}`;
@@ -140,11 +134,9 @@ const BestiarySubPage: React.FC = () => {
   const handleDeleteMonster = async (monster: CustomMonster) => {
     try {
       await apiRequest(`/monsters/custom/${monster._customMonsterId}`, { method: 'DELETE' });
-      
-      // Refresh cached data to remove the deleted one from the list
+
       await refreshMonsters();
-      
-      // Clear the selection if the deleted monster was selected
+
       if (selectedMonster && selectedMonster.name === monster.name && selectedMonster._rank === monster._rank) {
         setSelectedMonster(null);
         setSelectedMonsterId(null);
@@ -156,7 +148,7 @@ const BestiarySubPage: React.FC = () => {
 
   if (loading) {
     return (
-      <Box 
+      <Box
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '400px' }}
       >
         <CircularProgress />
@@ -182,11 +174,11 @@ const BestiarySubPage: React.FC = () => {
 
   return (
     <Box sx={{ height: 'calc(100vh - 200px)', display: 'flex' }}>
-      {/* Sidebar */}
-      <Paper 
-        elevation={1} 
-        sx={{ 
-          width: 320, 
+
+      <Paper
+        elevation={1}
+        sx={{
+          width: 320,
           height: '100%',
           borderRadius: '8px 0 0 8px',
           borderRight: 1,
@@ -202,19 +194,19 @@ const BestiarySubPage: React.FC = () => {
         />
       </Paper>
 
-      {/* Main Content */}
-      <Paper 
-        elevation={1} 
-        sx={{ 
-          flex: 1, 
+
+      <Paper
+        elevation={1}
+        sx={{
+          flex: 1,
           height: '100%',
           borderRadius: '0 8px 8px 0',
           borderLeft: 0
         }}
       >
         {viewMode === 'detail' ? (
-          <MonsterDetail 
-            monster={selectedMonster} 
+          <MonsterDetail
+            monster={selectedMonster}
             onEdit={handleEditMonster}
             onCopy={handleCopyMonster}
             onDelete={handleDeleteMonster}

@@ -14,7 +14,6 @@ const HomePage = () => {
     });
   };
 
-  // Function to scroll back to top
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,

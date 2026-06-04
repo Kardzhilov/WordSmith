@@ -1,9 +1,4 @@
-/*
- * PortraitCropModal.module.css
- *
- * Styles for the portrait image cropping dialog. Provides a centered
- * crop area with zoom controls and action buttons.
- */
+
 
 .cropContainer {
   position: relative;

@@ -54,16 +54,14 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const { user: nativeUser } = useContext(NativeAuthContext);
     const { isOnline } = useContext(ConnectivityContext);
     const anyAuthed = !!nativeUser;
-    
-    // Add data attributes to the body element for CSS styling
+
     useEffect(() => {
         const effectiveMode = theme === 'custom' ? customThemeBase : theme;
         document.body.setAttribute('data-theme', effectiveMode);
         document.body.setAttribute('data-font-size', fontSize);
         document.body.setAttribute('data-font-family', fontFamily);
     }, [theme, customThemeBase, fontSize, fontFamily]);
-    
-    // Inject CSS custom-property tokens into <head> whenever theme changes
+
     useEffect(() => {
         if (theme === 'custom') {
             const customLight = generateLightTokens(customPrimary, customSecondary);
@@ -73,8 +71,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             injectThemeTokens(lightColors, darkColors);
         }
     }, [theme, customPrimary, customSecondary]);
-    
-    // Build the MUI theme from the shared design tokens
+
     const activeTokens = useMemo(() => {
         if (theme === 'custom') {
             return customThemeBase === 'dark'
@@ -89,7 +86,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         () => buildMuiTheme(effectiveMode, activeTokens, fontSize, fontFamily),
         [effectiveMode, activeTokens, fontSize, fontFamily],
     );
-    
+
     const resetPreferences = () => {
         setPreferences(defaultUserPreferences);
         setPreferencesFileId('');
@@ -101,11 +98,11 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setCustomPrimary(defaultUserPreferences.customPrimary);
         setCustomSecondary(defaultUserPreferences.customSecondary);
     };
-    
+
     const applyTheme = (newTheme: 'light' | 'dark' | 'custom') => {
         setTheme(newTheme);
     };
-    
+
     const applyFontSize = (newFontSize: 'small' | 'medium' | 'large') => {
         setFontSize(newFontSize);
     };
@@ -113,7 +110,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
     const applyFontFamily = (newFontFamily: 'default' | 'dyslexic') => {
         setFontFamily(newFontFamily);
     };
-    
+
     const applyMenuStyle = (style: MenuStyleVariant) => {
         setMenuStyle(style);
     };
@@ -123,8 +120,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setCustomSecondary(secondary);
         setCustomThemeBase(base);
     };
-    
-    // Update internal state when preferences change
+
     useEffect(() => {
         setTheme(preferences.theme);
         setFontSize(preferences.fontSize);
@@ -134,8 +130,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setCustomPrimary(preferences.customPrimary ?? '#2a7a6e');
         setCustomSecondary(preferences.customSecondary ?? '#8b4c70');
     }, [preferences]);
-    
-    // Load user preferences when signed in
+
     useEffect(() => {
         if (!anyAuthed) {
             resetPreferences();
@@ -160,8 +155,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             })
             .catch(err => logger.error('[UserPreferences] API load failed:', err));
     }, [anyAuthed, isOnline, nativeUser]);
-    
-    // Save preferences function
+
     const savePreferences = async () => {
         if (!anyAuthed) return;
 
@@ -182,7 +176,7 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
         setPreferences(currentPrefs);
         setCachedPreferences('api', currentPrefs, false).catch(() => {});
     };
-    
+
     return (
         <UserPreferencesContext.Provider value={{
             preferences,
@@ -203,4 +197,4 @@ export const UserPreferencesProvider: React.FC<UserPreferencesProviderProps> = (
             </ThemeProvider>
         </UserPreferencesContext.Provider>
     );
-}; 
+};

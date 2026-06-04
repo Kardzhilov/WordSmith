@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/**
- * Maps route paths to human-readable page titles.
- * Used for screen reader announcements and document.title updates.
- */
+
 const routeTitles: Record<string, string> = {
   '/': 'Home',
   '/login': 'Login',
@@ -25,11 +22,7 @@ const routeTitles: Record<string, string> = {
   '/reset-password': 'Reset Password',
 };
 
-/**
- * Announces route changes to screen readers via an assertive live region
- * and updates document.title per WCAG 2.4.2 (Page Titled).
- * Also moves focus to the main content area for keyboard users.
- */
+
 const RouteAnnouncer = () => {
   const location = useLocation();
   const [announcement, setAnnouncement] = useState('');
@@ -39,7 +32,6 @@ const RouteAnnouncer = () => {
     setAnnouncement(`Navigated to ${title}`);
     document.title = `${title} — WordSmith`;
 
-    // Move focus to main content for keyboard users (WCAG 2.4.3)
     const main = document.getElementById('main-content');
     if (main) {
       main.focus();

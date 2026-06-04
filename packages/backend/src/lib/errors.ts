@@ -1,8 +1,3 @@
-/**
- * Application error classes used by route handlers and the central error
- * middleware. Throwing one of these short-circuits the request with the
- * appropriate HTTP status and machine-readable error code.
- */
 export class HttpError extends Error {
   constructor(
     public readonly status: number,

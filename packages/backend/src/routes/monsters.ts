@@ -90,7 +90,6 @@ monstersRouter.post('/custom/import', async (req, res, next) => {
         });
         imported += 1;
       } catch {
-        // Unique constraint (userId, name, rank) — skip duplicates
         skipped += 1;
       }
     }

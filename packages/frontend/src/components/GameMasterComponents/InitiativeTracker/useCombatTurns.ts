@@ -1,9 +1,4 @@
-/**
- * useCombatTurns Hook
- * 
- * Manages turn advancement logic and monster rest system
- * Separated from session management for cleaner concerns
- */
+
 
 import { useCallback } from 'react';
 import { CombatSession, InitiativeSort } from '../../../types/Combat';
@@ -23,21 +18,18 @@ export function useCombatTurns({
   updateSession,
   onTurnAdvance
 }: UseCombatTurnsParams) {
-  /**
-   * Advances to the next turn, incrementing rest for monsters
-   */
+
   const nextTurn = useCallback(() => {
     if (!session || !session.currentParticipantId) return;
-    
+
     const currentParticipant = combatEngine.getCurrentParticipant(
       session.participants,
       session.currentParticipantId
     );
-    
+
     if (!currentParticipant) return;
-    
+
     updateSession((prev) => {
-      // Decrement status effects for current participant
       const participantsWithUpdatedEffects = prev.participants.map((p) => {
         if (p.id === currentParticipant.id) {
           return {
@@ -52,8 +44,7 @@ export function useCombatTurns({
         }
         return p;
       });
-      
-      // Increment rest for monster
+
       const participantsWithRest = participantsWithUpdatedEffects.map((p) => {
         if (
           p.id === currentParticipant.id &&
@@ -68,7 +59,7 @@ export function useCombatTurns({
             currentRest,
             p.monsterData.rank
           );
-          
+
           return {
             ...p,
             monsterData: {
@@ -79,8 +70,7 @@ export function useCombatTurns({
         }
         return p;
       });
-      
-      // Clear delay flag if current participant was delayed and just acted
+
       const participantsAfterDelayCheck = participantsWithRest.map(p => {
         if (p.id === currentParticipant.id && p.delayedThisTurn) {
           return {
@@ -92,28 +82,25 @@ export function useCombatTurns({
         }
         return p;
       });
-      
-      // Get next participant
+
       const nextParticipant = combatEngine.getNextParticipant(
         participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
-      
-      // Check if round completed
+
       const completedRound = combatEngine.wouldCompleteRound(
         participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
-      
+
       const newRound = completedRound ? prev.round + 1 : prev.round;
-      
-      // Reset delayed participants at start of new round
+
       const finalParticipants = completedRound
         ? combatEngine.resetDelayedParticipants(participantsAfterDelayCheck)
         : participantsAfterDelayCheck;
-      
+
       return {
         ...prev,
         participants: finalParticipants,
@@ -122,25 +109,22 @@ export function useCombatTurns({
         updatedAt: new Date().toISOString()
       };
     });
-    
+
     onTurnAdvance?.();
   }, [session, sortOrder, updateSession, onTurnAdvance]);
-  
-  /**
-   * Advances turn without incrementing rest (used after Rest button)
-   */
+
+
   const nextTurnWithoutRestIncrement = useCallback(() => {
     if (!session || !session.currentParticipantId) return;
-    
+
     const currentParticipant = combatEngine.getCurrentParticipant(
       session.participants,
       session.currentParticipantId
     );
-    
+
     if (!currentParticipant) return;
-    
+
     updateSession((prev) => {
-      // Decrement status effects for current participant
       const participantsWithUpdatedEffects = prev.participants.map((p) => {
         if (p.id === currentParticipant.id) {
           return {
@@ -155,8 +139,7 @@ export function useCombatTurns({
         }
         return p;
       });
-      
-      // Clear delay flag if current participant was delayed and just acted
+
       const participantsAfterDelayCheck = participantsWithUpdatedEffects.map(p => {
         if (p.id === currentParticipant.id && p.delayedThisTurn) {
           return {
@@ -168,28 +151,25 @@ export function useCombatTurns({
         }
         return p;
       });
-      
-      // Get next participant (no rest increment)
+
       const nextParticipant = combatEngine.getNextParticipant(
         participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
-      
-      // Check if round completed
+
       const completedRound = combatEngine.wouldCompleteRound(
         participantsAfterDelayCheck,
         prev.currentParticipantId,
         sortOrder
       );
-      
+
       const newRound = completedRound ? prev.round + 1 : prev.round;
-      
-      // Reset delayed participants at start of new round
+
       const finalParticipants = completedRound
         ? combatEngine.resetDelayedParticipants(participantsAfterDelayCheck)
         : participantsAfterDelayCheck;
-      
+
       return {
         ...prev,
         participants: finalParticipants,
@@ -198,10 +178,10 @@ export function useCombatTurns({
         updatedAt: new Date().toISOString()
       };
     });
-    
+
     onTurnAdvance?.();
   }, [session, sortOrder, updateSession, onTurnAdvance]);
-  
+
   return {
     nextTurn,
     nextTurnWithoutRestIncrement

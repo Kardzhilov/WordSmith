@@ -37,15 +37,12 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(pinoHttp({ logger }));
 
-  // Global rate limit on all API routes
   app.use('/api', globalRateLimit);
 
   app.use('/api/health', healthRouter);
 
-  // Auth routes (stricter rate limit)
   app.use('/api/auth', authRateLimit, authRouter);
 
-  // Domain routes
   app.use('/api/characters', charactersRouter);
   app.use('/api/preferences', preferencesRouter);
   app.use('/api/parties', partiesRouter);

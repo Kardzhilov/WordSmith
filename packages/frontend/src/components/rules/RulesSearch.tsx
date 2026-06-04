@@ -44,7 +44,7 @@ function flattenEntries(entries: RulesManifestEntry[], docs: SearchDoc[] = []): 
   return docs;
 }
 
-/** Build a Map from path → full text so we can extract context snippets. */
+
 function buildTextMap(entries: RulesManifestEntry[], map: Map<string, string> = new Map()): Map<string, string> {
   for (const entry of entries) {
     if (entry.path !== undefined && entry.searchText) {
@@ -55,16 +55,14 @@ function buildTextMap(entries: RulesManifestEntry[], map: Map<string, string> = 
   return map;
 }
 
-/** Extract a context snippet around the first occurrence of query terms in text. */
+
 function getContextSnippet(text: string, query: string, maxLen = 120): { snippet: string; heading: string | null } | null {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0 || !text) return null;
 
-  // Strip heading markers for search matching
   const plainText = text.replace(/§H\d§[^§]*§/g, ' ');
   const lowerText = plainText.toLowerCase();
 
-  // Try to find the full phrase first
   const phraseIdx = lowerText.indexOf(terms.join(' '));
   const matchIdx = phraseIdx !== -1
     ? phraseIdx
@@ -75,7 +73,6 @@ function getContextSnippet(text: string, query: string, maxLen = 120): { snippet
 
   if (matchIdx === -1) return null;
 
-  // Find the nearest heading before this match position in the original text
   const heading = findNearestHeading(text, query);
 
   const halfWindow = Math.floor(maxLen / 2);
@@ -89,19 +86,13 @@ function getContextSnippet(text: string, query: string, maxLen = 120): { snippet
   return { snippet, heading };
 }
 
-/**
- * Find the nearest heading before the first occurrence of the query terms
- * in the structured search text (which has §H{level}§Title§ markers).
- */
+
 function findNearestHeading(text: string, query: string): string | null {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return null;
 
-  // Split text into segments by heading markers
-  // Each segment: the heading title and the text that follows it
   const segments: { level: number; title: string; text: string }[] = [];
   const parts = text.split(/§H(\d)§([^§]*)§/);
-  // parts: [before, level1, title1, text1, level2, title2, text2, ...]
 
   for (let i = 1; i + 2 < parts.length; i += 3) {
     segments.push({
@@ -111,8 +102,6 @@ function findNearestHeading(text: string, query: string): string | null {
     });
   }
 
-  // Find the first segment where all terms appear in the title+text.
-  // Check H1 (intro) segments too — if the match is there, no sub-heading applies.
   for (const seg of segments) {
     const lower = (seg.title + ' ' + seg.text).toLowerCase();
     if (terms.every(t => lower.includes(t))) {
@@ -120,7 +109,6 @@ function findNearestHeading(text: string, query: string): string | null {
     }
   }
 
-  // Fallback: find any-term match, still preferring intro over sub-headings
   for (const seg of segments) {
     const lower = (seg.title + ' ' + seg.text).toLowerCase();
     if (terms.some(t => lower.includes(t))) {
@@ -156,7 +144,6 @@ export default function RulesSearch({ sidebar, onNavigate }: RulesSearchProps) {
         prefix: true,
         combineWith: 'AND',
       },
-      // Strip heading markers from text before indexing
       extractField: (doc, fieldName) => {
         const value = doc[fieldName as keyof SearchDoc] as string;
         if (fieldName === 'text') {
@@ -172,15 +159,12 @@ export default function RulesSearch({ sidebar, onNavigate }: RulesSearchProps) {
   const results = useMemo((): RankedResult[] => {
     if (!query.trim()) return [];
 
-    // Primary search: AND-combined (all terms must match)
     let hits = miniSearch.search(query);
 
-    // Fallback: if AND yields nothing, try OR
     if (hits.length === 0) {
       hits = miniSearch.search(query, { combineWith: 'OR' });
     }
 
-    // Re-rank: boost exact phrase matches in text
     const lowerQuery = query.toLowerCase().trim();
     const reranked: RankedResult[] = hits.map(hit => {
       const id = String(hit.id);
@@ -191,9 +175,7 @@ export default function RulesSearch({ sidebar, onNavigate }: RulesSearchProps) {
       const lowerTitle = title.toLowerCase();
 
       let bonus = 0;
-      // Big bonus for exact phrase in title
       if (lowerTitle.includes(lowerQuery)) bonus += 20;
-      // Medium bonus for exact phrase in text
       if (lowerText.includes(lowerQuery)) bonus += 10;
 
       return { id, path, title, score: hit.score + bonus };

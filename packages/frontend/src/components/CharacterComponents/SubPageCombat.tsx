@@ -28,22 +28,17 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
     const [turnStartStamina, setTurnStartStamina] = useState<number>(character.currentStamina);
     const [exitCombatDialogOpen, setExitCombatDialogOpen] = useState<boolean>(false);
 
-    // Calculate stats after temporary modifiers
     const modifiedFinalStats = {
         ...finalStats,
-        defense: (temporaryModifiers.defense !== undefined ? 
+        defense: (temporaryModifiers.defense !== undefined ?
             temporaryModifiers.defense : finalStats.defense) + persistentDefenseBonus
     };
 
     useEffect(() => {
-        // Calculate actions based on stamina at the start of turn using actionCount.json
         const staminaRanges = actionCount.Actions.Stamina;
         let calculatedActions = 0;
-        
-        // Convert the stamina ranges to numbers and find the appropriate action count
+
         for (const [actionValue, staminaRange] of Object.entries(staminaRanges)) {
-            // Parse the stamina range (e.g., "1-10", "11-20", etc.)
-            // For the "51+" case, we'll just check if stamina is >= 51
             if (staminaRange.includes('-')) {
                 const [min, max] = staminaRange.split('-').map(Number);
                 if (turnStartStamina >= min && turnStartStamina <= max) {
@@ -61,22 +56,19 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                 break;
             }
         }
-        
+
         setActions(calculatedActions);
     }, [turnStartStamina]);
 
     const handleEndTurn = () => {
-        // Reset all temporary state
         setTemporaryModifiers({});
         setSpentActions(0);
         setUsedFreeActions(new Set());
         setUsedNonFreeAction(false);
         setUsedContinuedCatchBreath(false);
-        
-        // Set stamina for next turn to current stamina value
+
         setTurnStartStamina(character.currentStamina);
 
-        // Handle persistent defense bonus duration
         if (defenseBonusTurnsLeft > 0) {
             const newTurnsLeft = defenseBonusTurnsLeft - 1;
             setDefenseBonusTurnsLeft(newTurnsLeft);
@@ -95,12 +87,11 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
         }));
     };
 
-    const boxSx = { 
-        display: 'flex', 
-        flexDirection: 'column', 
+    const boxSx = {
+        display: 'flex',
+        flexDirection: 'column',
         width: '100%',
         gap: 1,
-        // Apply conditional styling for when health is 0
         opacity: character.currentHealth <= 0 ? 0.5 : 1
     };
 
@@ -151,11 +142,11 @@ const SubPageCombat: React.FC<SubPageCombatProps> = ({ character, finalStats, se
                 </DialogActions>
             </Dialog>
 
-            <CharacterStats 
-                character={character} 
-                finalStats={modifiedFinalStats} 
-                setCharacter={setCharacter} 
-                usedNonFreeAction={usedNonFreeAction} 
+            <CharacterStats
+                character={character}
+                finalStats={modifiedFinalStats}
+                setCharacter={setCharacter}
+                usedNonFreeAction={usedNonFreeAction}
                 setUsedNonFreeAction={setUsedNonFreeAction}
                 usedContinuedCatchBreath={usedContinuedCatchBreath}
                 setUsedContinuedCatchBreath={setUsedContinuedCatchBreath}

@@ -24,18 +24,11 @@ interface ReviewBannerProps {
 
 interface LearnedSkillLike { id?: string; name?: string }
 
-/**
- * Player-facing banner that summarizes pending GM reviews and changes
- * requested. Shows item names and any GM note so the player can act without
- * opening every accordion. Re-fetches reviewRequests on mount and on window
- * focus so feedback shows up without requiring a full re-login.
- */
+
 const ReviewBanner: React.FC<ReviewBannerProps> = ({ character, setCharacter }) => {
   const [open, setOpen] = useState(false);
   const charId = character.id;
 
-  // Keep a ref to setCharacter so the refresh callback's identity is stable
-  // across parent re-renders (the context's setter is not memoized).
   const setCharacterRef = useRef(setCharacter);
   useEffect(() => { setCharacterRef.current = setCharacter; }, [setCharacter]);
 
@@ -46,8 +39,6 @@ const ReviewBanner: React.FC<ReviewBannerProps> = ({ character, setCharacter }) 
       if (!fresh?.reviewRequests) return;
       const incoming = fresh.reviewRequests;
       setCharacterRef.current(prev => {
-        // Skip the update if nothing meaningful changed — otherwise we'd
-        // produce a new character ref every refresh and re-trigger this effect.
         const current = prev.reviewRequests ?? [];
         if (current.length === incoming.length) {
           const same = incoming.every((r, i) => {

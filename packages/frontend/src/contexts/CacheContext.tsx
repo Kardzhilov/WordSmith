@@ -1,13 +1,11 @@
 import React, { createContext, useContext, useRef, ReactNode } from 'react';
 
-// Generic cache entry interface
 interface CacheEntry<T> {
   data: T;
   timestamp: number;
   isStale: boolean;
 }
 
-// Cache context interface
 interface CacheContextType {
   getCache: <T>(key: string) => CacheEntry<T> | null;
   setCache: <T>(key: string, data: T, maxAge?: number) => void;
@@ -33,8 +31,8 @@ interface CacheProviderProps {
   defaultMaxAge?: number; // Default cache duration in milliseconds
 }
 
-export const CacheProvider: React.FC<CacheProviderProps> = ({ 
-  children, 
+export const CacheProvider: React.FC<CacheProviderProps> = ({
+  children,
   defaultMaxAge = 5 * 60 * 1000 // 5 minutes default
 }) => {
   const cacheRef = useRef<Map<string, CacheEntry<unknown>>>(new Map());
@@ -43,7 +41,6 @@ export const CacheProvider: React.FC<CacheProviderProps> = ({
     const entry = cacheRef.current.get(key);
     if (!entry) return null;
 
-    // Return the cached entry regardless of age - let the consumer decide
     return entry as CacheEntry<T>;
   };
 
@@ -53,10 +50,9 @@ export const CacheProvider: React.FC<CacheProviderProps> = ({
       timestamp: Date.now(),
       isStale: false
     };
-    
+
     cacheRef.current.set(key, entry);
 
-    // Set up automatic stale marking
     setTimeout(() => {
       markAsStale(key);
     }, maxAge);
@@ -84,7 +80,6 @@ export const CacheProvider: React.FC<CacheProviderProps> = ({
       entry.timestamp = Date.now();
       entry.isStale = false;
     } else {
-      // If no existing entry, create a new one
       setCache(key, data);
     }
   };

@@ -32,12 +32,10 @@ export function useCachedData<T>(
     isStale: false
   });
 
-  // Check cache on mount
   useEffect(() => {
     const cachedEntry = getCache<T>(cacheKey);
-    
+
     if (cachedEntry) {
-      // Use cached data immediately
       setState({
         data: cachedEntry.data,
         loading: false,
@@ -45,12 +43,10 @@ export function useCachedData<T>(
         isStale: cachedEntry.isStale
       });
 
-      // If data is stale, load fresh data in the background
       if (cachedEntry.isStale) {
         loadFreshData(true);
       }
     } else if (loadImmediately) {
-      // No cached data, load fresh data
       loadFreshData(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- Initialization effect; loadFreshData/getCache are defined after this hook and adding them would cause redundant re-initialization
@@ -63,16 +59,13 @@ export function useCachedData<T>(
 
     try {
       const freshData = await loadFunction();
-      
-      // Update cache
+
       setCache(cacheKey, freshData, cacheDuration);
-      
+
       if (isBackgroundLoad) {
-        // Background update - just update the cache and mark as not stale
         updateFromBackground(cacheKey, freshData);
         setState(prev => ({ ...prev, data: freshData, isStale: false }));
       } else {
-        // Normal load - update state fully
         setState({
           data: freshData,
           loading: false,
@@ -83,11 +76,10 @@ export function useCachedData<T>(
       return freshData;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to load data';
-      
+
       if (!isBackgroundLoad) {
         setState(prev => ({ ...prev, loading: false, error: errorMessage }));
       } else {
-        // For background loads, don't show errors unless there's no cached data
         const cachedEntry = getCache<T>(cacheKey);
         if (!cachedEntry) {
           setState(prev => ({ ...prev, error: errorMessage }));

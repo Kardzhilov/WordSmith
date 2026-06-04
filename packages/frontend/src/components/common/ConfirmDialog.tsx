@@ -20,10 +20,7 @@ interface ConfirmDialogProps {
   busy?: boolean;
 }
 
-/**
- * Accessible MUI-based replacement for window.confirm.
- * Returns no value — callers wire the confirm handler directly.
- */
+
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   title,

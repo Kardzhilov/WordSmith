@@ -8,7 +8,7 @@
   margin: 0 auto;
 }
 
-/* Override scrolling behavior for interjections */
+
 .subpage-content > .interjections-container,
 .subpage-content div.interjections-container {
   overflow: hidden !important;
@@ -31,7 +31,7 @@
   align-items: flex-start;
 }
 
-/* Better distribute space for different screen sizes */
+
 @media (min-width: 1200px) {
   .table-centered > * {
     flex: 0 0 calc(50% - 30px);
@@ -44,7 +44,7 @@
     flex: 0 0 calc(50% - 20px);
     max-width: 450px;
   }
-  
+
   .table-centered {
     gap: 20px;
   }
@@ -58,23 +58,23 @@
   justify-content: center;
 }
 
-/* Interjections Container */
+
 .interjections-container {
   display: inline-block;
   position: relative;
-  overflow: hidden !important; 
+  overflow: hidden !important;
   pointer-events: auto;
   max-height: none;
   height: auto;
   width: auto;
 }
 
-/* Remove background icon styling from CSS since it's now inline */
+
 .interjection-background-icon {
   display: block;
 }
 
-/* Growth button highlight effect */
+
 .growth-button-highlight {
   animation: pulse 2s infinite;
   position: relative;
@@ -113,46 +113,46 @@
   }
 }
 
-/* Mobile styles */
+
 @media (max-width: 600px) {
   .subpage-content {
     padding: 8px 4px;
     overflow-y: auto;
     height: auto;
   }
-  
+
   .table-centered {
     flex-direction: column;
     gap: 16px;
     margin-bottom: 16px;
     overflow: visible;
   }
-  
+
   .mobile-tables > * {
     width: 100%;
     margin-bottom: 16px;
   }
-  
+
   .mobile-tables > div:first-child {
-    margin-bottom: 20px; /* Give more space after character stats */
+    margin-bottom: 20px;
   }
-  
+
   .mobile-tables .character-words-container {
     max-width: 100%;
     overflow: visible;
     padding-bottom: 24px;
   }
-  
+
   .xp-field-container {
     margin-bottom: 12px;
   }
-  
+
   .flex-container {
     justify-content: center;
   }
-  
+
   .interjection-background-icon {
     max-width: 80px !important;
     max-height: 80px !important;
   }
-} 
+}

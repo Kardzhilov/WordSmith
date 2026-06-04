@@ -17,17 +17,12 @@ interface RequestReviewButtonProps {
   character: Character;
   itemType: ReviewItemType;
   itemKey: string | undefined;
-  /** Apply the freshly-returned review array back into the character state. */
+
   onReviewsUpdated?: (reviews: CharacterReviewRequest[]) => void;
   size?: 'small' | 'medium';
 }
 
-/**
- * Player-side button that lets the owner explicitly ask the GM to review an
- * item (special combat ability, word preset, or learned skill) and attach an
- * optional note. Sends a PUT with `reviewNotes` so the backend upserts a
- * PENDING review request without changing item data.
- */
+
 const RequestReviewButton: React.FC<RequestReviewButtonProps> = ({
   character,
   itemType,

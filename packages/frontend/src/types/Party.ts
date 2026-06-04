@@ -1,6 +1,5 @@
 import { SharedStats } from './SharedStats';
 
-// Basic party member information
 export interface PartyMember {
     id: string;          // Character ID
     name: string;        // Character name
@@ -9,13 +8,11 @@ export interface PartyMember {
     owner?: string;      // User email (optional for privacy)
     joinedAt: string;    // ISO date string
     role?: string;       // Member role: 'standard' | 'admin' | 'gm'
-    // Optional linked stats from GM's People/Parties
     linkedStats?: SharedStats | null;   // Cached stats from player's shared file
     shareFileId?: string; // File ID for refreshing stats
     lastFetched?: string; // ISO timestamp of last stats fetch
 }
 
-// Quest entry for the party
 export interface Quest {
     id: string;          // Unique identifier
     title: string;       // Quest name
@@ -29,7 +26,6 @@ export interface Quest {
     updatedAt: string;   // ISO date string
 }
 
-// Loot item for the party
 export interface PartyLoot {
     id: string;          // Unique identifier
     name: string;        // Item name
@@ -39,7 +35,6 @@ export interface PartyLoot {
     createdAt: string;   // ISO date string
 }
 
-// Main party interface
 export interface Party {
     schemaVersion?: number; // Schema version for migration support
     id: string;          // Party ID
@@ -60,7 +55,6 @@ export interface Party {
     inviteCode?: string;      // Invite code for API-backed parties (native users)
 }
 
-// GM observer — a user who joined the party as observer (no character in party)
 export interface GmObserver {
     id: string;          // Observer record ID
     userId: string;      // User ID
@@ -68,7 +62,6 @@ export interface GmObserver {
     joinedAt: string;    // ISO date string
 }
 
-// Update to the Character type to track parties
 export interface CharacterParties {
     activePartyId?: string;    // Currently selected party
     joinedParties: {           // All parties this character has joined
@@ -76,4 +69,4 @@ export interface CharacterParties {
         name: string;          // Party name
         joinedAt: string;      // ISO date string
     }[];
-} 
+}

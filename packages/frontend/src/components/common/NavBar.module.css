@@ -8,7 +8,7 @@
 }
 
 .navButton {
-  color: var(--ws-navbar-text) !important; 
+  color: var(--ws-navbar-text) !important;
   margin-left: 0.5rem;
   margin-right: 0.5rem;
   padding-left: 1rem;
@@ -45,7 +45,7 @@
   border-color: rgba(255, 255, 255, 0.15);
 }
 
-/* Gold underline for active nav items */
+
 .navButton.active::after {
   content: '';
   position: absolute;
@@ -123,7 +123,7 @@
   font-size: 20px;
 }
 
-/* ── Mobile portrait: scale down navbar items to fit narrow screens ── */
+
 @media (max-width: 480px) {
   .brand {
     font-size: 1.1rem;
@@ -162,7 +162,7 @@
   z-index: 10000;
   background: var(--ws-bg-paper);
   backdrop-filter: blur(12px);
-  box-shadow: 
+  box-shadow:
     0 4px 6px -1px var(--ws-shadow-light),
     0 10px 20px -2px var(--ws-shadow-medium),
     0 0 0 1px var(--ws-border-default);
@@ -183,4 +183,3 @@
     transform: scale(1);
   }
 }
- 

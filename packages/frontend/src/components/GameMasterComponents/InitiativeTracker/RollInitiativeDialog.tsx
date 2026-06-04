@@ -1,8 +1,4 @@
-/**
- * RollInitiativeDialog Component
- * 
- * Modal dialog for configuring and rolling initiative
- */
+
 
 import React from 'react';
 import {
@@ -42,7 +38,7 @@ export const RollInitiativeDialog: React.FC<RollInitiativeDialogProps> = ({
     onRoll();
     onClose();
   };
-  
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Roll Initiative</DialogTitle>
@@ -50,9 +46,9 @@ export const RollInitiativeDialog: React.FC<RollInitiativeDialogProps> = ({
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
           Configure initiative roll settings:
         </Typography>
-        
+
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-          {/* Participants Section */}
+
           <Box sx={{ width: "100%" }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
               Roll for:
@@ -81,7 +77,7 @@ export const RollInitiativeDialog: React.FC<RollInitiativeDialogProps> = ({
             />
           </Box>
 
-          {/* Dice Type Section */}
+
           <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
             <FormControl fullWidth size="small">
               <InputLabel>Dice Type</InputLabel>
@@ -101,7 +97,7 @@ export const RollInitiativeDialog: React.FC<RollInitiativeDialogProps> = ({
             </FormControl>
           </Box>
 
-          {/* Bonus Section */}
+
           <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
             <TextField
               fullWidth

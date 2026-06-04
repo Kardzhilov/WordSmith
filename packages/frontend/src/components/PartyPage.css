@@ -106,16 +106,16 @@
   margin-top: 16px;
 }
 
-/* Responsive styling */
+
 @media (max-width: 600px) {
   .quest-header, .loot-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
-  
+
   .party-id-display {
     flex-direction: column;
     gap: 8px;
   }
-} 
+}

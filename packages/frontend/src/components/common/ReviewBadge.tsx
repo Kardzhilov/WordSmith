@@ -4,17 +4,12 @@ import type { CharacterReviewRequest } from '@wordsmith/shared';
 
 interface ReviewBadgeProps {
   review: CharacterReviewRequest | undefined;
-  /** When true, also show a chip for APPROVED items (default: hide). */
+
   showApproved?: boolean;
   size?: 'small' | 'medium';
 }
 
-/**
- * Small status chip for a single GM review request.
- * - PENDING → amber "Pending GM review"
- * - CHANGES_REQUESTED → red "Changes requested" (tooltip shows the GM note)
- * - APPROVED → green "Approved" (hidden by default)
- */
+
 const ReviewBadge: React.FC<ReviewBadgeProps> = ({ review, showApproved = false, size = 'small' }) => {
   if (!review) return null;
   if (review.status === 'APPROVED' && !showApproved) return null;

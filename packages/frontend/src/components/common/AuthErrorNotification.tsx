@@ -3,21 +3,17 @@ import { Snackbar, Alert, Button, Dialog, DialogTitle, DialogContent, DialogActi
 import { useNavigate } from 'react-router-dom';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
 
-// Global error tracking for auth errors
 let authErrorOccurred = false;
 let authErrorMessage = 'Your session has expired. Please log in again.';
 let authErrorNeedsInteraction = false;
 
-// Declare global variable for refresh handler
 declare global {
   interface Window {
     refreshTokenHandler?: (() => void) | null;
   }
 }
-// Initialize it
 window.refreshTokenHandler = null;
 
-// Function to trigger auth error notification from anywhere in the app
 // eslint-disable-next-line react-refresh/only-export-components
 export const triggerAuthError = (message?: string, needsInteraction: boolean = false) => {
   authErrorOccurred = true;
@@ -25,11 +21,9 @@ export const triggerAuthError = (message?: string, needsInteraction: boolean = f
     authErrorMessage = message;
   }
   authErrorNeedsInteraction = needsInteraction;
-  // Dispatch a custom event to notify components
   window.dispatchEvent(new Event('authError'));
 };
 
-// Set the refresh handler that will be called when user clicks refresh
 // eslint-disable-next-line react-refresh/only-export-components
 export const setGlobalRefreshHandler = (handler: () => void) => {
   window.refreshTokenHandler = handler;
@@ -44,51 +38,46 @@ const AuthErrorNotification: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Function to handle auth errors
     const handleAuthError = () => {
       setMessage(authErrorMessage);
       setNeedsInteraction(authErrorNeedsInteraction);
-      
+
       if (authErrorNeedsInteraction) {
         setShowRefreshDialog(true);
       } else {
         setOpen(true);
       }
-      
-      // Auto-dismiss snackbar after 10 seconds (not the dialog)
+
       if (!authErrorNeedsInteraction) {
         const timer = setTimeout(() => {
           setOpen(false);
         }, 10000);
-        
+
         return () => clearTimeout(timer);
       }
     };
 
-    // Check initial state
     if (authErrorOccurred) {
       setMessage(authErrorMessage);
       setNeedsInteraction(authErrorNeedsInteraction);
-      
+
       if (authErrorNeedsInteraction) {
         setShowRefreshDialog(true);
       } else {
         setOpen(true);
       }
-      
+
       authErrorOccurred = false; // Reset the flag
-      
-      // Auto-dismiss snackbar after 10 seconds (not the dialog)
+
       if (!authErrorNeedsInteraction) {
         const timer = setTimeout(() => {
           setOpen(false);
         }, 10000);
-        
+
         return () => clearTimeout(timer);
       }
     }
 
-    // Add event listener for auth errors
     window.addEventListener('authError', handleAuthError);
 
     return () => {
@@ -103,8 +92,7 @@ const AuthErrorNotification: React.FC = () => {
   const handleLogin = () => {
     setOpen(false);
     setShowRefreshDialog(false);
-    
-    // Use global refresh handler if available
+
     if (needsInteraction && window.refreshTokenHandler) {
       window.refreshTokenHandler();
     } else {
@@ -112,14 +100,14 @@ const AuthErrorNotification: React.FC = () => {
       navigate('/login'); // Redirect to login page
     }
   };
-  
+
   const handleRefreshDialogClose = () => {
     setShowRefreshDialog(false);
   };
 
   return (
     <>
-      {/* Regular Snackbar for non-interaction errors */}
+
       <Snackbar
         open={open}
         autoHideDuration={10000}
@@ -127,13 +115,13 @@ const AuthErrorNotification: React.FC = () => {
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
         sx={{ top: { xs: 70, sm: 80 } }} // Adjust top position based on screen size
       >
-        <Alert 
-          severity="error" 
+        <Alert
+          severity="error"
           variant="filled"
           action={
-            <Button 
-              color="inherit" 
-              size="small" 
+            <Button
+              color="inherit"
+              size="small"
               onClick={handleLogin}
             >
               Login
@@ -144,10 +132,10 @@ const AuthErrorNotification: React.FC = () => {
           {message}
         </Alert>
       </Snackbar>
-      
-      {/* Modal dialog for interaction-required errors */}
-      <Dialog 
-        open={showRefreshDialog} 
+
+
+      <Dialog
+        open={showRefreshDialog}
         onClose={handleRefreshDialogClose}
         maxWidth="sm"
         fullWidth
@@ -167,10 +155,10 @@ const AuthErrorNotification: React.FC = () => {
           <Button onClick={handleRefreshDialogClose} color="inherit">
             Dismiss
           </Button>
-          <Button 
-            onClick={handleLogin} 
-            variant="contained" 
-            color="primary" 
+          <Button
+            onClick={handleLogin}
+            variant="contained"
+            color="primary"
             autoFocus
           >
             Refresh Session
@@ -181,4 +169,4 @@ const AuthErrorNotification: React.FC = () => {
   );
 };
 
-export default AuthErrorNotification; 
+export default AuthErrorNotification;

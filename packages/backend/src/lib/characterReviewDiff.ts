@@ -48,13 +48,6 @@ export interface ReviewNoteInput {
   note: string;
 }
 
-/**
- * Compare previous and next character snapshots and upsert PENDING review
- * requests for any new or modified Special Combat Ability / Word Preset /
- * Learned Skill, and delete review requests for removed items.
- *
- * Items without a stable `id` are skipped.
- */
 export async function syncCharacterReviewRequests(
   tx: Tx,
   characterId: string,
@@ -78,7 +71,6 @@ export async function syncCharacterReviewRequests(
     const prevMap = indexById(prevArr);
     const nextMap = indexById(nextArr);
 
-    // Deleted items → clear their review rows.
     const removedKeys: string[] = [];
     for (const key of prevMap.keys()) {
       if (!nextMap.has(key)) removedKeys.push(key);
@@ -89,7 +81,6 @@ export async function syncCharacterReviewRequests(
       });
     }
 
-    // New or modified items → upsert PENDING.
     for (const [key, nextItem] of nextMap) {
       const prevItem = prevMap.get(key);
       const isNew = !prevItem;
@@ -132,7 +123,6 @@ export async function syncCharacterReviewRequests(
     const nextArr = isRecordArray(nextRaw) ? nextRaw : [];
     const item = nextArr.find(x => typeof x.id === 'string' && x.id === note.itemKey);
     if (!item) continue;
-    // Was it already handled (new/modified)? If yes, skip.
     const prevRaw = previous[field.field];
     const prevArr = isRecordArray(prevRaw) ? prevRaw : [];
     const prevItem = prevArr.find(x => typeof x.id === 'string' && x.id === note.itemKey);

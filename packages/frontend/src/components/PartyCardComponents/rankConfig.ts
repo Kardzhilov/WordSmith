@@ -1,34 +1,28 @@
-/**
- * Visual configuration for each adventuring rank tier (F → S).
- *
- * Each rank maps to a color palette, effect flags, and intensity values
- * that the PartyCard component uses to progressively increase visual
- * impressiveness.
- */
+
 
 export type Rank = 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 
 export interface RankVisualConfig {
-  /** Display label for the rank tier */
+
   label: string;
-  /** Short flavor description from the Guild rank system */
+
   flavor: string;
 
-  /* ── Color palette ── */
-  /** Primary card background gradient colors */
+
+
   bgGradient: string;
-  /** Border / accent color */
+
   accent: string;
-  /** Glow / shadow color (with alpha) */
+
   glow: string;
-  /** Rank badge background */
+
   badgeBg: string;
-  /** Rank badge text color */
+
   badgeText: string;
-  /** Secondary text accent */
+
   textAccent: string;
 
-  /* ── Effect flags ── */
+
   hasTilt: boolean;
   hasShimmer: boolean;
   hasGlare: boolean;
@@ -36,14 +30,14 @@ export interface RankVisualConfig {
   hasSparkle: boolean;
   hasRainbow: boolean;
 
-  /* ── Intensity values ── */
-  /** Max tilt angle in degrees */
+
+
   maxTilt: number;
-  /** Glow spread radius in px */
+
   glowSpread: number;
-  /** Shimmer animation duration in seconds */
+
   shimmerSpeed: number;
-  /** Overall effect intensity 0–1 */
+
   intensity: number;
 }
 

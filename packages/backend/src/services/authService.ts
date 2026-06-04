@@ -242,7 +242,6 @@ export async function refreshSession(
   const user = await prisma.user.findUnique({ where: { id: payload.sub } });
   if (!user) throw new UnauthorizedError();
 
-  // Rotate
   const fresh = generateRefreshToken(user.id);
   const newRecord = await prisma.refreshToken.create({
     data: {

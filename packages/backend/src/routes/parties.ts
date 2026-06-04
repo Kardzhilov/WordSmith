@@ -8,7 +8,6 @@ import { ForbiddenError, NotFoundError, BadRequestError } from '../lib/errors.js
 export const partiesRouter = Router();
 partiesRouter.use(requireAuth, requireVerified);
 
-// Validate UUID format on all :id, :characterId, :qid, :lid params early
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 for (const paramName of ['id', 'characterId', 'qid', 'lid']) {
   partiesRouter.param(paramName, (_req, res, next, value) => {
@@ -107,7 +106,6 @@ partiesRouter.post('/', async (req, res, next) => {
     const party = await prisma.party.create({
       data: { ...partyFields, rank: partyFields.rank ?? 'F', inviteCode: generateInviteCode(), createdById: req.user!.sub },
     });
-    // Auto-join creator's character as GM role
     if (characterId) {
       const character = await prisma.character.findFirst({
         where: { id: characterId, userId: req.user!.sub },
@@ -177,7 +175,6 @@ partiesRouter.put('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Update party credits — any member can add/spend credits
 partiesRouter.patch('/:id/credits', async (req, res, next) => {
   try {
     await assertMember(req.params.id, req.user!.sub);
@@ -198,7 +195,6 @@ partiesRouter.delete('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Update a member's role — only the party creator can do this
 partiesRouter.patch('/:id/members/:characterId/role', async (req, res, next) => {
   try {
     await assertCreator(req.params.id, req.user!.sub);
@@ -212,7 +208,6 @@ partiesRouter.patch('/:id/members/:characterId/role', async (req, res, next) => 
   } catch (e) { next(e); }
 });
 
-// Join a party by invite code alone (no party ID required from the user)
 partiesRouter.post('/join-by-code', async (req, res, next) => {
   try {
     const body = z.object({
@@ -231,7 +226,6 @@ partiesRouter.post('/join-by-code', async (req, res, next) => {
       create: { partyId: party.id, characterId: character.id, role: 'standard' },
       update: {},
     });
-    // Return the full party so the caller can store the party ID
     const full = await prisma.party.findUnique({
       where: { id: party.id },
       include: { members: { include: { character: true } }, gmObservers: { include: { user: { select: { id: true, displayName: true, email: true } } } }, quests: true, loot: true },
@@ -276,7 +270,6 @@ partiesRouter.post('/:id/leave', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Join a party as a GM observer (no character needed)
 partiesRouter.post('/join-as-gm', async (req, res, next) => {
   try {
     const { inviteCode } = z.object({ inviteCode: z.string().min(4).max(64) }).parse(req.body);
@@ -300,7 +293,6 @@ partiesRouter.post('/join-as-gm', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Leave a party as a GM observer
 partiesRouter.post('/:id/leave-as-gm', async (req, res, next) => {
   try {
     await prisma.partyGmObserver.deleteMany({
@@ -310,11 +302,9 @@ partiesRouter.post('/:id/leave-as-gm', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Kick a character-based member (admin+ only) — auto-regenerates invite code
 partiesRouter.delete('/:id/members/:characterId', async (req, res, next) => {
   try {
     await assertCreatorOrAdmin(req.params.id, req.user!.sub);
-    // Prevent kicking the party creator
     const party = await prisma.party.findUnique({ where: { id: req.params.id }, select: { createdById: true } });
     if (!party) throw new NotFoundError('Party not found');
     const targetChar = await prisma.character.findUnique({ where: { id: req.params.characterId }, select: { userId: true } });
@@ -325,7 +315,6 @@ partiesRouter.delete('/:id/members/:characterId', async (req, res, next) => {
       where: { partyId: req.params.id, characterId: req.params.characterId },
     });
     if (count === 0) throw new NotFoundError('Member not found');
-    // Regenerate invite code to prevent kicked member from rejoining immediately
     const newInviteCode = generateInviteCode();
     await prisma.party.update({
       where: { id: req.params.id },
@@ -335,19 +324,16 @@ partiesRouter.delete('/:id/members/:characterId', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Transfer party ownership to another member (creator only)
 partiesRouter.post('/:id/transfer-ownership', async (req, res, next) => {
   try {
     await assertCreator(req.params.id, req.user!.sub);
     const { characterId } = z.object({ characterId: z.string().uuid() }).parse(req.body);
-    // Verify target character is a member of this party
     const member = await prisma.partyMember.findFirst({
       where: { partyId: req.params.id, characterId },
       include: { character: { select: { userId: true } } },
     });
     if (!member) throw new NotFoundError('Target character is not a member of this party');
     if (member.character.userId === req.user!.sub) throw new BadRequestError('You are already the owner');
-    // Update party owner and elevate new owner's role to admin
     await prisma.$transaction([
       prisma.party.update({ where: { id: req.params.id }, data: { createdById: member.character.userId } }),
       prisma.partyMember.updateMany({ where: { partyId: req.params.id, characterId }, data: { role: 'admin' } }),
@@ -356,7 +342,6 @@ partiesRouter.post('/:id/transfer-ownership', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Regenerate invite code (admin+ only)
 partiesRouter.post('/:id/regenerate-invite', async (req, res, next) => {
   try {
     await assertCreatorOrAdmin(req.params.id, req.user!.sub);
@@ -369,7 +354,6 @@ partiesRouter.post('/:id/regenerate-invite', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Quests
 partiesRouter.post('/:id/quests', async (req, res, next) => {
   try {
     await assertCreatorOrAdmin(req.params.id, req.user!.sub);
@@ -404,7 +388,6 @@ partiesRouter.delete('/:id/quests/:qid', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Loot
 partiesRouter.post('/:id/loot', async (req, res, next) => {
   try {
     await assertMember(req.params.id, req.user!.sub);

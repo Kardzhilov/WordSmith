@@ -5,7 +5,7 @@ import type { CardOrientation } from './PartyCardComponents/PartyCard';
 import { RANK_ORDER, RANK_CONFIGS, type Rank } from './PartyCardComponents/rankConfig';
 import styles from './TestPage.module.css';
 
-/** Mock members with SharedStats for card testing. */
+
 const MOCK_MEMBERS: PartyCardMember[] = [
   {
     id: 'chr-001',
@@ -97,7 +97,7 @@ const MOCK_MEMBERS: PartyCardMember[] = [
   },
 ];
 
-/** Mock personal character card for the back face */
+
 const MOCK_PERSONAL: PersonalCardData = {
   name: 'Aldric Stormweaver',
   species: 'Human',
@@ -115,15 +115,7 @@ const MOCK_PERSONAL: PersonalCardData = {
 
 const STONE_OPTIONS = ['None', 'White', 'Pink', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Black'] as const;
 
-/**
- * Dev-only test page for the holographic PartyCard component.
- *
- * Renders a rank selector bar (F–S) and displays the PartyCard
- * with the selected rank tier applied. Uses mock data so there is
- * no dependency on authentication or character state.
- *
- * Only accessible when running on localhost.
- */
+
 const TestPage = () => {
   const [rank, setRank] = useState<Rank>('F');
   const [orientOverride, setOrientOverride] = useState<CardOrientation | 'auto'>('auto');
@@ -131,7 +123,7 @@ const TestPage = () => {
   const [flipSpeed, setFlipSpeed] = useState(1.25);
   const [stoneColor, setStoneColor] = useState(MOCK_PERSONAL.channelingStone);
 
-  /** Detect screen orientation for auto mode */
+
   const getScreenOrientation = useCallback((): CardOrientation => {
     return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   }, []);
@@ -158,7 +150,7 @@ const TestPage = () => {
 
   return (
     <div className={styles.testPageWrapper}>
-      {/* Rank selector bar */}
+
       <div className={styles.rankBar}>
         {RANK_ORDER.map((r) => (
           <button
@@ -194,7 +186,7 @@ const TestPage = () => {
         </button>
       </div>
 
-      {/* Card display area */}
+
       <div className={styles.cardStage}>
         <PartyCard
           name="Storm Wardens"
@@ -214,7 +206,7 @@ const TestPage = () => {
         />
       </div>
 
-      {/* Info */}
+
       <div className={styles.infoBar}>
         <span className={styles.badge}>Dev Only</span>
         <span className={styles.infoText}>

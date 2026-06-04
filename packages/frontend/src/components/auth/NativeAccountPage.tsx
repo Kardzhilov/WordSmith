@@ -168,7 +168,7 @@ const NativeAccountPage = () => {
               a.remove();
               URL.revokeObjectURL(url);
             } catch {
-              // Fallthrough; user can retry.
+              return;
             }
           }}
         >

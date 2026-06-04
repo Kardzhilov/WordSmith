@@ -29,9 +29,9 @@ import {
 } from '@mui/material';
 import { SpecialCombatAbility } from '../../../types/SpecialCombatAbility';
 import type { DamageType } from '../../../types/Monster';
-import { 
-  getAllAbilityComponents, 
-  calculateAbilityTotalCost, 
+import {
+  getAllAbilityComponents,
+  calculateAbilityTotalCost,
   getCategoriesWithSelectedComponents,
   getComponentsInCategory,
   isComponentExclusive,
@@ -67,34 +67,26 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   characterWords,
   hasFavoredAbilityFeature = false
 }) => {
-  // Generate a unique ID for new abilities
   const generateUniqueId = (): string => {
     return 'ability_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
   };
 
-  // Local state for form fields
   const [name, setName] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
-  
-  // New state for primary category selection
+
   const [primaryCategory, setPrimaryCategory] = useState<'damage' | 'effect' | 'movement' | null>(null);
-  
-  // State for favored ability features
+
   const [isFavoredAbility, setIsFavoredAbility] = useState<boolean>(false);
   const [selectedFavoredRange, setSelectedFavoredRange] = useState<string>('');
-  
-  // Tab state
+
   const [currentTab, setCurrentTab] = useState<number>(0);
-  
-  // Get all ability components
+
   const allComponents = getAllAbilityComponents();
-  
-  // Get categories with selected components
+
   const selectedCategories = getCategoriesWithSelectedComponents(selectedComponentIds);
-  
-  // Initialize form data when modal opens
+
   useEffect(() => {
     if (ability) {
       setName(ability.name || '');
@@ -103,8 +95,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       setSelectedComponentIds(ability.componentIds || []);
       setIsFavoredAbility(ability.isFavoredAbility || false);
       setSelectedFavoredRange(ability.selectedFavoredRange || '');
-      
-      // Determine primary category from existing selections if editing
+
       if (isEditing && ability.componentIds && ability.componentIds.length > 0) {
         if (ability.primaryCategory) {
           setPrimaryCategory(ability.primaryCategory);
@@ -119,23 +110,19 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       }
     }
   }, [ability, isEditing]);
-  
-  // Add dialog state
+
   const [showFavoredDialog, setShowFavoredDialog] = useState(false);
   const [pendingFavoredState, setPendingFavoredState] = useState(false);
   const [oldFavoredAbility, setOldFavoredAbility] = useState<string | null>(null);
-  
-  // Define range options based on primary category, using the utility function
+
   const favoredRangeOptions = useMemo(() => {
     return getRangeOptionsForCategory(primaryCategory);
   }, [primaryCategory]);
-  
-  // Handle tab change
+
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setCurrentTab(newValue);
   };
 
-  // Handle word selection
   const handleWordToggle = (word: string) => {
     setSelectedWords(prev => {
       if (prev.includes(word)) {
@@ -146,86 +133,67 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     });
   };
 
-  // Handle component selection for a specific category
   const handleComponentSelection = (componentId: string, category: 'damage' | 'effect' | 'movement') => {
-    // Get currently selected categories
     const selectedCategories = getCategoriesWithSelectedComponents(selectedComponentIds);
-    
-    // If this is the first component selected in any category and no primary category is set,
-    // automatically set this category as primary
+
     if (primaryCategory === null && selectedCategories.length === 0) {
       setPrimaryCategory(category);
     }
-    
+
     setSelectedComponentIds(prev => {
       let updated = [...prev];
       const isSelected = updated.includes(componentId);
       const isExclusive = isComponentExclusive(componentId);
       const componentSubType = getComponentSubType(componentId);
-      
+
       if (isSelected) {
-        // If the component is already selected, deselect it
         updated = updated.filter(id => id !== componentId);
       } else {
-        // If the component is exclusive, remove any other component from the same subType
         if (isExclusive && componentSubType) {
-          // Get all components from the same subType that are currently selected
           const componentsOfSameSubType = updated.filter(id => {
             const subType = getComponentSubType(id);
             return subType === componentSubType && getComponentCategory(id) === category;
           });
-          
-          // Remove other components of the same subType
+
           if (componentsOfSameSubType.length > 0) {
             updated = updated.filter(id => !componentsOfSameSubType.includes(id));
           }
         }
-        
-        // Add the new component
+
         updated.push(componentId);
-        
-        // Check if this is the first component selected for this category
+
         const categoryComponents = getComponentsInCategory(updated, category);
         const isCategoryNew = categoryComponents.length === 1 && categoryComponents[0] === componentId;
-        
-        // If this is a new category, auto-select all cost-0 components from this category
-        // except for ones that have exclusive = true and are from the same subType as an already selected component
+
         if (isCategoryNew) {
           const zeroCostComponents = getZeroCostComponentsForCategory(category);
-          
+
           zeroCostComponents.forEach(zeroComponent => {
-            // Skip if already selected
             if (updated.includes(zeroComponent)) return;
-            
-            // Skip if this is the same component we're adding
+
             if (zeroComponent === componentId) return;
-            
+
             const zeroComponentSubType = getComponentSubType(zeroComponent);
             const zeroComponentIsExclusive = isComponentExclusive(zeroComponent);
-            
-            // If the component is exclusive, check if we already have one from this subType
+
             if (zeroComponentIsExclusive && zeroComponentSubType) {
               const existingComponentOfSameSubType = updated.some(id => {
                 const subType = getComponentSubType(id);
                 return subType === zeroComponentSubType && getComponentCategory(id) === category;
               });
-              
-              // Only add if we don't already have a component of this subType
+
               if (!existingComponentOfSameSubType) {
                 updated.push(zeroComponent);
               }
             } else {
-              // Non-exclusive components can always be added
               updated.push(zeroComponent);
             }
           });
         }
       }
-      
-      // Check if we've removed all components from a category
+
       const updatedCategories = getCategoriesWithSelectedComponents(updated);
-      
-      // If removing the last component of the primary category, set the next one as primary
+
       if (!updatedCategories.includes(category) && category === primaryCategory) {
         if (updatedCategories.length > 0) {
           setPrimaryCategory(updatedCategories[0]);
@@ -233,21 +201,17 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           setPrimaryCategory(null);
         }
       }
-      
+
       return updated;
     });
   };
-  
-  // Handle deselection of an entire category
+
   const handleDeselectCategory = (category: 'damage' | 'effect' | 'movement') => {
-    // Get components in this category
     const componentsInCategory = getComponentsInCategory(selectedComponentIds, category);
-    
-    // Remove all components from this category
+
     const updatedComponentIds = selectedComponentIds.filter(id => !componentsInCategory.includes(id));
     setSelectedComponentIds(updatedComponentIds);
-    
-    // Update primary category if needed
+
     if (category === primaryCategory) {
       const remainingCategories = getCategoriesWithSelectedComponents(updatedComponentIds);
       if (remainingCategories.length > 0) {
@@ -257,100 +221,81 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       }
     }
   };
-  
-  // Handle primary category selection
+
   const handlePrimaryCategoryChange = (category: 'damage' | 'effect' | 'movement') => {
     setPrimaryCategory(category);
-    
-    // Update favored range when primary category changes
+
     if (isFavoredAbility && favoredRangeOptions.length > 0) {
       const newRangeOptions = getRangeOptionsForCategory(category);
-      // Set first option as default if current selection is invalid for this category
       if (newRangeOptions.length > 0 && !newRangeOptions.includes(selectedFavoredRange)) {
         setSelectedFavoredRange(newRangeOptions[0]);
       }
     }
   };
-  
-  // Calculate total cost
+
   const totalCost = calculateAbilityTotalCost(selectedComponentIds, primaryCategory, selectedCategories);
-  
-  // Modified handle favored ability change
+
   const handleFavoredAbilityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const checked = event.target.checked;
-    
-    // If turning on favored ability, just do it
+
     if (checked) {
       setIsFavoredAbility(checked);
       if (favoredRangeOptions.length > 0 && !selectedFavoredRange) {
         setSelectedFavoredRange(favoredRangeOptions[0]);
       }
     } else {
-      // If turning off, show confirmation
       setPendingFavoredState(checked);
       setOldFavoredAbility(name || 'this ability');
       setShowFavoredDialog(true);
     }
   };
 
-  // Handle favored range change
   const handleFavoredRangeChange = (event: SelectChangeEvent<string>) => {
     const newRange = event.target.value;
     setSelectedFavoredRange(newRange);
-    
-    // If we have a primary category, update the components to include the new range
+
     if (primaryCategory) {
-      // Extract the range name from the formatted string "Name (Cost: X)"
       const nameMatch = newRange.match(/(.*?)(?:\s+\(Cost:|\s+\()/);
       const rangeName = nameMatch ? nameMatch[1].trim() : newRange;
-      
-      // Get components from the selected category
-      const categoryComponents = 
-        primaryCategory === 'damage' 
-          ? allComponents.damage 
-          : primaryCategory === 'effect' 
-            ? allComponents.effect 
+
+      const categoryComponents =
+        primaryCategory === 'damage'
+          ? allComponents.damage
+          : primaryCategory === 'effect'
+            ? allComponents.effect
             : allComponents.movement;
-      
-      // Find the component ID for the selected range
+
       let newRangeComponentId = '';
       Object.entries(categoryComponents).forEach(([id, component]) => {
         if (component.subType === 'range' && component.name === rangeName) {
           newRangeComponentId = id;
         }
       });
-      
+
       if (newRangeComponentId) {
-        // Remove any existing range components for this category
         const updatedComponentIds = [...selectedComponentIds].filter(id => {
           const component = categoryComponents[id];
           return !(component && component.subType === 'range');
         });
-        
-        // Add the new range component
+
         updatedComponentIds.push(newRangeComponentId);
         setSelectedComponentIds(updatedComponentIds);
       }
     }
   };
-  
-  // Confirm favored ability change
+
   const confirmFavoredChange = () => {
     setIsFavoredAbility(pendingFavoredState);
     setShowFavoredDialog(false);
   };
 
-  // Cancel favored ability change
   const cancelFavoredChange = () => {
     setShowFavoredDialog(false);
   };
-  
-  // Handle form submission
+
   const handleSave = () => {
-    // Create ability data with a guaranteed ID
     const abilityId = ability?.id || generateUniqueId();
 
-    // Derive damageType from selected components
     const damageTypeComponent = selectedComponentIds.find(id => {
       const comp = allComponents.damage[id];
       return comp?.subType === 'damageType';
@@ -366,22 +311,21 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       description,
       baseCost: 0,
       totalCost,
-      successChance: 50, // Default success chance
+      successChance: 50,
       optionIds: [],
       componentIds: selectedComponentIds,
       selectedWords,
-      ...(primaryCategory && { primaryCategory }), // Only add if not null
+      ...(primaryCategory && { primaryCategory }),
       ...(selectedDamageType && selectedDamageType !== 'Normal' && { damageType: selectedDamageType }),
       isFavoredAbility,
-      ...(isFavoredAbility && { 
+      ...(isFavoredAbility && {
         favoredRanges: favoredRangeOptions,
         selectedFavoredRange
       })
     };
-    
+
     onSave(updatedAbility);
-    
-    // Reset form
+
     setName('');
     setDescription('');
     setSelectedWords([]);
@@ -390,11 +334,10 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     setIsFavoredAbility(false);
     setSelectedFavoredRange('');
   };
-  
-  // Group components by subType for better organization
+
   const groupComponentsBySubType = (components: AbilityOptions) => {
     const grouped: Record<string, Array<{ id: string } & AbilityComponent>> = {};
-    
+
     Object.entries(components).forEach(([id, component]: [string, AbilityComponent]) => {
       const subType = component.subType;
       if (!grouped[subType]) {
@@ -402,23 +345,21 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
       }
       grouped[subType].push({ id, ...component });
     });
-    
+
     return grouped;
   };
 
-  // Damage components grouped by subType
   const damageComponentsBySubType = groupComponentsBySubType(allComponents.damage);
   const effectComponentsBySubType = groupComponentsBySubType(allComponents.effect);
   const movementComponentsBySubType = groupComponentsBySubType(allComponents.movement);
-  
-  // Calculate component cost with multipliers
+
   const getComponentCost = (componentId: string, componentCategory: 'damage' | 'effect' | 'movement') => {
     const component = allComponents[componentCategory][componentId];
     if (!component) return 0;
-    
+
     const baseCost = component.cost;
     const classification = getCategoryClassification(componentCategory);
-    
+
     switch (classification) {
       case 'primary':
         return baseCost;
@@ -430,8 +371,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
         return baseCost;
     }
   };
-  
-  // Helper function to determine category classification
+
   const getCategoryClassification = (category: 'damage' | 'effect' | 'movement'): 'primary' | 'secondary' | 'tertiary' | null => {
     if (!selectedCategories.includes(category)) {
       return null;
@@ -444,28 +384,26 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     if (selectedCategories.length <= 1) {
       return null;
     }
-    
+
     if (selectedCategories.length === 2) {
       return 'secondary';
     }
-    
-    // For 3 categories, determine secondary vs tertiary
+
     if (selectedCategories.length === 3 && primaryCategory) {
       const categories: ('damage' | 'effect' | 'movement')[] = ['damage', 'effect', 'movement'];
       const primaryIndex = categories.indexOf(primaryCategory);
       const secondaryIndex = (primaryIndex + 1) % 3;
-      
+
       if (categories[secondaryIndex] === category) {
         return 'secondary';
       } else {
         return 'tertiary';
       }
     }
-    
+
     return null;
   };
 
-  // Helper function to get pricing text based on classification
   const getPricingText = (classification: 'primary' | 'secondary' | 'tertiary' | null): string => {
     switch (classification) {
       case 'primary':
@@ -479,17 +417,16 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
     }
   };
 
-  // Render tabs and their content
   const renderTabs = () => {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        {/* Basic Info Section */}
+
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle1" gutterBottom>
             Basic Information
           </Typography>
           <Divider sx={{ mb: 2 }} />
-          
+
           <TextField
             label="Ability Name"
             value={name}
@@ -498,7 +435,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             required
             margin="dense"
           />
-          
+
           <TextField
             label="Description"
             value={description}
@@ -510,7 +447,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           />
         </Box>
 
-        {/* Words Section */}
+
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle1" gutterBottom>
             Select Words
@@ -519,7 +456,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             Choose which of your words relate to this ability
           </Typography>
           <Divider sx={{ mb: 2 }} />
-          
+
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {characterWords
               .filter(word => word && word.trim() !== '')
@@ -536,7 +473,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           </Box>
         </Box>
 
-        {/* Primary Category Section */}
+
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle1" gutterBottom>
             Primary Ability Category
@@ -545,7 +482,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             Choose the main focus of your ability. Components from other categories will cost more.
           </Typography>
           <Divider sx={{ mb: 2 }} />
-          
+
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
             <Box sx={{ flex: "1 1 33.33%", minWidth: "33.33%" }}>
               <Button
@@ -583,17 +520,17 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           </Box>
         </Box>
 
-        {/* Components Section */}
+
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle1" gutterBottom>
             Select Ability Components (Total Cost: {totalCost})
           </Typography>
           <Divider sx={{ mb: 2 }} />
-          
-          {/* Component selection tabs */}
-          <Tabs 
-            value={currentTab} 
-            onChange={handleTabChange} 
+
+
+          <Tabs
+            value={currentTab}
+            onChange={handleTabChange}
             aria-label="ability component tabs"
             sx={{ mb: 2 }}
           >
@@ -601,20 +538,20 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             <Tab label="Effect" icon={<MdOutlineAutoFixHigh />} />
             <Tab label="Movement" icon={<DirectionsRunIcon />} />
           </Tabs>
-          
-          {/* Damage Components Tab Panel */}
+
+
           {currentTab === 0 && (
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle2">
-                  Damage Components {getCategoryClassification('damage') === 'primary' ? '(Primary)' : 
-                                    getCategoryClassification('damage') === 'secondary' ? '(Secondary)' : 
+                  Damage Components {getCategoryClassification('damage') === 'primary' ? '(Primary)' :
+                                    getCategoryClassification('damage') === 'secondary' ? '(Secondary)' :
                                     getCategoryClassification('damage') === 'tertiary' ? '(Tertiary)' : ''}
                 </Typography>
-                
-                <Button 
-                  variant="outlined" 
-                  color="error" 
+
+                <Button
+                  variant="outlined"
+                  color="error"
                   size="small"
                   onClick={() => handleDeselectCategory('damage')}
                   disabled={!selectedCategories.includes('damage')}
@@ -622,8 +559,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   Deselect Category
                 </Button>
               </Box>
-              
-              {/* Show pricing information */}
+
+
               {getCategoryClassification('damage') && (
                 <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
                   <Typography variant="caption" color="text.secondary">
@@ -631,7 +568,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   </Typography>
                 </Box>
               )}
-              
+
               {Object.entries(damageComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
@@ -677,20 +614,20 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               ))}
             </Box>
           )}
-          
-          {/* Effect Components Tab Panel */}
+
+
           {currentTab === 1 && (
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle2">
-                  Effect Components {getCategoryClassification('effect') === 'primary' ? '(Primary)' : 
-                                    getCategoryClassification('effect') === 'secondary' ? '(Secondary)' : 
+                  Effect Components {getCategoryClassification('effect') === 'primary' ? '(Primary)' :
+                                    getCategoryClassification('effect') === 'secondary' ? '(Secondary)' :
                                     getCategoryClassification('effect') === 'tertiary' ? '(Tertiary)' : ''}
                 </Typography>
-                
-                <Button 
-                  variant="outlined" 
-                  color="error" 
+
+                <Button
+                  variant="outlined"
+                  color="error"
                   size="small"
                   onClick={() => handleDeselectCategory('effect')}
                   disabled={!selectedCategories.includes('effect')}
@@ -698,8 +635,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   Deselect Category
                 </Button>
               </Box>
-              
-              {/* Show pricing information */}
+
+
               {getCategoryClassification('effect') && (
                 <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
                   <Typography variant="caption" color="text.secondary">
@@ -707,7 +644,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   </Typography>
                 </Box>
               )}
-              
+
               {Object.entries(effectComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
@@ -744,20 +681,20 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               ))}
             </Box>
           )}
-          
-          {/* Movement Components Tab Panel */}
+
+
           {currentTab === 2 && (
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle2">
-                  Movement Components {getCategoryClassification('movement') === 'primary' ? '(Primary)' : 
-                                      getCategoryClassification('movement') === 'secondary' ? '(Secondary)' : 
+                  Movement Components {getCategoryClassification('movement') === 'primary' ? '(Primary)' :
+                                      getCategoryClassification('movement') === 'secondary' ? '(Secondary)' :
                                       getCategoryClassification('movement') === 'tertiary' ? '(Tertiary)' : ''}
                 </Typography>
-                
-                <Button 
-                  variant="outlined" 
-                  color="error" 
+
+                <Button
+                  variant="outlined"
+                  color="error"
                   size="small"
                   onClick={() => handleDeselectCategory('movement')}
                   disabled={!selectedCategories.includes('movement')}
@@ -765,8 +702,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   Deselect Category
                 </Button>
               </Box>
-              
-              {/* Show pricing information */}
+
+
               {getCategoryClassification('movement') && (
                 <Box sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
                   <Typography variant="caption" color="text.secondary">
@@ -774,7 +711,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                   </Typography>
                 </Box>
               )}
-              
+
               {Object.entries(movementComponentsBySubType).map(([subType, components]) => (
                 <Box key={subType} sx={{ mb: 3 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
@@ -812,8 +749,8 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             </Box>
           )}
         </Box>
-        
-        {/* Favored Ability Section */}
+
+
         {hasFavoredAbilityFeature && (
           <Box sx={{ mb: 2 }}>
             <Typography variant="subtitle1" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
@@ -821,7 +758,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               Favored Ability Settings
             </Typography>
             <Divider sx={{ mb: 2 }} />
-            
+
             <FormControlLabel
               control={
                 <Checkbox
@@ -833,13 +770,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
               }
               label="Set as Favored Ability"
             />
-            
+
             {isFavoredAbility && (
               <Box sx={{ mt: 2 }}>
                 <Typography variant="subtitle2" gutterBottom>
                   Range Options
                 </Typography>
-                
+
                 <FormControl fullWidth size="small">
                   <InputLabel id="favored-range-label">Range</InputLabel>
                   <Select
@@ -859,7 +796,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
                     Select the range for this favored ability
                   </FormHelperText>
                 </FormControl>
-                
+
                 <Alert severity="info" sx={{ mt: 2 }}>
                   <AlertTitle>About Favored Abilities</AlertTitle>
                   A favored ability is a special ability you have mastered. It can be used with greater efficiency and at different ranges than normal.
@@ -868,13 +805,13 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             )}
           </Box>
         )}
-        
-        {/* Summary */}
-        <Box sx={{ 
-          mt: 2, 
-          p: 2, 
-          bgcolor: theme => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)', 
-          borderRadius: 1 
+
+
+        <Box sx={{
+          mt: 2,
+          p: 2,
+          bgcolor: theme => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
+          borderRadius: 1
         }}>
           <Typography variant="subtitle1" gutterBottom>Ability Summary</Typography>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
@@ -885,17 +822,17 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             </Box>
             <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", sm: "50%" } }}>
               {primaryCategory && (
-                <Chip 
-                  label={`Primary: ${primaryCategory.charAt(0).toUpperCase() + primaryCategory.slice(1)}`} 
-                  color="secondary" 
+                <Chip
+                  label={`Primary: ${primaryCategory.charAt(0).toUpperCase() + primaryCategory.slice(1)}`}
+                  color="secondary"
                   sx={{ mr: 1, mb: 1 }}
                 />
               )}
               {isFavoredAbility && (
-                <Chip 
-                  label="Favored Ability" 
+                <Chip
+                  label="Favored Ability"
                   color="warning"
-                  icon={<FaStar />} 
+                  icon={<FaStar />}
                   sx={{ mr: 1, mb: 1 }}
                 />
               )}
@@ -923,37 +860,37 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
           display: 'flex',
           flexDirection: 'column'
         }}>
-          {/* Header */}
+
           <Box sx={{ p: 3, borderBottom: 1, borderColor: 'divider' }}>
             <Typography variant="h6">
               {isEditing ? 'Edit Ability' : 'Create New Ability'}
             </Typography>
           </Box>
-          
-          {/* Scrollable content */}
-          <Box sx={{ 
-            flex: '1 1 auto', 
+
+
+          <Box sx={{
+            flex: '1 1 auto',
             overflow: 'auto',
             p: 3
           }}>
             {renderTabs()}
           </Box>
-          
-          {/* Footer */}
-          <Box sx={{ 
-            p: 3, 
-            borderTop: 1, 
+
+
+          <Box sx={{
+            p: 3,
+            borderTop: 1,
             borderColor: 'divider',
-            display: 'flex', 
-            justifyContent: 'flex-end', 
+            display: 'flex',
+            justifyContent: 'flex-end',
             gap: 2
           }}>
             <Button onClick={onClose} color="inherit">
               Cancel
             </Button>
-            <Button 
-              onClick={handleSave} 
-              variant="contained" 
+            <Button
+              onClick={handleSave}
+              variant="contained"
               color="primary"
               disabled={!name || selectedComponentIds.length === 0}
             >
@@ -963,7 +900,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
         </Box>
       </Modal>
 
-      {/* Confirmation dialog for changing favored ability */}
+
       <Dialog
         open={showFavoredDialog}
         onClose={cancelFavoredChange}
@@ -975,7 +912,7 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
         </DialogTitle>
         <DialogContent>
           <DialogContentText id="favored-dialog-description">
-            Are you sure you want to remove the favored ability status from {oldFavoredAbility}? 
+            Are you sure you want to remove the favored ability status from {oldFavoredAbility}?
             You can only have one favored ability at a time.
           </DialogContentText>
         </DialogContent>
@@ -992,4 +929,4 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
   );
 };
 
-export default AbilityModal; 
+export default AbilityModal;

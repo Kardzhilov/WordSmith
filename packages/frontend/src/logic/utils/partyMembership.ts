@@ -6,10 +6,7 @@ interface PartyRef {
   name: string;
 }
 
-/**
- * Add a party to a character's membership list and set it as the active party.
- * Pure function — returns a new Character without mutating the input.
- */
+
 export const addPartyToCharacter = (
   character: Character,
   party: PartyRef,
@@ -44,11 +41,7 @@ export const addPartyToCharacter = (
   return updated;
 };
 
-/**
- * Remove a party from a character's membership list.
- * If the removed party was active, clears the active party.
- * Pure function — returns a new Character without mutating the input.
- */
+
 export const removePartyFromCharacter = (
   character: Character,
   partyId: string,
@@ -72,12 +65,7 @@ export const removePartyFromCharacter = (
   return updated;
 };
 
-/**
- * Sync the current character's member entry in the party with their latest data.
- * Updates name (and any other fields that may drift) if they differ.
- *
- * Pure function — returns a new Party and a `changed` flag without mutating the input.
- */
+
 export const syncMemberInParty = (
   party: Party,
   character: Character,

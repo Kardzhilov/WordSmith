@@ -1,8 +1,4 @@
-/**
- * InitiativeList Component
- * 
- * Renders the carousel of active participants and downed section
- */
+
 
 import React from 'react';
 import { Box, List, Typography, Divider } from '@mui/material';
@@ -40,10 +36,10 @@ export const InitiativeList: React.FC<InitiativeListProps> = ({
       </Box>
     );
   }
-  
+
   return (
     <List sx={{ flex: 1, overflow: 'auto', p: 0 }}>
-      {/* Active Participants (Carousel) */}
+
       {carouselParticipants.map((participant, index) => (
         <React.Fragment key={participant.id}>
           <ParticipantListItem
@@ -58,8 +54,8 @@ export const InitiativeList: React.FC<InitiativeListProps> = ({
           {index < carouselParticipants.length - 1 && <Divider />}
         </React.Fragment>
       ))}
-      
-      {/* Downed Participants Section */}
+
+
       <DownedParticipantsSection
         downedParticipants={downedParticipants}
         onUpdate={onParticipantUpdate}

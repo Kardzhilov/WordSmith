@@ -6,11 +6,7 @@ interface ReviewNoteFieldProps {
   review: CharacterReviewRequest | undefined;
 }
 
-/**
- * Inline note field shown next to a reviewable item. Renders the player's
- * own note while a review is pending and the GM's feedback when changes
- * have been requested. Renders nothing when there is no review or no note.
- */
+
 const ReviewNoteField: React.FC<ReviewNoteFieldProps> = ({ review }) => {
   if (!review) return null;
   if (review.status === 'PENDING' && review.playerNote) {

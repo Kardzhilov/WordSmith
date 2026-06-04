@@ -4,7 +4,7 @@
   transition: all 0.3s ease;
 }
 
-/* Table Styles */
+
 .increase-stats-table {
   width: 100%;
   border-collapse: collapse;
@@ -15,64 +15,64 @@
   border: none;
 }
 
-/* Mobile Styles */
+
 @media (max-width: 600px) {
   .increase-stats-section {
     padding: 12px;
   }
-  
+
   .increase-stats-section .MuiTableContainer-root {
     margin-top: 16px;
   }
-  
-  /* Direct table without container on mobile */
+
+
   .increase-stats-section > .increase-stats-table {
     margin-top: 16px;
     width: 100%;
   }
-  
+
   .increase-stats-section .MuiTableCell-root {
     padding: 10px 6px;
   }
-  
+
   .increase-stats-section .MuiTableRow-root:not(:last-child) {
     border-bottom: 1px solid rgba(224, 224, 224, 0.2);
   }
-  
+
   .increase-stats-section .MuiButton-root {
     min-width: 90px;
     padding: 8px 12px;
     font-size: 0.9rem !important;
   }
-  
+
   .increase-stats-section .MuiIconButton-root {
     padding: 10px;
     margin: 0 auto;
     display: flex;
   }
-  
+
   .increase-stats-section .MuiIconButton-root svg {
     font-size: 1rem;
   }
-  
+
   .increase-stats-section .MuiTypography-h5 {
     font-size: 1.4rem;
     margin-bottom: 12px;
     padding-top: 8px;
-    padding-right: 24px; /* Make space for the close button */
+    padding-right: 24px;
   }
-  
+
   .increase-stats-section .MuiTypography-subtitle1 {
     font-size: 1rem;
     margin-bottom: 16px;
   }
-  
+
   .increase-stats-section .MuiTableBody-root .MuiTypography-body2 {
     font-size: 0.9rem;
     white-space: nowrap;
   }
-  
-  /* Bottom close button */
+
+
   .increase-stats-section .MuiBox-root button[variant="outlined"] {
     min-width: 140px;
     margin-top: 20px;
@@ -81,14 +81,14 @@
   }
 }
 
-/* Dark mode specific styling for mobile */
+
 @media (max-width: 600px) {
   [data-theme="dark"] .increase-stats-section .MuiTableRow-root:not(:last-child) {
     border-bottom: 1px solid var(--ws-border-default);
   }
 }
 
-/* Animation */
+
 .increase-stats-section .MuiButton-contained:not(:disabled) {
   position: relative;
   overflow: hidden;
@@ -108,4 +108,4 @@
 
 .increase-stats-section .MuiButton-contained:not(:disabled):hover::after {
   opacity: 1;
-} 
+}

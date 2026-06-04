@@ -12,7 +12,6 @@ const peopleDataSchema = z.object({
   parties: z.array(z.record(z.string(), z.unknown())).default([]),
 });
 
-/** GET /api/gm/people — return the user's GM people data (or empty) */
 gmPeopleRouter.get('/', async (req, res, next) => {
   try {
     const row = await prisma.gmPeopleData.findUnique({
@@ -22,7 +21,6 @@ gmPeopleRouter.get('/', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/** PUT /api/gm/people — upsert the user's GM people data */
 gmPeopleRouter.put('/', async (req, res, next) => {
   try {
     const body = peopleDataSchema.parse(req.body);
@@ -35,21 +33,14 @@ gmPeopleRouter.put('/', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/**
- * GET /api/gm/party-members
- * Returns ALL parties the current user is involved in (creator, any member role, or GM observer),
- * with full member details including live character stats so the GM can track everyone's status.
- */
 gmPeopleRouter.get('/party-members', async (req, res, next) => {
   try {
-    // Find all characters belonging to this user
     const userChars = await prisma.character.findMany({
       where: { userId: req.user!.sub },
       select: { id: true },
     });
     const charIds = userChars.map(c => c.id);
 
-    // Find parties where user is creator, any member, or a GM observer
     const parties = await prisma.party.findMany({
       where: {
         OR: [
@@ -124,17 +115,11 @@ gmPeopleRouter.get('/party-members', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/**
- * GET /api/gm/people/character-stats/:characterId
- * Allows a GM (creator, admin/gm member, or gmObserver) to fetch live stats for
- * a character that is a member of one of their parties.
- */
 gmPeopleRouter.get('/character-stats/:characterId', async (req, res, next) => {
   try {
     const { characterId } = req.params;
     const userId = req.user!.sub;
 
-    // Find all characters belonging to this user
     const userChars = await prisma.character.findMany({
       where: { userId },
       select: { id: true },
@@ -176,11 +161,6 @@ gmPeopleRouter.get('/character-stats/:characterId', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/**
- * GET /api/gm/people/character-profile/:characterId
- * Full read-only profile for a GM: stats, inventory, skills, abilities, notes.
- * Auth: requesting user must share a party with the target character.
- */
 gmPeopleRouter.get('/character-profile/:characterId', async (req, res, next) => {
   try {
     const { characterId } = req.params;
@@ -233,11 +213,6 @@ gmPeopleRouter.get('/character-profile/:characterId', async (req, res, next) => 
   } catch (e) { next(e); }
 });
 
-/**
- * Verify the requesting user shares an active party with the target character.
- * Returns true if the user is creator, character-member, or GM observer of any
- * party that includes the character.
- */
 async function userSharesPartyWithCharacter(userId: string, characterId: string): Promise<boolean> {
   const userChars = await prisma.character.findMany({
     where: { userId },
@@ -262,10 +237,6 @@ async function userSharesPartyWithCharacter(userId: string, characterId: string)
   return Boolean(sharedParty);
 }
 
-/**
- * GET /api/gm/people/character-review/:characterId
- * List all review requests for a character. GM must share a party with the character.
- */
 gmPeopleRouter.get('/character-review/:characterId', async (req, res, next) => {
   try {
     const { characterId } = req.params;
@@ -322,10 +293,6 @@ gmPeopleRouter.get('/character-review/:characterId', async (req, res, next) => {
 
 const requestChangesSchema = z.object({ gmNote: z.string().min(1).max(2000) });
 
-/**
- * POST /api/gm/people/character-review/:reviewId/approve
- * Approve a review request. GM must share a party with the character.
- */
 gmPeopleRouter.post('/character-review/:reviewId/approve', async (req, res, next) => {
   try {
     const { reviewId } = req.params;
@@ -348,10 +315,6 @@ gmPeopleRouter.post('/character-review/:reviewId/approve', async (req, res, next
   } catch (e) { next(e); }
 });
 
-/**
- * POST /api/gm/people/character-review/:reviewId/request-changes
- * Request changes on a review request, with a GM note. Same authorization as approve.
- */
 gmPeopleRouter.post('/character-review/:reviewId/request-changes', async (req, res, next) => {
   try {
     const { reviewId } = req.params;

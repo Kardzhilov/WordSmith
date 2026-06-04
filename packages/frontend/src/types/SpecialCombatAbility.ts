@@ -1,7 +1,5 @@
-// Types for Special Combat Abilities
 import type { DamageType } from './Monster';
 
-// Base interface for ability options
 export interface AbilityOptionType {
   id: string;
   name: string;
@@ -12,7 +10,6 @@ export interface AbilityOptionType {
   category: string;
 }
 
-// Damage ability options
 export interface DamageOption extends AbilityOptionType {
   type: 'damage';
   subType: 'dice' | 'multiplier' | 'aoe' | 'range' | 'damageType';
@@ -20,14 +17,12 @@ export interface DamageOption extends AbilityOptionType {
   costMultiplier?: number; // Multiplier applied to total ability cost (e.g., 1.5 for Magic, 2.0 for elemental)
 }
 
-// Movement ability options
 export interface MovementOption extends AbilityOptionType {
   type: 'movement';
   subType: string; // Type of movement (e.g., "teleport", "dash", "fly")
   value: string; // The actual value (e.g., "5m", "10m")
 }
 
-// Effect ability options
 export interface EffectOption extends AbilityOptionType {
   type: 'effect';
   subType: string; // Type of effect (e.g., "stun", "blind", "knockback")
@@ -36,10 +31,8 @@ export interface EffectOption extends AbilityOptionType {
   value: string; // The actual value or strength of the effect
 }
 
-// Union type for all ability options
 export type AbilityOptionTypeType = DamageOption | MovementOption | EffectOption;
 
-// A special combat ability is composed of multiple ability options
 export interface SpecialCombatAbility {
   id: string;
   name: string;
@@ -63,10 +56,9 @@ export interface SpecialCombatAbility {
   damageType?: DamageType; // Type of damage dealt (default: Normal)
 }
 
-// Interface for ability categories in the data files
 export interface AbilityCategory {
   id: string;
   name: string;
   description: string;
   options: Record<string, Omit<AbilityOptionTypeType, 'id'>>; // Changed from array to Record
-} 
+}

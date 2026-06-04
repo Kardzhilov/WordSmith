@@ -1,12 +1,6 @@
-/* ──────────────────────────────────────────────────────────────
-   ScrollNav — 9 visual variants with texture enhancements
-   Textures: Transparent Textures (CC BY-SA 3.0) by Atle Mo
-   SVG Patterns: Hero Patterns (CC BY 4.0) by Steve Schoger
-   ────────────────────────────────────────────────────────────── */
 
-/* ================================================================
-   SHARED: overlay, nav items, close button base, transitions
-   ================================================================ */
+
+
 
 .overlay {
   position: fixed;
@@ -29,7 +23,7 @@
   padding-top: 80px;
 }
 
-/* Shared nav list */
+
 .navList {
   list-style: none;
   margin: 0;
@@ -95,7 +89,7 @@
   flex-shrink: 0;
 }
 
-/* Shared close button */
+
 .closeBtn {
   display: flex;
   align-items: center;
@@ -116,9 +110,7 @@
   border-radius: 50%;
 }
 
-/* ================================================================
-   TRIGGER: shared fixed-position button
-   ================================================================ */
+
 
 .trigger {
   position: fixed;
@@ -155,7 +147,7 @@
   border-radius: 6px;
 }
 
-/* ── Mobile portrait: scale down the trigger to take up less screen space ── */
+
 @media (max-width: 480px) {
   .trigger {
     transform-origin: bottom center;
@@ -169,9 +161,7 @@
   }
 }
 
-/* ================================================================
-   PANEL: shared base for the opened panel
-   ================================================================ */
+
 
 .panel {
   position: relative;
@@ -195,7 +185,7 @@
   transform: translateY(100%);
   opacity: 0;
 }
-/* Scale from center */
+
 .panelFromCenter {
   transform: scale(0.8);
 }
@@ -205,7 +195,7 @@
 .panelFromCenter.panelClosing {
   transform: scale(0.8);
 }
-/* Drop from top */
+
 .panelFromTop {
   transform: translateY(-100%);
 }
@@ -248,9 +238,7 @@
   flex-shrink: 0;
 }
 
-/* ================================================================
-   V1 — Rolled Scroll (parchment texture + wood rods)
-   ================================================================ */
+
 
 .v1trigger {
   width: 150px;
@@ -259,7 +247,7 @@
 .v1tube {
   width: 132px;
   height: 40px;
-  /* Main cylinder body - dark/light/dark for 3D volume */
+
   background:
     url('/assets/textures/cream-paper.png'),
     linear-gradient(
@@ -271,11 +259,11 @@
       #bfa57d 100%
     );
   background-blend-mode: multiply;
-  /* Slight border radius, but mostly rectangular to look like a tube */
+
   border-radius: 2px;
   position: relative;
-  /* Deep shadow to lift it off the page */
-  box-shadow: 
+
+  box-shadow:
     0 5px 15px rgba(0, 0, 0, 0.4),
     inset 0 0 10px rgba(100, 70, 40, 0.2);
   display: flex;
@@ -284,7 +272,7 @@
   z-index: 1;
 }
 
-/* Wood Rod Ends (The stick inside the scroll) */
+
 .v1tube::before,
 .v1tube::after {
   content: '';
@@ -292,13 +280,13 @@
   top: 50%;
   transform: translateY(-50%);
   width: 16px;
-  height: 52px; /* Taller than the paper */
+  height: 52px;
   background:
     url('/assets/textures/purty-wood.png'),
     linear-gradient(to right, #5c3a1e, #8b5a2e 40%, #5c3a1e);
   background-blend-mode: multiply;
   border-radius: 4px;
-  box-shadow: 
+  box-shadow:
     2px 0 5px rgba(0,0,0,0.5),
     inset 1px 1px 2px rgba(255,255,255,0.2);
   z-index: -1;
@@ -314,7 +302,7 @@
   border-bottom-right-radius: 8px;
 }
 
-/* Paper Edges (The rolled paper ends sticking out) */
+
 .v1ends {
   position: absolute;
   inset: 0;
@@ -343,7 +331,7 @@
   border-radius: 0 5px 5px 0;
 }
 
-/* The Bow/Ribbon tied around the center */
+
 .v1rope {
   position: absolute;
   left: 50%;
@@ -355,7 +343,7 @@
   z-index: 5;
   box-shadow: 0 1px 4px rgba(0,0,0,0.5);
 }
-/* The Bow loops */
+
 .v1rope::before,
 .v1rope::after {
   content: '';
@@ -400,7 +388,7 @@
     inset 0 0 60px rgba(139, 94, 60, 0.06);
   position: relative;
 }
-/* Vignette overlay for aged-paper look */
+
 .v1panel::after {
   content: '';
   position: absolute;
@@ -457,9 +445,7 @@
   font-size: 0.95rem;
 }
 
-/* ================================================================
-   V2 — Wax-sealed envelope (cream paper + leather header)
-   ================================================================ */
+
 
 .v2trigger {
   width: 100px;
@@ -548,9 +534,7 @@
   font-size: 0.9rem;
 }
 
-/* ================================================================
-   V3 — Treasure Map (old-map texture, compass rose, torn edges)
-   ================================================================ */
+
 
 .v3trigger {
   width: 80px;
@@ -622,7 +606,7 @@
     inset 0 0 80px rgba(139, 94, 60, 0.08);
   position: relative;
 }
-/* Compass rose watermark */
+
 .v3panel::before {
   content: '\2726';
   position: absolute;
@@ -633,7 +617,7 @@
   pointer-events: none;
   z-index: 0;
 }
-/* Vignette for aged map edges */
+
 .v3panel::after {
   content: '';
   position: absolute;
@@ -670,9 +654,7 @@
   font-size: 0.9rem;
 }
 
-/* ================================================================
-   V4 — Tavern notice board (wood texture + pinned parchment)
-   ================================================================ */
+
 
 .v4trigger {
   width: 90px;
@@ -764,9 +746,7 @@
   font-size: 0.9rem;
 }
 
-/* ================================================================
-   V5 — Arcane Tome (Hero Patterns SVG topography + glow effects)
-   ================================================================ */
+
 
 .v5trigger {
   width: 76px;
@@ -789,7 +769,7 @@
   position: relative;
   box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.3);
 }
-/* Spine ridges */
+
 .v5spine::before {
   content: '';
   position: absolute;
@@ -819,7 +799,7 @@
     0 3px 10px rgba(0, 0, 0, 0.3),
     inset 0 0 20px rgba(124, 77, 255, 0.08);
 }
-/* Corner trim accents */
+
 .v5cover::before {
   content: '';
   position: absolute;
@@ -828,7 +808,7 @@
   border-radius: 2px;
   pointer-events: none;
 }
-/* Gold clasp */
+
 .v5cover::after {
   content: '';
   position: absolute;
@@ -881,7 +861,7 @@
     inset 0 0 60px rgba(124, 77, 255, 0.05);
   position: relative;
 }
-/* Inner glow ring on edges */
+
 .v5panel::after {
   content: '';
   position: absolute;
@@ -934,9 +914,7 @@
   font-size: 0.9rem;
 }
 
-/* ================================================================
-   V6 — Tied Scroll (parchment texture + enhanced curls)
-   ================================================================ */
+
 
 .v6trigger {
   width: 150px;
@@ -945,7 +923,7 @@
 .v6roll {
   width: 120px;
   height: 48px;
-  /* Cylinder gradient for 3D look */
+
   background:
     url('/assets/textures/natural-paper.png'),
     linear-gradient(
@@ -964,7 +942,7 @@
   z-index: 1;
 }
 
-/* Spiral Paper Ends */
+
 .v6roll::before,
 .v6roll::after {
   content: '';
@@ -986,14 +964,14 @@
 }
 .v6roll::before {
   left: -8px;
-  transform: scaleX(0.6); /* Squeeze to look like side view of circle */
+  transform: scaleX(0.6);
 }
 .v6roll::after {
   right: -8px;
   transform: scaleX(0.6);
 }
 
-/* The String wrapped around */
+
 .v6ribbonLeft {
   position: absolute;
   left: 30%;
@@ -1017,15 +995,15 @@
   z-index: 2;
 }
 
-/* Hanging Wax Seal */
+
 .v6seal {
   position: absolute;
-  left: 60%; 
+  left: 60%;
   top: 55%;
   width: 28px;
   height: 32px;
   background: radial-gradient(circle at 30% 30%, #e53935, #b71c1c);
-  border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; /* Organic blob shape */
+  border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
   box-shadow: 2px 4px 6px rgba(0,0,0,0.4);
   z-index: 5;
   display: flex;
@@ -1034,23 +1012,23 @@
   transform: rotate(15deg);
   border: 1px solid rgba(100,0,0,0.3);
 }
-/* Inner impression on usage */
+
 .v6seal::after {
   content: '';
-  width: 16px; 
+  width: 16px;
   height: 16px;
   border-radius: 50%;
   border: 2px dashed rgba(80,0,0,0.3);
   opacity: 0.6;
 }
 
-/* String connecting seal to scroll */
+
 .v6seal::before {
   content: '';
   position: absolute;
   top: -10px;
   left: 5px;
-  width: 4px; 
+  width: 4px;
   height: 14px;
   background: #5d4037;
   transform: rotate(-15deg);
@@ -1139,9 +1117,7 @@
   font-size: 0.95rem;
 }
 
-/* ================================================================
-   V7 — Potion Bottle (glass effect + bubble animation)
-   ================================================================ */
+
 
 .v7trigger {
   width: 48px;
@@ -1198,7 +1174,7 @@
   position: relative;
   overflow: hidden;
 }
-/* Floating bubbles effect */
+
 .v7panel::before {
   content: '';
   position: absolute;
@@ -1220,7 +1196,7 @@
   0%, 100% { transform: translateY(0); opacity: 0.6; }
   50% { transform: translateY(-12px); opacity: 1; }
 }
-/* Glass-edge shimmer */
+
 .v7panel::after {
   content: '';
   position: absolute;
@@ -1281,9 +1257,7 @@
   border: 2px solid rgba(40, 120, 70, 0.3);
 }
 
-/* ================================================================
-   V8 — Dragon Stone Tablet (rocky-wall texture + ember glow)
-   ================================================================ */
+
 
 .v8trigger {
   width: 72px;
@@ -1306,7 +1280,7 @@
   position: relative;
   border: none;
 }
-/* Chiseled edge highlight */
+
 .v8stone::before {
   content: '';
   position: absolute;
@@ -1317,7 +1291,7 @@
   background: linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.12) 20%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.12) 80%, transparent 95%);
   clip-path: polygon(6% 0%, 94% 0%, 100% 100%, 0% 100%);
 }
-/* Bottom worn edge */
+
 .v8stone::after {
   content: '';
   position: absolute;
@@ -1342,7 +1316,7 @@
     inset 0 0 6px rgba(255, 100, 0, 0.1);
   animation: v8runeGlow 3s ease-in-out infinite;
 }
-/* Tick marks around the rune ring */
+
 .v8runeRing::before {
   content: '';
   position: absolute;
@@ -1408,7 +1382,7 @@
     inset 0 -2px 4px rgba(0, 0, 0, 0.2);
   position: relative;
 }
-/* Subtle ember glow peeking through cracks */
+
 .v8panel::after {
   content: '';
   position: absolute;
@@ -1425,7 +1399,7 @@
   flex-shrink: 0;
   position: relative;
 }
-/* Orange glow in grooves */
+
 .v8groove::after {
   content: '';
   position: absolute;
@@ -1476,9 +1450,7 @@
   font-size: 0.9rem;
 }
 
-/* ================================================================
-   V9 — Beer Mug (tavern aesthetic, dark wood + amber tones)
-   ================================================================ */
+
 
 .v9trigger {
   width: 64px;
@@ -1525,7 +1497,7 @@
   position: relative;
   overflow: hidden;
 }
-/* Glass highlight streak */
+
 .v9mugBody::after {
   content: '';
   position: absolute;
@@ -1560,7 +1532,7 @@
     inset 0 -2px 4px rgba(0, 0, 0, 0.3);
   position: relative;
 }
-/* Warm ambient glow */
+
 .v9panel::after {
   content: '';
   position: absolute;
@@ -1621,9 +1593,7 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* ================================================================
-   RESPONSIVE
-   ================================================================ */
+
 
 @media (max-width: 600px) {
   .panel {
@@ -1643,13 +1613,13 @@
   }
 }
 
-/* Settings Sub-panel */
+
 .navItem[aria-expanded="true"] {
   border-radius: 4px 4px 0 0;
 }
 
 .settingsPanel {
-  padding: 10px 14px 10px 44px; /* Indented to align with label */
+  padding: 10px 14px 10px 44px;
   background: rgba(0, 0, 0, 0.03);
   margin-bottom: 4px;
   border-radius: 0 0 4px 4px;

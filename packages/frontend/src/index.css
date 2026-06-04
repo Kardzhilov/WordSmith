@@ -1,10 +1,10 @@
 :root {
-  /* Body text: warm, literary serif */
+
   font-family: 'Alegreya', Georgia, 'Times New Roman', serif;
   line-height: 1.6;
   font-weight: 400;
 
-  /* Display/heading font available via CSS variable */
+
   --ws-font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', serif;
   --ws-font-body: 'Alegreya', Georgia, 'Times New Roman', serif;
 
@@ -18,19 +18,19 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Standard placeholder styling across browsers */
+
 ::placeholder {
   color: var(--ws-placeholder, #999);
   opacity: 1;
 }
 
-/* For Firefox */
+
 ::-moz-placeholder {
   color: var(--ws-placeholder, #999);
   opacity: 1;
 }
 
-/* For Webkit browsers */
+
 ::-webkit-input-placeholder {
   color: var(--ws-placeholder, #999);
 }

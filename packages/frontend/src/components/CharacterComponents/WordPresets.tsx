@@ -28,7 +28,7 @@ import RequestReviewButton from '../common/RequestReviewButton';
 import ReviewNoteField from '../common/ReviewNoteField';
 import { getReviewFor } from '../../logic/reviews';
 
-/** Bonus multiplier per selected word. */
+
 const WORD_BONUS_MULTIPLIER = 5;
 
 interface WordPresetsProps {
@@ -56,7 +56,6 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
   const presets: WordPreset[] = character.wordPresets ?? [];
   const words: string[] = character.words ?? [];
 
-  // Only show non-empty words for selection
   const wordEntries = words
     .map((w, i) => ({ word: w, index: i }))
     .filter(e => e.word.trim() !== '');
@@ -123,7 +122,6 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
   };
 
   const getBonus = (preset: WordPreset): number => {
-    // Only count indices that still reference a non-empty word
     const validCount = preset.selectedWordIndices.filter(
       idx => idx < words.length && words[idx].trim() !== '',
     ).length;
@@ -165,7 +163,7 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
         Create presets to quickly see your total bonus for common activities. Each selected word adds +{WORD_BONUS_MULTIPLIER} to the total.
       </Typography>
 
-      {/* Add new preset form */}
+
       {isAdding && (
         <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
           <TextField
@@ -189,7 +187,7 @@ const WordPresets: React.FC<WordPresetsProps> = ({ character, setCharacter }) =>
         </Box>
       )}
 
-      {/* Preset list */}
+
       {presets.length === 0 && !isAdding && (
         <Typography sx={{ textAlign: 'center', fontStyle: 'italic', color: 'text.secondary' }}>
           No presets yet. Create one to track word bonuses for common activities!

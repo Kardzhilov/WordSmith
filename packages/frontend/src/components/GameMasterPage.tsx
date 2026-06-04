@@ -13,7 +13,6 @@ const GameMasterPage: React.FC = () => {
   const folderError: string | null = null;
   const { user: nativeUser } = useContext(NativeAuthContext);
 
-  // Native/API users do not need folder bootstrap setup.
   useEffect(() => {
     if (nativeUser) {
       setFolderCreationStatus('success');
@@ -47,26 +46,26 @@ const GameMasterPage: React.FC = () => {
         <Typography variant="h4" component="h1" gutterBottom>
           Game Master Tools
         </Typography>
-        
-        {/* Show folder creation status */}
+
+
         {folderCreationStatus === 'loading' && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
             <CircularProgress size={20} />
             <Typography variant="body2">Setting up your Game Master workspace...</Typography>
           </Box>
         )}
-        
+
         {folderCreationStatus === 'error' && folderError && (
           <Alert severity="warning" sx={{ mb: 2 }}>
             Warning: Could not set up Game Master workspace.
             Some features may not work properly. Error: {folderError}
           </Alert>
         )}
-        
+
         <Paper elevation={1} sx={{ mb: 3 }}>
-          <Tabs 
-            value={currentTab} 
-            onChange={handleTabChange} 
+          <Tabs
+            value={currentTab}
+            onChange={handleTabChange}
             centered
             aria-label="Game Master sections"
             sx={{ borderBottom: 1, borderColor: 'divider' }}

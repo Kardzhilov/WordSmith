@@ -42,21 +42,18 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
     }, []);
 
     const handleStandardAction = (actionName: string) => {
-        // Catch your breath doesn't require an action and sets all available actions to 0
         if (actionName === "Catch your breath") {
             handleCatchBreath();
             return;
         }
 
-        // If not Catch your breath, check if we have actions left
         if (spentActions < actions) {
             if (actionName === "Defend") {
-                // Use double shield defense if shield is equipped, otherwise use base +10
                 const shieldDefenseBonus = getShieldDefenseBonus(character);
                 const defenseBonus = shieldDefenseBonus > 0 ? shieldDefenseBonus : 10;
-                
+
                 setPersistentDefenseBonus(defenseBonus);
-                setDefenseBonusTurnsLeft(2); // Lasts until end of next turn (2 turns total: current + next)
+                setDefenseBonusTurnsLeft(2);
                 setCharacter(prevCharacter => ({
                     ...prevCharacter,
                     currentStamina: Math.max(prevCharacter.currentStamina - 1, 0)
@@ -71,7 +68,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                 handleAttack(actionName);
                 setUsedNonFreeAction(true);
             }
-            
+
             setSpentActions(prev => prev + 1);
             setLastAction(actionName);
         }
@@ -83,7 +80,7 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
             ...prevCharacter,
             currentStamina: Math.min(prevCharacter.currentStamina + restoreAmount, finalStats.maxStamina)
         }));
-        setSpentActions(actions); // Set available actions to 0 for that turn
+        setSpentActions(actions);
         setLastAction("Catch your breath");
         setUsedNonFreeAction(true);
     };
@@ -94,8 +91,8 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
             ...prevCharacter,
             currentStamina: Math.min(prevCharacter.currentStamina + restoreAmount, finalStats.maxStamina)
         }));
-        setSpentActions(actions); // Set available actions to 0 for that turn
-        setUsedContinuedCatchBreath(true); // Mark that continued catch breath was used
+        setSpentActions(actions);
+        setUsedContinuedCatchBreath(true);
         setLastAction("Continued catch your breath");
     };
 
@@ -186,10 +183,10 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                             }
                                         >
                                             Perform {action.name} {
-                                                action.name === "Moving" 
-                                                    ? `(${Math.ceil(moveDistance / character.speed) * 2} stamina)` 
-                                                    : action.name === "Defend" 
-                                                        ? `(${standardActions.standardStaminaActions.find(a => a.name === "Defend")?.cost} stamina${getShieldDefenseBonus(character) > 0 ? `, +${getShieldDefenseBonus(character)} shield bonus` : `, +10 defense`})` 
+                                                action.name === "Moving"
+                                                    ? `(${Math.ceil(moveDistance / character.speed) * 2} stamina)`
+                                                    : action.name === "Defend"
+                                                        ? `(${standardActions.standardStaminaActions.find(a => a.name === "Defend")?.cost} stamina${getShieldDefenseBonus(character) > 0 ? `, +${getShieldDefenseBonus(character)} shield bonus` : `, +10 defense`})`
                                                         : ""
                                             }
                                         </Button>
@@ -240,9 +237,9 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                                 </IconButton>
                                             </Tooltip>
                                         </Typography>
-                                        <Button 
-                                            variant="contained" 
-                                            onClick={() => handleStandardAction(action.name)} 
+                                        <Button
+                                            variant="contained"
+                                            onClick={() => handleStandardAction(action.name)}
                                             disabled={character.currentStamina <= 0 || spentActions >= actions}
                                         >
                                             {action.name} ({action.cost} stamina)
@@ -293,9 +290,9 @@ const CharacterBasicActions = ({ character, actions, spentActions, setSpentActio
                                                 </Tooltip>
                                             )}
                                         </Typography>
-                                        <Button 
-                                            variant="contained" 
-                                            onClick={() => handleProficientWeaponAttack(weapon.name)} 
+                                        <Button
+                                            variant="contained"
+                                            onClick={() => handleProficientWeaponAttack(weapon.name)}
                                             disabled={character.currentStamina <= 0 || spentActions >= actions}
                                         >
                                             Attack ({3} stamina)

@@ -50,12 +50,10 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
   const [newEffectDuration, setNewEffectDuration] = useState('');
   const [currentParticipant, setCurrentParticipant] = useState<InitiativeEntry | null>(null);
 
-  // Update local state when participant prop changes
   useEffect(() => {
     setCurrentParticipant(participant ? { ...participant } : null);
   }, [participant]);
 
-  // Reset form when dialog closes
   useEffect(() => {
     if (!open) {
       setDamageAmount('');
@@ -137,8 +135,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
 
     setCurrentParticipant(updatedParticipant);
     onUpdateParticipant(updatedParticipant);
-    
-    // Reset form
+
     setNewEffectName('');
     setNewEffectDescription('');
     setNewEffectDuration('');
@@ -185,7 +182,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
 
       <DialogContent>
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-          {/* Basic Info */}
+
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ p: 2 }}>
               <Typography variant="subtitle1" gutterBottom>
@@ -200,7 +197,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                   <Chip label="Down" color="error" />
                 )}
               </Box>
-              
+
               {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
                 <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                   <Chip icon={<HealIcon />} label={`HP: ${currentHealth}/${maxHealth}`} variant="outlined" />
@@ -208,7 +205,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                   <Chip label={`Rank ${currentParticipant.monsterData.rank}`} variant="outlined" />
                 </Box>
               )}
-              
+
               {currentParticipant.type === 'character' && currentParticipant.linkedStats && (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
@@ -219,34 +216,34 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                       </Typography>
                     )}
                   </Box>
-                  
+
                   <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                    <Chip 
-                      icon={<HealIcon />} 
-                      label={`HP: ${currentParticipant.linkedStats.stats.health.current}/${currentParticipant.linkedStats.stats.health.max}`} 
-                      variant="outlined" 
+                    <Chip
+                      icon={<HealIcon />}
+                      label={`HP: ${currentParticipant.linkedStats.stats.health.current}/${currentParticipant.linkedStats.stats.health.max}`}
+                      variant="outlined"
                       color="error"
                     />
-                    <Chip 
-                      label={`ST: ${currentParticipant.linkedStats.stats.stamina.current}/${currentParticipant.linkedStats.stats.stamina.max}`} 
-                      variant="outlined" 
+                    <Chip
+                      label={`ST: ${currentParticipant.linkedStats.stats.stamina.current}/${currentParticipant.linkedStats.stats.stamina.max}`}
+                      variant="outlined"
                       color="success"
                     />
-                    <Chip 
-                      icon={<ShieldIcon />} 
-                      label={`DEF: ${currentParticipant.linkedStats.stats.defence}`} 
-                      variant="outlined" 
+                    <Chip
+                      icon={<ShieldIcon />}
+                      label={`DEF: ${currentParticipant.linkedStats.stats.defence}`}
+                      variant="outlined"
                     />
-                    <Chip 
-                      label={`RGN: ${currentParticipant.linkedStats.stats.regen}`} 
-                      variant="outlined" 
+                    <Chip
+                      label={`RGN: ${currentParticipant.linkedStats.stats.regen}`}
+                      variant="outlined"
                     />
-                    <Chip 
-                      label={`SPD: ${currentParticipant.linkedStats.stats.speed}`} 
-                      variant="outlined" 
+                    <Chip
+                      label={`SPD: ${currentParticipant.linkedStats.stats.speed}`}
+                      variant="outlined"
                     />
                   </Box>
-                  
+
                   <Box sx={{ display: 'flex', gap: 1 }}>
                     <Chip label={`Level ${currentParticipant.linkedStats.level}`} size="small" variant="outlined" />
                     <Chip label={`${currentParticipant.linkedStats.xp} XP`} size="small" variant="outlined" />
@@ -256,7 +253,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
             </Paper>
           </Box>
 
-          {/* Health Management - Only for monsters */}
+
           {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
             <Box sx={{ width: "100%" }}>
               <Paper sx={{ p: 2 }}>
@@ -314,14 +311,14 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
             </Box>
           )}
 
-          {/* Status Effects */}
+
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ p: 2 }}>
               <Typography variant="subtitle1" gutterBottom>
                 Status Effects
               </Typography>
-              
-              {/* Current Effects */}
+
+
               {currentParticipant.statusEffects && currentParticipant.statusEffects.length > 0 ? (
                 <List dense>
                   {currentParticipant.statusEffects.map((effect) => (
@@ -374,7 +371,7 @@ const ParticipantDetailDialog: React.FC<ParticipantDetailDialogProps> = ({
                 </Typography>
               )}
 
-              {/* Add New Effect */}
+
               <Box sx={{ mt: 2 }}>
                 <Typography variant="body2" gutterBottom>
                   Add Status Effect:

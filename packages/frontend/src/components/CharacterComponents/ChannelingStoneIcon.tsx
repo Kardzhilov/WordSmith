@@ -8,10 +8,10 @@ interface ChannelingStoneIconProps {
     style?: React.CSSProperties;
 }
 
-const ChannelingStoneIcon: React.FC<ChannelingStoneIconProps> = ({ 
-    stoneColor, 
-    size = 20, 
-    style = {} 
+const ChannelingStoneIcon: React.FC<ChannelingStoneIconProps> = ({
+    stoneColor,
+    size = 20,
+    style = {}
 }) => {
     const getStoneColorHex = (stoneColor: string) => {
         const colorMap: { [key: string]: string } = {
@@ -45,20 +45,18 @@ const ChannelingStoneIcon: React.FC<ChannelingStoneIconProps> = ({
         return backgroundMap[stoneColor] || '#f0f0f0';
     };
 
-    // If no stone is selected, show the gem icon
     if (!stoneColor || stoneColor === 'None') {
         return (
-            <FaGem 
-                style={{ 
+            <FaGem
+                style={{
                     fontSize: `${size}px`,
                     color: '#666666',
-                    ...style 
-                }} 
+                    ...style
+                }}
             />
         );
     }
 
-    // Calculate container size (slightly larger than icon)
     const containerSize = Math.round(size * 1.4);
     const iconSize = Math.round(size * 0.7);
 
@@ -75,11 +73,11 @@ const ChannelingStoneIcon: React.FC<ChannelingStoneIconProps> = ({
                 ...style
             }}
         >
-            <GiCutDiamond 
-                style={{ 
+            <GiCutDiamond
+                style={{
                     color: getStoneColorHex(stoneColor),
                     fontSize: `${iconSize}px`
-                }} 
+                }}
             />
         </div>
     );

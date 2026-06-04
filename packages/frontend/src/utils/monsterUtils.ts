@@ -1,27 +1,22 @@
 import { Monster, getMonsterThreatLevel } from '../types/Monster';
 import logger from './logger';
 
-// Type for monster data (same as Monster since threatLevel is calculated)
 export type MonsterData = Monster;
 
-// Function to create a monster with calculated threat level
 export const createMonsterWithThreat = (data: MonsterData): Monster & { threatLevel: number } => {
     const threatLevel = getMonsterThreatLevel(data);
-    
+
     return {
         ...data,
         threatLevel
     };
 };
 
-// Function to create multiple monsters with calculated threat levels
 export const createMonstersWithThreat = (dataArray: MonsterData[]): (Monster & { threatLevel: number })[] => {
     return dataArray.map(createMonsterWithThreat);
 };
 
-// Example usage function to demonstrate threat level calculation
 export const demonstrateThreatCalculation = () => {
-    // Example: Load goblin data and calculate threat level
     const goblinData: MonsterData = {
         name: "Goblin",
         description: "A small, cunning humanoid creature...",
@@ -77,11 +72,10 @@ export const demonstrateThreatCalculation = () => {
     const monsterWithThreat = createMonsterWithThreat(goblinData);
     const threatLevel = getMonsterThreatLevel(goblinData);
     logger.debug(`${monsterWithThreat.name} threat level: ${threatLevel}`);
-    
+
     return monsterWithThreat;
 };
 
-// Rest increment values by monster rank
 export const getRestIncrementByRank = (rank: string): number => {
     switch (rank.toUpperCase()) {
         case 'F': return 40;
@@ -95,7 +89,6 @@ export const getRestIncrementByRank = (rank: string): number => {
     }
 };
 
-// Initialize rest values for a monster when added to combat
 export const initializeMonsterRestValues = (baseRestCheck: number): { baseRestCheck: number; currentRestCheck: number } => {
     return {
         baseRestCheck,
@@ -103,13 +96,11 @@ export const initializeMonsterRestValues = (baseRestCheck: number): { baseRestCh
     };
 };
 
-// Apply rest increment for a monster based on their rank
 export const incrementMonsterRest = (currentRestCheck: number, rank: string): number => {
     const increment = getRestIncrementByRank(rank);
     return currentRestCheck + increment;
 };
 
-// Reset monster rest to base value
 export const resetMonsterRest = (baseRestCheck: number): number => {
     return baseRestCheck;
 };

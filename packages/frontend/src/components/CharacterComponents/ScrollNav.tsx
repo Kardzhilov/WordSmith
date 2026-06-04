@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import styles from './ScrollNav.module.css';
 
-/** Describes a single navigation entry displayed inside the component. */
 interface ScrollNavItem {
   key: string;
   Icon: React.ComponentType;
@@ -9,31 +8,15 @@ interface ScrollNavItem {
 }
 
 interface ScrollNavProps {
-  /** Navigation items rendered as a table of contents. */
   items: ScrollNavItem[];
-  /** Key of the currently active item — shown highlighted. */
   activeItem: string;
-  /** Fires when a user selects a navigation item. */
   onItemSelect: (key: string) => void;
-  /**
-   * Visual variant (1-9). Each variant has a completely different
-   * trigger shape and panel aesthetic.
-   * @default 1
-   */
   variant?: number;
-  /**
-   * Custom content rendered inside the inline settings panel.
-   * When a "settings" item is present in `items` and toggled open,
-   * this ReactNode replaces the default placeholder controls.
-   */
   settingsContent?: React.ReactNode;
 }
 
-/** Variant metadata used for overlay/panel alignment and the style dropdown. */
 interface VariantConfig {
-  /** Human-readable label for this variant style. */
   name: string;
-  /** Where the overlay aligns the panel: bottom (default), top, or center. */
   align: 'bottom' | 'top' | 'center';
 }
 
@@ -49,13 +32,6 @@ const VARIANT_CONFIG: Record<number, VariantConfig> = {
   9: { name: 'Beer Mug', align: 'center' },
 };
 
-/**
- * A themed navigation component with 9 visually distinct variants.
- * Each variant provides a unique trigger button (fixed at the screen edge)
- * and an animated panel containing the navigation links.
- *
- * Keyboard accessible — Escape closes, Tab cycles items, Enter/Space selects.
- */
 const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsContent }: ScrollNavProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -86,7 +62,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
 
   const handleSelect = useCallback(
     (key: string) => {
-      // Toggle settings if selected, otherwise navigate and close
       if (key === 'settings') {
         setSettingsOpen((prev) => !prev);
         onItemSelect(key);
@@ -100,14 +75,12 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Focus first item on open
   useEffect(() => {
     if (isOpen && !isClosing) {
       requestAnimationFrame(() => firstItemRef.current?.focus());
     }
   }, [isOpen, isClosing]);
 
-  // Lock body scroll when panel is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -117,7 +90,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  // Escape to close
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e: KeyboardEvent) => {
@@ -130,7 +102,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     return () => document.removeEventListener('keydown', handler, true);
   }, [isOpen, closePanel]);
 
-  // Focus trap
   useEffect(() => {
     if (!isOpen || !panelRef.current) return;
     const el = panelRef.current;
@@ -153,10 +124,8 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     return () => document.removeEventListener('keydown', handleTab);
   }, [isOpen]);
 
-  /** Roman-numeral page numbers for TOC aesthetic. */
   const pageNum = (i: number) => toRoman(i + 1);
 
-  /* ── Shared nav list (identical across all variants) ── */
   const navList = (
     <ul className={styles.navList} role="menu">
       {items.map((item, idx) => {
@@ -188,7 +157,7 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     </ul>
   );
 
-  /* ── Helper: standard content block ── */
+
   const stdContent = (titleCls: string, subCls: string) => (
     <div className={styles.panelContent}>
       <h2 className={`${styles.panelTitle} ${titleCls}`}>Table of Contents</h2>
@@ -198,7 +167,7 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     </div>
   );
 
-  /* ── Helper: standard close row ── */
+
   const closeRow = (closeCls: string) => (
     <div className={styles.panelCloseRow}>
       <button
@@ -211,15 +180,12 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     </div>
   );
 
-  /* ============================================================
-     TRIGGERS — one per variant
-     ============================================================ */
+
 
   const renderTrigger = (): ReactNode => {
     const baseCls = styles.trigger;
 
     switch (variant) {
-      /* V1 — Rolled Scroll */
       case 1:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v1trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -229,7 +195,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V2 — Wax Envelope */
       case 2:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v2trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -239,7 +204,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V3 — Treasure Map */
       case 3:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v3trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -248,7 +212,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V4 — Notice Board */
       case 4:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v4trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -258,7 +221,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V5 — Arcane Tome */
       case 5:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v5trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -271,7 +233,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V6 — Tied Scroll */
       case 6:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v6trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -282,7 +243,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V7 — Potion Bottle */
       case 7:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v7trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -293,7 +253,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V8 — Dragon Tablet */
       case 8:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v8trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -304,7 +263,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             </span>
           </button>
         );
-      /* V9 — Beer Mug */
       case 9:
         return (
           <button ref={triggerRef} className={`${baseCls} ${styles.v9trigger}`} onClick={openPanel} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={false}>
@@ -321,10 +279,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
     }
   };
 
-  /* ============================================================
-     PANELS — one per variant
-     ============================================================ */
-
   const overlayAlignCls =
     cfg.align === 'center' ? styles.overlayCenter
       : cfg.align === 'top' ? styles.overlayTop
@@ -339,7 +293,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
 
   const renderPanelInner = (): ReactNode => {
     switch (variant) {
-      /* V1 — Rolled Scroll */
       case 1:
         return (
           <>
@@ -349,7 +302,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             <div className={styles.v1rod} aria-hidden="true" />
           </>
         );
-      /* V2 — Wax Envelope */
       case 2:
         return (
           <>
@@ -358,7 +310,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             {closeRow(styles.v2close)}
           </>
         );
-      /* V3 — Treasure Map */
       case 3:
         return (
           <>
@@ -368,7 +319,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             <div className={styles.v3tornEdge} aria-hidden="true" />
           </>
         );
-      /* V4 — Notice Board */
       case 4:
         return (
           <div className={styles.v4parchment}>
@@ -376,7 +326,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             {closeRow(styles.v4close)}
           </div>
         );
-      /* V5 — Arcane Tome */
       case 5:
         return (
           <>
@@ -384,7 +333,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             {closeRow(styles.v5close)}
           </>
         );
-      /* V6 — Tied Scroll */
       case 6:
         return (
           <>
@@ -394,7 +342,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             <div className={styles.v6curlBottom} aria-hidden="true" />
           </>
         );
-      /* V7 — Potion Bottle */
       case 7:
         return (
           <>
@@ -402,7 +349,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             {closeRow(styles.v7close)}
           </>
         );
-      /* V8 — Dragon Tablet */
       case 8:
         return (
           <>
@@ -412,7 +358,6 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
             <div className={styles.v8groove} aria-hidden="true" />
           </>
         );
-      /* V9 — Beer Mug */
       case 9:
         return (
           <>
@@ -441,10 +386,8 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
 
   return (
     <>
-      {/* Trigger (hidden when panel is open) */}
       {!isOpen && renderTrigger()}
 
-      {/* Overlay + panel */}
       {isOpen && (
         <div
           className={[styles.overlay, overlayAlignCls, overlayVisible ? styles.overlayVisible : ''].filter(Boolean).join(' ')}
@@ -465,7 +408,7 @@ const ScrollNav = ({ items, activeItem, onItemSelect, variant = 1, settingsConte
   );
 };
 
-/** Convert an integer (1-20) to a roman numeral string. */
+
 function toRoman(num: number): string {
   const map: [number, string][] = [
     [10, 'X'],

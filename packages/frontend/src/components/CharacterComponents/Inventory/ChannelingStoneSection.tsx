@@ -21,7 +21,6 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
         return stone ? stone.modifier : 0;
     };
 
-    // Count channeling stones and dust in inventory by color
     const inventory: Item[] = inventoryProp || character.inventory || [];
     const getInventoryStoneCount = (color: string) => {
         return inventory
@@ -37,7 +36,7 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
     return (
         <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
             <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <ChannelingStoneIcon 
+                <ChannelingStoneIcon
                     stoneColor={character.channelingStone || 'None'}
                     size={20}
                     style={{ marginRight: '8px' }}
@@ -59,8 +58,8 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
                         const stoneCount = stone.color !== 'None' ? getInventoryStoneCount(stone.color) : 0;
                         const dustCount = stone.color !== 'None' ? getInventoryDustCount(stone.color) : 0;
                         return (
-                        <MenuItem 
-                            key={stone.color} 
+                        <MenuItem
+                            key={stone.color}
                             value={stone.color}
                             disabled={stone.color !== 'None' && !isStoneAvailable(stone.minLevel)}
                             sx={{
@@ -71,7 +70,7 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
                                 <>❌ {stone.color}</>
                             ) : (
                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    <ChannelingStoneIcon 
+                                    <ChannelingStoneIcon
                                         stoneColor={stone.color}
                                         size={14}
                                         style={{ marginRight: '4px' }}
@@ -81,7 +80,7 @@ const ChannelingStoneSection: React.FC<ChannelingStoneSectionProps> = ({ charact
                                     {stoneCount > 0 && ` — ${stoneCount} in inventory`}
                                     {dustCount > 0 && ` — ${dustCount} dust`}
                                     {!isStoneAvailable(stone.minLevel) && ' - Unavailable'}
-                                    <ChannelingStoneIcon 
+                                    <ChannelingStoneIcon
                                         stoneColor={stone.color}
                                         size={14}
                                         style={{ marginLeft: '4px' }}

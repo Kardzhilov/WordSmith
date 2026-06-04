@@ -24,7 +24,7 @@ export interface SyncQueueEntry {
     fileId: string;
     data: Character | UserPreferences;
     timestamp: string;
-    /** ISO timestamp of the server version this edit was based on */
+
     baseTimestamp: string;
 }
 
@@ -72,7 +72,6 @@ function getDB(): Promise<IDBPDatabase<WordSmithDB>> {
     return dbPromise!;
 }
 
-// ── Characters ──
 
 export async function getCachedCharacter(fileId: string): Promise<CachedCharacter | undefined> {
     const db = await getDB();
@@ -105,7 +104,6 @@ export async function deleteCachedCharacter(fileId: string): Promise<void> {
     await db.delete('characters', fileId);
 }
 
-// ── Preferences ──
 
 const PREFS_KEY = 'current';
 
@@ -128,7 +126,6 @@ export async function setCachedPreferences(
     });
 }
 
-// ── Sync Queue ──
 
 export async function addToSyncQueue(entry: Omit<SyncQueueEntry, 'id'>): Promise<void> {
     const db = await getDB();

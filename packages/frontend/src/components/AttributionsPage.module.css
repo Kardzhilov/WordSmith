@@ -1,8 +1,4 @@
-/*
- * AttributionsPage.module.css
- *
- * Colors come from CSS custom properties (--ws-*) set by the theme system.
- */
+
 
 .container {
   max-width: 1200px;
@@ -104,4 +100,4 @@
   color: var(--ws-text-inverse);
   transform: translateY(-1px);
   box-shadow: 0 2px 4px var(--ws-shadow-light);
-} 
+}

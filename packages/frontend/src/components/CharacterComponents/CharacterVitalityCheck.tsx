@@ -54,7 +54,6 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
 
     const handleVitalityRollResult = useCallback((result: DiceRollResult) => {
         setRollResult(result);
-        // Auto-determine pass/fail: pass if roll <= regeneration rate
         const dieRoll = result.rolls[0] ?? result.total;
         const passed = dieRoll <= regenRate;
         handleVitalityCheck(passed);
@@ -169,7 +168,7 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
             </Box>
             <Modal open={openModal} onClose={handleCloseModal}>
                 <Box
-                    sx={{ 
+                    sx={{
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',
@@ -177,9 +176,9 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
                         position: 'absolute',
                         top: '50%',
                         left: '50%',
-                        transform: 'translate(-50%, -50%)', 
-                        transition: 'all 1s ease-in-out', 
-                        width: expandBox ? 'auto' : 'auto', 
+                        transform: 'translate(-50%, -50%)',
+                        transition: 'all 1s ease-in-out',
+                        width: expandBox ? 'auto' : 'auto',
                         height: expandBox ? 'auto' : 'auto',
                         padding: expandBox ? '16px' : '8px',
                         bgcolor: 'background.paper',
@@ -187,11 +186,11 @@ const CharacterVitalityCheck = ({ character, setCharacter }: CharacterVitalityCh
                         boxShadow: 24,
                     }}
                 >
-                    <Typography 
-                        variant="h4" 
-                        sx={{ 
-                            transition: 'transform 1s ease-in-out', 
-                            transform: slideUp ? 'translateY(0px)' : 'translateY(20px)' 
+                    <Typography
+                        variant="h4"
+                        sx={{
+                            transition: 'transform 1s ease-in-out',
+                            transform: slideUp ? 'translateY(0px)' : 'translateY(20px)'
                         }}
                     >
                         You Died

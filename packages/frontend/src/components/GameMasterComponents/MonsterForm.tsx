@@ -27,7 +27,7 @@ import { CombinedMonster } from '../../services/monsterService';
 import { apiRequest } from '../../services/apiClient';
 import logger from '../../utils/logger';
 
-/** Shape of rank generation parameter JSON files */
+
 interface MinMax { min: number; max: number }
 interface RankParams {
   health: MinMax;
@@ -70,7 +70,6 @@ const ATTITUDES = ["Friendly", "Neutral", "Wary", "Hostile", "Predatory"];
 
 const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, isEdit = false }) => {
   const [formData, setFormData] = useState<Monster>(() => {
-    // Normalize movement types — expand "All Movement Types" and filter invalid values
     const normalizeMovement = (types: string[]): Monster["movement_types"] => {
       if (types.includes("All Movement Types")) {
         return [...MOVEMENT_TYPES] as Monster["movement_types"];
@@ -140,7 +139,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
   const handleAttackChange = (index: number, field: keyof Attack, value: string | number) => {
     setFormData(prev => ({
       ...prev,
-      attacks: prev.attacks.map((attack, i) => 
+      attacks: prev.attacks.map((attack, i) =>
         i === index ? { ...attack, [field]: value } : attack
       )
     }));
@@ -175,8 +174,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         ...prev,
         [field]: [...(prev[field] as string[]), value.trim()]
       }));
-      
-      // Clear the input
+
       if (field === 'type') setNewType('');
       else if (field === 'immunities') setNewImmunity('');
       else if (field === 'specialAbilities') setNewSpecialAbility('');
@@ -226,24 +224,21 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
     }
   };
 
-  // Generation utility functions
   const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
-  
+
   const getRandomElement = <T,>(array: readonly T[]): T => array[Math.floor(Math.random() * array.length)];
-  
+
   const getRandomElements = <T,>(array: T[], count: number): T[] => {
     const shuffled = [...array].sort(() => 0.5 - Math.random());
     return shuffled.slice(0, count);
   };
 
-  // Generate random monster based on rank
   const generateMonster = async () => {
     try {
       const currentRank = formData.rank;
-      
+
       const generateByRank = async (rank: string) => {
         try {
-          // Try to load rank-specific parameters
           const rankParams = await import(`../../data/generation/rank${rank}.json`);
           return await generateFromParams(rankParams.default);
         } catch (_error) {
@@ -264,7 +259,6 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         const types = getRandomElement(params.types);
         const attitude = getRandomElement(params.attitudes);
 
-        // Generate attacks
         const attackCount = getRandomInt(params.attacks.count.min, params.attacks.count.max);
         const attacks = [];
         for (let i = 0; i < attackCount; i++) {
@@ -279,7 +273,6 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           });
         }
 
-        // Generate abilities
         let abilities: string[] = [];
         if (params.abilities?.table) {
           try {
@@ -291,20 +284,16 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
           }
         }
 
-        // Generate immunities
         const immunityCount = getRandomInt(params.immunities.count.min, params.immunities.count.max);
         const immunities = getRandomElements(params.immunities.options, immunityCount);
 
-        // Generate name
         const namePattern = getRandomElement(params.namePatterns);
         const creatureType = getRandomElement(params.creatureTypes);
         const name = namePattern.replace('{creature}', creatureType);
 
-        // Generate description
         const descTemplate = getRandomElement(params.descriptionTemplates);
         const description = descTemplate.replace('{type}', types.join(' '));
 
-        // Generate weaknesses and resistances based on rank
         const allDamageTypes: DamageType[] = ["Magic", "Fire", "Ice", "Lightning", "Poison", "Holy", "Dark", "Earth", "Mental"];
         const weaknessCount = getRandomInt(0, Math.min(3, Math.ceil(allDamageTypes.length / 3)));
         const resistanceCount = getRandomInt(0, Math.min(2, Math.ceil(allDamageTypes.length / 4)));
@@ -391,7 +380,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
 
         const creatureTypes = ["Sprite", "Wisp", "Critter", "Beetle", "Mouse", "Rat", "Frog", "Fish", "Bird", "Rabbit"];
         const namePatterns = ["Lesser {creature}", "Young {creature}", "Small {creature}", "Tiny {creature}", "{creature} Hatchling"];
-        
+
         const creatureType = getRandomElement(creatureTypes);
         const namePattern = getRandomElement(namePatterns);
         const name = namePattern.replace('{creature}', creatureType);
@@ -427,14 +416,11 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         };
       };
 
-      // Generate based on rank
       const generatedData = await generateByRank(currentRank);
 
-      // Update form data with proper type mapping
       const data = generatedData as Record<string, unknown>;
 
       setFormData(prev => {
-        // Normalize movement types — expand "All Movement Types" and filter invalid values
         const rawMovement = (data.movementTypes || data.movement_types || prev.movement_types) as string[];
         const normalizedMovement = rawMovement.includes("All Movement Types")
           ? [...MOVEMENT_TYPES] as Monster["movement_types"]
@@ -479,7 +465,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
 
   return (
     <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
-      {/* Header */}
+
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
         <Typography variant="h4">
           {isEdit ? 'Edit Creature' : 'Create New Creature'}
@@ -519,7 +505,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </Alert>
       )}
 
-      {/* Basic Information */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Basic Information</Typography>
@@ -587,7 +573,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Statistics */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Statistics</Typography>
@@ -682,7 +668,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Types */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Types</Typography>
@@ -716,7 +702,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Attacks */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
@@ -825,7 +811,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Special Abilities */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Special Abilities</Typography>
@@ -866,7 +852,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Immunities */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Immunities</Typography>
@@ -902,7 +888,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Weaknesses */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Weaknesses</Typography>
@@ -932,7 +918,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Resistances */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Resistances</Typography>
@@ -962,7 +948,7 @@ const MonsterForm: React.FC<MonsterFormProps> = ({ monster, onSave, onCancel, is
         </CardContent>
       </Card>
 
-      {/* Relations */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Relations</Typography>

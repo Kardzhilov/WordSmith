@@ -5,10 +5,7 @@ import type { PartyCardProps, PartyCardMember, PersonalCardData } from '../compo
 import type { Rank } from '../components/PartyCardComponents/rankConfig';
 import { calculateFinalStats } from './characterStatsUtils';
 
-/**
- * Build a minimal SharedStats stub from the species/level stored on a PartyMember.
- * Used when the member doesn't have full linkedStats from the GM sharing system.
- */
+
 const buildMinimalStats = (m: PartyMember): SharedStats | null => {
   if (!m.species && m.level == null) return null;
 
@@ -31,10 +28,7 @@ const buildMinimalStats = (m: PartyMember): SharedStats | null => {
   };
 };
 
-/**
- * Map a live Party + the logged-in Character into the props that
- * the presentational PartyCard component expects.
- */
+
 export const buildPartyCardProps = (
   party: Party,
   character: Character,
@@ -62,9 +56,7 @@ export const buildPartyCardProps = (
   };
 };
 
-/**
- * Build the PersonalCardData (back face) from the current character.
- */
+
 const buildPersonalCard = (character: Character): PersonalCardData => {
   const finalStats = calculateFinalStats(character);
 

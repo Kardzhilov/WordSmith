@@ -1,8 +1,4 @@
-/**
- * Maps stone colors to their corresponding emoji representation
- * @param color The color name to map to an emoji
- * @returns The corresponding emoji for None or empty string for other colors
- */
+
 export const getStoneColorEmoji = (color: string): string => {
   if (color === 'None') {
     return '❌';
@@ -11,11 +7,7 @@ export const getStoneColorEmoji = (color: string): string => {
   }
 };
 
-/**
- * Gets the CSS color value for a stone color name
- * @param color The stone color name
- * @returns The corresponding CSS color value
- */
+
 export const getStoneColorValue = (color: string): string => {
   const colorMap: {[key: string]: string} = {
     'White': '#ffffff',
@@ -31,9 +23,6 @@ export const getStoneColorValue = (color: string): string => {
   return colorMap[color] || '#cccccc';
 };
 
-// ---------------------------------------------------------------------------
-// HSL helpers for theme generation
-// ---------------------------------------------------------------------------
 
 interface HSL {
   h: number; // 0–360
@@ -41,7 +30,7 @@ interface HSL {
   l: number; // 0–100
 }
 
-/** Convert a hex color string (e.g. `#2a7a6e`) to HSL. */
+
 export function hexToHsl(hex: string): HSL {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   if (!result) return { h: 0, s: 0, l: 50 };
@@ -73,7 +62,7 @@ export function hexToHsl(hex: string): HSL {
   };
 }
 
-/** Convert HSL values to a hex color string. */
+
 export function hslToHex(h: number, s: number, l: number): string {
   const sN = Math.max(0, Math.min(100, s)) / 100;
   const lN = Math.max(0, Math.min(100, l)) / 100;
@@ -98,46 +87,34 @@ export function hslToHex(h: number, s: number, l: number): string {
   return `#${toHex(rr)}${toHex(gg)}${toHex(bb)}`;
 }
 
-/** Create an `rgba(r, g, b, a)` string from a hex color and alpha. */
+
 export function hexToRgba(hex: string, alpha: number): string {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   if (!result) return `rgba(0, 0, 0, ${alpha})`;
   return `rgba(${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}, ${alpha})`;
 }
 
-/** Lighten a hex color by shifting lightness up. */
+
 function lighten(hex: string, amount: number): string {
   const hsl = hexToHsl(hex);
   return hslToHex(hsl.h, hsl.s, Math.min(100, hsl.l + amount));
 }
 
-/** Darken a hex color by shifting lightness down. */
+
 function darken(hex: string, amount: number): string {
   const hsl = hexToHsl(hex);
   return hslToHex(hsl.h, hsl.s, Math.max(0, hsl.l - amount));
 }
 
-/** Clamp a number between min and max. */
+
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
-// ---------------------------------------------------------------------------
-// Full token generation from user-chosen primary/secondary colors
-// ---------------------------------------------------------------------------
 
 import type { ColorTokens } from '../theme/tokens';
 
-/**
- * Generate a complete light-mode {@link ColorTokens} set from user-chosen
- * primary and secondary colors.
- *
- * Backgrounds are tinted with the primary hue at very low saturation.
- * Semantic colors (success, error, etc.) remain fixed for UX consistency.
- *
- * @param primary  - Hex color for the primary brand color.
- * @param secondary - Hex color for the secondary/accent color.
- */
+
 export function generateLightTokens(primary: string, secondary: string): ColorTokens {
   const p = hexToHsl(primary);
 
@@ -212,21 +189,11 @@ export function generateLightTokens(primary: string, secondary: string): ColorTo
   };
 }
 
-/**
- * Generate a complete dark-mode {@link ColorTokens} set from user-chosen
- * primary and secondary colors.
- *
- * The primary color is automatically lightened when needed so it remains
- * legible on dark backgrounds.
- *
- * @param primary  - Hex color for the primary brand color.
- * @param secondary - Hex color for the secondary/accent color.
- */
+
 export function generateDarkTokens(primary: string, secondary: string): ColorTokens {
   const p = hexToHsl(primary);
 
-  /* Lighten the primary for dark-mode legibility when the user picks a
-     naturally dark color. */
+
   const displayPrimary = lighten(primary, p.l < 50 ? 20 : 5);
   const displaySecondary = lighten(secondary, hexToHsl(secondary).l < 50 ? 20 : 5);
 

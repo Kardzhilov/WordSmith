@@ -1,14 +1,4 @@
-/**
- * ParticipantListItem Component
- * 
- * Renders a single participant in the initiative list with:
- * - Name (inline editable)
- * - Type chip (PC/NPC)
- * - Status indicators (down, status effects count)
- * - Initiative input
- * - Monster stats (HP, DEF, Rest)
- * - Action buttons (down/up, remove)
- */
+
 
 import React, { useState } from 'react';
 import {
@@ -49,14 +39,14 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
   const [editName, setEditName] = useState(participant.name);
-  
+
   const handleNameSave = () => {
     if (editName.trim()) {
       onUpdate({ name: editName.trim() });
     }
     setIsEditingName(false);
   };
-  
+
   const handleNameKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       handleNameSave();
@@ -65,12 +55,12 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
       setIsEditingName(false);
     }
   };
-  
+
   const statusEffectCount = participant.statusEffects?.length || 0;
   const hasExpiringEffect = participant.statusEffects?.some(
     effect => effect.duration === 1
   );
-  
+
   return (
     <ListItemButton
       onClick={onSelect}
@@ -89,7 +79,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
         p: 2
       }}
     >
-      {/* Primary Row: Name and Actions */}
+
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {isEditingName ? (
@@ -121,18 +111,18 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
               </Tooltip>
             </>
           )}
-          
+
           <Chip
             label={participant.type === 'character' ? 'PC' : 'NPC'}
             size="small"
             color={participant.type === 'character' ? 'primary' : 'secondary'}
             variant="outlined"
           />
-          
+
           {participant.isDown && (
             <Chip label="Down" size="small" color="error" />
           )}
-          
+
           {statusEffectCount >= 1 && (
             <Chip
               label={`Effects: ${statusEffectCount}`}
@@ -141,7 +131,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
               variant="outlined"
             />
           )}
-          
+
           {participant.delayedThisTurn && (
             <Chip
               label="Delayed"
@@ -151,8 +141,8 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
             />
           )}
         </Box>
-        
-        {/* Action Buttons */}
+
+
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           {isCurrentTurn && !participant.isDown && onDelayTurn && (
             <Tooltip title="Delay Turn">
@@ -167,7 +157,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
               </IconButton>
             </Tooltip>
           )}
-          
+
           <Tooltip title={participant.isDown ? "Mark as Up" : "Mark as Down"}>
             <IconButton
               onClick={(e) => {
@@ -179,7 +169,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
               {participant.isDown ? <GiHealing /> : <GiDeadHead />}
             </IconButton>
           </Tooltip>
-          
+
           <Tooltip title="Remove from Initiative">
             <IconButton
               onClick={(e) => {
@@ -193,8 +183,8 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
           </Tooltip>
         </Box>
       </Box>
-      
-      {/* Secondary Row: Initiative and Stats */}
+
+
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pl: 1 }}>
         <TextField
           size="small"
@@ -208,7 +198,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
           label="Initiative"
           sx={{ width: 100 }}
         />
-        
+
         {participant.type === 'monster' && participant.monsterData && (
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Chip
@@ -235,7 +225,7 @@ export const ParticipantListItem: React.FC<ParticipantListItemProps> = ({
             />
           </Box>
         )}
-        
+
         {participant.type === 'character' && participant.linkedStats && (
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Chip

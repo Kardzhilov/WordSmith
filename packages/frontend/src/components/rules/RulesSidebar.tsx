@@ -51,7 +51,6 @@ function SidebarItem({
   const hasChildren = entry.children && entry.children.length > 0;
   const isSection = !entry.path && hasChildren;
 
-  // Auto-expand when ancestor becomes active (e.g. navigated to child)
   if (isAncestor && !open) {
     setOpen(true);
   }
@@ -60,7 +59,6 @@ function SidebarItem({
     if (entry.path !== undefined) {
       onNavigate(entry.path);
     }
-    // Only toggle expand if the entry has no navigable page
     if (hasChildren && entry.path === undefined) {
       setOpen(prev => !prev);
     }

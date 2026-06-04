@@ -41,7 +41,6 @@ export const NativeAuthProvider: React.FC<ProviderProps> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  // Bootstrap: try refreshing the session from the httpOnly cookie.
   useEffect(() => {
     let cancelled = false;
     apiBootstrap()
@@ -53,7 +52,6 @@ export const NativeAuthProvider: React.FC<ProviderProps> = ({ children }) => {
     return () => { cancelled = true; };
   }, []);
 
-  // React to session changes coming from apiClient (refresh, logout, etc.)
   useEffect(() => onSessionChange((session) => {
     setUser(session?.user ?? null);
   }), []);

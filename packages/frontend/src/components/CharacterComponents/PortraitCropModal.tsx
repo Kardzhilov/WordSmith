@@ -15,20 +15,12 @@ const MAX_FILE_SIZE_MB = 20;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 interface PortraitCropModalProps {
-  /** The image file selected by the user. */
   file: File | null;
-  /** Whether the modal is open. */
   open: boolean;
-  /** Called when the user cancels or closes the modal. */
   onClose: () => void;
-  /** Called with the cropped image blob when the user confirms. */
   onConfirm: (croppedBlob: Blob) => void;
 }
 
-/**
- * Produce a cropped image blob from a source image URL and crop area.
- * Renders to an off-screen canvas and exports as WebP.
- */
 function getCroppedImage(imageSrc: string, crop: Area): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -83,7 +75,6 @@ const PortraitCropModal: React.FC<PortraitCropModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Build an object URL for the selected file
   const imageSrc = file ? URL.createObjectURL(file) : '';
 
   const onCropComplete = useCallback((_croppedArea: Area, croppedPixels: Area) => {
@@ -106,7 +97,6 @@ const PortraitCropModal: React.FC<PortraitCropModalProps> = ({
   }, [croppedAreaPixels, imageSrc, onConfirm]);
 
   const handleClose = useCallback(() => {
-    // Revoke the object URL to free memory
     if (imageSrc) URL.revokeObjectURL(imageSrc);
     setCrop({ x: 0, y: 0 });
     setZoom(1);
@@ -115,7 +105,6 @@ const PortraitCropModal: React.FC<PortraitCropModalProps> = ({
     onClose();
   }, [imageSrc, onClose]);
 
-  // Validate file size on open
   const fileTooLarge = file ? file.size > MAX_FILE_SIZE_BYTES : false;
 
   return (

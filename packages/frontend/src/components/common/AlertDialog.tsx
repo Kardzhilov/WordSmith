@@ -16,7 +16,7 @@ interface AlertDialogProps {
   onClose: () => void;
 }
 
-/** Accessible MUI-based replacement for window.alert. */
+
 const AlertDialog: React.FC<AlertDialogProps> = ({
   open,
   title,

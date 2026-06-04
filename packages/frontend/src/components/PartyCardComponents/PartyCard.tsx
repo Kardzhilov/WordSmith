@@ -6,14 +6,14 @@ import type { SharedStats } from '../../types/SharedStats';
 import GemIcon from './GemIcon';
 import styles from './PartyCard.module.css';
 
-/** Extended member with optional linked stats for display */
+
 export interface PartyCardMember extends PartyMember {
   linkedStats?: SharedStats | null;
 }
 
 export type CardOrientation = 'portrait' | 'landscape';
 
-/** Data for the personal character card shown on the back face */
+
 export interface PersonalCardData {
   name: string;
   species: string;
@@ -30,7 +30,7 @@ export interface PersonalCardData {
   portraitFileId?: string;
 }
 
-/** Map stone color → CSS color value */
+
 const STONE_COLORS: Record<string, string> = {
   None: '#888888',
   White: '#e8e8e8',
@@ -44,7 +44,7 @@ const STONE_COLORS: Record<string, string> = {
   Black: '#1a1a1a',
 };
 
-/** Stones whose label text needs a dark outline for contrast */
+
 const LIGHT_STONES = new Set(['White', 'Yellow', 'Pink']);
 function stoneLabelStyle(stone: string, color: string): React.CSSProperties {
   const dark = LIGHT_STONES.has(stone);
@@ -56,14 +56,14 @@ function stoneLabelStyle(stone: string, color: string): React.CSSProperties {
   };
 }
 
-/** Stone tier: 1 = low (None–Red), 2 = mid (Orange–Green), 3 = high (Blue–Black) */
+
 function getGemTier(stone: string): 1 | 2 | 3 {
   if (['Blue', 'Violet', 'Black'].includes(stone)) return 3;
   if (['Orange', 'Yellow', 'Green'].includes(stone)) return 2;
   return 1;
 }
 
-/** Pad/truncate using Array.from to safely handle multi-byte Unicode like 𖼈𖼽 */
+
 function mrpPad(str: string, len: number, fill: string): string {
   const chars = Array.from(str);
   if (chars.length >= len) return chars.slice(0, len).join('');
@@ -179,15 +179,15 @@ const PartyCard = ({
             color: config.badgeText,
           }}
         >
-        {/* Rainbow border (S rank only) */}
+
         <div className={showRainbow ? styles.rainbowBorder : styles.rainbowBorderHidden} />
 
-        {/* ═══ FRONT FACE ═══ */}
+
         <div
           className={`${styles.cardFace} ${styles.cardFront} ${orientClass}`}
           style={{ '--card-bg': config.bgGradient } as React.CSSProperties}
         >
-          {/* Header */}
+
           <div className={styles.cardHeader}>
             <span className={styles.partyName} style={{ color: config.badgeText }}>
               {name}
@@ -201,7 +201,7 @@ const PartyCard = ({
             </div>
           </div>
 
-          {/* Description + Creator */}
+
           {description ? (
             <div className={styles.partyDescription}>{description}</div>
           ) : (
@@ -209,7 +209,7 @@ const PartyCard = ({
               {config.flavor}
             </div>
           )}
-          {/* Rank Progress */}
+
           {rank !== 'S' && (
             <div className={styles.progressSection}>
               <div className={styles.progressHeader}>
@@ -237,7 +237,7 @@ const PartyCard = ({
 
           <hr className={styles.divider} style={{ backgroundColor: config.accent }} />
 
-          {/* Stats grid */}
+
           <div className={styles.statsGrid}>
             <div className={styles.statItem}>
               <span className={styles.statLabel}>Members</span>
@@ -267,7 +267,7 @@ const PartyCard = ({
 
           <hr className={styles.divider} style={{ backgroundColor: config.accent }} />
 
-          {/* Members */}
+
           <div
             className={styles.membersSection}
             onTouchStart={(e) => e.stopPropagation()}
@@ -303,14 +303,14 @@ const PartyCard = ({
             </div>
           </div>
 
-          {/* Footer */}
+
           <div className={styles.cardFooter}>
             <span>{createdBy ? `Founded by ${createdBy}` : createdDate}</span>
             <span className={styles.guildInsignia}>Adventurers Guild</span>
           </div>
         </div>
 
-        {/* ═══ BACK FACE — Personal Character Card ═══ */}
+
         <div
           className={`${styles.cardFace} ${styles.cardBack} ${orientClass}`}
           style={{ '--card-bg': config.bgGradient } as React.CSSProperties}
@@ -324,7 +324,7 @@ const PartyCard = ({
 
               return (
                 <>
-                  {/* Header */}
+
                   <div className={styles.backHeader}>
                     <div
                       className={styles.memberAvatar}
@@ -358,7 +358,7 @@ const PartyCard = ({
                     </div>
                   </div>
 
-                  {/* Portrait + Stats row */}
+
                   <div className={portraitUrl ? styles.statsRow : undefined}>
                     {portraitUrl && (
                       <div className={styles.portraitFrame}>
@@ -369,7 +369,7 @@ const PartyCard = ({
                       </div>
                     )}
 
-                    {/* Stats */}
+
                     <div className={`${styles.backStatsGrid} ${portraitUrl ? styles.backStatsGridCompact : ''}`}>
                     <div className={styles.backStatItem}>
                       <span className={styles.backStatLabel}>Health</span>
@@ -412,7 +412,7 @@ const PartyCard = ({
 
                   <hr className={styles.divider} style={{ backgroundColor: config.accent }} />
 
-                  {/* Learned Skills */}
+
                   {personalCard.learnedSkills && personalCard.learnedSkills.length > 0 && (
                     <div className={styles.backSkillsSection}>
                       <span className={styles.backSectionLabel} style={{ color: config.textAccent }}>
@@ -432,7 +432,7 @@ const PartyCard = ({
                     </div>
                   )}
 
-                  {/* Words Known */}
+
                   <div className={styles.backWordsSection}>
                     <span className={styles.backSectionLabel} style={{ color: config.textAccent }}>
                       Words Known
@@ -450,7 +450,7 @@ const PartyCard = ({
                     </div>
                   </div>
 
-                  {/* MRP Zone */}
+
                   <div className={styles.mrpZone}>
                     <div className={styles.mrpLine}>{mrpLine1}</div>
                     <div className={styles.mrpLine}>{mrpLine2}</div>

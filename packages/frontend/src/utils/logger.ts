@@ -1,9 +1,4 @@
-/**
- * Lightweight logger that strips debug/info messages in production builds.
- *
- * Uses Vite's `import.meta.env.DEV` which is `true` during dev
- * and `false` after `vite build`.
- */
+
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 

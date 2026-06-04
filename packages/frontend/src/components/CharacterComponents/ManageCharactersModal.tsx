@@ -79,7 +79,6 @@ const ManageCharactersModal = ({
         setIsDeleting(true);
         try {
             await apiRequest(`/characters/${deleteTarget.id}`, { method: 'DELETE' });
-            // If we deleted the active character, reset to new character state
             if (deleteTarget.id === selectedFileId) {
                 setIsCreatingNewCharacter(true);
                 setCharacterToDefault();
@@ -227,7 +226,7 @@ const ManageCharactersModal = ({
                 </Box>
             </Modal>
 
-            {/* Delete confirmation dialog */}
+
             <Dialog
                 open={!!deleteTarget}
                 onClose={() => !isDeleting && setDeleteTarget(null)}

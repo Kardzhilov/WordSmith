@@ -6,19 +6,15 @@ type Base = Omit<TextFieldProps, 'value' | 'onChange' | 'type'>;
 export interface NumberFieldProps extends Base {
   value: number | null | undefined;
   onChange: (next: number) => void;
-  /** Value to use when the user clears the field (defaults to 0). */
+
   emptyValue?: number;
-  /** When true, parses with parseFloat; otherwise parseInt (base 10). */
+
   allowDecimal?: boolean;
   min?: number;
   max?: number;
 }
 
-/**
- * TextField wrapper that holds local string state so the user can freely
- * clear or partially edit numeric inputs without the value snapping back
- * to 0/NaN. Commits a parsed number to the parent on every keystroke.
- */
+
 const NumberField: React.FC<NumberFieldProps> = ({
   value,
   onChange,

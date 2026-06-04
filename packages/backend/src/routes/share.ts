@@ -10,10 +10,8 @@ function generateShareToken(): string {
   return `wS_${randomBytes(8).toString('base64url')}`;
 }
 
-// ---- Authenticated mounts (share + linked) ----
 export const shareRouter = Router();
 
-// Public lookup BEFORE auth gate
 shareRouter.get('/:token', async (req, res, next) => {
   try {
     const shared = await prisma.sharedStats.findUnique({
@@ -67,7 +65,6 @@ shareRouter.delete('/:charId', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// ---- Linked characters (GM-side) ----
 export const linkedCharactersRouter = Router();
 linkedCharactersRouter.use(requireAuth, requireVerified);
 

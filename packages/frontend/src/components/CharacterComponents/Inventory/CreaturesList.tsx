@@ -48,10 +48,8 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
     dragOverCreature,
     setDragOverCreature
 }) => {
-    // State for tracking if drag is active (to lock page scrolling)
     const [isDragging, setIsDragging] = useState(false);
-    
-    // Effect to lock/unlock page scrolling during drag
+
     useEffect(() => {
         if (isDragging) {
             document.body.style.overflow = 'hidden';
@@ -60,15 +58,13 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
             document.body.style.overflow = '';
             document.body.style.touchAction = '';
         }
-        
-        // Cleanup on unmount
+
         return () => {
             document.body.style.overflow = '';
             document.body.style.touchAction = '';
         };
     }, [isDragging]);
 
-    // Drag handlers for creatures
     const handleCreatureDragStart = (index: number, e: React.DragEvent<HTMLDivElement>) => {
         logger.debug('Creature drag start:', index);
         setDraggedCreature(index);
@@ -100,7 +96,6 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
         setIsDragging(false);
     };
 
-    // Touch event handlers for mobile
     const handleTouchStart = (index: number, e: React.TouchEvent) => {
         logger.debug('Creature touch start:', index);
         setDraggedCreature(index);
@@ -110,9 +105,8 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
 
     const handleTouchMove = (e: React.TouchEvent) => {
         if (draggedCreature === null) return;
-        e.preventDefault(); // Prevent scrolling
-        
-        // Find which creature we're hovering over
+        e.preventDefault();
+
         const elementAtPoint = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
         if (elementAtPoint) {
             const accordion = elementAtPoint.closest('[data-creature-index]');
@@ -154,8 +148,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
             <Button onClick={onToggleMultiDeleteMode} color={multiDeleteMode ? "secondary" : "primary"}>
                 {multiDeleteMode ? (selectedCreatures.length === 0 ? "Cancel" : "Delete Selected") : "Multi Delete"}
             </Button>
-            
-            {/* Creatures */}
+
             {creatures.map((creature, index) => (
                 <Box key={index} sx={{ display: 'flex', alignItems: 'center' }}>
                     {multiDeleteMode && (
@@ -164,23 +157,22 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                             onChange={() => onSelectCreature(index)}
                         />
                     )}
-                    <Accordion 
-                        expanded={expanded === index} 
+                    <Accordion
+                        expanded={expanded === index}
                         onChange={onAccordionChange(index)}
                         onDragOver={(e) => handleCreatureDragOver(index, e)}
                         onDrop={(e) => handleCreatureDrop(index, e)}
                         data-creature-index={index}
-                        sx={{ 
+                        sx={{
                             flexGrow: 1,
                             ...(draggedCreature === index && { opacity: 0.5 }),
-                            ...(dragOverCreature === index && draggedCreature !== index && { 
-                                borderLeft: '4px solid var(--ws-primary-dark)' 
+                            ...(dragOverCreature === index && draggedCreature !== index && {
+                                borderLeft: '4px solid var(--ws-primary-dark)'
                             })
                         }}
                     >
                         <AccordionSummary expandIcon={<FaExpandAlt />}>
                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                                {/* Drag handle */}
                                 <Tooltip title="Drag to reorder">
                                     <Box
                                         draggable
@@ -189,7 +181,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                                         onTouchStart={(e) => handleTouchStart(index, e)}
                                         onTouchMove={handleTouchMove}
                                         onTouchEnd={handleTouchEnd}
-                                        sx={{ 
+                                        sx={{
                                             mr: 1,
                                             cursor: 'grab',
                                             '&:active': { cursor: 'grabbing' },
@@ -217,23 +209,23 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                         </AccordionSummary>
                         <AccordionDetails>
                             <Paper sx={{ display: 'flex', flexDirection: 'column', mb: 2, p: 2 }}>
-                                <TextField 
-                                    label="Name" 
-                                    value={creature.name} 
-                                    onChange={(e) => onCreatureChange(index, 'name', e.target.value)} 
-                                    fullWidth 
-                                    margin="dense" 
+                                <TextField
+                                    label="Name"
+                                    value={creature.name}
+                                    onChange={(e) => onCreatureChange(index, 'name', e.target.value)}
+                                    fullWidth
+                                    margin="dense"
                                     autoFocus={!creature.name && expanded === index}
                                     onFocus={(e) => e.target.select()}
                                 />
-                                <TextField 
-                                    label="Description" 
-                                    value={creature.description || ''} 
-                                    onChange={(e) => onCreatureChange(index, 'description', e.target.value)} 
-                                    fullWidth 
-                                    margin="dense" 
-                                    multiline 
-                                    rows={2} 
+                                <TextField
+                                    label="Description"
+                                    value={creature.description || ''}
+                                    onChange={(e) => onCreatureChange(index, 'description', e.target.value)}
+                                    fullWidth
+                                    margin="dense"
+                                    multiline
+                                    rows={2}
                                 />
                                 <NumberField
                                     label="Count"
@@ -244,9 +236,9 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                                     margin="dense"
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-                                    <Button 
-                                        onClick={() => onRemoveCreature(index)} 
-                                        color="error" 
+                                    <Button
+                                        onClick={() => onRemoveCreature(index)}
+                                        color="error"
                                         variant="outlined"
                                     >
                                         Delete Creature
@@ -257,7 +249,7 @@ const CreaturesList: React.FC<CreaturesListProps> = ({
                     </Accordion>
                 </Box>
             ))}
-            
+
             <Modal
                 open={isModalOpen}
                 onClose={onCloseModal}

@@ -1,15 +1,3 @@
-/**
- * CLI entry point for the combat simulation tool.
- *
- * Usage:
- *   npm run combat-sim -- --characters <dir> [--monsters <dir>] [--generate <rank>] [options]
- *
- * Loads player character JSON files and monster JSON files (or generates
- * random monsters at a given rank), then runs N simulated battles and
- * outputs detailed statistics.
- *
- * @module main
- */
 
 import { parseArgs } from 'node:util';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -22,9 +10,6 @@ import { generateMonsters, resetGenerationCounter } from './generator.js';
 import { runSimulation, formatReport } from './stats.js';
 import { EXHAUSTION_INCREMENT } from './actions.js';
 
-// ---------------------------------------------------------------------------
-// CLI argument parsing (Node.js built-in util.parseArgs)
-// ---------------------------------------------------------------------------
 
 const HELP_TEXT = `
 WordSmith Combat Simulator — Batch-test party vs. enemies
@@ -163,16 +148,7 @@ function parseCLIArgs(): ParsedCLIArgs {
   };
 }
 
-// ---------------------------------------------------------------------------
-// JSON file loading
-// ---------------------------------------------------------------------------
 
-/**
- * Load all .json files from a directory.
- *
- * @param dir - Path to the directory
- * @returns Array of parsed JSON objects with their filenames
- */
 function loadJsonFiles<T>(dir: string): { filename: string; data: T }[] {
   const absDir = resolve(dir);
   if (!existsSync(absDir)) {
@@ -200,14 +176,6 @@ function loadJsonFiles<T>(dir: string): { filename: string; data: T }[] {
   });
 }
 
-/**
- * Validate that a loaded object looks like a Character.
- * Checks for required fields rather than doing exhaustive type checking.
- *
- * @param obj - The parsed JSON object
- * @param filename - Source filename for error messages
- * @returns true if it's a valid character
- */
 function validateCharacter(obj: unknown, filename: string): obj is Character {
   if (!obj || typeof obj !== 'object') {
     console.warn(`  ⚠ Skipping ${filename}: not a valid object`);
@@ -224,13 +192,6 @@ function validateCharacter(obj: unknown, filename: string): obj is Character {
   return true;
 }
 
-/**
- * Validate that a loaded object looks like a Monster.
- *
- * @param obj - The parsed JSON object
- * @param filename - Source filename for error messages
- * @returns true if it's a valid monster
- */
 function validateMonster(obj: unknown, filename: string): obj is Monster {
   if (!obj || typeof obj !== 'object') {
     console.warn(`  ⚠ Skipping ${filename}: not a valid object`);
@@ -247,16 +208,7 @@ function validateMonster(obj: unknown, filename: string): obj is Monster {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Stat overrides
-// ---------------------------------------------------------------------------
 
-/**
- * Apply stat overrides to a list of monsters.
- *
- * @param monsters - Monsters to modify (mutated in place)
- * @param args - CLI args containing override values
- */
 function applyMonsterOverrides(monsters: Monster[], args: ParsedCLIArgs): void {
   for (const m of monsters) {
     if (args.defenseOverride !== undefined) {
@@ -281,14 +233,10 @@ function applyMonsterOverrides(monsters: Monster[], args: ParsedCLIArgs): void {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 function main(): void {
   const args = parseCLIArgs();
 
-  // Validate arguments
   if (!args.characters) {
     console.error('Error: --characters (-c) is required. Specify a directory of character JSON files.');
     console.error('       Run with --help for usage information.');
@@ -306,7 +254,6 @@ function main(): void {
     process.exit(1);
   }
 
-  // --- Load characters ---
   console.log(`\nLoading characters from: ${resolve(args.characters)}`);
   const charFiles = loadJsonFiles<unknown>(args.characters);
   const characters: Character[] = [];
@@ -323,7 +270,6 @@ function main(): void {
     process.exit(1);
   }
 
-  // --- Load or generate monsters ---
   const monsters: Monster[] = [];
 
   if (args.monsters) {
@@ -354,26 +300,21 @@ function main(): void {
     process.exit(1);
   }
 
-  // --- Apply stat overrides ---
   applyMonsterOverrides(monsters, args);
 
-  // --- Sweep mode ---
   if (args.sweep) {
     runSweep(args, characters, monsters);
     return;
   }
 
-  // --- Multi-run mode: regenerate monsters each run and average ---
   if (args.runs > 1 && args.generate) {
     runMultiGenerate(args, characters);
     return;
   }
 
-  // --- Convert to SimCombatants ---
   const party: SimCombatant[] = characters.map(c => fromCharacter(c));
   const enemies: SimCombatant[] = monsters.map(m => fromMonster(m, 'enemies', EXHAUSTION_INCREMENT[m.rank.toUpperCase()] ?? 0));
 
-  // --- Run simulation ---
   console.log(`\nRunning ${args.iterations} battle simulations...`);
   const startTime = performance.now();
 
@@ -382,20 +323,12 @@ function main(): void {
   const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
   console.log(`Completed in ${elapsed}s`);
 
-  // --- Print report ---
   const partyNames = party.map(p => `${p.name} (Lv.${p.level})`);
   const enemyNames = enemies.map(e => e.name);
   console.log(formatReport(report, partyNames, enemyNames));
 }
 
-// ---------------------------------------------------------------------------
-// Multi-generation averaging mode
-// ---------------------------------------------------------------------------
 
-/**
- * Generate new monsters for each run, simulate, and average results
- * across all generations to capture true expected performance.
- */
 function runMultiGenerate(args: ParsedCLIArgs, characters: Character[]): void {
   const count = args.monsterCount ?? characters.length;
   const rank = args.generate!.toUpperCase();
@@ -440,18 +373,7 @@ function runMultiGenerate(args: ParsedCLIArgs, characters: Character[]): void {
   console.log(`\n  Result: ${status} (target: 60-70% party win, 3-6 avg rounds)\n`);
 }
 
-// ---------------------------------------------------------------------------
-// Sweep mode
-// ---------------------------------------------------------------------------
 
-/**
- * Run a calibration sweep, testing multiple values of one or two stats
- * and printing a compact comparison table.
- *
- * @param args - CLI arguments
- * @param characters - Loaded characters
- * @param baseMonsters - Base monsters (before sweep override)
- */
 function runSweep(
   args: ParsedCLIArgs,
   characters: Character[],
@@ -481,7 +403,6 @@ function runSweep(
   console.log(`╚══════════════════════════════════════════════════════════════╝`);
   console.log(`  Range: ${args.sweepMin}–${args.sweepMax} (step ${args.sweepStep}), ${args.iterations} iterations each\n`);
 
-  // Table header
   const header = `${'Value'.padStart(7)} │ ${'Party Win'.padStart(10)} │ ${'Enemy Win'.padStart(10)} │ ${'Draw'.padStart(6)} │ ${'Avg Rounds'.padStart(10)} │ Status`;
   console.log(`┌${'─'.repeat(7)}┬${'─'.repeat(12)}┬${'─'.repeat(12)}┬${'─'.repeat(8)}┬${'─'.repeat(12)}┬${'─'.repeat(14)}┐`);
   console.log(`│${header}│`);
@@ -498,7 +419,6 @@ function runSweep(
   console.log(`└${'─'.repeat(7)}┴${'─'.repeat(12)}┴${'─'.repeat(12)}┴${'─'.repeat(8)}┴${'─'.repeat(12)}┴${'─'.repeat(14)}┘`);
 }
 
-/** Apply a stat override by name to a list of monsters. */
 function applyStatOverride(monsters: Monster[], stat: string, val: number): void {
   for (const m of monsters) {
     if (stat === 'defense') m.defense = val;
@@ -512,7 +432,6 @@ function applyStatOverride(monsters: Monster[], stat: string, val: number): void
   }
 }
 
-/** Deep-clone a list of monsters. */
 function cloneMonsters(monsters: Monster[]): Monster[] {
   return monsters.map(m => ({
     ...m,
@@ -523,7 +442,6 @@ function cloneMonsters(monsters: Monster[]): Monster[] {
   }));
 }
 
-/** Print one row of a sweep table. */
 function printSweepRow(val: number, report: ReturnType<typeof runSimulation>): void {
   const winPct = (report.partyWinRate * 100).toFixed(1);
   const enemyPct = (report.enemyWinRate * 100).toFixed(1);
@@ -543,10 +461,6 @@ function printSweepRow(val: number, report: ReturnType<typeof runSimulation>): v
   );
 }
 
-/**
- * Run a 2D calibration sweep across two stats simultaneously.
- * Outputs a grid with stat1 as rows and stat2 as columns.
- */
 function runSweep2D(
   args: ParsedCLIArgs,
   characters: Character[],
@@ -556,7 +470,6 @@ function runSweep2D(
 ): void {
   const party: SimCombatant[] = characters.map(c => fromCharacter(c));
 
-  // Build value arrays
   const vals1: number[] = [];
   for (let v = args.sweepMin; v <= args.sweepMax; v += args.sweepStep) vals1.push(v);
   const vals2: number[] = [];
@@ -570,7 +483,6 @@ function runSweep2D(
   console.log(`  ${args.iterations} iterations per cell\n`);
   console.log(`  Cell format: win% / avg rounds    ★ = both targets met\n`);
 
-  // Header row
   const colWidth = 14;
   let headerLine = `${stat1.padStart(7)} │`;
   for (const v2 of vals2) {
@@ -601,5 +513,4 @@ function runSweep2D(
   console.log('');
 }
 
-// Run
 main();

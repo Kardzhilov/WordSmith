@@ -1,10 +1,4 @@
-/*
- * ScrollNavTriggerPreview.module.css
- *
- * Container that displays a scaled-down, non-interactive preview of the
- * ScrollNav trigger shapes. Overrides the `position: fixed` from
- * ScrollNav.module.css so the triggers render inline.
- */
+
 
 .previewContainer {
     display: flex;
@@ -18,10 +12,7 @@
     pointer-events: none;
 }
 
-/*
- * Override the ScrollNav trigger's fixed positioning so it
- * renders statically inside the preview container.
- */
+
 .previewContainer > span {
     position: relative !important;
     bottom: auto !important;

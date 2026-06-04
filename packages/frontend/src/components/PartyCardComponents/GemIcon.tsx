@@ -1,21 +1,21 @@
 import styles from './GemIcon.module.css';
 
 interface GemIconProps {
-  /** Visual tier: 1 = simple, 2 = medium facets, 3 = brilliant cut */
+
   tier: 1 | 2 | 3;
-  /** CSS color for the gem */
+
   color: string;
-  /** Size in px (default: 32) */
+
   size?: number;
 }
 
-/** Unique ID counter to avoid SVG gradient/filter ID collisions */
+
 let idCounter = 0;
 function gemId() {
   return `gem-${++idCounter}`;
 }
 
-/** Simple 4-facet gem shape — tiers None, White, Pink, Red */
+
 const Tier1Gem = ({ color, size }: { color: string; size: number }) => {
   const id = gemId();
   return (
@@ -33,7 +33,7 @@ const Tier1Gem = ({ color, size }: { color: string; size: number }) => {
   );
 };
 
-/** Medium 8-facet gem — tiers Orange, Yellow, Green */
+
 const Tier2Gem = ({ color, size }: { color: string; size: number }) => {
   const id = gemId();
   return (
@@ -61,7 +61,7 @@ const Tier2Gem = ({ color, size }: { color: string; size: number }) => {
   );
 };
 
-/** Brilliant 12+ facet gem — tiers Blue, Violet, Black */
+
 const Tier3Gem = ({ color, size }: { color: string; size: number }) => {
   const id = gemId();
   return (
@@ -102,13 +102,7 @@ const Tier3Gem = ({ color, size }: { color: string; size: number }) => {
   );
 };
 
-/**
- * Gem icon with visual complexity that scales by tier.
- *
- * Tier 1 (None–Red): Simple 4-facet kite shape
- * Tier 2 (Orange–Green): 8-facet octagonal cut with glow
- * Tier 3 (Blue–Black): 12+ facet brilliant cut with double glow and animation
- */
+
 const GemIcon = ({ tier, color, size }: GemIconProps) => {
   const s = size ?? 32;
 

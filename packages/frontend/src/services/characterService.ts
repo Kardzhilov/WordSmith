@@ -2,17 +2,11 @@ import { Character } from '../types/Character';
 import levelingData from '../data/leveling.json';
 import logger from '../utils/logger';
 
-// Define LevelStatKeys type to match Character properties that can be leveled up
 type LevelStatKeys = 'maxHealth' | 'maxStamina' | 'defense' | 'regenerationRate' | 'speed';
 
-/**
- * Look up the XP threshold for the next level from leveling.json.
- * Walks the level-range table so the data file is the single source of truth.
- */
+
 const getXpNeededForLevel = (level: number): number => {
     if (level < 1) level = 1;
-    // We need the XP cost to advance FROM `level` TO `level + 1`, which is
-    // the `xp` field on the level entry covering `level + 1`.
     const target = level + 1;
     for (const entry of levelingData.levels) {
         const range = entry.levelRange;
@@ -26,26 +20,20 @@ const getXpNeededForLevel = (level: number): number => {
             if (target === parseInt(range)) return entry.xp;
         }
     }
-    // Fallback to the last defined tier if no match
     return levelingData.levels[levelingData.levels.length - 1]?.xp ?? 5;
 };
 
-/**
- * Check whether a character has enough XP to level up.
- * Thresholds come from leveling.json — see getXpNeededForLevel above.
- */
+
 export const canLevelUp = (character: Character): boolean => {
     const level = character.level || 1;
     const xp = character.xp || 0;
     return xp >= getXpNeededForLevel(level);
 };
 
-// Helper function to apply rewards (extracted and adapted from old processXpGain)
 const applyLevelUpRewards = (characterToUpdate: Character, newLevelReached: number) => {
     const levelThresholds = levelingData.levels;
     let rewardsForLevel: string[] = [];
 
-    // Find rewards for 'newLevelReached'
     for (const levelEntry of levelThresholds) {
         const range = levelEntry.levelRange;
         if (!range.includes('-') && !range.includes('+')) {
@@ -59,21 +47,20 @@ const applyLevelUpRewards = (characterToUpdate: Character, newLevelReached: numb
         }
     }
 
-    // Process level-specific rewards
     if (characterToUpdate.species) {
         const baseGrowthGain = characterToUpdate.growthGain || 0;
         const modifierGrowthGain = characterToUpdate.modifiers?.levelStats?.growthGain?.amount || 0;
         let totalGrowthGain = baseGrowthGain + modifierGrowthGain;
-        
+
         if (newLevelReached >= 21 && newLevelReached % 2 === 0) {
             totalGrowthGain = Math.max(1, Math.floor(totalGrowthGain / 2));
         }
-        
+
         if (rewardsForLevel.some(reward => reward.includes("Growth Points"))) {
             characterToUpdate.growth = (characterToUpdate.growth || 0) + totalGrowthGain;
         }
     }
-    
+
     for (const reward of rewardsForLevel) {
         if (reward.includes("Words")) {
             const wordMatch = reward.match(/\+(\d+)\s*Words/);
@@ -81,50 +68,46 @@ const applyLevelUpRewards = (characterToUpdate: Character, newLevelReached: numb
                 const wordsToAdd = parseInt(wordMatch[1]);
                 const currentWords = characterToUpdate.words || [];
                 let currentWordsNum = characterToUpdate.wordsNum || currentWords.length;
-                
-                // Ensure wordsNum reflects actual slots if it's just a counter
+
                 if (currentWords.length > currentWordsNum) currentWordsNum = currentWords.length;
 
 
                 const newWordsNum = currentWordsNum + wordsToAdd;
-                
+
                 while (characterToUpdate.words!.length < newWordsNum) {
                     characterToUpdate.words!.push("");
                 }
                 characterToUpdate.wordsNum = newWordsNum;
             }
         }
-        
+
         if (newLevelReached >= 21 && newLevelReached % 2 !== 0 && reward.includes("odd level)")) {
             const currentWords = characterToUpdate.words || [];
             let currentWordsNum = characterToUpdate.wordsNum || currentWords.length;
-            // Ensure wordsNum reflects actual slots if it's just a counter
             if (currentWords.length > currentWordsNum) currentWordsNum = currentWords.length;
 
             currentWords.push("");
             characterToUpdate.words = currentWords;
             characterToUpdate.wordsNum = currentWordsNum + 1;
         }
-        
+
         if (reward.includes("Favored Ability")) {
             characterToUpdate.favAbility = true;
         }
-        
+
         if (reward.includes("Interjection")) {
             const interjectionMatch = reward.match(/\+(\d+)\s*Interjection/);
-            const interjectionsToAdd = interjectionMatch && interjectionMatch[1] 
-                ? parseInt(interjectionMatch[1]) 
+            const interjectionsToAdd = interjectionMatch && interjectionMatch[1]
+                ? parseInt(interjectionMatch[1])
                 : 1;
             characterToUpdate.interjections = (characterToUpdate.interjections || 0) + interjectionsToAdd;
         }
     }
 };
 
-// Function to add growth points and level up a character
 export const processXpGain = (character: Character): Character => {
     const updatedCharacter = JSON.parse(JSON.stringify(character));
-    
-    // Initialize if undefined
+
     updatedCharacter.level = updatedCharacter.level || 1;
     updatedCharacter.xp = updatedCharacter.xp || 0;
     updatedCharacter.growth = updatedCharacter.growth || 0;
@@ -144,8 +127,6 @@ export const processXpGain = (character: Character): Character => {
             currentLevel += 1;
             currentXp -= xpNeededForThisLevelUp;
 
-            // Apply level-up rewards for the new 'currentLevel'
-            // Pass the whole character object to be mutated by the rewards function.
             applyLevelUpRewards(updatedCharacter, currentLevel);
 
             updatedCharacter.levelUpHistory = updatedCharacter.levelUpHistory || [];
@@ -160,16 +141,13 @@ export const processXpGain = (character: Character): Character => {
 
 
         } else {
-            // Not enough XP for the current level's progression, break the loop
             break;
         }
     }
 
-    // Update the character object with the final level and remaining XP
     updatedCharacter.level = currentLevel;
     updatedCharacter.xp = currentXp;
-    
-    // Ensure words array has enough slots if wordsNum was increased by rewards
+
     if (updatedCharacter.wordsNum > updatedCharacter.words.length) {
         while (updatedCharacter.words.length < updatedCharacter.wordsNum) {
             updatedCharacter.words.push("");
@@ -181,45 +159,37 @@ export const processXpGain = (character: Character): Character => {
 };
 
 export const increaseStat = (character: Character, stat: LevelStatKeys): Character => {
-    // Deep copy to avoid mutation
     const updatedCharacter = JSON.parse(JSON.stringify(character));
-    
-    // Check if the stat exists and is a number
+
     if (typeof updatedCharacter[stat] !== 'number') {
         logger.error(`Stat ${stat} is not a valid numerical stat`);
         return updatedCharacter;
     }
-    
-    // Get modifier cost if any
+
     const statModifier = character.modifiers?.levelStats?.[stat as keyof typeof character.modifiers.levelStats]?.cost || 0;
-    
-    // Check if enough growth points
+
     if (updatedCharacter.growth <= statModifier) {
         logger.debug("Not enough growth points");
         return updatedCharacter;
     }
-    
-    // How much to increase the stat
+
     let statAmount = 1;
-    
-    // Apply increase
+
     updatedCharacter.growth -= statModifier;
-    
-    // For maxHealth and maxStamina, increase by more
+
     if (stat === 'maxHealth' || stat === 'maxStamina') {
         statAmount = 5;
     }
-    
+
     updatedCharacter[stat] += statAmount;
-    
-    // For maxHealth and maxStamina, also increase current values
+
     if (stat === 'maxHealth' && typeof updatedCharacter.currentHealth === 'number') {
         updatedCharacter.currentHealth += statAmount;
     }
     if (stat === 'maxStamina' && typeof updatedCharacter.currentStamina === 'number') {
         updatedCharacter.currentStamina += statAmount;
     }
-    
+
     return updatedCharacter;
 };
 
@@ -233,12 +203,10 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
 
     const targetLevel = updatedCharacter.level - levelsToDecrease;
 
-    // Iterate downwards for each level being removed
     for (let levelBeingRemoved = updatedCharacter.level; levelBeingRemoved > targetLevel; levelBeingRemoved--) {
         const levelThresholds = levelingData.levels;
         let rewardsForThisLevel: string[] = [];
 
-        // Find rewards that were gained when reaching 'levelBeingRemoved'
         for (const levelEntry of levelThresholds) {
             const range = levelEntry.levelRange;
             if (!range.includes('-') && !range.includes('+')) {
@@ -252,7 +220,6 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
             }
         }
 
-        // Reverse rewards for 'levelBeingRemoved'
         if (updatedCharacter.species) {
             const baseGrowthGain = updatedCharacter.growthGain || 0;
             const modifierGrowthGain = updatedCharacter.modifiers?.levelStats?.growthGain?.amount || 0;
@@ -271,7 +238,6 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
                 if (wordMatch && wordMatch[1]) {
                     const wordsLost = parseInt(wordMatch[1]);
                     updatedCharacter.wordsNum = Math.max(0, (updatedCharacter.wordsNum || 0) - wordsLost);
-                    // Trim empty words from the end if array is longer than new wordsNum
                     if (updatedCharacter.words && updatedCharacter.words.length > updatedCharacter.wordsNum) {
                         updatedCharacter.words = updatedCharacter.words.slice(0, updatedCharacter.wordsNum);
                     }
@@ -295,9 +261,7 @@ export const processDelevel = (character: Character, levelsToDecrease: number): 
     }
 
     updatedCharacter.level = targetLevel;
-    
-    // Ensure words array matches wordsNum just in case, filling with empty strings if too short (shouldn't happen in delevel)
-    // or trimming if too long (already handled above).
+
     if (updatedCharacter.words && updatedCharacter.words.length < updatedCharacter.wordsNum) {
         while (updatedCharacter.words.length < updatedCharacter.wordsNum) {
             updatedCharacter.words.push("");

@@ -14,43 +14,36 @@ import './SubPageCharacter.css'; // Import CSS for mobile styling
 import logger from '../../utils/logger';
 import ReviewBanner from '../common/ReviewBanner';
 
-// Helper function to calculate XP needed for a specific level
 const getXpNeededForLevel = (level: number): number => {
     if (level < 1) level = 1;
-    
-    // Find the appropriate level range in leveling.json
+
     for (const levelEntry of levelingData.levels) {
         const range = levelEntry.levelRange;
-        
+
         if (!range.includes('-') && !range.includes('+')) {
-            // Single level (e.g., "1", "5", "10", "20")
             if (parseInt(range) === level) {
                 return levelEntry.xp;
             }
         } else if (range.includes('-')) {
-            // Range (e.g., "2-4", "6-9", "11-19")
             const [min, max] = range.split('-').map(n => parseInt(n));
             if (level >= min && level <= max) {
                 return levelEntry.xp;
             }
         } else if (range.includes('+')) {
-            // Open-ended range (e.g., "21+")
             const minLevel = parseInt(range.replace('+', ''));
             if (level >= minLevel) {
                 return levelEntry.xp;
             }
         }
     }
-    
-    // Default fallback (should not reach here if leveling.json is complete)
+
     return 5;
 };
 
-// Helper function to calculate level progression from current state + additional XP
 const calculateLevelProgression = (currentLevel: number, currentXp: number, additionalXp: number) => {
     let newLevel = currentLevel;
     let remainingXp = currentXp + additionalXp;
-    
+
     while (true) {
         const xpNeededForThisLevel = getXpNeededForLevel(newLevel);
         if (remainingXp >= xpNeededForThisLevel) {
@@ -60,7 +53,7 @@ const calculateLevelProgression = (currentLevel: number, currentXp: number, addi
             break;
         }
     }
-    
+
     return {
         newLevel,
         newXp: remainingXp,
@@ -91,11 +84,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     const [pulseGrowth, setPulseGrowth] = useState<boolean>(false);
     const theme = useTheme();
 
-    // State for XP Modal
     const [xpModalOpen, setXpModalOpen] = useState<boolean>(false);
     const [xpToAdd, setXpToAdd] = useState<string>("");
-    
-    // Calculate preview data when xpToAdd changes
+
     const previewData = React.useMemo(() => {
         const additionalXp = parseInt(xpToAdd) || 0;
         return calculateLevelProgression(
@@ -106,21 +97,17 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     }, [xpToAdd, character.level, character.xp]);
 
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    
-    // Track interjection usage with state
+
     const [usedInterjections, setUsedInterjections] = useState<boolean[]>([]);
-    
-    // Reset interjections on component mount
+
     useEffect(() => {
         if (character.interjections && character.interjections > 0) {
-            // Initialize all interjections as unused (false)
             setUsedInterjections(Array(character.interjections).fill(false));
         } else {
             setUsedInterjections([]);
         }
     }, [character.interjections]);
 
-    // Add effect to pulse the Growth button when there are growth points to spend
     useEffect(() => {
         if (character.growth > 0) {
             const interval = setInterval(() => {
@@ -139,8 +126,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     const handleCloseRadarChart = () => {
         setShowRadarChart(false);
     };
-    
-    // Handle interjection usage
+
     const handleInterjectionChange = (index: number, checked: boolean) => {
         const newUsedInterjections = [...usedInterjections];
         newUsedInterjections[index] = checked;
@@ -158,14 +144,12 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
 
     const handleAddXp = () => {
         if (!xpToAdd || isNaN(parseInt(xpToAdd)) || parseInt(xpToAdd) <= 0) {
-            // Optionally, show an error message for invalid input
             logger.warn("Invalid XP amount entered.");
             return;
         }
         const currentXp = character.xp || 0;
         const totalNewXp = currentXp + parseInt(xpToAdd);
 
-        // Simulate the event object that handleChange expects
         const syntheticEvent = {
             target: {
                 name: 'xp',
@@ -180,14 +164,14 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
     return (
         <div className="subpage-content">
             <ReviewBanner character={character} setCharacter={setCharacter} />
-            <div 
-                className="xp-field-container" 
-                onClick={handleOpenXpModal} 
-                style={{ 
-                    cursor: 'pointer', 
-                    textAlign: 'center', 
+            <div
+                className="xp-field-container"
+                onClick={handleOpenXpModal}
+                style={{
+                    cursor: 'pointer',
+                    textAlign: 'center',
                     marginBottom: '24px', // Increased margin
-                    padding: '8px', 
+                    padding: '8px',
                     borderRadius: '4px',
                     display: 'flex',
                     alignItems: 'center',
@@ -199,9 +183,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     lvl {character.level || 1}
                 </Typography>
                 <Box sx={{ flexGrow: 1, position: 'relative' }}>
-                    <LinearProgress 
-                        variant="determinate" 
-                        value={(character.xp / (character.level < 4 ? 3 : 5)) * 100} 
+                    <LinearProgress
+                        variant="determinate"
+                        value={(character.xp / (character.level < 4 ? 3 : 5)) * 100}
                         sx={{
                             height: '24px',
                             borderRadius: '4px',
@@ -211,9 +195,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                             }
                         }}
                     />
-                    <Typography 
-                        variant="body2" 
-                        component="div" 
+                    <Typography
+                        variant="body2"
+                        component="div"
                         sx={{
                             position: 'absolute',
                             width: '100%',
@@ -235,7 +219,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                 </Typography>
             </div>
 
-            {/* XP Add Modal */}
+
             <Modal
                 open={xpModalOpen}
                 onClose={handleCloseXpModal}
@@ -259,10 +243,10 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     <Typography id="xp-add-modal-title" variant="h6" component="h2">
                         Add XP
                     </Typography>
-                    {/* Preview Section */}
+
                     {previewData && (
                         <Box sx={{ mt: 2, p: 2, borderRadius: 1 }}>
-                            {/* Level Progression */}
+
                             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
                                 <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
                                     Level {character.level || 1}
@@ -274,16 +258,16 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                                     Level {previewData.newLevel}
                                 </Typography>
                             </Box>
-                            
-                            {/* Mini XP Progress Bar */}
+
+
                             <Box sx={{ mb: 1 }}>
                                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                                     Progress to Next Level:
                                 </Typography>
                                 <Box sx={{ position: 'relative' }}>
-                                    <LinearProgress 
-                                        variant="determinate" 
-                                        value={previewData.progressPercent} 
+                                    <LinearProgress
+                                        variant="determinate"
+                                        value={previewData.progressPercent}
                                         sx={{
                                             height: '20px',
                                             borderRadius: '4px',
@@ -293,9 +277,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                                             }
                                         }}
                                     />
-                                    <Typography 
-                                        variant="body2" 
-                                        component="div" 
+                                    <Typography
+                                        variant="body2"
+                                        component="div"
                                         sx={{
                                             position: 'absolute',
                                             width: '100%',
@@ -334,12 +318,12 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                 <CharacterStats character={character} finalStats={finalStats} setCharacter={setCharacter} />
                 <CharacterWords character={character} handleWordChange={handleWordChange} />
             </div>
-            
-            {/* Interjections Section - new table-based implementation */}
+
+
             {character.interjections > 0 && (
                 <div style={{ position: 'relative', width: 'auto', maxWidth: '600px', margin: '0 auto 20px auto' }}>
-                    {/* Background icon - positioned outside the table */}
-                    <div className="interjection-background-icon" style={{ 
+
+                    <div className="interjection-background-icon" style={{
                         position: 'absolute',
                         top: '50%',
                         left: '50%',
@@ -359,8 +343,8 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                         <GiBoltSpellCast style={{ width: '100%', height: '100%' }} />
                     </div>
 
-                    {/* Table structure */}
-                    <table 
+
+                    <table
                         style={{
                             backgroundColor: theme.palette.mode === 'dark' ? 'var(--ws-bg-elevated)' : 'var(--ws-bg-elevated)',
                             borderRadius: '8px',
@@ -374,8 +358,8 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     >
                         <thead>
                             <tr>
-                                <th colSpan={character.interjections > 1 ? 2 : 1} style={{ 
-                                    textAlign: 'center', 
+                                <th colSpan={character.interjections > 1 ? 2 : 1} style={{
+                                    textAlign: 'center',
                                     padding: '16px 16px 8px 16px'
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -395,7 +379,7 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                         <tbody>
                             <tr>
                                 {usedInterjections.map((used, index) => (
-                                    <td key={index} style={{ 
+                                    <td key={index} style={{
                                         padding: '8px 16px 16px 16px',
                                         textAlign: 'center',
                                         verticalAlign: 'top'
@@ -419,9 +403,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                                                 border: '1px solid',
                                                 borderColor: used ? 'transparent' : theme.palette.divider,
                                                 borderRadius: '4px',
-                                                backgroundColor: used 
-                                                    ? theme.palette.mode === 'dark' 
-                                                        ? 'var(--ws-surface-active)' 
+                                                backgroundColor: used
+                                                    ? theme.palette.mode === 'dark'
+                                                        ? 'var(--ws-surface-active)'
                                                         : 'var(--ws-surface-active)'
                                                     : 'transparent',
                                                 opacity: used ? 0.7 : 1,
@@ -435,17 +419,17 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     </table>
                 </div>
             )}
-            
+
             <div className="flex-container">
-                <Button 
-                    variant="contained" 
-                    onClick={() => setShowIncreaseStats(true)} 
+                <Button
+                    variant="contained"
+                    onClick={() => setShowIncreaseStats(true)}
                     startIcon={<FaTree />}
                     size={isMobile ? 'small' : 'medium'}
                     className={character.growth > 0 ? 'growth-button-highlight' : ''}
                     sx={{
-                        backgroundColor: character.growth !== 0 
-                            ? (pulseGrowth ? 'success.dark' : 'success.main') 
+                        backgroundColor: character.growth !== 0
+                            ? (pulseGrowth ? 'success.dark' : 'success.main')
                             : 'default',
                         '&:hover': {
                             backgroundColor: character.growth !== 0 ? 'success.dark' : 'default',
@@ -461,9 +445,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                         <span className="growth-button-glow" />
                     )}
                 </Button>
-                <Button 
-                    variant="contained" 
-                    onClick={() => setShowRadarChart(true)} 
+                <Button
+                    variant="contained"
+                    onClick={() => setShowRadarChart(true)}
                     startIcon={<TbChartRadar />}
                     size={isMobile ? 'small' : 'medium'}
                     sx={{
@@ -474,9 +458,9 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                 >
                     Chart
                 </Button>
-                <Button 
-                    variant="contained" 
-                    onClick={onOpenPassTimeModal} 
+                <Button
+                    variant="contained"
+                    onClick={onOpenPassTimeModal}
                     startIcon={<GiCampfire />}
                     size={isMobile ? 'small' : 'medium'}
                     sx={{
@@ -488,15 +472,15 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     Pass Time
                 </Button>
             </div>
-            
-            {/* Modal for IncreaseStatsSection */}
+
+
             <Modal
                 open={showIncreaseStats}
                 onClose={handleCloseIncreaseStats}
                 aria-labelledby="increase-stats-modal"
                 aria-describedby="use-growth-to-increase-stats"
             >
-                <Box sx={{ 
+                <Box sx={{
                     position: 'absolute',
                     top: '50%',
                     left: '50%',
@@ -510,28 +494,28 @@ const SubPageCharacter: React.FC<SubPageCharacterProps> = ({
                     maxHeight: '95vh',
                     overflow: 'auto'
                 }}>
-                    <IncreaseStatsSection 
-                        character={character} 
-                        setCharacter={setCharacter} 
+                    <IncreaseStatsSection
+                        character={character}
+                        setCharacter={setCharacter}
                         onClose={handleCloseIncreaseStats}
                     />
                 </Box>
             </Modal>
-            
-            {/* Modal for Radar Chart */}
+
+
             <Modal
                 open={showRadarChart}
                 onClose={handleCloseRadarChart}
             >
-                <Box sx={{ 
+                <Box sx={{
                     position: 'absolute',
                     top: '50%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
-                    width: isMobile ? '95%' : 700, 
+                    width: isMobile ? '95%' : 700,
                     maxWidth: '100vw',
                     bgcolor: 'var(--ws-modal-bg)',
-                    p: 2, 
+                    p: 2,
                     borderRadius: 2,
                     boxShadow: 24
                 }}>

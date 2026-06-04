@@ -55,10 +55,10 @@ import {
   generateRandomNPC,
 } from '../../logic/utils/peopleUtils';
 import { useCachedData } from '../../hooks/useCachedData';
-import { 
-  validateShareLink, 
-  fetchSharedStats, 
-  extractFileIdFromLink 
+import {
+  validateShareLink,
+  fetchSharedStats,
+  extractFileIdFromLink
 } from '../../logic/utils/linkedCharactersUtils';
 import { actionsForStamina } from '../../logic/combat/actionCount';
 import { NativeAuthContext } from '../contexts/NativeAuthContext';
@@ -99,7 +99,6 @@ const PeopleSubPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // GM live parties (native users only) — all parties the user is involved in
   interface GmCharacter {
     id: string; name: string; species?: string; level?: number;
     xp?: number; currentHealth?: number; maxHealth?: number;
@@ -117,15 +116,12 @@ const PeopleSubPage: React.FC = () => {
   const [gmPartiesLoading, setGmPartiesLoading] = useState(false);
   const [expandedPartyId, setExpandedPartyId] = useState<string | null>(null);
   const [refreshingMember, setRefreshingMember] = useState<string | null>(null);
-  // memberStats: partyId -> characterId -> live stats from API
   const [memberStats, setMemberStats] = useState<Record<string, Record<string, GmCharacter>>>({});
-  // Full character profile dialog (GM read-only view) — handled by GmCharacterProfileDialog.
   const [profileDialogCharId, setProfileDialogCharId] = useState<string | null>(null);
 
   const handleViewFullProfile = (characterId: string) => {
     setProfileDialogCharId(characterId);
   };
-  // Join-as-GM dialog
   const [joinGmDialogOpen, setJoinGmDialogOpen] = useState(false);
   const [joinGmCode, setJoinGmCode] = useState('');
   const [joinGmLoading, setJoinGmLoading] = useState(false);
@@ -188,36 +184,30 @@ const PeopleSubPage: React.FC = () => {
       logger.error('Failed to leave GM party:', err);
     }
   };
-  
-  // NPC Dialog states
+
   const [showNPCDialog, setShowNPCDialog] = useState(false);
   const [editingNPC, setEditingNPC] = useState<NPC | null>(null);
   const [npcForm, setNPCForm] = useState<Partial<NPC>>({});
   const [selectedLocation, setSelectedLocation] = useState<string>('');
   const [selectedGender, setSelectedGender] = useState<'male' | 'female' | 'nonbinary' | 'random'>('random');
-  
-  // Party Dialog states
+
   const [showPartyDialog, setShowPartyDialog] = useState(false);
   const [editingParty, setEditingParty] = useState<Party | null>(null);
   const [partyForm, setPartyForm] = useState<Partial<Party>>({});
   const [partyMembers, setPartyMembers] = useState<Party['members']>([]);
   const [editingMember, setEditingMember] = useState<Party['members'][0] | null>(null);
   const [showMemberDialog, setShowMemberDialog] = useState(false);
-  
-  // View Member Details Dialog state
+
   const [viewingMember, setViewingMember] = useState<Party['members'][0] | null>(null);
   const [showViewMemberDialog, setShowViewMemberDialog] = useState(false);
   const [showShareLink, setShowShareLink] = useState(false);
-  
-  // Debounced save
+
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
-  // Search and sort states
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortBy, setSortBy] = useState<'alphabetical' | 'country' | 'lastCreated'>('lastCreated');
 
-  // Auth-aware loader for API and compatibility storage modes
   const peopleLoader = useCallback((): Promise<PeopleData> => {
     if (useApi) {
       return apiRequest<PeopleData>('/gm/people').then(d => d ?? { npcs: [], parties: [] });
@@ -225,31 +215,27 @@ const PeopleSubPage: React.FC = () => {
     return loadPeopleData();
   }, [useApi]);
 
-  // Use cached data for people
   const {
     data: cachedPeopleData,
     loading,
     error: cacheError
-  } = useCachedData(peopleLoader, { 
+  } = useCachedData(peopleLoader, {
     cacheKey: useApi ? 'people-data-api' : 'people-data',
     cacheDuration: 5 * 60 * 1000 // 5 minutes
   });
 
-  // Update local state when cached data changes
   useEffect(() => {
     if (cachedPeopleData) {
       setPeopleData(cachedPeopleData as PeopleData);
     }
   }, [cachedPeopleData]);
 
-  // Update error state if cache error occurs
   useEffect(() => {
     if (cacheError) {
       setError(cacheError);
     }
   }, [cacheError]);
 
-  // Cleanup function for save timeout
   useEffect(() => {
     return () => {
       if (saveTimeoutRef.current) {
@@ -258,7 +244,6 @@ const PeopleSubPage: React.FC = () => {
     };
   }, []);
 
-  // Debounced save function
   const debouncedSave = useCallback(async (data: PeopleData) => {
     try {
       setSaving(true);
@@ -276,28 +261,23 @@ const PeopleSubPage: React.FC = () => {
     }
   }, [useApi]);
 
-  // Save with debouncing
   const handleSave = useCallback((data: PeopleData) => {
     setPeopleData(data);
     setHasUnsavedChanges(true);
-    
-    // Clear existing timeout
+
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
-    
-    // Set new timeout to save after 1 second
+
     saveTimeoutRef.current = setTimeout(() => {
       debouncedSave(data);
     }, 1000);
   }, [debouncedSave]);
 
-  // Tab handling
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
   };
 
-  // NPC Dialog handlers
   const handleOpenNPCDialog = (npc?: NPC) => {
     if (npc) {
       setEditingNPC(npc);
@@ -306,7 +286,6 @@ const PeopleSubPage: React.FC = () => {
       setEditingNPC(null);
       setNPCForm({});
     }
-    // Reset generation state
     setSelectedLocation('');
     setSelectedGender('random');
     setShowNPCDialog(true);
@@ -351,7 +330,6 @@ const PeopleSubPage: React.FC = () => {
     handleSave(updatedData);
   };
 
-  // Party Dialog handlers
   const handleOpenPartyDialog = (party?: Party) => {
     if (party) {
       setEditingParty(party);
@@ -398,7 +376,6 @@ const PeopleSubPage: React.FC = () => {
     handleSave(updatedData);
   };
 
-  // Member management handlers
   const handleOpenMemberDialog = (member?: Party['members'][0]) => {
     if (member) {
       setEditingMember(member);
@@ -429,7 +406,6 @@ const PeopleSubPage: React.FC = () => {
 
     let memberToSave = { ...editingMember };
 
-    // If share link is provided, validate and fetch stats
     if (memberToSave.shareLink && memberToSave.shareLink.trim()) {
       try {
         const validation = await validateShareLink(memberToSave.shareLink);
@@ -438,11 +414,9 @@ const PeopleSubPage: React.FC = () => {
           return;
         }
 
-        // Fetch initial stats
         const fileId = validation.fileId!;
         const stats = await fetchSharedStats(fileId);
-        
-        // Preserve player name, overwrite everything else from shared stats
+
         const preservedPlayerName = memberToSave.playerName;
         memberToSave = {
           ...memberToSave,
@@ -460,7 +434,6 @@ const PeopleSubPage: React.FC = () => {
         return;
       }
     } else {
-      // Clear linked data if share link is removed
       memberToSave.shareFileId = undefined;
       memberToSave.linkedStats = undefined;
       memberToSave.lastFetched = undefined;
@@ -468,7 +441,7 @@ const PeopleSubPage: React.FC = () => {
 
     const updatedMembers = [...partyMembers];
     const existingIndex = updatedMembers.findIndex((m) => m.id === memberToSave.id);
-    
+
     if (existingIndex >= 0) {
       updatedMembers[existingIndex] = memberToSave;
     } else {
@@ -484,13 +457,11 @@ const PeopleSubPage: React.FC = () => {
     setPartyMembers(updatedMembers);
   };
 
-  // Handle viewing member details
   const handleViewMember = (member: Party['members'][0]) => {
     setViewingMember(member);
     setShowViewMemberDialog(true);
   };
 
-  // Handle refresh stats in view dialog
   const handleRefreshViewMemberStats = async () => {
     if (!viewingMember?.shareLink || !viewingMember?.shareFileId) return;
 
@@ -503,7 +474,6 @@ const PeopleSubPage: React.FC = () => {
 
       const stats = await fetchSharedStats(fileId);
       if (stats) {
-        // Update the viewing member
         const updatedMember = {
           ...viewingMember,
           linkedStats: stats,
@@ -511,7 +481,6 @@ const PeopleSubPage: React.FC = () => {
         };
         setViewingMember(updatedMember);
 
-        // Also update in peopleData
         setPeopleData(prev => ({
           ...prev,
           parties: prev.parties.map(party => ({
@@ -528,14 +497,12 @@ const PeopleSubPage: React.FC = () => {
     }
   };
 
-  // Filter and sort NPCs
   const filteredAndSortedNPCs = React.useMemo(() => {
     let filtered = peopleData.npcs;
 
-    // Apply search filter
     if (searchTerm.trim()) {
       const searchLower = searchTerm.toLowerCase();
-      filtered = filtered.filter(npc => 
+      filtered = filtered.filter(npc =>
         npc.name.toLowerCase().includes(searchLower) ||
         npc.species.toLowerCase().includes(searchLower) ||
         (npc.location && npc.location.toLowerCase().includes(searchLower)) ||
@@ -544,7 +511,6 @@ const PeopleSubPage: React.FC = () => {
       );
     }
 
-    // Apply sorting
     const sorted = [...filtered].sort((a, b) => {
       switch (sortBy) {
         case 'alphabetical':
@@ -577,16 +543,16 @@ const PeopleSubPage: React.FC = () => {
 
   return (
     <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
-      {/* Header */}
+
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h5" component="h2">
           People Management
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {hasUnsavedChanges && (
-            <Chip 
-              label="Unsaved changes" 
-              color="warning" 
+            <Chip
+              label="Unsaved changes"
+              color="warning"
               size="small"
               icon={saving ? <CircularProgress size={16} /> : undefined}
             />
@@ -595,30 +561,30 @@ const PeopleSubPage: React.FC = () => {
         </Box>
       </Box>
 
-      {/* Error Alert */}
+
       {error && (
         <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
 
-      {/* Tabs */}
+
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
         <Tabs value={tabValue} onChange={handleTabChange}>
-          <Tab 
-            label={`NPCs (${peopleData.npcs.length})`} 
-            icon={<PersonIcon />} 
+          <Tab
+            label={`NPCs (${peopleData.npcs.length})`}
+            icon={<PersonIcon />}
             iconPosition="start"
           />
-          <Tab 
-            label={`Parties (${peopleData.parties.length + gmParties.length})`} 
-            icon={<GroupIcon />} 
+          <Tab
+            label={`Parties (${peopleData.parties.length + gmParties.length})`}
+            icon={<GroupIcon />}
             iconPosition="start"
           />
         </Tabs>
       </Box>
 
-      {/* NPCs Tab */}
+
       <TabPanel value={tabValue} index={0}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Typography variant="h6">
@@ -633,7 +599,7 @@ const PeopleSubPage: React.FC = () => {
           </Button>
         </Box>
 
-        {/* Search and Sort Controls */}
+
         <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
           <TextField
             placeholder="Search NPCs..."
@@ -667,8 +633,8 @@ const PeopleSubPage: React.FC = () => {
 
         {filteredAndSortedNPCs.length === 0 ? (
           <Typography variant="body1" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
-            {peopleData.npcs.length === 0 
-              ? "No NPCs yet. Create your first NPC to get started!" 
+            {peopleData.npcs.length === 0
+              ? "No NPCs yet. Create your first NPC to get started!"
               : "No NPCs match your search criteria."}
           </Typography>
         ) : (
@@ -695,15 +661,15 @@ const PeopleSubPage: React.FC = () => {
                     )}
                   </CardContent>
                   <CardActions>
-                    <IconButton 
-                      size="small" 
+                    <IconButton
+                      size="small"
                       onClick={() => handleOpenNPCDialog(npc)}
                       color="primary"
                     >
                       <EditIcon />
                     </IconButton>
-                    <IconButton 
-                      size="small" 
+                    <IconButton
+                      size="small"
                       onClick={() => handleDeleteNPC(npc.id)}
                       color="error"
                     >
@@ -717,9 +683,9 @@ const PeopleSubPage: React.FC = () => {
         )}
       </TabPanel>
 
-      {/* Parties Tab */}
+
       <TabPanel value={tabValue} index={1}>
-        {/* Live parties from API (native users) */}
+
         {useApi && (
           <Box sx={{ mb: 4 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
@@ -760,7 +726,7 @@ const PeopleSubPage: React.FC = () => {
                             {expandedPartyId === gp.id ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
                             {expandedPartyId === gp.id ? 'Hide' : 'View Members'}
                           </Button>
-                          {/* Leave-as-GM — only available to actual GM observers, not member-based access */}
+
                           {gp.gmObservers?.some(o => o.userId === nativeUser?.id) && (
                             <Button size="small" color="error" variant="outlined" onClick={() => handleLeaveGmParty(gp.id)}>
                               Leave GM
@@ -855,7 +821,7 @@ const PeopleSubPage: React.FC = () => {
                           );
                         })}
 
-                        {/* GM Observers */}
+
                         {gp.gmObservers && gp.gmObservers.length > 0 && (
                           <Box sx={{ mt: 1 }}>
                             <Typography variant="subtitle2" color="text.secondary">GM Observers</Typography>
@@ -908,15 +874,15 @@ const PeopleSubPage: React.FC = () => {
                         )}
                       </Box>
                       <Box>
-                        <IconButton 
-                          size="small" 
+                        <IconButton
+                          size="small"
                           onClick={() => handleOpenPartyDialog(party)}
                           color="primary"
                         >
                           <EditIcon />
                         </IconButton>
-                        <IconButton 
-                          size="small" 
+                        <IconButton
+                          size="small"
                           onClick={() => handleDeleteParty(party.id)}
                           color="error"
                         >
@@ -924,7 +890,7 @@ const PeopleSubPage: React.FC = () => {
                         </IconButton>
                       </Box>
                     </Box>
-                    
+
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>
                       Members ({party.members.length}):
                     </Typography>
@@ -935,8 +901,8 @@ const PeopleSubPage: React.FC = () => {
                     ) : (
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                         {party.members.map((member, index) => (
-                          <Chip 
-                            key={index} 
+                          <Chip
+                            key={index}
                             label={`${member.characterName} (${member.species}, Lvl ${member.level})`}
                             variant="outlined"
                             size="small"
@@ -954,7 +920,7 @@ const PeopleSubPage: React.FC = () => {
         )}
       </TabPanel>
 
-      {/* Join-as-GM Dialog */}
+
       <Dialog open={joinGmDialogOpen} onClose={() => { setJoinGmDialogOpen(false); setJoinGmCode(''); setJoinGmError(null); }} maxWidth="xs" fullWidth>
         <DialogTitle>Join Party as GM</DialogTitle>
         <DialogContent>
@@ -980,9 +946,9 @@ const PeopleSubPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* NPC Dialog */}
-      <Dialog 
-        open={showNPCDialog} 
+
+      <Dialog
+        open={showNPCDialog}
         onClose={handleCloseNPCDialog}
         maxWidth="md"
         fullWidth
@@ -1127,8 +1093,8 @@ const PeopleSubPage: React.FC = () => {
           <Button onClick={handleCloseNPCDialog} startIcon={<CancelIcon />}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleSaveNPC} 
+          <Button
+            onClick={handleSaveNPC}
             variant="contained"
             startIcon={<SaveIcon />}
           >
@@ -1137,9 +1103,9 @@ const PeopleSubPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Party Dialog */}
-      <Dialog 
-        open={showPartyDialog} 
+
+      <Dialog
+        open={showPartyDialog}
         onClose={handleClosePartyDialog}
         maxWidth="md"
         fullWidth
@@ -1167,8 +1133,8 @@ const PeopleSubPage: React.FC = () => {
                 onChange={(e) => setPartyForm({ ...partyForm, description: e.target.value })}
               />
             </Box>
-            
-            {/* Party Members Section */}
+
+
             <Box sx={{ width: "100%" }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2, mb: 1 }}>
                 <Typography variant="h6">Party Members</Typography>
@@ -1181,7 +1147,7 @@ const PeopleSubPage: React.FC = () => {
                   Add Member
                 </Button>
               </Box>
-              
+
               {partyMembers.length === 0 ? (
                 <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>
                   No members added yet. Click "Add Member" to get started.
@@ -1206,10 +1172,10 @@ const PeopleSubPage: React.FC = () => {
                               {member.role && ` • ${member.role}`}
                             </Typography>
                             {member.shareLink && (
-                              <Chip 
-                                label="Live Stats Linked" 
-                                size="small" 
-                                color="success" 
+                              <Chip
+                                label="Live Stats Linked"
+                                size="small"
+                                color="success"
                                 icon={<GroupIcon />}
                                 sx={{ mt: 0.5 }}
                               />
@@ -1217,7 +1183,7 @@ const PeopleSubPage: React.FC = () => {
                             {member.linkedStats && (
                               <Box sx={{ mt: 1, p: 1, bgcolor: 'background.paper', borderRadius: 1 }}>
                                 <Typography variant="caption" sx={{ display: 'block' }}>
-                                  HP: {member.linkedStats.stats.health.current}/{member.linkedStats.stats.health.max} • 
+                                  HP: {member.linkedStats.stats.health.current}/{member.linkedStats.stats.health.max} •
                                   ST: {member.linkedStats.stats.stamina.current}/{member.linkedStats.stats.stamina.max}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
@@ -1240,8 +1206,8 @@ const PeopleSubPage: React.FC = () => {
                                     const fileId = extractFileIdFromLink(member.shareLink!);
                                     if (fileId) {
                                       const stats = await fetchSharedStats(fileId);
-                                      const updatedMembers = partyMembers.map(m => 
-                                        m.id === member.id 
+                                      const updatedMembers = partyMembers.map(m =>
+                                        m.id === member.id
                                           ? { ...m, linkedStats: stats, shareFileId: fileId, lastFetched: new Date().toISOString() }
                                           : m
                                       );
@@ -1284,8 +1250,8 @@ const PeopleSubPage: React.FC = () => {
           <Button onClick={handleClosePartyDialog} startIcon={<CancelIcon />}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleSaveParty} 
+          <Button
+            onClick={handleSaveParty}
             variant="contained"
             startIcon={<SaveIcon />}
           >
@@ -1294,9 +1260,9 @@ const PeopleSubPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Member Dialog */}
-      <Dialog 
-        open={showMemberDialog} 
+
+      <Dialog
+        open={showMemberDialog}
         onClose={handleCloseMemberDialog}
         maxWidth="sm"
         fullWidth
@@ -1388,8 +1354,8 @@ const PeopleSubPage: React.FC = () => {
           <Button onClick={handleCloseMemberDialog} startIcon={<CancelIcon />}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleSaveMember} 
+          <Button
+            onClick={handleSaveMember}
             variant="contained"
             startIcon={<SaveIcon />}
           >
@@ -1398,7 +1364,7 @@ const PeopleSubPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* View Member Details Dialog */}
+
       <Dialog
         open={showViewMemberDialog}
         onClose={() => {
@@ -1412,10 +1378,10 @@ const PeopleSubPage: React.FC = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {viewingMember?.characterName}
             {viewingMember?.shareLink && (
-              <Chip 
-                label="Live Stats Linked" 
-                size="small" 
-                color="success" 
+              <Chip
+                label="Live Stats Linked"
+                size="small"
+                color="success"
                 icon={<GroupIcon />}
               />
             )}
@@ -1424,7 +1390,7 @@ const PeopleSubPage: React.FC = () => {
         <DialogContent>
           {viewingMember && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {/* Basic Info */}
+
               <Box>
                 <Typography variant="h6" gutterBottom>Basic Information</Typography>
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
@@ -1459,63 +1425,63 @@ const PeopleSubPage: React.FC = () => {
                 </Box>
               </Box>
 
-              {/* Combat Stats */}
+
               {viewingMember.linkedStats && (
                 <>
                   <Box>
                     <Typography variant="h6" gutterBottom>Combat Stats</Typography>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      {/* XP */}
+
                       <Box>
                         <Typography variant="caption" color="text.secondary">Experience</Typography>
                         <Typography variant="body1">{viewingMember.linkedStats.xp} XP</Typography>
                       </Box>
 
-                      {/* Health */}
+
                       <Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                           <Typography variant="caption" color="text.secondary">Health</Typography>
                           <Typography variant="caption">{viewingMember.linkedStats.stats.health.current} / {viewingMember.linkedStats.stats.health.max}</Typography>
                         </Box>
-                        <Box sx={{ 
-                          width: '100%', 
-                          height: 20, 
-                          backgroundColor: 'var(--ws-error-bg)', 
+                        <Box sx={{
+                          width: '100%',
+                          height: 20,
+                          backgroundColor: 'var(--ws-error-bg)',
                           borderRadius: 1,
                           overflow: 'hidden'
                         }}>
-                          <Box sx={{ 
-                            width: `${Math.min((viewingMember.linkedStats.stats.health.current / viewingMember.linkedStats.stats.health.max) * 100, 100)}%`, 
-                            height: '100%', 
+                          <Box sx={{
+                            width: `${Math.min((viewingMember.linkedStats.stats.health.current / viewingMember.linkedStats.stats.health.max) * 100, 100)}%`,
+                            height: '100%',
                             backgroundColor: 'var(--ws-error)',
                             transition: 'width 0.3s ease'
                           }} />
                         </Box>
                       </Box>
 
-                      {/* Stamina */}
+
                       <Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                           <Typography variant="caption" color="text.secondary">Stamina</Typography>
                           <Typography variant="caption">{viewingMember.linkedStats.stats.stamina.current} / {viewingMember.linkedStats.stats.stamina.max}</Typography>
                         </Box>
-                        <Box sx={{ 
-                          width: '100%', 
-                          height: 20, 
-                          backgroundColor: 'var(--ws-success-bg)', 
+                        <Box sx={{
+                          width: '100%',
+                          height: 20,
+                          backgroundColor: 'var(--ws-success-bg)',
                           borderRadius: 1,
                           overflow: 'hidden'
                         }}>
-                          <Box sx={{ 
-                            width: `${Math.min((viewingMember.linkedStats.stats.stamina.current / viewingMember.linkedStats.stats.stamina.max) * 100, 100)}%`, 
-                            height: '100%', 
+                          <Box sx={{
+                            width: `${Math.min((viewingMember.linkedStats.stats.stamina.current / viewingMember.linkedStats.stats.stamina.max) * 100, 100)}%`,
+                            height: '100%',
                             backgroundColor: 'var(--ws-success)',
                             transition: 'width 0.3s ease'
                           }} />
                         </Box>
                       </Box>
 
-                      {/* Other Stats */}
+
                       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 }}>
                         <Box>
                           <Typography variant="caption" color="text.secondary">Defence</Typography>
@@ -1533,7 +1499,7 @@ const PeopleSubPage: React.FC = () => {
                     </Box>
                   </Box>
 
-                  {/* Known Words */}
+
                   {viewingMember.linkedStats.words && viewingMember.linkedStats.words.length > 0 && (
                     <Box>
                       <Typography variant="h6" gutterBottom>Known Words ({viewingMember.linkedStats.words.length})</Typography>
@@ -1545,7 +1511,7 @@ const PeopleSubPage: React.FC = () => {
                     </Box>
                   )}
 
-                  {/* Link Status */}
+
                   <Box>
                     <Typography variant="h6" gutterBottom>Link Status</Typography>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -1561,8 +1527,8 @@ const PeopleSubPage: React.FC = () => {
                         <Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                             <Typography variant="caption" color="text.secondary">Share Link</Typography>
-                            <Button 
-                              size="small" 
+                            <Button
+                              size="small"
                               onClick={() => setShowShareLink(!showShareLink)}
                               sx={{ minWidth: 'auto', p: 0.5, fontSize: '0.7rem' }}
                             >
@@ -1570,9 +1536,9 @@ const PeopleSubPage: React.FC = () => {
                             </Button>
                           </Box>
                           {showShareLink && (
-                            <Typography 
-                              variant="body2" 
-                              sx={{ 
+                            <Typography
+                              variant="body2"
+                              sx={{
                                 wordBreak: 'break-all',
                                 fontSize: '0.75rem',
                                 color: 'text.secondary',
@@ -1591,7 +1557,7 @@ const PeopleSubPage: React.FC = () => {
                 </>
               )}
 
-              {/* No Linked Stats */}
+
               {!viewingMember.linkedStats && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <Typography variant="body1" color="text.secondary">
@@ -1604,7 +1570,7 @@ const PeopleSubPage: React.FC = () => {
         </DialogContent>
         <DialogActions>
           {viewingMember?.shareLink && (
-            <Button 
+            <Button
               onClick={handleRefreshViewMemberStats}
               startIcon={<TbRefresh />}
               color="primary"
@@ -1622,7 +1588,7 @@ const PeopleSubPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* GM Full Character Profile Dialog */}
+
       <GmCharacterProfileDialog
         characterId={profileDialogCharId}
         open={profileDialogCharId !== null}

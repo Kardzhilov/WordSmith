@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { 
-  Box, 
-  Typography, 
-  Card, 
-  CardContent, 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableContainer, 
-  TableHead, 
-  TableRow, 
+import {
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Paper,
   Chip,
   Divider,
@@ -41,7 +41,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
 
   if (!monster) {
     return (
-      <Box 
+      <Box
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary' }}
       >
         <Typography variant="h6">
@@ -88,7 +88,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
 
   return (
     <Box sx={{ p: 3, height: '100%', overflow: 'auto' }}>
-      {/* Header */}
+
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
           <Typography variant="h4" component="h1">
@@ -140,7 +140,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Typography>
       </Box>
 
-      {/* Basic Stats */}
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>Statistics</Typography>
@@ -181,7 +181,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </CardContent>
       </Card>
 
-      {/* Attacks */}
+
       {monster.attacks && monster.attacks.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -233,7 +233,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Card>
       )}
 
-      {/* Special Abilities */}
+
       {monster.specialAbilities && monster.specialAbilities.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -258,7 +258,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Card>
       )}
 
-      {/* Immunities */}
+
       {monster.immunities && monster.immunities.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -272,7 +272,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Card>
       )}
 
-      {/* Weaknesses */}
+
       {monster.weaknesses && monster.weaknesses.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -286,7 +286,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Card>
       )}
 
-      {/* Resistances */}
+
       {monster.resistances && monster.resistances.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -300,7 +300,7 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Card>
       )}
 
-      {/* Relations */}
+
       {monster.relations && monster.relations.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -316,14 +316,14 @@ const MonsterDetail: React.FC<MonsterDetailProps> = ({ monster, onEdit, onCopy, 
         </Card>
       )}
 
-      {/* Source Info */}
+
       <Box sx={{ mt: 4, pt: 2, borderTop: 1, borderColor: 'divider' }}>
         <Typography variant="caption" color="text.secondary">
           Source: {monster._sourceFile}
         </Typography>
       </Box>
 
-      {/* Delete Confirmation Dialog */}
+
       <Dialog
         open={deleteDialogOpen}
         onClose={handleDeleteCancel}

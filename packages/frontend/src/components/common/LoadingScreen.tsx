@@ -41,7 +41,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
           boxSizing: 'border-box'
         }}
       >
-        {/* Large spinning circle around text */}
+
         <Box
           sx={{
             position: 'relative',
@@ -53,9 +53,9 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
             overflow: 'visible'
           }}
         >
-          <CircularProgress 
-            size={220} 
-            thickness={2} 
+          <CircularProgress
+            size={220}
+            thickness={2}
             color="primary"
             disableShrink
             sx={{
@@ -63,8 +63,8 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
               zIndex: 1
             }}
           />
-          <Typography 
-            variant="body1" 
+          <Typography
+            variant="body1"
             color="text.primary"
             sx={{
               position: 'relative',
@@ -84,4 +84,4 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...' })
   );
 };
 
-export default LoadingScreen; 
+export default LoadingScreen;

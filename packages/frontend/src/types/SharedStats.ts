@@ -1,7 +1,4 @@
-/**
- * Shared character stats for GM viewing
- * This represents the read-only data structure shared via player share links
- */
+
 
 export interface SharedStats {
   version: string;
@@ -27,9 +24,7 @@ export interface SharedStats {
   words: string[]; // Array of word names
 }
 
-/**
- * Character sharing status stored in character file
- */
+
 export interface CharacterSharingInfo {
   isSharing: boolean;
   shareFileId?: string; // Identifier of the shared stats file

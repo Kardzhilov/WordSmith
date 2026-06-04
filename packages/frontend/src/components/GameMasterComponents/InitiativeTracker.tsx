@@ -1,12 +1,4 @@
-/**
- * InitiativeTracker - Main Coordinator Component (Refactored)
- * 
- * This is the slim coordinator that:
- * - Uses hooks for state management
- * - Delegates logic to combatEngine
- * - Renders child components
- * - Handles callbacks and integration
- */
+
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
@@ -100,7 +92,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     onTurnAdvance
   });
 
-  // Handle external participant updates
   useEffect(() => {
     if (externalParticipantUpdate && session) {
       updateSession((prev) => ({
@@ -113,18 +104,16 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     }
   }, [externalParticipantUpdate, session, updateSession]);
 
-  // Add monsters to session (batch)
   useEffect(() => {
     if (monstersToAdd && monstersToAdd.length > 0 && session) {
       updateSession((prev) => {
         let updatedParticipants = [...prev.participants];
 
-        // Process each monster selection
         monstersToAdd.forEach(({ monster, quantity }) => {
           for (let i = 1; i <= quantity; i++) {
             const baseRestCheck = monster.restCheck || 10;
             const restValues = monsterUtils.initializeMonsterRestValues(baseRestCheck);
-            
+
             const uniqueName = combatEngine.getUniqueParticipantName(
               updatedParticipants,
               monster.name
@@ -166,7 +155,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     }
   }, [monstersToAdd, session, sortOrder, updateSession, onMonstersAdded]);
 
-  // Add party members to session
   useEffect(() => {
     if (membersToAdd && session) {
       updateSession((prev) => {
@@ -208,7 +196,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     }
   }, [membersToAdd, session, sortOrder, updateSession, onMembersAdded]);
 
-  // Notify parent of current turn changes
   const currentParticipant = useMemo(() => {
     if (!session || !session.currentParticipantId) return null;
     return combatEngine.getCurrentParticipant(
@@ -222,7 +209,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     onCurrentTurnChange?.(currentParticipant);
   }, [currentParticipant, onCurrentTurnChange]);
 
-  // Auto-refresh linked character stats every 30 seconds
   useEffect(() => {
     if (!session || !session.isActive) return;
 
@@ -235,7 +221,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       logger.debug(`Auto-refreshing ${linkedCharacters.length} linked character(s)...`);
 
-      // Refresh all linked characters in parallel
       const refreshPromises = linkedCharacters.map(async (participant) => {
         try {
           const stats = await fetchSharedStats(participant.shareFileId!);
@@ -254,7 +239,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       const refreshedParticipants = await Promise.all(refreshPromises);
 
-      // Update session with refreshed stats
       updateSession((prev) => ({
         ...prev,
         participants: prev.participants.map((p) => {
@@ -265,23 +249,20 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       }));
     };
 
-    // Run immediately on mount if there are linked characters
     const linkedCount = session.participants.filter(
       p => p.type === 'character' && p.shareFileId
     ).length;
-    
+
     if (linkedCount > 0) {
       refreshLinkedCharacterStats();
     }
 
-    // Set up interval for auto-refresh
     const intervalId = setInterval(refreshLinkedCharacterStats, LINKED_STATS_REFRESH_INTERVAL_MS);
 
     return () => clearInterval(intervalId);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.x optional chaining correctly narrows dependencies; ESLint cannot statically verify this pattern
   }, [session?.isActive, session?.participants.length, updateSession]);
 
-  // Generate carousel and downed lists
   const carouselParticipants = useMemo(() => {
     if (!session) return [];
     const carousel = combatEngine.getCarouselOrder(
@@ -299,7 +280,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- session?.participants optional chaining correctly narrows dependency; ESLint cannot statically verify this pattern
   }, [session?.participants]);
 
-  // Participant actions
   const handleParticipantUpdate = useCallback(
     (participantId: string, updates: Partial<InitiativeEntry>) => {
       updateSession((prev) => {
@@ -307,12 +287,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
           p.id === participantId ? { ...p, ...updates } : p
         );
 
-        // If initiative changed, re-sort
         if ('initiative' in updates) {
           updatedParticipants = combatEngine.sortByInitiative(updatedParticipants, sortOrder);
         }
 
-        // Find updated participant and notify parent
         const updatedParticipant = updatedParticipants.find((p) => p.id === participantId);
         if (updatedParticipant) {
           onParticipantUpdate?.(updatedParticipant);
@@ -332,8 +310,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     (participantId: string) => {
       updateSession((prev) => {
         const newParticipants = prev.participants.filter((p) => p.id !== participantId);
-        
-        // If removed participant was current, advance turn
+
         let newCurrentId = prev.currentParticipantId;
         if (participantId === prev.currentParticipantId) {
           const nextParticipant = combatEngine.getNextParticipant(
@@ -363,20 +340,17 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       if (!participant) return;
 
       if (participant.isDown) {
-        // Mark as up
         const result = combatEngine.handleParticipantUp(session, participantId, sortOrder);
         updateSession(() => result);
       } else {
-        // Mark as down
         const result = combatEngine.handleParticipantDown(session, participantId, sortOrder);
         updateSession(() => result.updatedSession);
-        
+
         if (result.turnAdvanced) {
           onTurnAdvance?.();
         }
       }
 
-      // Notify parent
       const updatedParticipant = session.participants.find((p) => p.id === participantId);
       if (updatedParticipant) {
         onParticipantUpdate?.({ ...updatedParticipant, isDown: !updatedParticipant.isDown });
@@ -403,12 +377,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     [session, sortOrder, updateSession]
   );
 
-  // Roll initiative
   const handleRollInitiative = useCallback(() => {
     const rollResults: Array<{ name: string; roll: number; bonus: number; total: number }> = [];
 
     updateSession((prev) => {
-      // Clear previous results — React StrictMode may double-invoke this updater
       rollResults.length = 0;
 
       const updatedParticipants = prev.participants.map((participant) => {
@@ -448,7 +420,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     }
   }, [rollOptions, sortOrder, updateSession]);
 
-  // Expose global function for ParticipantDetailView
   useEffect(() => {
     (window as unknown as Record<string, unknown>).initiativeTrackerNextTurn = (skipRestIncrement = false) => {
       if (skipRestIncrement) {
@@ -463,7 +434,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     };
   }, [nextTurn, nextTurnWithoutRestIncrement]);
 
-  // Loading state
   if (isLoading) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
@@ -475,7 +445,6 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     );
   }
 
-  // No session state
   if (!session) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
@@ -499,7 +468,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* Save Error Notification */}
+
       <Snackbar
         open={!!saveError}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
@@ -517,9 +486,9 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         </Alert>
       </Snackbar>
 
-      {/* Header */}
+
       <Paper elevation={1} sx={{ p: 1.5, mb: 1 }}>
-        {/* Round + icons row */}
+
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography variant="h6" sx={{ whiteSpace: 'nowrap' }}>Round {session.round}</Typography>
           <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -547,7 +516,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
           </Box>
         </Box>
 
-        {/* Combat action buttons row */}
+
         <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
           <Button
             variant="contained"
@@ -571,7 +540,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
           </Button>
         </Box>
 
-        {/* Add Participants */}
+
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           <Button variant="outlined" startIcon={<AddIcon />} onClick={onAddCharacters} size="small">
             Add Party Members
@@ -582,7 +551,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         </Box>
       </Paper>
 
-      {/* Initiative List */}
+
       <Paper elevation={1} sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <InitiativeList
           carouselParticipants={carouselParticipants}
@@ -596,7 +565,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         />
       </Paper>
 
-      {/* Roll Initiative Dialog */}
+
       <RollInitiativeDialog
         open={rollDialogOpen}
         options={rollOptions}
@@ -605,7 +574,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         onClose={() => setRollDialogOpen(false)}
       />
 
-      {/* Initiative Roll Results Dialog */}
+
       <InitiativeResultsDialog
         open={initiativeResults !== null}
         results={initiativeResults}
@@ -613,7 +582,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
         onClose={() => setInitiativeResults(null)}
       />
 
-      {/* Delay Turn Dialog */}
+
       <DelayTurnDialog
         open={delayTurnDialogOpen}
         currentParticipant={

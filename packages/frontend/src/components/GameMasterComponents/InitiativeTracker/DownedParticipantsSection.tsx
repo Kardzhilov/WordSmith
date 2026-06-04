@@ -1,9 +1,4 @@
-/**
- * DownedParticipantsSection Component
- * 
- * Collapsible section showing all downed participants
- * Displayed at the bottom of the initiative list
- */
+
 
 import React, { useState } from 'react';
 import { Box, Typography, IconButton, Collapse, Divider } from '@mui/material';
@@ -27,16 +22,16 @@ export const DownedParticipantsSection: React.FC<DownedParticipantsSectionProps>
   onSelect
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
-  
+
   if (downedParticipants.length === 0) {
     return null;
   }
-  
+
   return (
     <Box sx={{ mt: 2 }}>
       <Divider />
-      
-      {/* Header */}
+
+
       <Box
         sx={{
           display: 'flex',
@@ -55,8 +50,8 @@ export const DownedParticipantsSection: React.FC<DownedParticipantsSectionProps>
           {isExpanded ? <CollapseIcon /> : <ExpandIcon />}
         </IconButton>
       </Box>
-      
-      {/* Downed Participants List */}
+
+
       <Collapse in={isExpanded}>
         <Box>
           {downedParticipants.map((participant, index) => (

@@ -1,23 +1,17 @@
-/**
- * MUI theme factory.
- *
- * Creates a Material UI theme whose palette and component overrides are
- * derived from the design tokens in {@link ./tokens}. This ensures the MUI
- * theme and the CSS custom properties stay perfectly in sync.
- */
+
 
 import { createTheme, type Theme } from '@mui/material';
 import type { ColorTokens } from './tokens';
 import { navHeight } from './tokens';
 
-/** Font size in `rem` per user preference. */
+
 const fontSizeMap = {
   small: { base: 14, body: '1rem', button: '0.9rem', menu: '1rem' },
   medium: { base: 16, body: '1.125rem', button: '1rem', menu: '1.125rem' },
   large: { base: 18, body: '1.25rem', button: '1.125rem', menu: '1.25rem' },
 } as const;
 
-/** Font family stacks per user preference. */
+
 const fontFamilyMap = {
   default: {
     body: "'Alegreya', Georgia, 'Times New Roman', serif",
@@ -31,10 +25,7 @@ const fontFamilyMap = {
   },
 } as const;
 
-/**
- * Build a complete MUI theme from the active color tokens, font size, and
- * font family preferences.
- */
+
 export function buildMuiTheme(
   mode: 'light' | 'dark',
   tokens: ColorTokens,

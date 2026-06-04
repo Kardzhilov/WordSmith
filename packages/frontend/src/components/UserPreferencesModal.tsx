@@ -1,14 +1,14 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
-import { 
-  Box, 
-  Button, 
-  FormControl, 
-  FormControlLabel, 
-  FormLabel, 
+import {
+  Box,
+  Button,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
   MenuItem,
-  Modal, 
-  Radio, 
-  RadioGroup, 
+  Modal,
+  Radio,
+  RadioGroup,
   Select,
   Switch,
   Typography,
@@ -27,9 +27,9 @@ interface UserPreferencesModalProps {
 }
 
 const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOpen }) => {
-  const { 
-    preferences, 
-    setPreferences, 
+  const {
+    preferences,
+    setPreferences,
     savePreferences,
     applyTheme,
     applyFontSize,
@@ -37,11 +37,10 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     applyMenuStyle,
     applyCustomColors,
   } = useContext(UserPreferencesContext);
-  
+
   const [localPreferences, setLocalPreferences] = useState({ ...preferences });
   const [hasInitialized, setHasInitialized] = useState(false);
 
-  // Initialize local preferences when the modal opens
   useEffect(() => {
     if (open && !hasInitialized) {
       setLocalPreferences({ ...preferences });
@@ -52,7 +51,6 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
   }, [open, preferences, hasInitialized]);
 
   const handleClose = () => {
-    // Revert to original preferences when closing without saving
     applyTheme(preferences.theme);
     applyFontSize(preferences.fontSize);
     applyFontFamily(preferences.fontFamily ?? 'default');
@@ -66,7 +64,6 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
   };
 
   const handleSave = async () => {
-    // Apply all settings
     applyTheme(localPreferences.theme);
     applyFontSize(localPreferences.fontSize);
     applyFontFamily(localPreferences.fontFamily ?? 'default');
@@ -76,8 +73,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
       localPreferences.customSecondary ?? '#8b4c70',
       localPreferences.customThemeBase ?? 'light',
     );
-    
-    // Then set the preferences and save
+
     setPreferences(localPreferences);
     await savePreferences();
     setOpen(false);
@@ -85,8 +81,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
 
   const handleThemeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newTheme = event.target.value as 'light' | 'dark' | 'custom';
-    
-    // Apply theme in real-time for preview
+
     applyTheme(newTheme);
     if (newTheme === 'custom') {
       applyCustomColors(
@@ -95,7 +90,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
         localPreferences.customThemeBase ?? 'light',
       );
     }
-    
+
     setLocalPreferences({
       ...localPreferences,
       theme: newTheme,
@@ -120,7 +115,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     setLocalPreferences({ ...localPreferences, menuStyle: newStyle });
   };
 
-  /** Debounced color preview so the theme regenerates smoothly while dragging. */
+
   const handleCustomColorChange = useCallback(
     (field: 'customPrimary' | 'customSecondary', value: string) => {
       const updated = { ...localPreferences, [field]: value };
@@ -152,14 +147,13 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     const defaultCustomBase = 'light' as const;
     const defaultPrimary = '#2a7a6e';
     const defaultSecondary = '#8b4c70';
-    
-    // Apply defaults for preview
+
     applyTheme(defaultTheme);
     applyFontSize(defaultFontSize);
     applyFontFamily(defaultFontFamily);
     applyMenuStyle(defaultMenuStyle);
     applyCustomColors(defaultPrimary, defaultSecondary, defaultCustomBase);
-    
+
     setLocalPreferences({
       ...localPreferences,
       theme: defaultTheme,
@@ -175,7 +169,6 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
     });
   };
 
-  // Don't render RadioGroups if local preferences are not initialized
   if (!hasInitialized && open) {
     return null;
   }
@@ -192,9 +185,9 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           User Preferences
         </Typography>
 
-        {/* Responsive grid layout for preferences */}
-        <Box sx={{ 
-          display: 'grid', 
+
+        <Box sx={{
+          display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fit, minmax(200px, 1fr))' },
           gap: 3,
           mt: 2
@@ -213,7 +206,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
               </RadioGroup>
             </FormControl>
 
-            {/* Custom theme colour pickers — shown only when "Custom" is selected */}
+
             {localPreferences.theme === 'custom' && (
               <Box sx={{ mt: 2, pl: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                 <FormControl component="fieldset" size="small">
@@ -262,19 +255,19 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
                 value={localPreferences.fontSize}
                 onChange={handleFontSizeChange}
               >
-                <FormControlLabel 
-                  value="small" 
-                  control={<Radio />} 
+                <FormControlLabel
+                  value="small"
+                  control={<Radio />}
                   label={<span style={{ fontSize: '14px' }}>Small</span>}
                 />
-                <FormControlLabel 
-                  value="medium" 
-                  control={<Radio />} 
+                <FormControlLabel
+                  value="medium"
+                  control={<Radio />}
                   label={<span style={{ fontSize: '16px' }}>Medium</span>}
                 />
-                <FormControlLabel 
-                  value="large" 
-                  control={<Radio />} 
+                <FormControlLabel
+                  value="large"
+                  control={<Radio />}
                   label={<span style={{ fontSize: '18px' }}>Large</span>}
                 />
               </RadioGroup>
@@ -337,7 +330,7 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
           </Box>
         </Box>
 
-        {/* Rules Page Section */}
+
         <Divider sx={{ mt: 3, mb: 2 }} />
         <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
           Rules Page
@@ -417,4 +410,4 @@ const UserPreferencesModal: React.FC<UserPreferencesModalProps> = ({ open, setOp
   );
 };
 
-export default UserPreferencesModal; 
+export default UserPreferencesModal;

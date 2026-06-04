@@ -18,7 +18,6 @@ const OfflineBanner: React.FC<OfflineBannerProps> = ({ syncStatus, pendingCount 
     const { isOnline } = useContext(ConnectivityContext);
     const [dismissed, setDismissed] = useState(false);
 
-    // Reset dismissed state when connectivity changes
     const showOffline = !isOnline && !dismissed;
     const showSyncing = isOnline && syncStatus === 'syncing';
     const showDone = isOnline && syncStatus === 'done';

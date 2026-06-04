@@ -1,29 +1,16 @@
-/**
- * Design tokens for the WordSmith theming system.
- *
- * These tokens define every color, spacing, and typographic value used
- * throughout the app. Both the MUI theme and CSS custom properties are
- * generated from these tokens so that a single change propagates everywhere.
- *
- * To add a new user-selectable color scheme, create a new palette entry
- * following the shape of {@link ColorTokens} and register it in
- * {@link colorSchemes}.
- */
 
-// ---------------------------------------------------------------------------
-// Color token shape
-// ---------------------------------------------------------------------------
 
-/** A complete set of color values for one theme mode. */
+
+
 export interface ColorTokens {
-  /* ---- Brand / palette ---- */
+
   primary: string;
   primaryLight: string;
   primaryDark: string;
   secondary: string;
   secondaryLight: string;
 
-  /* ---- Backgrounds ---- */
+
   bgDefault: string;
   bgPaper: string;
   bgElevated: string;
@@ -31,25 +18,25 @@ export interface ColorTokens {
   bgOverlay: string;
   bgInput: string;
 
-  /* ---- Text ---- */
+
   textPrimary: string;
   textSecondary: string;
   textDisabled: string;
   textInverse: string;
 
-  /* ---- Borders ---- */
+
   borderDefault: string;
   borderHover: string;
   borderFocus: string;
   borderStrong: string;
 
-  /* ---- Interactive surfaces ---- */
+
   surfaceHover: string;
   surfaceSelected: string;
   surfaceActive: string;
   surfaceDisabled: string;
 
-  /* ---- Semantic ---- */
+
   success: string;
   successBg: string;
   error: string;
@@ -59,11 +46,11 @@ export interface ColorTokens {
   info: string;
   infoBg: string;
 
-  /* ---- Links ---- */
+
   link: string;
   linkHover: string;
 
-  /* ---- Component-specific ---- */
+
   navbarBg: string;
   navbarText: string;
   sidebarBg: string;
@@ -72,7 +59,7 @@ export interface ColorTokens {
   modalBg: string;
   modalBorder: string;
 
-  /* ---- Game-specific ---- */
+
   healthBar: string;
   healthBarBg: string;
   staminaBar: string;
@@ -80,7 +67,7 @@ export interface ColorTokens {
   accentGold: string;
   accentGoldBg: string;
 
-  /* ---- Shadows / misc ---- */
+
   shadowLight: string;
   shadowMedium: string;
   shadowHeavy: string;
@@ -88,23 +75,20 @@ export interface ColorTokens {
   scrollbarThumb: string;
   scrollbarThumbHover: string;
 
-  /* ---- Placeholder ---- */
+
   placeholder: string;
 }
 
-// ---------------------------------------------------------------------------
-// Light palette
-// ---------------------------------------------------------------------------
 
 export const lightColors: ColorTokens = {
-  /* Muted teal primary — like faded bookbinding dye */
+
   primary: '#2a7a6e',
   primaryLight: '#4a9e8f',
   primaryDark: '#1b5c53',
   secondary: '#8b4c70',
   secondaryLight: '#b8789e',
 
-  /* Warm parchment backgrounds */
+
   bgDefault: '#f5f0e8',
   bgPaper: '#faf6ef',
   bgElevated: '#f0ebe2',
@@ -112,7 +96,7 @@ export const lightColors: ColorTokens = {
   bgOverlay: 'rgba(30, 25, 18, 0.6)',
   bgInput: '#faf6ef',
 
-  /* Warm dark text — not pure black */
+
   textPrimary: '#2c2417',
   textSecondary: '#5c5347',
   textDisabled: 'rgba(44, 36, 23, 0.38)',
@@ -140,7 +124,7 @@ export const lightColors: ColorTokens = {
   link: '#1b5c53',
   linkHover: '#2a7a6e',
 
-  /* Navbar: deep teal like a book spine */
+
   navbarBg: '#1b3a35',
   navbarText: '#e8dfd0',
   sidebarBg: 'rgba(245, 240, 232, 0.92)',
@@ -166,19 +150,16 @@ export const lightColors: ColorTokens = {
   placeholder: '#8a8078',
 };
 
-// ---------------------------------------------------------------------------
-// Dark palette
-// ---------------------------------------------------------------------------
 
 export const darkColors: ColorTokens = {
-  /* Bright teal primary for dark mode legibility */
+
   primary: '#5bbfad',
   primaryLight: '#8ad4c6',
   primaryDark: '#3a9a89',
   secondary: '#c98aac',
   secondaryLight: '#dbb3cb',
 
-  /* Warm dark backgrounds — hint of brown, not pure gray */
+
   bgDefault: '#171310',
   bgPaper: '#221e19',
   bgElevated: '#2d2823',
@@ -213,7 +194,7 @@ export const darkColors: ColorTokens = {
   link: '#5bbfad',
   linkHover: '#8ad4c6',
 
-  /* Navbar: deep warm dark */
+
   navbarBg: '#1c1814',
   navbarText: '#e8dfd0',
   sidebarBg: 'rgba(34, 30, 25, 0.92)',
@@ -239,30 +220,24 @@ export const darkColors: ColorTokens = {
   placeholder: '#7a7268',
 };
 
-// ---------------------------------------------------------------------------
-// Color scheme registry — extend this to add selectable themes
-// ---------------------------------------------------------------------------
 
 export const colorSchemes: Record<string, { light: ColorTokens; dark: ColorTokens }> = {
   default: { light: lightColors, dark: darkColors },
 };
 
-// ---------------------------------------------------------------------------
-// Spacing & layout tokens (theme-independent)
-// ---------------------------------------------------------------------------
 
 export const spacing = {
-  /** 4px */
+
   xs: '4px',
-  /** 8px */
+
   sm: '8px',
-  /** 12px */
+
   md: '12px',
-  /** 16px */
+
   lg: '16px',
-  /** 24px */
+
   xl: '24px',
-  /** 32px */
+
   xxl: '32px',
 } as const;
 

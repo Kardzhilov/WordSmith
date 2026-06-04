@@ -32,7 +32,7 @@ interface RulesContentProps {
   highlightKey?: number;
 }
 
-/** Fetch raw markdown for a given docs-relative path. */
+
 async function fetchMarkdown(pagePath: string): Promise<string> {
   const filePath = pagePath === '' ? 'README.md' : `${pagePath}.md`;
   const resp = await fetch(`/docs-processed/${filePath}`);
@@ -40,7 +40,7 @@ async function fetchMarkdown(pagePath: string): Promise<string> {
   return resp.text();
 }
 
-/** Parse docsify-style tab blocks into structured data. */
+
 interface TabBlock {
   label: string;
   content: string;
@@ -53,7 +53,6 @@ function parseTabBlocks(markdown: string): { before: string; tabs: TabBlock[]; a
   const startIdx = markdown.indexOf(startTag);
   if (startIdx === -1) return null;
 
-  // Find matching end tag (handle nesting by counting)
   let depth = 1;
   let searchFrom = startIdx + startTag.length;
   let endIdx = -1;
@@ -82,7 +81,6 @@ function parseTabBlocks(markdown: string): { before: string; tabs: TabBlock[]; a
   const inner = markdown.slice(startIdx + startTag.length, endIdx);
   const after = markdown.slice(endIdx + endTag.length);
 
-  // Split by tab headers: #### **TabName**
   const tabRegex = /^####\s+\*\*([^*]+)\*\*\s*$/gm;
   const tabs: TabBlock[] = [];
   let match: RegExpExecArray | null;
@@ -105,7 +103,7 @@ function parseTabBlocks(markdown: string): { before: string; tabs: TabBlock[]; a
   return { before, tabs, after };
 }
 
-/** Recursively render markdown, converting tab blocks into MUI Tabs. */
+
 function MarkdownWithTabs({ content }: { content: string }) {
   const parsed = useMemo(() => parseTabBlocks(content), [content]);
 
@@ -163,9 +161,8 @@ function TabsBlock({ tabs }: { tabs: TabBlock[] }) {
   );
 }
 
-/** Parse GFM-style alerts: > [!NOTE] etc. */
+
 function processAlerts(content: string): string {
-  // Convert > [!TYPE] lines to HTML that rehype-raw can process
   return content.replace(
     /^(>\s*)\[!(NOTE|TIP|WARNING|ATTENTION|CAUTION|IMPORTANT)\]([^\n]*)\n((?:>.*\n?)*)/gm,
     (_match, _prefix, type, title, body) => {
@@ -186,7 +183,7 @@ function processAlerts(content: string): string {
   );
 }
 
-/** MUI component overrides for react-markdown. */
+
 function useMarkdownComponents() {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -219,11 +216,9 @@ function useMarkdownComponents() {
       if (isInternal && href) {
         const handleClick = (e: React.MouseEvent) => {
           e.preventDefault();
-          // Convert doc-relative links to app routes
           const route = href
             .replace(/\.md$/, '')
             .replace(/^\//, '');
-          // Handle anchor links
           if (route.startsWith('#')) {
             const el = document.getElementById(route.slice(1));
             if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -293,7 +288,6 @@ function useMarkdownComponents() {
             height: 'auto',
             verticalAlign: 'middle',
             ...(isSmallIcon ? { display: 'inline', mx: 0.3 } : {}),
-            // Invert black SVG icons in dark mode for proper contrast
             ...(isSvg && isSmallIcon && isDark ? {
               filter: 'invert(1) brightness(2)',
             } : {}),
@@ -302,7 +296,6 @@ function useMarkdownComponents() {
         />
       );
     },
-    // Custom alert divs from processAlerts
     div: ({ children, node, ...props }: ComponentPropsWithoutRef<'div'> & { node?: { properties?: Record<string, string> } }) => {
       const alertSeverity = node?.properties?.['dataAlert'] as 'info' | 'success' | 'warning' | 'error' | undefined;
       const alertTitle = node?.properties?.['dataAlertTitle'] as string | undefined;
@@ -414,7 +407,6 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
     return () => controller.abort();
   }, [pagePath]);
 
-  // Scroll to top on page change (only when no search highlight)
   useEffect(() => {
     if (!searchHighlight) {
       const scrollParent = contentRef.current?.closest('[style*="overflow"], .MuiBox-root') as HTMLElement | null;
@@ -422,7 +414,6 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
     }
   }, [pagePath, searchHighlight]);
 
-  // Highlight and scroll to search match after content loads
   useEffect(() => {
     if (!searchHighlight || loading || !contentRef.current) return;
 
@@ -430,7 +421,6 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
     const terms = searchHighlight.toLowerCase().split(/\s+/).filter(Boolean);
     if (terms.length === 0) return;
 
-    // Clean up any leftover marks from previous highlights
     container.querySelectorAll('mark.search-highlight').forEach((old) => {
       const parent = old.parentNode;
       if (parent) {
@@ -440,12 +430,10 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
       }
     });
 
-    // Find the first text node containing the search terms
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
     let targetNode: Text | null = null;
     const phraseToFind = terms.join(' ');
 
-    // First try exact phrase match
     while (walker.nextNode()) {
       const textNode = walker.currentNode as Text;
       if (textNode.textContent?.toLowerCase().includes(phraseToFind)) {
@@ -454,7 +442,6 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
       }
     }
 
-    // Fallback: find first occurrence of any term
     if (!targetNode) {
       const walker2 = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
       while (walker2.nextNode()) {
@@ -469,7 +456,6 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
 
     if (!targetNode?.parentElement) return;
 
-    // Wrap the matched text in a highlight <mark> element
     const textContent = targetNode.textContent ?? '';
     const lowerContent = textContent.toLowerCase();
     const matchStart = lowerContent.indexOf(phraseToFind) !== -1
@@ -498,18 +484,15 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
     mark.style.borderRadius = '3px';
     mark.style.padding = '1px 2px';
     mark.style.color = 'inherit';
-    // Start with the highlight color at zero opacity, then fade in
     const highlightColor = isDarkMode ? 'rgba(187, 134, 0,' : 'rgba(255, 235, 59,';
     mark.style.backgroundColor = `${highlightColor} 0)`;
 
     try {
       range.surroundContents(mark);
     } catch {
-      // surroundContents can fail if range crosses element boundaries
       return;
     }
 
-    // Scroll the mark into view
     const scrollParent = container.closest('section') ?? container.parentElement;
     if (scrollParent && mark) {
       requestAnimationFrame(() => {
@@ -517,13 +500,11 @@ export default function RulesContent({ pagePath, searchHighlight, highlightKey }
       });
     }
 
-    // Animate the highlight: fade in
     requestAnimationFrame(() => {
       mark.style.transition = 'background-color 0.3s ease-in';
       mark.style.backgroundColor = `${highlightColor} 1)`;
     });
 
-    // Remove highlight after 3 seconds: fade out then unwrap
     let cleanupTimeout: ReturnType<typeof setTimeout>;
     const fadeTimeout = setTimeout(() => {
       mark.style.transition = 'background-color 1s ease-out';

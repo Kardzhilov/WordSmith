@@ -72,7 +72,6 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     setRollResult(result);
   }, []);
 
-  // Handle manual refresh of linked character stats
   const handleRefreshLinkedStats = async () => {
     if (!currentParticipant?.shareFileId || currentParticipant.type !== 'character') return;
 
@@ -96,7 +95,6 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     }
   };
 
-  // Load monster data for bestiary display
   const {
     data: monsters,
     loading: monstersLoading,
@@ -110,12 +108,10 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     }
   );
 
-  // Update local state when participant prop changes
   useEffect(() => {
     setCurrentParticipant(participant ? { ...participant } : null);
   }, [participant]);
 
-  // Reset form when participant changes
   useEffect(() => {
     if (!participant) {
       setDamageAmount('');
@@ -160,7 +156,6 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     ? currentParticipant.monsterData.maxHealth ?? currentParticipant.monsterData.health
     : undefined;
 
-  // Find the monster data from bestiary
   const monsterData = currentParticipant.type === 'monster' && currentParticipant.monsterId && monsters
     ? monsters.find(m => `${m._rank}-${m.name}` === currentParticipant.monsterId)
     : null;
@@ -169,7 +164,6 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
     let damage = parseInt(damageAmount, 10);
     if (isNaN(damage) || damage <= 0) return;
 
-    // Apply weakness/resistance multiplier
     if (damageModifier === 'weakness') {
       damage = damage * 2;
     } else if (damageModifier === 'resistance') {
@@ -214,7 +208,6 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
   const handleRest = () => {
     if (currentParticipant.type === 'monster' && currentParticipant.monsterData && currentParticipant.monsterData.baseRestCheck !== undefined) {
-      // Reset rest to base value first
       const resetRestValue = resetMonsterRest(currentParticipant.monsterData.baseRestCheck);
       const updatedParticipant = {
         ...currentParticipant,
@@ -225,8 +218,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
       };
       setCurrentParticipant(updatedParticipant);
       onUpdateParticipant(updatedParticipant);
-      
-      // Then end the turn normally, but skip rest increment since we already reset
+
       const win = window as unknown as Record<string, ((skipRest: boolean) => void) | undefined>;
       if (win.initiativeTrackerNextTurn) {
         win.initiativeTrackerNextTurn(true); // skipRestIncrement = true
@@ -255,8 +247,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
     setCurrentParticipant(updatedParticipant);
     onUpdateParticipant(updatedParticipant);
-    
-    // Reset form
+
     setNewEffectName('');
     setNewEffectDescription('');
     setNewEffectDuration('');
@@ -291,7 +282,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
 
   return (
     <Box sx={{ height: '100%', overflow: 'auto', p: 3 }}>
-      {/* Header with close button */}
+
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
         <Typography variant="h5">
           {currentParticipant.name}
@@ -315,7 +306,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         </Box>
       </Box>
 
-      {/* Basic Info */}
+
       <Paper sx={{ p: 2, mb: 3 }}>
         <Typography variant="h6" gutterBottom>
           Basic Information
@@ -325,20 +316,20 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
             <Chip label="Down" color="error" />
           )}
         </Box>
-        
+
         {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
             <Chip icon={<HealIcon />} label={`HP: ${currentHealth}/${maxHealth}`} variant="outlined" />
             <Chip icon={<ShieldIcon />} label={`DEF: ${currentParticipant.monsterData.defense}`} variant="outlined" />
             <Chip label={`Rank ${currentParticipant.monsterData.rank}`} variant="outlined" />
-            <Chip 
-              label={`Rest: ${currentParticipant.monsterData.currentRestCheck ?? currentParticipant.monsterData.baseRestCheck ?? 'N/A'}`} 
-              variant="outlined" 
+            <Chip
+              label={`Rest: ${currentParticipant.monsterData.currentRestCheck ?? currentParticipant.monsterData.baseRestCheck ?? 'N/A'}`}
+              variant="outlined"
               color="info"
             />
           </Box>
         )}
-        
+
         {currentParticipant.type === 'character' && currentParticipant.linkedStats && (
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
@@ -349,34 +340,34 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
                 </Typography>
               )}
             </Box>
-            
+
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 2 }}>
-              <Chip 
-                icon={<HealIcon />} 
-                label={`HP: ${currentParticipant.linkedStats.stats.health.current}/${currentParticipant.linkedStats.stats.health.max}`} 
-                variant="outlined" 
+              <Chip
+                icon={<HealIcon />}
+                label={`HP: ${currentParticipant.linkedStats.stats.health.current}/${currentParticipant.linkedStats.stats.health.max}`}
+                variant="outlined"
                 color="error"
               />
-              <Chip 
-                label={`ST: ${currentParticipant.linkedStats.stats.stamina.current}/${currentParticipant.linkedStats.stats.stamina.max}`} 
-                variant="outlined" 
+              <Chip
+                label={`ST: ${currentParticipant.linkedStats.stats.stamina.current}/${currentParticipant.linkedStats.stats.stamina.max}`}
+                variant="outlined"
                 color="success"
               />
-              <Chip 
-                icon={<ShieldIcon />} 
-                label={`DEF: ${currentParticipant.linkedStats.stats.defence}`} 
-                variant="outlined" 
+              <Chip
+                icon={<ShieldIcon />}
+                label={`DEF: ${currentParticipant.linkedStats.stats.defence}`}
+                variant="outlined"
               />
-              <Chip 
-                label={`RGN: ${currentParticipant.linkedStats.stats.regen}`} 
-                variant="outlined" 
+              <Chip
+                label={`RGN: ${currentParticipant.linkedStats.stats.regen}`}
+                variant="outlined"
               />
-              <Chip 
-                label={`SPD: ${currentParticipant.linkedStats.stats.speed}`} 
-                variant="outlined" 
+              <Chip
+                label={`SPD: ${currentParticipant.linkedStats.stats.speed}`}
+                variant="outlined"
               />
             </Box>
-            
+
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Chip label={`${currentParticipant.linkedStats.species}`} size="small" variant="outlined" />
               <Chip label={`Level ${currentParticipant.linkedStats.level}`} size="small" variant="outlined" />
@@ -384,7 +375,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
             </Box>
           </Box>
         )}
-        
+
         {currentParticipant.type === 'character' && !currentParticipant.linkedStats && (
           <Typography variant="body2" color="text.secondary">
             No linked stats available. This character was not added with a stat share link.
@@ -392,7 +383,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         )}
       </Paper>
 
-      {/* Rest Button - Only for monsters, standalone */}
+
       {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
         <Box sx={{ mb: 3 }}>
           <Button
@@ -411,7 +402,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         </Box>
       )}
 
-      {/* Health Management - Only for monsters */}
+
       {currentParticipant.type === 'monster' && currentParticipant.monsterData && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" gutterBottom>
@@ -466,7 +457,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
             </FormControl>
           </Box>
 
-          {/* Weakness/Resistance Toggles */}
+
           {monsterData && ((monsterData.weaknesses && monsterData.weaknesses.length > 0) || (monsterData.resistances && monsterData.resistances.length > 0)) && (
             <Box sx={{ mt: 2 }}>
               <Typography variant="body2" color="text.secondary" gutterBottom>
@@ -501,13 +492,13 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         </Paper>
       )}
 
-      {/* Status Effects */}
+
       <Paper sx={{ p: 2, mb: 3 }}>
         <Typography variant="h6" gutterBottom>
           Status Effects
         </Typography>
-        
-        {/* Current Effects */}
+
+
         {currentParticipant.statusEffects && currentParticipant.statusEffects.length > 0 ? (
           <List dense>
             {currentParticipant.statusEffects.map((effect) => (
@@ -560,7 +551,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           </Typography>
         )}
 
-        {/* Add New Effect */}
+
         <Box sx={{ mt: 2 }}>
           <Typography variant="body2" gutterBottom>
             Add Status Effect:
@@ -606,25 +597,25 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
         </Box>
       </Paper>
 
-      {/* Bestiary Information - Only for monsters */}
+
       {currentParticipant.type === 'monster' && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" gutterBottom>
             Bestiary Information
           </Typography>
-          
+
           {monstersLoading && (
             <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
               <CircularProgress />
             </Box>
           )}
-          
+
           {monstersError && (
             <Alert severity="error" sx={{ mb: 2 }}>
               Failed to load monster data: {String(monstersError)}
             </Alert>
           )}
-          
+
           {monsterData ? (
             <Box>
               <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 'bold' }}>
@@ -633,7 +624,7 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
               <Typography variant="body2" sx={{ mb: 2 }}>
                 {monsterData.description}
               </Typography>
-              
+
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2 }}>
                 <Box sx={{ flex: "1 1 25%", minWidth: { xs: "50%", sm: "25%" } }}>
                   <Chip label={`Rank ${monsterData._rank}`} variant="outlined" color="primary" />
@@ -819,14 +810,14 @@ const ParticipantDetailView: React.FC<ParticipantDetailViewProps> = ({
           )}
         </Paper>
       )}
-      
-      {/* Known Words - Only for linked characters */}
+
+
       {currentParticipant.type === 'character' && currentParticipant.linkedStats && currentParticipant.linkedStats.words && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="h6" gutterBottom>
             Known Words
           </Typography>
-          
+
           {currentParticipant.linkedStats.words.length > 0 ? (
             <Box>
               <Typography variant="body2" color="text.secondary" gutterBottom>

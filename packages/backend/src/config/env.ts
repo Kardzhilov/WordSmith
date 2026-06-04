@@ -1,9 +1,5 @@
 import { z } from 'zod';
 
-/**
- * Centralized environment variable parsing for the backend.
- * Validated at boot — fail fast on missing/misconfigured secrets.
- */
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),

@@ -96,14 +96,12 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
     }
   };
 
-  // Filter monsters based on search term
   const filteredMonsters = monsters.filter(monster =>
     monster.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     monster.type.some(type => type.toLowerCase().includes(searchTerm.toLowerCase())) ||
     monster.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Group filtered monsters by rank
   const monstersByRank: Record<string, CombinedMonster[]> = {};
   filteredMonsters.forEach(monster => {
     if (!monstersByRank[monster._rank]) {
@@ -116,8 +114,8 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
     _event: React.SyntheticEvent,
     isExpanded: boolean
   ) => {
-    setExpandedRanks(prev => 
-      isExpanded 
+    setExpandedRanks(prev =>
+      isExpanded
         ? [...prev, rank]
         : prev.filter(r => r !== rank)
     );
@@ -127,7 +125,7 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* Search Bar */}
+
       <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
         <TextField
           fullWidth
@@ -147,15 +145,14 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
         />
       </Box>
 
-      {/* Monster List */}
+
       <Box sx={{ flex: 1, overflow: 'auto' }}>
         {searchTerm ? (
-          // Show flat filtered results when searching
           <List dense>
             {filteredMonsters.length === 0 ? (
               <ListItem>
-                <ListItemText 
-                  primary="No monsters found" 
+                <ListItemText
+                  primary="No monsters found"
                   secondary="Try adjusting your search terms"
                 />
               </ListItem>
@@ -170,16 +167,16 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
                       primary={
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <span>{monster.name}</span>
-                          <Chip 
-                            label={monster._rank} 
-                            size="small" 
+                          <Chip
+                            label={monster._rank}
+                            size="small"
                             variant="outlined"
                             sx={{ minWidth: 'auto', height: 20 }}
                           />
                           {'_isUserCreated' in monster && monster._isUserCreated && (
-                            <Chip 
-                              label="Custom" 
-                              size="small" 
+                            <Chip
+                              label="Custom"
+                              size="small"
                               color="secondary"
                               sx={{ minWidth: 'auto', height: 20 }}
                             />
@@ -194,7 +191,6 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
             )}
           </List>
         ) : (
-          // Show grouped by rank when not searching
           ranks.map(rank => {
             const rankMonsters = monstersByRank[rank] || [];
             if (rankMonsters.length === 0) return null;
@@ -214,7 +210,7 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
               >
                 <AccordionSummary
                   expandIcon={<ExpandMoreIcon />}
-                  sx={{ 
+                  sx={{
                     minHeight: 48,
                     '&.Mui-expanded': { minHeight: 48 },
                     '& .MuiAccordionSummary-content': { mr: 1 }
@@ -246,9 +242,9 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <span>{monster.name}</span>
                                 {'_isUserCreated' in monster && monster._isUserCreated && (
-                                  <Chip 
-                                    label="Custom" 
-                                    size="small" 
+                                  <Chip
+                                    label="Custom"
+                                    size="small"
                                     color="secondary"
                                     sx={{ minWidth: 'auto', height: 20 }}
                                   />
@@ -268,11 +264,11 @@ const MonsterSidebar: React.FC<MonsterSidebarProps> = ({
         )}
       </Box>
 
-      {/* Footer with total count and Create button */}
+
       <Box sx={{ borderTop: 1, borderColor: 'divider' }}>
         <Box sx={{ p: 1, textAlign: 'center' }}>
           <Typography variant="caption" color="text.secondary">
-            {filteredMonsters.length} monster{filteredMonsters.length !== 1 ? 's' : ''} 
+            {filteredMonsters.length} monster{filteredMonsters.length !== 1 ? 's' : ''}
             {searchTerm && ` matching "${searchTerm}"`}
           </Typography>
         </Box>

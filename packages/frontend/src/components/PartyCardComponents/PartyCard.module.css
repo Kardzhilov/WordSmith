@@ -1,18 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════
-   PartyCard.module.css
-   ═══════════════════════════════════════════════════════════════════
-   Progressive holographic card effects for adventuring rank tiers.
-   Each rank adds visual complexity on top of the previous tier.
-   CSS custom properties set via useCardTilt hook:
-     --mx, --my : mouse position 0–1
-     --rx, --ry : tilt rotation degrees
-     --hyp      : distance from center 0–1
-     --pos, --posx, --posy : background position percentages
-     --glare-opacity : glare overlay opacity
-     --card-transition : transition duration for spring-back
-   ═══════════════════════════════════════════════════════════════════ */
 
-/* ── Card wrapper (provides perspective for 3D tilt) ── */
+
+
 
 .cardWrapper {
   perspective: 800px;
@@ -24,7 +12,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ── Flip container (separate from tilt so they have independent transitions) ── */
+
 
 .cardFlipper {
   --flip-duration: 1.25s;
@@ -38,7 +26,7 @@
   transform: rotateY(180deg);
 }
 
-/* ── Base card (handles tilt only) ── */
+
 
 .card {
   --mx: 0.5;
@@ -66,7 +54,7 @@
   -webkit-user-select: none;
 }
 
-/* ── Card faces (flip support) ── */
+
 
 .cardFace {
   position: absolute;
@@ -83,7 +71,7 @@
   background: var(--card-bg, #1e1e22);
 }
 
-/* Hide rank effect overlays when card is flipped */
+
 .card::before,
 .card::after {
   backface-visibility: hidden;
@@ -91,7 +79,7 @@
 }
 
 .cardFront {
-  /* Front is default visible */
+
 }
 
 .cardBack {
@@ -102,7 +90,7 @@
   overflow-x: hidden;
 }
 
-/* ── Portrait parallax (recessed window) ── */
+
 
 .portraitFrame {
   position: relative;
@@ -133,7 +121,7 @@
   overflow: hidden;
 }
 
-/* ── Card header ── */
+
 
 .cardHeader {
   display: flex;
@@ -198,7 +186,7 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
-/* ── Divider ── */
+
 
 .divider {
   height: 1px;
@@ -207,7 +195,7 @@
   opacity: 0.3;
 }
 
-/* ── Stats grid ── */
+
 
 .statsGrid {
   display: grid;
@@ -236,7 +224,7 @@
   font-weight: 700;
 }
 
-/* ── Members section ── */
+
 
 .membersSection {
   flex: 1;
@@ -313,7 +301,7 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
-/* ── Rank Progress Bar ── */
+
 
 .progressSection {
   margin-top: 6px;
@@ -363,7 +351,7 @@
   font-style: italic;
 }
 
-/* ── Footer ── */
+
 
 .cardFooter {
   display: flex;
@@ -383,9 +371,7 @@
   font-size: 0.6rem;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   BACK FACE — Detailed member stats
-   ═══════════════════════════════════════════════════════════════════ */
+
 
 .backHeader {
   display: flex;
@@ -458,7 +444,7 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
-/* ── Personal card back sections ── */
+
 
 .backWordsSection {
   min-height: 0;
@@ -525,7 +511,7 @@
   line-height: 1;
 }
 
-/* ── MRP (Machine Readable Passport) Zone ── */
+
 
 .mrpZone {
   margin-top: auto;
@@ -548,11 +534,9 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   RANK TIERS — Progressive visual effects
-   ═══════════════════════════════════════════════════════════════════ */
 
-/* ── F RANK — Gray stone ── */
+
+
 
 .rankF {
   border: 1px solid rgba(100, 100, 110, 0.5);
@@ -573,7 +557,7 @@
   background-blend-mode: screen;
 }
 
-/* ── E RANK — Iron: dark brushed metal ── */
+
 
 .rankE {
   border: 1px solid rgba(90, 96, 108, 0.6);
@@ -594,7 +578,7 @@
   background-blend-mode: overlay;
 }
 
-/* ── D RANK — Bronze: warm patina shimmer ── */
+
 
 .rankD {
   border: 1px solid rgba(205, 127, 50, 0.5);
@@ -643,7 +627,7 @@
   100% { background-position: -200% 0; }
 }
 
-/* ── C RANK — Silver: polished mirror glare ── */
+
 
 .rankC {
   border: 1px solid rgba(192, 192, 192, 0.5);
@@ -662,7 +646,7 @@
   background-blend-mode: overlay;
 }
 
-/* Glare spot follows mouse */
+
 .rankC::before {
   content: '';
   position: absolute;
@@ -680,7 +664,7 @@
   transition: opacity 0.2s ease;
 }
 
-/* Silver shimmer sweep */
+
 .rankC::after {
   content: '';
   position: absolute;
@@ -701,7 +685,7 @@
   opacity: 0.6;
 }
 
-/* Silver foil badge */
+
 .rankC .rankBadge {
   background: linear-gradient(135deg, #70747a, #d8dce2, #a0a4aa, #d8dce2, #70747a) !important;
   color: #1a1e24 !important;
@@ -711,7 +695,7 @@
   animation: badgeShine 3s ease-in-out infinite;
 }
 
-/* ── B RANK — Gold: rich gilded holographic ── */
+
 
 .rankB {
   border: 1px solid rgba(218, 165, 32, 0.6);
@@ -730,7 +714,7 @@
   background-blend-mode: soft-light;
 }
 
-/* Holographic gold overlay */
+
 .rankB::before {
   content: '';
   position: absolute;
@@ -751,7 +735,7 @@
   transition: opacity 0.2s ease;
 }
 
-/* Gold shimmer sweep */
+
 .rankB::after {
   content: '';
   position: absolute;
@@ -772,7 +756,7 @@
   opacity: 0.7;
 }
 
-/* Gold foil badge */
+
 .rankB .rankBadge {
   background: linear-gradient(135deg, #8a6a18, #ffe080, #daa520, #ffe080, #8a6a18) !important;
   color: #2a1a04 !important;
@@ -787,7 +771,7 @@
   50% { background-position: 100% 100%; }
 }
 
-/* ── A RANK — Diamond Dust: dark base with brilliant white sparkle field ── */
+
 
 .rankA {
   border: 1px solid rgba(220, 220, 235, 0.5);
@@ -824,7 +808,7 @@
   background-blend-mode: screen;
 }
 
-/* Brilliant spotlight glare */
+
 .rankA::before {
   content: '';
   position: absolute;
@@ -844,7 +828,7 @@
   transition: opacity 0.15s ease;
 }
 
-/* Dense diamond sparkle field */
+
 .rankA::after {
   content: '';
   position: absolute;
@@ -874,7 +858,7 @@
   opacity: 1;
 }
 
-/* Diamond Dust badge */
+
 .rankA .rankBadge {
   background: linear-gradient(135deg, #1a1a24, #e0e0f0, #3a3a50, #f0f0ff, #1a1a24) !important;
   color: #10141c !important;
@@ -893,9 +877,9 @@
   75% { opacity: 0.9; filter: brightness(1.4); }
 }
 
-/* ═══════════════════════════════════════════════════════════════════ */
 
-/* ── S RANK — Opal: iridescent prismatic fire ── */
+
+
 
 .rankS {
   border: 1px solid rgba(200, 160, 255, 0.5);
@@ -934,7 +918,7 @@
   background-blend-mode: screen;
 }
 
-/* Full opal iridescent overlay — shifting color fire */
+
 .rankS::before {
   content: '';
   position: absolute;
@@ -964,7 +948,7 @@
   transition: opacity 0.15s ease;
 }
 
-/* Sparkle + continuous shimmer */
+
 .rankS::after {
   content: '';
   position: absolute;
@@ -1006,7 +990,7 @@
   80% { filter: brightness(1.0); }
 }
 
-/* Opal badge */
+
 .rankS .rankBadge {
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.4);
@@ -1025,7 +1009,7 @@
   100% { background-position: 0% 0%; }
 }
 
-/* ── Rainbow border animation (S rank) ── */
+
 
 .rankS {
   border: none;
@@ -1034,7 +1018,7 @@
   background-clip: padding-box;
 }
 
-/* Animated opal-fire border via gradient on a wrapper */
+
 .rainbowBorder {
   position: absolute;
   inset: -2px;
@@ -1055,14 +1039,12 @@
   100% { filter: hue-rotate(360deg); }
 }
 
-/* Only show rainbow border on S rank */
+
 .rainbowBorderHidden {
   display: none;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   REDUCED MOTION — Disable all animations
-   ═══════════════════════════════════════════════════════════════════ */
+
 
 @media (prefers-reduced-motion: reduce) {
   .card {
@@ -1094,9 +1076,7 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   LANDSCAPE ORIENTATION — Wide card with swapped dimensions
-   ═══════════════════════════════════════════════════════════════════ */
+
 
 .cardWrapper.landscape {
   width: 540px;
@@ -1115,7 +1095,7 @@
   gap: 0 24px;
 }
 
-/* Back face in landscape */
+
 .cardBack.landscape {
   display: flex;
   flex-direction: column;
@@ -1123,31 +1103,31 @@
   grid-template-rows: unset;
 }
 
-/* Header spans full width */
+
 .landscape .cardHeader {
   grid-column: 1 / -1;
   margin-bottom: 8px;
 }
 
-/* Flavor spans full width */
+
 .landscape .rankFlavor {
   grid-column: 1 / -1;
   margin-bottom: 6px;
 }
 
-/* Description spans full width */
+
 .landscape .partyDescription {
   grid-column: 1 / -1;
   margin-bottom: 6px;
 }
 
-/* Created by spans full width */
+
 .landscape .createdBy {
   grid-column: 1 / -1;
   margin-bottom: 6px;
 }
 
-/* First divider spans full width; hide second divider in landscape */
+
 .landscape .divider {
   grid-column: 1 / -1;
 }
@@ -1156,42 +1136,40 @@
   display: none;
 }
 
-/* Stats in left column */
+
 .landscape .statsGrid {
   grid-column: 1;
   grid-row: 5;
   margin-bottom: 0;
 }
 
-/* Members in right column, spans rows */
+
 .landscape .membersSection {
   grid-column: 2;
   grid-row: 5 / 7;
 }
 
-/* Progress bar in left column below stats */
+
 .landscape .progressSection {
   grid-column: 1;
   grid-row: 6;
   align-self: end;
 }
 
-/* Footer spans full width */
+
 .landscape .cardFooter {
   grid-column: 1 / -1;
   grid-row: 7;
   padding-top: 8px;
 }
 
-/* Landscape rainbow border */
+
 .landscape .rainbowBorder,
 .landscape .rainbowBorderHidden {
-  /* inherits inset correctly */
+
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   RESPONSIVE
-   ═══════════════════════════════════════════════════════════════════ */
+
 
 @media (max-width: 400px) {
   .cardWrapper {
@@ -1217,7 +1195,7 @@
     font-size: 1.25rem;
   }
 
-  /* Landscape on very small screens */
+
   .cardWrapper.landscape {
     width: 100%;
   }

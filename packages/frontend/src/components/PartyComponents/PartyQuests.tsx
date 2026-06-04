@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { 
-  Box, 
-  Typography, 
-  Button, 
+import {
+  Box,
+  Typography,
+  Button,
   TextField,
   Paper,
   Accordion,
@@ -44,18 +44,15 @@ const PartyQuests: React.FC = () => {
   const [localError, setLocalError] = useState<string | null>(null);
   const [hideCompleted, setHideCompleted] = useState(false);
   const [hideFailed, setHideFailed] = useState(false);
-  
-  // Editing state
+
   const [editingQuestId, setEditingQuestId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [questPendingDelete, setQuestPendingDelete] = useState<{ id: string; title: string } | null>(null);
-  
-  // Sorting state
+
   const [sortBy, setSortBy] = useState<'chronological' | 'rank' | 'alphabetical' | 'status' | 'reward'>('chronological');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-  
-  // Reset form state
+
   const resetForm = () => {
     setQuestTitle('');
     setQuestDescription('');
@@ -64,16 +61,15 @@ const PartyQuests: React.FC = () => {
     setQuestPoints(1);
     setLocalError(null);
   };
-  
-  // Handle form submission for adding a new quest
+
   const handleAddQuest = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!questTitle.trim()) {
       setLocalError('Quest title is required');
       return;
     }
-    
+
     try {
       await addPartyQuest(questTitle.trim(), questDescription.trim(), questRank, questReward.trim(), questPoints);
       resetForm();
@@ -83,8 +79,7 @@ const PartyQuests: React.FC = () => {
       setLocalError('Failed to add quest. Please try again.');
     }
   };
-  
-  // Handle status change for a quest
+
   const handleStatusChange = async (questId: string, e: SelectChangeEvent<string>) => {
     const newStatus = e.target.value as 'active' | 'completed' | 'failed';
     try {
@@ -93,8 +88,7 @@ const PartyQuests: React.FC = () => {
       logger.error('Error updating quest status:', err);
     }
   };
-  
-  // Handle rank change for a quest
+
   const handleRankChange = async (questId: string, e: SelectChangeEvent<string>) => {
     const newRank = e.target.value as 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
     try {
@@ -103,8 +97,7 @@ const PartyQuests: React.FC = () => {
       logger.error('Error updating quest rank:', err);
     }
   };
-  
-  // Handle notes change for a quest
+
   const handleNotesChange = async (questId: string, notes: string) => {
     try {
       await updatePartyQuest(questId, { notes, updatedAt: new Date().toISOString() });
@@ -112,8 +105,7 @@ const PartyQuests: React.FC = () => {
       logger.error('Error updating quest notes:', err);
     }
   };
-  
-  // Handle reward change for a quest
+
   const handleRewardChange = async (questId: string, reward: string) => {
     try {
       await updatePartyQuest(questId, { reward, updatedAt: new Date().toISOString() });
@@ -122,7 +114,6 @@ const PartyQuests: React.FC = () => {
     }
   };
 
-  // Handle points change for a quest
   const handlePointsChange = async (questId: string, e: SelectChangeEvent<string>) => {
     const points = Number(e.target.value);
     try {
@@ -132,21 +123,18 @@ const PartyQuests: React.FC = () => {
     }
   };
 
-  // Start editing a quest
   const startEditing = (quest: Quest) => {
     setEditingQuestId(quest.id);
     setEditTitle(quest.title);
     setEditDescription(quest.description);
   };
 
-  // Cancel editing
   const cancelEditing = () => {
     setEditingQuestId(null);
     setEditTitle('');
     setEditDescription('');
   };
 
-  // Save edited quest
   const saveEditing = async () => {
     if (!editingQuestId || !editTitle.trim()) return;
     try {
@@ -160,7 +148,6 @@ const PartyQuests: React.FC = () => {
     }
   };
 
-  // Delete a quest
   const handleDeleteQuest = (questId: string, questTitle: string) => {
     setQuestPendingDelete({ id: questId, title: questTitle });
   };
@@ -175,85 +162,75 @@ const PartyQuests: React.FC = () => {
       logger.error('Error deleting quest:', err);
     }
   };
-  
-  // Sort quests based on selected criteria and direction
+
   const sortQuests = (quests: Quest[]) => {
     const sorted = [...quests].sort((a, b) => {
       let comparison = 0;
-      
+
       switch (sortBy) {
         case 'chronological':
-          // Sort by creation date (createdAt field)
           comparison = new Date(a.createdAt || '').getTime() - new Date(b.createdAt || '').getTime();
           break;
-          
+
         case 'rank': {
-          // Sort by rank (S > A > B > C > D > E > F)
           const rankOrder = { 'S': 7, 'A': 6, 'B': 5, 'C': 4, 'D': 3, 'E': 2, 'F': 1 };
           comparison = (rankOrder[a.rank as keyof typeof rankOrder] || 0) - (rankOrder[b.rank as keyof typeof rankOrder] || 0);
           break;
         }
-          
+
         case 'alphabetical':
-          // Sort by quest title alphabetically
           comparison = a.title.localeCompare(b.title);
           break;
-          
+
         case 'status': {
-          // Sort by status (active > completed > failed)
           const statusOrder = { 'active': 3, 'completed': 2, 'failed': 1 };
           comparison = (statusOrder[a.status as keyof typeof statusOrder] || 0) - (statusOrder[b.status as keyof typeof statusOrder] || 0);
           break;
         }
-          
+
         case 'reward':
-          // Sort by reward alphabetically
           comparison = (a.reward || '').localeCompare(b.reward || '');
           break;
       }
-      
-      // Apply sort direction
+
       return sortDirection === 'desc' ? -comparison : comparison;
     });
-    
+
     return sorted;
   };
-  
-  // Filter and sort quests based on selected filters and sort options
+
   const getFilteredAndSortedQuests = () => {
     if (!party?.quests) return [];
-    
-    // First filter
+
     const filtered = party.quests.filter(quest => {
       if (hideCompleted && quest.status === 'completed') return false;
       if (hideFailed && quest.status === 'failed') return false;
       return true;
     });
-    
-    // Then sort
+
     return sortQuests(filtered);
   };
-  
+
   if (!party) {
     return null;
   }
 
   const filteredQuests = getFilteredAndSortedQuests();  return (
     <Box>
-      <Box sx={{ 
-        display: 'flex', 
+      <Box sx={{
+        display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
-        justifyContent: 'space-between', 
-        alignItems: { xs: 'flex-start', sm: 'center' }, 
+        justifyContent: 'space-between',
+        alignItems: { xs: 'flex-start', sm: 'center' },
         mb: { xs: 1.5, sm: 2 },
         gap: { xs: 1, sm: 0 }
       }}>
         <Typography variant="h6" sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
           Quests ({party.quests?.length || 0})
         </Typography>
-        
-        <Button 
-          variant="outlined" 
+
+        <Button
+          variant="outlined"
           onClick={() => {
             setShowAddForm(!showAddForm);
             if (!showAddForm) {
@@ -262,7 +239,7 @@ const PartyQuests: React.FC = () => {
           }}
           disabled={partySaveInProgress}
           size="small"
-          sx={{ 
+          sx={{
             alignSelf: { xs: 'flex-start', sm: 'auto' },
             py: { xs: 0.5, sm: 0.75 },
             fontSize: { xs: '0.8125rem', sm: '0.875rem' }
@@ -271,14 +248,14 @@ const PartyQuests: React.FC = () => {
           {showAddForm ? 'Cancel' : 'Add Quest'}
         </Button>
       </Box>
-      
+
       <Box sx={{ mb: { xs: 2, sm: 3 } }}>
         <FormGroup row sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-          <Typography 
-            variant="subtitle2" 
-            sx={{ 
-              mr: { xs: 1, sm: 2 }, 
-              alignSelf: 'center', 
+          <Typography
+            variant="subtitle2"
+            sx={{
+              mr: { xs: 1, sm: 2 },
+              alignSelf: 'center',
               fontSize: { xs: '0.8125rem', sm: '0.875rem' }
             }}
           >
@@ -286,7 +263,7 @@ const PartyQuests: React.FC = () => {
           </Typography>
           <FormControlLabel
             control={
-              <Checkbox 
+              <Checkbox
                 checked={hideCompleted}
                 onChange={() => setHideCompleted(!hideCompleted)}
                 color="primary"
@@ -297,7 +274,7 @@ const PartyQuests: React.FC = () => {
           />
           <FormControlLabel
             control={
-              <Checkbox 
+              <Checkbox
                 checked={hideFailed}
                 onChange={() => setHideFailed(!hideFailed)}
                 color="primary"
@@ -306,21 +283,21 @@ const PartyQuests: React.FC = () => {
             }
             label={<Typography sx={{ fontSize: { xs: '0.8125rem', sm: '0.875rem' } }}>Hide Failed</Typography>}
           />
-          
-          {/* Sorting Controls */}
+
+
           <Divider orientation="vertical" flexItem sx={{ mx: 1, display: { xs: 'none', sm: 'block' } }} />
-          
-          <Typography 
-            variant="subtitle2" 
-            sx={{ 
-              mr: { xs: 1, sm: 2 }, 
-              alignSelf: 'center', 
+
+          <Typography
+            variant="subtitle2"
+            sx={{
+              mr: { xs: 1, sm: 2 },
+              alignSelf: 'center',
               fontSize: { xs: '0.8125rem', sm: '0.875rem' }
             }}
           >
             Sort by:
           </Typography>
-          
+
           <FormControl size="small" sx={{ minWidth: 120, mr: 1 }}>
             <InputLabel sx={{ fontSize: '0.75rem' }}>Sort By</InputLabel>
             <Select
@@ -336,35 +313,35 @@ const PartyQuests: React.FC = () => {
               <MenuItem value="reward">Reward</MenuItem>
             </Select>
           </FormControl>
-          
+
           <IconButton
             size="small"
             onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
             title={sortDirection === 'asc' ? 'Sort Descending' : 'Sort Ascending'}
             sx={{ p: 0.5 }}
           >
-            <SwapVertIcon 
-              sx={{ 
-                fontSize: '1rem', 
+            <SwapVertIcon
+              sx={{
+                fontSize: '1rem',
                 transform: sortDirection === 'desc' ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s ease'
-              }} 
+              }}
             />
           </IconButton>
         </FormGroup>
       </Box>
-      
+
       {showAddForm && (
         <Paper elevation={1} sx={{ p: 2, mb: 3 }}>
           <form onSubmit={handleAddQuest} className="quest-form">
             <Typography variant="subtitle1">Add New Quest</Typography>
-            
+
             {localError && (
               <Typography color="error" variant="body2">
                 {localError}
               </Typography>
             )}
-            
+
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
               <Box sx={{ flex: "1 1 50%", minWidth: { xs: "100%", md: "50%" } }}>
                 <TextField
@@ -433,11 +410,11 @@ const PartyQuests: React.FC = () => {
                 />
               </Box>
             </Box>
-            
+
             <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
-              <Button 
-                type="submit" 
-                variant="contained" 
+              <Button
+                type="submit"
+                variant="contained"
                 color="primary"
                 disabled={partySaveInProgress || !questTitle.trim()}
               >
@@ -447,7 +424,7 @@ const PartyQuests: React.FC = () => {
           </form>
         </Paper>
       )}
-      
+
       {!party.quests || party.quests.length === 0 ? (
         <Typography variant="body2" color="textSecondary">
           No quests have been added yet. Click "Add Quest" to create your first party quest.
@@ -462,10 +439,10 @@ const PartyQuests: React.FC = () => {
             <ListItem key={quest.id} disableGutters className="quest-list-item" sx={{ px: 0 }}>
               <Accordion sx={{ width: '100%' }}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: { xs: 1.5, sm: 2 } }}>
-                  <Box className="quest-header" sx={{ 
-                    width: '100%', 
-                    pr: 2, 
-                    display: 'flex', 
+                  <Box className="quest-header" sx={{
+                    width: '100%',
+                    pr: 2,
+                    display: 'flex',
                     flexDirection: { xs: 'column', sm: 'row' },
                     alignItems: { xs: 'flex-start', sm: 'center' },
                     gap: { xs: 0.5, sm: 0 }
@@ -482,10 +459,10 @@ const PartyQuests: React.FC = () => {
                         autoFocus
                       />
                     ) : (
-                      <Typography 
-                        variant="subtitle1" 
-                        sx={{ 
-                          flexGrow: 1, 
+                      <Typography
+                        variant="subtitle1"
+                        sx={{
+                          flexGrow: 1,
                           fontSize: { xs: '0.9375rem', sm: '1rem' },
                           fontWeight: 'medium'
                         }}
@@ -493,20 +470,20 @@ const PartyQuests: React.FC = () => {
                         {quest.title}
                       </Typography>
                     )}
-                    
-                    <Box sx={{ 
-                      display: 'flex', 
+
+                    <Box sx={{
+                      display: 'flex',
                       alignItems: 'center',
                       flexWrap: 'wrap',
                       gap: 1
                     }}>
-                      <Chip 
-                        label={`Rank ${quest.rank}`} 
-                        size="small" 
+                      <Chip
+                        label={`Rank ${quest.rank}`}
+                        size="small"
                         color={quest.rank === 'S' ? 'secondary' : 'default'}
                         sx={{ mr: 1, height: '24px', fontSize: '0.75rem' }}
                       />
-                      
+
                       <FormControl size="small" sx={{ minWidth: { xs: '100px', sm: '120px' } }} onClick={(e) => e.stopPropagation()}>
                         <InputLabel id={`status-label-${quest.id}`} sx={{ fontSize: '0.75rem' }}>Status</InputLabel>
                         <Select
@@ -562,9 +539,9 @@ const PartyQuests: React.FC = () => {
                           }}
                         />
                       ) : (
-                        <Typography 
-                          variant="body2" 
-                          sx={{ 
+                        <Typography
+                          variant="body2"
+                          sx={{
                             fontSize: { xs: '0.8125rem', sm: '0.875rem' }
                           }}
                         >
@@ -593,7 +570,7 @@ const PartyQuests: React.FC = () => {
                           </Select>
                         </FormControl>
                       </Box>
-                      
+
                       <TextField
                         label="Reward"
                         value={quest.reward}
@@ -624,14 +601,14 @@ const PartyQuests: React.FC = () => {
                       </FormControl>
                     </Box>
                     <Box sx={{ width: "100%" }}>
-                      <Typography 
-                        variant="subtitle2" 
+                      <Typography
+                        variant="subtitle2"
                         gutterBottom
                         sx={{ fontSize: '0.8125rem', mt: { xs: 0.5, sm: 1 } }}
                       >
                         Quest Notes
                       </Typography>
-                      
+
                       <TextField
                         label="Notes"
                         value={quest.notes}
@@ -669,4 +646,4 @@ const PartyQuests: React.FC = () => {
   );
 };
 
-export default PartyQuests; 
+export default PartyQuests;
