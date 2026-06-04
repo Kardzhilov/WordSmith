@@ -35,6 +35,17 @@ export const test = base.extend<Fixtures>({
  * /account afterwards so the existing test contract holds).
  */
 export async function signInViaUi(page: Page, user: TestUser): Promise<void> {
+  // Pre-accept the cookie consent so the modal doesn't intercept clicks /
+  // hide the page content during the test. Mirrors the production cookie
+  // that `setCookieConsent(true)` writes.
+  await page.context().addCookies([
+    {
+      name: 'wordsmith_cookie_consent',
+      value: 'accepted',
+      domain: 'localhost',
+      path: '/',
+    },
+  ]);
   await page.goto('/account/login');
   await page.getByLabel(/email/i).fill(user.email);
   await page.getByLabel(/password/i).fill(user.password);
