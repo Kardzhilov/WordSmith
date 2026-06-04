@@ -328,7 +328,7 @@ const CharacterStats = ({
                     <TableRow>
                         <TableCell sx={cellSx}>
                             <Tooltip
-                                title="Regeneration restores Health between encounters. Derived from Strength, species traits, and any active modifiers."
+                                title="Regeneration restores Health per day. Derived from species traits, and any active modifiers."
                                 arrow
                                 enterDelay={400}
                             >
