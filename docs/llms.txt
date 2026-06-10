@@ -1,0 +1,24 @@
+# WordSmith
+
+> A TTRPG companion web app: players manage characters, Game Masters run parties and combat. React 19 + Vite + MUI 7 SPA backed by an Express + Prisma + PostgreSQL REST API with native email/password auth.
+
+## Docs
+
+- [Getting started](tutorials/getting-started.md): clone → docker → migrate → dev in one sitting.
+- [Architecture](explanation/architecture.md): C4 Context and Container diagrams plus the monorepo shape.
+- [Authentication](explanation/authentication.md): JWT access + rotating refresh-cookie design with sequence diagrams.
+- [Configuration reference](reference/configuration.md): every backend and frontend env var with defaults.
+- [API reference](reference/api/index.md): REST surface grouped by router.
+- [Data model](reference/data-model.md): every Prisma model with an ER diagram.
+- [Glossary](reference/glossary.md): canonical definitions for character, party, GM, threat, rank, and friends.
+- [AGENTS.md](../AGENTS.md): operational context for AI coding agents.
+
+## Optional
+
+- [Threat calculation](explanation/threat-calculation.md): how monster threat is computed from `threatConfig.json`.
+- [Combat system](explanation/combat-system.md): turn order, stamina-to-action mapping, damage types.
+- [Combat simulator](explanation/combat-simulator.md): Monte Carlo balance tool used to calibrate threat numbers.
+- [Character review workflow](explanation/character-review-workflow.md): submit / approve / changes-requested lifecycle.
+- [Threat model (security)](explanation/threat-model.md): attack surface and mitigations.
+- [Runbooks](runbooks/index.md): backup, restore, JWT rotation, deploy, auth-lockout incident.
+- [ADR index](adr/README.md): chronological log of architectural decisions.
