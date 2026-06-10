@@ -45,6 +45,14 @@ Before reporting a task complete:
 4. Visual inspection in the browser when UI is involved (frontend at <http://localhost:5173>).
 5. No new `any` types and no `console.log` left behind.
 
+## Agent workflow
+
+WordSmith keeps shared AI customization under [.github/](.github/): custom agents in `agents/`, path-scoped instructions in `instructions/`, reusable prompts in `prompts/`, and folder-based skills in `skills/<name>/SKILL.md`.
+
+Agents use root `AI_Notes/` for local working notes, handoffs, plans, findings, and verification evidence. `AI_Notes/` is intentionally git ignored; do not commit generated task notes. Tracked note templates live under [.github/skills/ai-notes-workflow/assets/](.github/skills/ai-notes-workflow/assets/).
+
+For code changes, the default process is TDD: create or update a failing test, verify the expected failure, implement the smallest change, then verify green tests and full quality gates. Planning, review, QA, security, documentation, and dependabot verification each have separate agents so no role marks another role's work complete.
+
 ## Repo-specific conventions
 
 - Strict TypeScript across all packages — never widen with `any`.
@@ -61,12 +69,17 @@ Before reporting a task complete:
 Always-on rules live here; agents must follow the matching files when editing inside their `applyTo` glob:
 
 - [.github/instructions/typescript.instructions.md](.github/instructions/typescript.instructions.md)
-- [.github/instructions/react.instructions.md](.github/instructions/react.instructions.md)
-- [.github/instructions/testing.instructions.md](.github/instructions/testing.instructions.md)
+- [.github/instructions/react-frontend.instructions.md](.github/instructions/react-frontend.instructions.md)
+- [.github/instructions/backend-api.instructions.md](.github/instructions/backend-api.instructions.md)
+- [.github/instructions/testing-tdd.instructions.md](.github/instructions/testing-tdd.instructions.md)
 - [.github/instructions/security.instructions.md](.github/instructions/security.instructions.md)
 - [.github/instructions/performance.instructions.md](.github/instructions/performance.instructions.md)
 - [.github/instructions/documentation.instructions.md](.github/instructions/documentation.instructions.md)
-- [.github/instructions/code-review.instructions.md](.github/instructions/code-review.instructions.md)
+- [.github/instructions/ai-notes.instructions.md](.github/instructions/ai-notes.instructions.md)
+- [.github/instructions/customization.instructions.md](.github/instructions/customization.instructions.md)
+- [.github/instructions/github-actions.instructions.md](.github/instructions/github-actions.instructions.md)
+- [.github/instructions/prisma.instructions.md](.github/instructions/prisma.instructions.md)
+- [.github/instructions/game-rules.instructions.md](.github/instructions/game-rules.instructions.md)
 
 ## Known gotchas
 

@@ -1,58 +1,28 @@
-# WordSmith – GitHub Copilot Instructions
+# WordSmith Copilot Baseline
 
-WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, and Material UI**. It is backed by a **Node.js + Express + Prisma + PostgreSQL** API with native **email/password authentication** (bcrypt + JWT access/refresh tokens). Testing is done with **Playwright** (frontend e2e) and **Vitest + Supertest** (backend integration).
+WordSmith is a TTRPG companion monorepo: React 19 + TypeScript + Vite + MUI frontend, Express + Prisma + PostgreSQL backend, and shared TypeScript contracts. Repository-specific custom agents, prompts, skills, and path-scoped instructions live under `.github/`.
 
-## Tech Stack
+## Core Standards
 
-- **Framework**: React 19 (functional components + hooks)
-- **Language**: TypeScript 5 (strict mode)
-- **Build**: Vite
-- **UI Library**: Material UI (MUI) v7
-- **Routing**: React Router DOM v7
-- **Auth**: Native email/password — bcrypt password hashing, JWT access tokens, rotating refresh tokens in HttpOnly cookies
-- **Persistence**: PostgreSQL via Prisma; accessed through the backend REST API
-- **Testing**: Playwright (frontend e2e), Vitest + Supertest (backend)
-- **Linting**: ESLint 9
-
-## General Standards
-
-- Use functional components with hooks — no class components
-- Strict TypeScript throughout; avoid `any`
-- Prefer composition over inheritance
-- Keep components small and single-responsibility
-- Use CSS Modules or MUI's `sx` prop for styling — avoid inline styles except for dynamic values
-- All interactive elements must be keyboard-accessible and have proper ARIA attributes
-- Handle loading, error, and empty states explicitly in every data-fetching path
-- Use React Router v7 patterns for navigation; leverage `useNavigate` and `<Link>`
-
-## File & Folder Conventions
-
-- Components: `PascalCase` filenames in `src/components/` organized by domain
-- Hooks: `camelCase` prefixed with `use` in `src/hooks/`
-- Services: `camelCase` (e.g., `apiClient.ts`) in `src/services/`
-- Types: Centralized interfaces in `src/types/`
-- Utils: Pure functions in `src/utils/`
-- Data: Static JSON in `src/data/`
-
-## Instruction Files
-
-- [TypeScript guidelines](.github/instructions/typescript.instructions.md)
-- [React/MUI guidelines](.github/instructions/react.instructions.md)
-- [Testing guidelines](.github/instructions/testing.instructions.md)
-- [Security guidelines](.github/instructions/security.instructions.md)
-- [Performance guidelines](.github/instructions/performance.instructions.md)
-- [Documentation guidelines](.github/instructions/documentation.instructions.md)
-- [Code review guidelines](.github/instructions/code-review.instructions.md)
-
-## Important Project Notes
-
-- Game data (bestiary, species, etc.) is generated at build time via `scripts/generateBestiary.cjs`
-- Character and party state is persisted to PostgreSQL via the backend REST API (`packages/backend`)
-- The `src/logic/` folder contains pure game-rules logic — keep it framework-free and well-tested
-- Threat calculations follow `src/data/threatConfig.json` — don't hardcode threat math
+- Use strict TypeScript across all packages; do not introduce `any`.
+- Use React functional components and hooks only.
+- Keep game-rules logic in `packages/frontend/src/logic/` framework-free and testable.
+- Keep API contracts in `packages/shared/src/apiContracts.ts` synchronized with backend routes and frontend services.
+- Do not hardcode threat math; use `packages/frontend/src/data/threatConfig.json` and related data paths.
+- Handle loading, error, and empty states explicitly in data-fetching UI.
+- Preserve accessibility: keyboard-accessible controls, semantic labels, and appropriate ARIA.
+- Never leave `console.log`, secrets, or test-only production APIs behind.
 
 ## Workflow
-- Before something is declaired "done," it must have:
-  - Passed "npm run lint"
-  - Passed "npm run build"
-  - Passed a visual inspection in the browser (if relevant)
+
+- Use the specialized agents in `.github/agents/` for multi-step work. Prefer the coordinator or planner for ambiguous feature, bug, dependency, docs, or optimization requests.
+- Use `AI_Notes/` for local agent work products, handoffs, decisions, and verification evidence. This directory is ignored and must not be committed.
+- Code changes require TDD: write or adjust a failing test first, verify the failure, implement the smallest fix, then verify green tests.
+- Before calling work done, run `npm run lint` and `npm run build`. Run affected backend tests with `npm -w @wordsmith/backend run test`, frontend e2e tests with `npm -w @wordsmith/frontend run test`, and visual inspection for UI work when relevant.
+
+## Instruction Precedence
+
+- This file is the global baseline.
+- Matching files in `.github/instructions/*.instructions.md` provide narrower rules and override this baseline for their scope.
+- Skills in `.github/skills/<name>/SKILL.md` provide on-demand workflow procedures.
+- Agent files in `.github/agents/*.agent.md` define role boundaries, allowed tools, and handoffs.

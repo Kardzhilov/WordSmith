@@ -1,0 +1,55 @@
+name: Dependabot Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_frontend_e2e:
+        description: "Run frontend Playwright e2e tests"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - packages/**/package.json
+      - .github/workflows/**
+      - .github/dependabot.yml
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Backend tests
+        run: npm -w @wordsmith/backend run test
+
+      - name: Install Playwright browsers
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_frontend_e2e == 'true' }}
+        run: npm -w @wordsmith/frontend exec playwright install --with-deps chromium
+
+      - name: Frontend e2e tests
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_frontend_e2e == 'true' }}
+        run: npm -w @wordsmith/frontend run test
