@@ -19,6 +19,7 @@ lerna-debug.log*
 *.sw?
 thoughts
 AI_Notes/
+*.tsbuildinfo
 
 # Environment secrets
 .secrets
