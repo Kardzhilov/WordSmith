@@ -49,7 +49,6 @@ describe('auth flow', () => {
     await registerAndVerify();
     const { accessToken, user } = await login();
     expect(user.emailVerified).toBe(true);
-    expect(user.storageBackend).toBe('API');
 
     const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${accessToken}`);
     expect(me.status).toBe(200);

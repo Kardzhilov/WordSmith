@@ -33,12 +33,12 @@ Apply these TypeScript standards to all `.ts` and `.tsx` files in the project.
 - Use `async/await`; wrap awaits in `try/catch` with structured errors
 - Guard edge cases early to avoid deep nesting
 - Surface user-facing errors via the repository's notification or modal patterns
-- Apply retries and cancellation to Google Drive API calls
+- Apply retries and cancellation (AbortController) to backend API calls
 
 ## Architecture
 
 - Keep transport, domain, and presentation layers decoupled with clear interfaces
-- Instantiate API clients (Google Drive, OAuth) outside hot paths and inject them for testability
+- Instantiate backend API clients outside hot paths and inject them for testability
 - Never hardcode secrets or API keys; load from environment variables via Vite's `import.meta.env`
 
 ## Security

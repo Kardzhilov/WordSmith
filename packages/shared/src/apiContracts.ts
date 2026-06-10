@@ -4,14 +4,11 @@
  * so it remains tree-shakeable in browser bundles.
  */
 
-export type StorageBackend = 'API';
-
 export interface AuthUser {
   id: string;
   email: string;
   displayName: string;
   emailVerified: boolean;
-  storageBackend: StorageBackend;
 }
 
 export interface SessionResponse {

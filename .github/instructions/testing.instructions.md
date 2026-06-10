@@ -29,16 +29,16 @@ Apply these standards to all tests in the `tests/` directory.
 - Avoid hard-coded waits (`page.waitForTimeout`); rely on Playwright's built-in auto-waiting
 - Use `toHaveURL` to verify navigation outcomes; `toHaveCount` for list assertions
 
-## Google Auth
+## Authentication
 
-- Mock Google OAuth flows in tests to avoid real authentication in CI
-- Use Playwright's `storageState` to persist and reuse authenticated sessions where possible
-- Keep authentication test files separate from feature test files
+- Frontend tests sign in via the native email/password flow; use a seeded test account or a registration helper in `beforeEach`
+- Use Playwright's `storageState` to persist and reuse authenticated sessions across specs where possible
+- Keep authentication-flow specs (register, verify, login, refresh, reset) separate from feature specs
 
 ## What to Test
 
-- Critical user paths: character creation, party management, Drive save/load
-- Error states: network failures, Drive API errors, unauthenticated access
+- Critical user paths: character creation, party management, GM tools, auth flow
+- Error states: network failures, backend 4xx/5xx responses, unauthenticated access
 - Responsive layout breakpoints for key UI screens
 - Keyboard navigation for primary interactive elements
 

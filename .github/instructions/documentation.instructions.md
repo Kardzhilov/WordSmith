@@ -12,14 +12,14 @@ Apply these documentation standards throughout the `src/` directory.
 - Write comments that capture *why*, not *what* — the code explains what; comments explain intent
 - Add JSDoc comments to all exported functions, hooks, and components with complex logic
 - Include `@param` and `@returns` tags for non-obvious function signatures
-- Document edge cases and non-obvious behavior (e.g., Google Drive quota limits, OAuth token edge cases)
+- Document edge cases and non-obvious behavior (e.g., backend rate limits, refresh-token rotation rules)
 - Remove stale or misleading comments during refactors
 
 ## Component Documentation
 
 - Add a brief JSDoc comment above each component describing its purpose and key props
 - Document the expected shape of complex prop types inline or in `src/types/`
-- Note side effects in hooks (e.g., which Drive files a hook reads or writes)
+- Note side effects in hooks (e.g., which backend endpoints a hook reads or writes)
 
 ## Game Logic
 

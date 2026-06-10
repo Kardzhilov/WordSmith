@@ -26,14 +26,14 @@ Apply these performance standards throughout the `src/` directory.
 ## Data & State
 
 - Build game data (bestiary, species) at build time via `scripts/generateBestiary.cjs` — never at runtime
-- Cache Google Drive API responses in `src/contexts/CacheContext.tsx` to avoid redundant network calls
-- Debounce user input before triggering Drive sync operations
+- Cache backend API responses in `src/contexts/CacheContext.tsx` to avoid redundant network calls
+- Debounce user input before triggering save/sync requests to the backend
 - Use pagination or virtual scrolling for large data sets (e.g., large bestiaries)
 
 ## Network
 
-- Batch Google Drive operations where possible to reduce API quota usage
-- Handle Drive API rate limiting (429 errors) with exponential backoff
+- Batch backend mutations where possible to reduce request volume
+- Handle backend rate limiting (429 errors) with exponential backoff
 - Use Vite's asset optimization for images and static files in the `public/` directory
 
 ## Vite Build

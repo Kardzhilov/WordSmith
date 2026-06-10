@@ -33,10 +33,10 @@ Use these standards when reviewing code changes in WordSmith.
 - Is any expensive computation happening outside of `useMemo` or build-time scripts?
 
 ### Security
-- Are OAuth tokens and API keys out of source code?
+- Are JWT secrets and database credentials out of source code?
 - Is user input validated before use?
 - Is `dangerouslySetInnerHTML` avoided or, if used, is the input sanitized?
-- Does Google Drive file loading validate the data shape before use?
+- Does code that consumes backend responses validate the data shape against shared contract types?
 
 ### Accessibility
 - Are all new interactive elements keyboard-accessible?

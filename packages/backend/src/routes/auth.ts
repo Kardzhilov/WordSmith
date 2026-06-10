@@ -146,7 +146,6 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       where: { id: req.user!.sub },
       select: {
         id: true, email: true, displayName: true, emailVerifiedAt: true,
-        storageBackend: true,
       },
     });
     if (!user) {
@@ -158,7 +157,6 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       email: user.email,
       displayName: user.displayName,
       emailVerified: !!user.emailVerifiedAt,
-      storageBackend: user.storageBackend,
     });
   } catch (err) {
     next(err);

@@ -1,6 +1,6 @@
 # WordSmith – GitHub Copilot Instructions
 
-WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, and Material UI**. It integrates with the **Google Drive API** for cloud save/load and uses **Google OAuth** for authentication. Testing is done with **Playwright**.
+WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, and Material UI**. It is backed by a **Node.js + Express + Prisma + PostgreSQL** API with native **email/password authentication** (bcrypt + JWT access/refresh tokens). Testing is done with **Playwright** (frontend e2e) and **Vitest + Supertest** (backend integration).
 
 ## Tech Stack
 
@@ -9,9 +9,9 @@ WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, 
 - **Build**: Vite
 - **UI Library**: Material UI (MUI) v7
 - **Routing**: React Router DOM v7
-- **Auth**: Google OAuth via `@react-oauth/google`
-- **Cloud Storage**: Google Drive API (`gapi-script`)
-- **Testing**: Playwright (e2e)
+- **Auth**: Native email/password — bcrypt password hashing, JWT access tokens, rotating refresh tokens in HttpOnly cookies
+- **Persistence**: PostgreSQL via Prisma; accessed through the backend REST API
+- **Testing**: Playwright (frontend e2e), Vitest + Supertest (backend)
 - **Linting**: ESLint 9
 
 ## General Standards
@@ -29,7 +29,7 @@ WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, 
 
 - Components: `PascalCase` filenames in `src/components/` organized by domain
 - Hooks: `camelCase` prefixed with `use` in `src/hooks/`
-- Services: `camelCase` (e.g., `driveService.ts`) in `src/services/`
+- Services: `camelCase` (e.g., `apiClient.ts`) in `src/services/`
 - Types: Centralized interfaces in `src/types/`
 - Utils: Pure functions in `src/utils/`
 - Data: Static JSON in `src/data/`
@@ -47,7 +47,7 @@ WordSmith is a TTRPG companion web app built with **React 19, TypeScript, Vite, 
 ## Important Project Notes
 
 - Game data (bestiary, species, etc.) is generated at build time via `scripts/generateBestiary.cjs`
-- Character and party state is persisted to Google Drive JSON files
+- Character and party state is persisted to PostgreSQL via the backend REST API (`packages/backend`)
 - The `src/logic/` folder contains pure game-rules logic — keep it framework-free and well-tested
 - Threat calculations follow `src/data/threatConfig.json` — don't hardcode threat math
 

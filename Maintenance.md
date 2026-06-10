@@ -1,12 +1,4 @@
 
-In order to update the .secret variables go to the following page to fetch/update them for the testing values:
-https://console.cloud.google.com/apis/credentials?authuser=2&chat=true&project=wordsmith-testing
-
-and here for production:
-https://console.cloud.google.com/apis/credentials?authuser=2&project=wordsmith-web-441714
-
-The api key is under api keys and client ID is under client ID, remember that both API and Client need to have the local ip updated if there is a change
-
 ## Backend operations (Phase 1)
 
 The native auth backend lives in `packages/backend/`. Backed by PostgreSQL via Prisma.
@@ -49,10 +41,3 @@ local development to grab verification & reset tokens.
 Uploaded portraits are stored on the backend filesystem under `PORTRAITS_DIR`
 (mounted as the `portraits` Docker volume in production). Back them up alongside
 the Postgres dump.
-
-### Drive → API migration
-
-Existing Drive-backed users keep `storageBackend = DRIVE`. They can opt into a one-shot
-migration via `POST /api/auth/migrate` (the frontend exposes a button in user
-preferences once D4-migration UI lands). Status is tracked in the `MigrationJob`
-table; failed jobs can be re-run idempotently.

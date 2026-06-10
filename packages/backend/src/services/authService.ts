@@ -19,7 +19,6 @@ import {
   UnauthorizedError,
 } from '../lib/errors.js';
 import type { AccessTokenClaims } from '../middleware/auth.js';
-import type { StorageBackend } from '@wordsmith/shared';
 
 const REFRESH_COOKIE = 'wordsmith_refresh';
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -30,16 +29,12 @@ interface UserRecord {
   email: string;
   displayName: string;
   emailVerifiedAt: Date | null;
-  storageBackend: string;
 }
-
-const normalizeStorageBackend = (_value: unknown): StorageBackend => 'API';
 
 function toClaims(user: UserRecord): AccessTokenClaims {
   return {
     sub: user.id,
     email: user.email,
-    storageBackend: normalizeStorageBackend(user.storageBackend),
     emailVerified: !!user.emailVerifiedAt,
   };
 }
@@ -87,7 +82,6 @@ async function issueSession(res: Response, user: UserRecord, ctx: { ip?: string;
       email: user.email,
       displayName: user.displayName,
       emailVerified: !!user.emailVerifiedAt,
-      storageBackend: normalizeStorageBackend(user.storageBackend),
     },
   };
 }
@@ -108,7 +102,6 @@ export async function registerUser(args: {
       email,
       passwordHash,
       displayName: args.displayName.trim(),
-      storageBackend: 'API',
       emailVerifiedAt: autoVerify ? new Date() : null,
     },
   });
@@ -264,7 +257,6 @@ export async function refreshSession(
       email: user.email,
       displayName: user.displayName,
       emailVerified: !!user.emailVerifiedAt,
-      storageBackend: normalizeStorageBackend(user.storageBackend),
     },
   };
 }

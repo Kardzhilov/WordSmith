@@ -15,15 +15,14 @@ Extra:
 **Priority functions to test:**
 - `processXpGain()` and `applyLevelUpRewards()` in characterService
 - `calculateThreatLevel()` in threatCalculation
-- PKCE code verifier/challenge generation
+- Password hashing / refresh-token rotation
 - Character schema migration (once implemented)
 - Combat turn order resolution in combatEngine
-- `findOrCreateFolder()` caching logic
 
 
 # Onboarding / Tutorial Flow
 
-**Issue:** New users land on the home page with no guidance. They must figure out Google sign-in, character creation, and the entire game system on their own.  
+**Issue:** New users land on the home page with no guidance. They must figure out account creation, character creation, and the entire game system on their own.  
 **Recommendation:**
 - Add a first-time user tour (e.g., `react-joyride`) highlighting key actions.
 - Show a "Create your first character" CTA on the home page when no characters exist.

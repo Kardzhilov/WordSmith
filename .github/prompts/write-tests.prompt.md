@@ -23,7 +23,7 @@ Ask for the following if not provided:
 - Use Playwright's auto-retrying assertions (`await expect(locator).toHaveText()`)
 - No hard-coded `waitForTimeout` calls
 - Place test files in `tests/e2e/<feature>.spec.ts`
-- Mock Google OAuth if the test requires authentication
+- For authenticated specs, sign in via the native email/password flow (or reuse a saved `storageState`)
 - Cover: happy path, empty state, and at least one error/edge case
 
 Apply guidelines from:

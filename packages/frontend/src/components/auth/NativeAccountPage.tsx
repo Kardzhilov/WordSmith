@@ -98,7 +98,7 @@ const NativeAccountPage = () => {
           <Box>
             <Typography variant="h5">Welcome, {user.displayName}</Typography>
             <Typography variant="body2" color="text.secondary">
-              {user.email} · backend: {user.storageBackend}
+              {user.email}
             </Typography>
           </Box>
           <Button variant="outlined" onClick={signOut}>Sign out</Button>

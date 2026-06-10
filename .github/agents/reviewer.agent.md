@@ -16,7 +16,7 @@ You are a senior engineer performing a thorough code review for the WordSmith TT
 Organize feedback into three tiers:
 
 ### 🔴 Critical
-Must be fixed before merging. Examples: security vulnerabilities, broken game logic, data loss risk on Drive sync, missing error handling.
+Must be fixed before merging. Examples: security vulnerabilities, broken game logic, data loss risk on backend save, missing error handling.
 
 ### 🟡 Suggested
 Should be addressed but not blocking. Examples: missing TypeScript types (`any` usage), suboptimal state management, missing accessibility attributes, performance issues.
@@ -45,7 +45,7 @@ Minor style or consistency issues. Examples: naming conventions, missing JSDoc, 
 
 **Security**
 - No secrets in source code; no `dangerouslySetInnerHTML` without sanitization?
-- Is Drive data validated before use?
+- Is data received from the backend validated against shared contract types before use?
 
 **Accessibility**
 - Keyboard navigation and ARIA labels on interactive elements?

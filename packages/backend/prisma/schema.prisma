@@ -1,4 +1,4 @@
-// WordSmith — Prisma schema (Phase 1)
+// WordSmith — Prisma schema
 // Mirrors the data model in plan/research.md §4 and ADRs 003/006/007.
 
 generator client {
@@ -7,23 +7,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-}
-
-enum StorageBackend {
-  DRIVE
-  API
-}
-
-enum AuthProvider {
-  NATIVE
-  GOOGLE
-}
-
-enum MigrationStatus {
-  PENDING
-  RUNNING
-  COMPLETE
-  FAILED
 }
 
 enum QuestStatus {
@@ -49,11 +32,8 @@ model User {
   id              String         @id @default(uuid()) @db.Uuid
   email           String         @unique
   passwordHash    String?
-  googleId        String?        @unique
   displayName     String
   emailVerifiedAt DateTime?
-  storageBackend  StorageBackend @default(DRIVE)
-  migratedAt      DateTime?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
@@ -66,7 +46,6 @@ model User {
   refreshTokens          RefreshToken[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens    PasswordResetToken[]
-  migrationJobs          MigrationJob[]
   gmPeopleData           GmPeopleData?
   partyGmObservers       PartyGmObserver[]
   reviewsActedOn         CharacterReviewRequest[] @relation("ReviewReviewer")
@@ -118,9 +97,6 @@ model Character {
   id                     String         @id @default(uuid()) @db.Uuid
   userId                 String         @db.Uuid
   user                   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Idempotency for Drive→DB migration
-  driveFileId            String?        @unique
 
   name                   String
   species                String
@@ -201,7 +177,6 @@ model Party {
   rankProgress    Int           @default(0)
   schemaVersion   Int           @default(1)
   inviteCode      String        @unique
-  driveFolderId   String?       @unique
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -289,7 +264,6 @@ model CustomMonster {
   name      String
   rank      String
   data      Json
-  driveFileId String? @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -331,24 +305,6 @@ model Campaign {
   updatedAt   DateTime @updatedAt
 
   @@index([partyId])
-}
-
-model MigrationJob {
-  id              String          @id @default(uuid()) @db.Uuid
-  userId          String          @db.Uuid
-  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status          MigrationStatus @default(PENDING)
-  charactersImported Int          @default(0)
-  monstersImported   Int          @default(0)
-  partiesImported    Int          @default(0)
-  preferencesImported Boolean     @default(false)
-  combatImported     Boolean      @default(false)
-  errorMessage    String?
-  startedAt       DateTime?
-  finishedAt      DateTime?
-  createdAt       DateTime        @default(now())
-
-  @@index([userId])
 }
 
 model GmPeopleData {

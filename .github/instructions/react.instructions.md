@@ -28,13 +28,13 @@ Apply these standards to all React components in the project.
 - Use `useState` for local component state; `useReducer` for complex local state
 - Use `useContext` for shared app-wide state (auth, theme, active character)
 - Do not store derived data in state; compute it from existing state during render
-- Use `useOptimistic` for optimistic UI updates on async operations (e.g., Drive saves)
+- Use `useOptimistic` for optimistic UI updates on async operations (e.g., backend saves)
 
 ## Hooks
 
 - Follow the Rules of Hooks: call only at top level, only in React functions
 - Always provide correct dependency arrays in `useEffect`, `useMemo`, and `useCallback`
-- Implement cleanup functions in `useEffect` to prevent memory leaks (e.g., abort controllers for Drive API calls)
+- Implement cleanup functions in `useEffect` to prevent memory leaks (e.g., abort controllers for backend API calls)
 - Use `useRef` for DOM access and mutable values that should not trigger re-renders
 
 ## Material UI Usage
@@ -48,7 +48,7 @@ Apply these standards to all React components in the project.
 ## Loading, Error & Empty States
 
 - Handle loading, error, and empty states explicitly in every data-fetching path
-- Show skeleton loaders or spinners during async operations (Drive API calls, auth)
+- Show skeleton loaders or spinners during async operations (backend requests, auth)
 - Display meaningful error messages; never silently swallow errors
 - Provide empty state UI when lists or data are absent
 

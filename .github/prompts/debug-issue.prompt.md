@@ -13,7 +13,7 @@ Provide as much context as possible:
 - What is the observed behavior?
 - What is the expected behavior?
 - Any error messages, console output, or failing test names?
-- Which feature area is affected (character, party, game master, auth, Drive sync)?
+- Which feature area is affected (character, party, game master, auth, backend sync)?
 
 ## Investigation Steps
 
@@ -26,8 +26,8 @@ Provide as much context as possible:
 
 ## Common Issue Areas
 
-- **Google Drive sync** — Token expiry, API quota errors, malformed JSON in Drive files
-- **Auth flow** — OAuth callback handling, token storage, silent refresh failure
+- **Backend sync** — 4xx/5xx responses from `/api/*`, validation errors, stale cached responses
+- **Auth flow** — access-token expiry, refresh-token rotation, missing email verification, missing cookie on request
 - **Game logic** — Threat calculations deviating from `src/data/threatConfig.json`, stat computations in `src/logic/`
 - **React state** — Stale closures in `useEffect`, missing dependencies, incorrect initial state
 
