@@ -35,6 +35,10 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# Vitest coverage outputs
+coverage/
+**/coverage/
+
 # Other
 node_modules
 dist

@@ -9,17 +9,6 @@ Polish
 
 Extra:
 
-# Add Unit Tests for Core Logic
-
-**Current state:** Zero unit tests. The only test file is a barely-functional Playwright E2E spec that's commented out in CI.  
-**Priority functions to test:**
-- `processXpGain()` and `applyLevelUpRewards()` in characterService
-- `calculateThreatLevel()` in threatCalculation
-- Password hashing / refresh-token rotation
-- Character schema migration (once implemented)
-- Combat turn order resolution in combatEngine
-
-
 # Onboarding / Tutorial Flow
 
 **Issue:** New users land on the home page with no guidance. They must figure out account creation, character creation, and the entire game system on their own.  

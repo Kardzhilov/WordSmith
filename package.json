@@ -13,12 +13,18 @@
     "build": "npm -w @wordsmith/shared run build && npm -w @wordsmith/backend run build && npm -w @wordsmith/frontend run build",
     "lint": "npm -w @wordsmith/frontend run lint && npm -w @wordsmith/backend run lint",
     "test": "npm -w @wordsmith/backend run test && npm -w @wordsmith/frontend run test",
+    "test:unit": "npm -w @wordsmith/shared run test && npm -w @wordsmith/backend run test:unit && npm -w @wordsmith/frontend run test:unit && npm run test:combat-sim",
+    "test:integration": "npm -w @wordsmith/backend run test:integration",
+    "test:coverage": "npm -w @wordsmith/shared run test:coverage && npm -w @wordsmith/backend run test:coverage && npm -w @wordsmith/frontend run test:coverage && npm run test:combat-sim -- --coverage",
+    "test:combat-sim": "vitest run --config scripts/combat-sim/vitest.config.ts",
     "combat-sim": "tsx scripts/combat-sim/main.ts"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.9",
     "npm-run-all": "^4.1.5",
     "tsx": "^4.22.3",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.9"
   },
   "overrides": {
     "@hono/node-server": "^1.19.13"

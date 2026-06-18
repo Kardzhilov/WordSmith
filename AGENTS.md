@@ -28,8 +28,13 @@ npm run dev                                  # frontend :5173 + backend :3000
 ```bash
 npm run build                                # shared → backend → frontend
 npm run lint                                 # frontend + backend ESLint
-npm -w @wordsmith/backend run test           # vitest + supertest
+npm run test:unit                            # all packages: shared + backend (unit project) + frontend (vitest) + combat-sim
+npm run test:integration                     # backend integration project (Postgres + Supertest)
+npm run test:coverage                        # all packages with coverage reports (artifacts under each package's coverage/)
+npm -w @wordsmith/backend run test           # backend: both unit + integration projects (matches CI test-backend-* jobs)
+npm -w @wordsmith/backend run test:unit      # backend unit project only (fast, no DB)
 npm -w @wordsmith/frontend run test          # playwright e2e
+npm -w @wordsmith/frontend run test:unit     # frontend vitest (jsdom + RTL + MSW)
 npm run combat-sim -- <args>                 # CLI balance sim
 ```
 
@@ -41,9 +46,13 @@ Before reporting a task complete:
 
 1. `npm run lint` passes.
 2. `npm run build` passes.
-3. Tests for the affected layer pass (`@wordsmith/backend` for backend, `@wordsmith/frontend` for UI flows).
-4. Visual inspection in the browser when UI is involved (frontend at <http://localhost:5173>).
-5. No new `any` types and no `console.log` left behind.
+3. Tests for the affected layer pass:
+   - Pure logic / utils / services / lib / middleware: `npm run test:unit` (covers shared + backend unit + frontend vitest + combat-sim).
+   - Backend route handlers / Prisma flows: `npm run test:integration` (requires Postgres).
+   - UI flows: `npm -w @wordsmith/frontend run test` (Playwright e2e).
+4. Coverage thresholds for the affected package must still pass (`npm run test:coverage`). Tier B/C ratchets are configured per-directory in each package's `vitest.config.ts` — do not silence them by widening exclusions.
+5. Visual inspection in the browser when UI is involved (frontend at <http://localhost:5173>).
+6. No new `any` types and no `console.log` left behind.
 
 ## Agent workflow
 
