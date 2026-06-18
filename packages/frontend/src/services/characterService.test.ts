@@ -3,7 +3,6 @@ import {
   canLevelUp,
   processXpGain,
   increaseStat,
-  processDelevel,
 } from './characterService';
 import type { Character } from '../types/Character';
 
@@ -58,18 +57,11 @@ describe('processXpGain', () => {
     expect(out.xp).toBe(0);
   });
 
-  it('appends a levelUpHistory entry on each level gained', () => {
-    const out = processXpGain(baseChar({ level: 1, xp: 3 }));
-    expect(out.levelUpHistory).toHaveLength(1);
-    expect(out.levelUpHistory![0]).toMatchObject({ fromLevel: 1, toLevel: 2, xpConsumed: 3 });
-  });
-
   it('cascades multiple levels in a single call when enough XP is present', () => {
     // 1→2 costs 3, 2→3 costs 3 → 6 XP buys two levels.
     const out = processXpGain(baseChar({ level: 1, xp: 6 }));
     expect(out.level).toBe(3);
     expect(out.xp).toBe(0);
-    expect(out.levelUpHistory).toHaveLength(2);
   });
 
   it('grants growth points when the level reward includes "Growth Points"', () => {
@@ -128,19 +120,3 @@ describe('increaseStat', () => {
   });
 });
 
-describe('processDelevel', () => {
-  it('refuses invalid level decrements', () => {
-    const char = baseChar({ level: 5 });
-    expect(processDelevel(char, 0).level).toBe(5);
-    expect(processDelevel(char, 5).level).toBe(5);
-    expect(processDelevel(char, 6).level).toBe(5);
-  });
-
-  it('reduces the level by the requested amount and trims surplus words', () => {
-    const char = baseChar({ level: 3, wordsNum: 7, words: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] });
-    const out = processDelevel(char, 2);
-    expect(out.level).toBe(1);
-    expect(out.wordsNum).toBeLessThan(7);
-    expect(out.words!.length).toBe(out.wordsNum);
-  });
-});

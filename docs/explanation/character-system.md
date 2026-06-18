@@ -42,6 +42,16 @@ XP is awarded by the GM and applied by the player. The function `processXpGain(c
 
 When the player spends growth points the UI calls `applyLevelUpRewards(character, picks)`, which deducts from `growth` and adds to the chosen stats using the species' `cost`/`amount` table. The resulting writes to the backend go through `PUT /api/characters/:id` and are subject to the same optimistic-concurrency rules ([api/characters.md](../reference/api/characters.md)).
 
+## Level-up history and rollback
+
+Every XP-driven level-up and every growth-point spend is recorded as an immutable `CharacterLevelEvent` row keyed by the character. The player can open **Character Settings → Level-up History** to see a chronological timeline and roll the character back to any prior entry. Rollback is server-side and atomic:
+
+1. The event's `beforeSnapshot` (a JSONB blob of the character fields the event mutated) is applied to the character row.
+2. Every event with `sequence >= target.sequence` is deleted.
+3. The updated character is returned to the frontend, which re-hydrates the active character state.
+
+Snapshots are field-targeted (level, xp, growth, word slots, etc. — see [api/characters.md](../reference/api/characters.md)), so rollback stays deterministic even if the rules evolve. Pre-existing characters created before this feature have no events; the timeline is empty until they trigger the next level-up or growth spend. The legacy "De-level Character" affordance has been removed in favour of snapshot rollback. See [ADR 0014 — character level events](../adr/0014-character-level-event-history.md).
+
 > [!NOTE]
 > Tests for `processXpGain` and `applyLevelUpRewards` are explicitly called out as missing in the project todo. Until they land, treat any change to these functions as risky.
 

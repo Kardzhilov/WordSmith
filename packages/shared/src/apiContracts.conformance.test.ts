@@ -17,6 +17,10 @@ import type {
   ReviewStatus,
   ReviewItemType,
   ReviewNoteInput,
+  LevelEvent,
+  LevelEventKind,
+  CreateLevelEventRequest,
+  RollbackResponse,
 } from '../src/index.js';
 
 const backendSessionResponse: SessionResponse = {
@@ -68,6 +72,31 @@ const noteInput: ReviewNoteInput = {
   note: 'Please review',
 };
 
+const xpKind: LevelEventKind = 'XP_LEVEL_UP';
+
+const xpEvent: LevelEvent = {
+  id: 'evt-1',
+  characterId: 'c1',
+  sequence: 1,
+  kind: xpKind,
+  summary: 'Leveled 1 → 2',
+  payload: { fromLevel: 1, toLevel: 2, xpConsumed: 3 },
+  createdAt: new Date().toISOString(),
+};
+
+const createXpEvent: CreateLevelEventRequest = {
+  kind: 'XP_LEVEL_UP',
+  summary: 'Leveled 1 → 2',
+  payload: { fromLevel: 1, toLevel: 2, xpConsumed: 3 },
+  beforeSnapshot: { level: 1, xp: 3, growth: 0, wordsNum: 3 },
+  characterUpdatedAt: new Date().toISOString(),
+};
+
+const rollback: RollbackResponse = {
+  character: { id: 'c1', level: 1, xp: 0 },
+  removedEvents: [xpEvent],
+};
+
 describe('@wordsmith/shared contract conformance (stub)', () => {
   it('backend session response shape assigns to SessionResponse', () => {
     expect(backendSessionResponse.accessToken).toBeTypeOf('string');
@@ -85,5 +114,11 @@ describe('@wordsmith/shared contract conformance (stub)', () => {
   it('review record shape assigns to CharacterReviewRequest', () => {
     expect(reviewRecord.status).toBe('PENDING');
     expect(noteInput.itemType).toBe('WORD_PRESET');
+  });
+
+  it('level event shapes assign to LevelEvent / CreateLevelEventRequest / RollbackResponse', () => {
+    expect(xpEvent.kind).toBe('XP_LEVEL_UP');
+    expect(createXpEvent.beforeSnapshot).toBeDefined();
+    expect(rollback.removedEvents).toHaveLength(1);
   });
 });

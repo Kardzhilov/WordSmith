@@ -142,8 +142,24 @@ model Character {
   sharedStats            SharedStats?
   heldLoot               PartyLoot[]    @relation("LootHolder")
   reviewRequests         CharacterReviewRequest[]
+  levelEvents            CharacterLevelEvent[]
 
   @@index([userId])
+}
+
+model CharacterLevelEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  characterId     String    @db.Uuid
+  character       Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  sequence        Int
+  kind            String
+  summary         String
+  payload         Json
+  beforeSnapshot  Json
+  createdAt       DateTime  @default(now())
+
+  @@unique([characterId, sequence])
+  @@index([characterId, createdAt])
 }
 
 model UserPreferences {

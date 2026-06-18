@@ -17,6 +17,15 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'tests/unit/**/*.test.{ts,tsx}'],
     exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**'],
     setupFiles: ['./tests/setupTests.ts'],
+    server: {
+      deps: {
+        // MUI's internal Transition.mjs does a directory-import of
+        // react-transition-group that Node's strict ESM resolver rejects.
+        // Bundle MUI and react-transition-group through Vite during tests so
+        // Vite's resolver handles those subpaths the same way it does in prod.
+        inline: [/@mui\//, /react-transition-group/],
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'html', 'json-summary'],

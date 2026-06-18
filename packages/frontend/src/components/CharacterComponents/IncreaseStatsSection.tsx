@@ -4,6 +4,7 @@ import { Character, LevelStatKeys } from "../../types/Character";
 import { FaTimes, FaPlus, FaMinus } from "react-icons/fa";
 import speciesData from "../../data/speciesStartStats.json";
 import { SpeciesStatsData } from "../../types/speciesType";
+import { recordGrowthSpend } from "../../services/levelEvents";
 import "./IncreaseStatsSection.css";
 import logger from '../../utils/logger';
 
@@ -91,34 +92,41 @@ const IncreaseStatsSection = ({ character, setCharacter, onClose }: IncreaseStat
             return;
         }
 
-        setCharacter(prevCharacter => {
-            const updatedCharacter = JSON.parse(JSON.stringify(prevCharacter));
+        // Compute the new character outside setState so we can capture before/
+        // after for the recorder without StrictMode double-invoking the updater.
+        const updatedCharacter = JSON.parse(JSON.stringify(character)) as Character;
 
-            spendableStats.forEach(stat => {
-                if (pendingIncrements[stat] > 0) {
-                    const speciesLevelStats = speciesStatsData[updatedCharacter.species]?.levelStats;
-                    const baseGain = speciesLevelStats?.[stat]?.amount || 0;
-                    const modifierGain = updatedCharacter.modifiers?.levelStats?.[stat]?.amount || 0;
-                    const gainPerIncrement = baseGain + modifierGain;
-                    const totalGainForStat = gainPerIncrement * pendingIncrements[stat];
+        spendableStats.forEach(stat => {
+            if (pendingIncrements[stat] > 0) {
+                const speciesLevelStats = speciesStatsData[updatedCharacter.species]?.levelStats;
+                const baseGain = speciesLevelStats?.[stat]?.amount || 0;
+                const modifierGain = updatedCharacter.modifiers?.levelStats?.[stat]?.amount || 0;
+                const gainPerIncrement = baseGain + modifierGain;
+                const totalGainForStat = gainPerIncrement * pendingIncrements[stat];
 
-                    const charPropKey = spendableStatToCharPropMap[stat];
+                const charPropKey = spendableStatToCharPropMap[stat];
 
-                    if (charPropKey) {
-                        (updatedCharacter[charPropKey] as number) += totalGainForStat;
-                        if (stat === "health") {
-                            updatedCharacter.currentHealth += totalGainForStat;
-                        }
-                        if (stat === "stamina") {
-                            updatedCharacter.currentStamina += totalGainForStat;
-                        }
+                if (charPropKey) {
+                    (updatedCharacter[charPropKey] as number) += totalGainForStat;
+                    if (stat === "health") {
+                        updatedCharacter.currentHealth += totalGainForStat;
+                    }
+                    if (stat === "stamina") {
+                        updatedCharacter.currentStamina += totalGainForStat;
                     }
                 }
-            });
-
-            updatedCharacter.growth -= totalPendingCost;
-            return updatedCharacter;
+            }
         });
+
+        updatedCharacter.growth -= totalPendingCost;
+
+        setCharacter(updatedCharacter);
+
+        if (totalPendingCost > 0) {
+            void recordGrowthSpend(character, updatedCharacter).catch((err: unknown) => {
+                logger.error('Failed to record growth-spend event:', err);
+            });
+        }
 
         setPendingIncrements(initialPendingIncrements);
         setIsConfirmModalOpen(false);

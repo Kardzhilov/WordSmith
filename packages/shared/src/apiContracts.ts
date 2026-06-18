@@ -60,3 +60,42 @@ export interface ReviewNoteInput {
   itemKey: string;
   note: string;
 }
+
+/** Kinds of mutation recorded on a character's level-up history timeline. */
+export type LevelEventKind = 'XP_LEVEL_UP' | 'GROWTH_SPEND' | 'WORD_SLOT_CHANGE';
+
+/** One immutable entry in a character's level-up history. */
+export interface LevelEvent {
+  id: string;
+  characterId: string;
+  /** Monotonically increasing per-character ordering, assigned server-side. */
+  sequence: number;
+  kind: LevelEventKind;
+  /** Short human-readable label rendered in the timeline. */
+  summary: string;
+  /** Kind-specific forward-facing payload (e.g. `{ fromLevel, toLevel, xpConsumed }`). */
+  payload: unknown;
+  createdAt: string;
+}
+
+/** Request body for `POST /api/characters/:id/level-events`. */
+export interface CreateLevelEventRequest {
+  kind: LevelEventKind;
+  summary: string;
+  payload: unknown;
+  /**
+   * Prior values of the character fields this event mutates. Authoritative
+   * source for rollback — restoring this object undoes the event.
+   */
+  beforeSnapshot: Record<string, unknown>;
+  /** Optimistic-concurrency token: character's `updatedAt` at the time of mutation. */
+  characterUpdatedAt: string;
+}
+
+/** Response body for `POST /api/characters/:id/level-events/:eventId/rollback`. */
+export interface RollbackResponse {
+  /** Full character after rollback (mirrors `GET /characters/:id`). */
+  character: unknown;
+  /** Events removed by the rollback (most recent first). */
+  removedEvents: LevelEvent[];
+}

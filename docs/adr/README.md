@@ -26,6 +26,7 @@ Append-only log of architecturally significant decisions. Numbers are never reus
 | 0011 | [Static monster data with build-time bestiary](0011-static-monster-data-with-build-time-bestiary.md) | 2026-06-10 | accepted |
 | 0012 | [Config-driven threat calculation](0012-config-driven-threat-calculation.md)                   | 2026-06-10 | accepted |
 | 0013 | [Character review request workflow](0013-character-review-request-workflow.md)                 | 2026-06-10 | accepted |
+| 0014 | [Character level-event history with snapshot rollback](0014-character-level-event-history.md)  | 2026-06-18 | accepted |
 
 ## Filing a new ADR
 

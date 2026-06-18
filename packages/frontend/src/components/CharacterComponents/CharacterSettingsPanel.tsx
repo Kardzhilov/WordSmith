@@ -7,7 +7,6 @@ import {
     AccordionDetails,
     Typography,
     Button,
-    TextField,
     useTheme,
     useMediaQuery,
 } from '@mui/material';
@@ -16,11 +15,11 @@ import CharacterModifiersBase from './CharacterModifiersBase';
 import CharacterModifiersWords from './CharacterModifiersWords';
 import CharacterModifiersGrowth from './CharacterModifiersGrowth';
 import CharacterModifiersOther from './CharacterModifiersOther';
+import CharacterHistoryPanel from './CharacterHistoryPanel';
 import { Character } from '../../types/Character';
 import { apiRequest } from '../../services/apiClient';
 import { useNavigate } from 'react-router-dom';
 import { ActiveCharacterContext } from '../contexts/ActiveCharacter';
-import { processDelevel } from '../../services/characterService';
 import { exportCharacter, importCharacter } from '../../logic/utils/characterImportExport';
 import AlertDialog from '../common/AlertDialog';
 import styles from './CharacterSettingsPanel.module.css';
@@ -34,8 +33,6 @@ interface CharacterSettingsPanelProps {
 const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPanelProps) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [isDelevelModalOpen, setIsDelevelModalOpen] = useState(false);
-    const [levelsToDelevel, setLevelsToDelevel] = useState<string>('1');
     const [saveSuccess, setSaveSuccess] = useState<boolean | null>(null);
     const [importError, setImportError] = useState<string | null>(null);
     const [notice, setNotice] = useState<{ message: string; severity: 'info' | 'warning' | 'error' | 'success' } | null>(null);
@@ -74,25 +71,12 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
         }
     }, [character.id, setCharacterToDefault, navigate]);
 
-    const handleConfirmDelevel = useCallback(() => {
-        const numLevels = parseInt(levelsToDelevel);
-        if (isNaN(numLevels) || numLevels <= 0 || numLevels >= (character?.level || 1)) {
-            setNotice({ message: 'Invalid number of levels to de-level. Must be at least 1 and less than current level.', severity: 'error' });
-            return;
+    const handleRollback = useCallback((rolledBack: unknown) => {
+        if (rolledBack && typeof rolledBack === 'object') {
+            setCharacter(rolledBack as Character);
+            setNotice({ message: 'Rolled back to a prior state.', severity: 'success' });
         }
-        if (!character) {
-            setNotice({ message: 'No active character found.', severity: 'error' });
-            return;
-        }
-
-        const updatedCharacter = processDelevel(character, numLevels);
-        setCharacter(updatedCharacter);
-        saveCharacter()
-            .then(() => logger.debug('Character saved after de-leveling.'))
-            .catch((err: unknown) => logger.error('Error saving character after de-leveling:', err));
-        setIsDelevelModalOpen(false);
-        setNotice({ message: `Character de-leveled by ${numLevels} levels. Review changes and save if necessary.`, severity: 'success' });
-    }, [levelsToDelevel, character, setCharacter, saveCharacter]);
+    }, [setCharacter]);
 
     const handleExport = useCallback(() => {
         exportCharacter(character);
@@ -253,52 +237,26 @@ const CharacterSettingsPanel = ({ character, setCharacter }: CharacterSettingsPa
                                 <CharacterModifiersOther character={character} setCharacter={setCharacter} />
                             </AccordionDetails>
                         </Accordion>
-                    </Box>
-                    <Box sx={{ mt: 2, p: 2, borderTop: '1px solid grey' }}>
-                        <Button variant="outlined" color="warning" onClick={() => { setLevelsToDelevel('1'); setIsDelevelModalOpen(true); }} fullWidth>
-                            De-level Character
-                        </Button>
+                        <Accordion sx={AccordionSx}>
+                            <AccordionSummary expandIcon={<FaArrowCircleDown />}
+                                aria-controls="level-up-history-content" id="level-up-history-header">
+                                <Typography>Level-up History</Typography>
+                            </AccordionSummary>
+                            <AccordionDetails id="level-up-history-content">
+                                {character.id ? (
+                                    <CharacterHistoryPanel
+                                        characterId={character.id}
+                                        onRollback={handleRollback}
+                                    />
+                                ) : (
+                                    <Typography color="text.secondary">
+                                        Save the character first to start recording history.
+                                    </Typography>
+                                )}
+                            </AccordionDetails>
+                        </Accordion>
                     </Box>
                     <Button onClick={() => setIsModalOpen(false)} sx={{ mt: 2 }}>Close</Button>
-                </Box>
-            </Modal>
-
-            <Modal open={isDelevelModalOpen} onClose={() => setIsDelevelModalOpen(false)}>
-                <Box sx={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: isMobile ? '80vw' : '400px',
-                    bgcolor: 'var(--ws-bg-input)',
-                    boxShadow: 24,
-                    p: 3,
-                    borderRadius: 2,
-                    textAlign: 'center',
-                }}>
-                    <Typography variant="h6" component="h2" gutterBottom>
-                        Confirm De-level
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        This is not a mechanic of the system but is instead added in case you accidentally level up too high for example.
-                        This action may be irreversible or have unintended consequences.
-                    </Typography>
-                    <TextField
-                        label="Levels to De-level by"
-                        type="number"
-                        value={levelsToDelevel}
-                        onChange={(e) => setLevelsToDelevel(e.target.value)}
-                        slotProps={{ htmlInput: { min: 1, max: (character?.level || 1) - 1 } }}
-                        variant="outlined"
-                        fullWidth
-                        sx={{ mb: 2 }}
-                    />
-                    <Box sx={{ display: 'flex', justifyContent: 'space-around' }}>
-                        <Button variant="outlined" onClick={() => setIsDelevelModalOpen(false)}>Cancel</Button>
-                        <Button variant="contained" color="error" onClick={handleConfirmDelevel}>
-                            Confirm De-level
-                        </Button>
-                    </Box>
                 </Box>
             </Modal>
 

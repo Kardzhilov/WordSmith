@@ -5,6 +5,7 @@ import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
 import { ConflictError, NotFoundError } from '../lib/errors.js';
 import { syncCharacterReviewRequests, type ReviewNoteInput } from '../lib/characterReviewDiff.js';
+import { buildRollbackUpdate, selectRemovedEvents } from '../lib/levelEventRollback.js';
 
 export const charactersRouter = Router();
 charactersRouter.use(requireAuth, requireVerified);
@@ -184,5 +185,131 @@ charactersRouter.delete('/:id', async (req, res, next) => {
     });
     if (result.count === 0) throw new NotFoundError('Character not found');
     res.status(204).end();
+  } catch (e) { next(e); }
+});
+
+// --- Level-up history timeline -------------------------------------------------
+
+const levelEventKindSchema = z.enum(['XP_LEVEL_UP', 'GROWTH_SPEND', 'WORD_SLOT_CHANGE']);
+const createLevelEventSchema = z.object({
+  kind: levelEventKindSchema,
+  summary: z.string().min(1).max(200),
+  payload: z.unknown(),
+  beforeSnapshot: z.record(z.string(), z.unknown()),
+  characterUpdatedAt: z.string().datetime().optional(),
+});
+
+async function findOwnedCharacterOrThrow(id: string, userId: string) {
+  const character = await prisma.character.findFirst({
+    where: { id, userId },
+    select: { id: true, updatedAt: true },
+  });
+  if (!character) throw new NotFoundError('Character not found');
+  return character;
+}
+
+charactersRouter.get('/:id/level-events', async (req, res, next) => {
+  try {
+    const id = requireUuidParam(req, 'id');
+    await findOwnedCharacterOrThrow(id, req.user!.sub);
+    const events = await prisma.characterLevelEvent.findMany({
+      where: { characterId: id },
+      orderBy: { sequence: 'desc' },
+    });
+    res.json(events);
+  } catch (e) { next(e); }
+});
+
+charactersRouter.post('/:id/level-events', async (req, res, next) => {
+  try {
+    const id = requireUuidParam(req, 'id');
+    const body = createLevelEventSchema.parse(req.body);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const character = await tx.character.findFirst({
+        where: { id, userId: req.user!.sub },
+        select: { updatedAt: true },
+      });
+      if (!character) throw new NotFoundError('Character not found');
+
+      if (body.characterUpdatedAt) {
+        const clientMs = new Date(body.characterUpdatedAt).getTime();
+        const dbMs = character.updatedAt.getTime();
+        // Same 1s skew tolerance as PUT /characters/:id.
+        if (dbMs - clientMs > 1000) {
+          throw new ConflictError(
+            'Character was modified by another session. Reload before recording history.',
+            { serverUpdatedAt: character.updatedAt.toISOString() },
+          );
+        }
+      }
+
+      const last = await tx.characterLevelEvent.findFirst({
+        where: { characterId: id },
+        orderBy: { sequence: 'desc' },
+        select: { sequence: true },
+      });
+      const nextSequence = (last?.sequence ?? 0) + 1;
+
+      return tx.characterLevelEvent.create({
+        data: {
+          characterId: id,
+          sequence: nextSequence,
+          kind: body.kind,
+          summary: body.summary,
+          payload: (body.payload ?? {}) as object,
+          beforeSnapshot: body.beforeSnapshot as object,
+        },
+      });
+    });
+
+    res.status(201).json(created);
+  } catch (e) { next(e); }
+});
+
+charactersRouter.post('/:id/level-events/:eventId/rollback', async (req, res, next) => {
+  try {
+    const id = requireUuidParam(req, 'id');
+    const eventId = requireUuidParam(req, 'eventId');
+
+    const result = await prisma.$transaction(async (tx) => {
+      const character = await tx.character.findFirst({
+        where: { id, userId: req.user!.sub },
+        select: { id: true },
+      });
+      if (!character) throw new NotFoundError('Character not found');
+
+      const target = await tx.characterLevelEvent.findFirst({
+        where: { id: eventId, characterId: id },
+      });
+      if (!target) throw new NotFoundError('Level event not found');
+
+      const update = buildRollbackUpdate(target.beforeSnapshot);
+      if (Object.keys(update).length > 0) {
+        await tx.character.update({
+          where: { id },
+          data: update as never,
+        });
+      }
+
+      const allEvents = await tx.characterLevelEvent.findMany({
+        where: { characterId: id },
+        orderBy: { sequence: 'asc' },
+      });
+      const removed = selectRemovedEvents(allEvents, target.sequence);
+
+      await tx.characterLevelEvent.deleteMany({
+        where: { characterId: id, sequence: { gte: target.sequence } },
+      });
+
+      const updatedCharacter = await tx.character.findUnique({
+        where: { id },
+        include: { reviewRequests: true },
+      });
+
+      return { character: updatedCharacter, removedEvents: removed };
+    });
+
+    res.json(result);
   } catch (e) { next(e); }
 });

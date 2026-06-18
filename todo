@@ -41,9 +41,6 @@ It would not have to keep track of:
 - Downed mechanic, for the sake of the simulator once you are downed you are dead
 - Special abilities that buff/debuff combatants, it should be added but it will be highly complex to do so, so it should be done at a later time.
 
-# Level-up history timeline 
-— undo log of XP/levelStat changes with rollback.
-
 # Sound effects 
 - for level up
 - xp

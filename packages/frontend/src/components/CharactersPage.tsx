@@ -23,6 +23,7 @@ const PartyPage = lazy(() => import('./PartyPage'));
 const SubPageSkills = lazy(() => import('./CharacterComponents/SubPageSkills'));
 
 import { processXpGain } from '../services/characterService';
+import { recordXpLevelUp } from '../services/levelEvents';
 import { SpeciesStatsData } from '../types/speciesType';
 import speciesData from '../data/speciesStartStats.json';
 import { calculateFinalStats, updateCharacterShieldStatus, updateProficientWeapons } from '../utils/characterStatsUtils';
@@ -193,6 +194,19 @@ const CharacterPage = ({ subpage }: CharactersPageProps) => {
 
             return updatedCharacter;
         });
+
+        // Record an XP level-up event when the user-driven xp change actually
+        // bumped the level. Done outside the setter so StrictMode's double-
+        // invocation of the updater does not post the event twice.
+        if (name === "xp") {
+            const tentative = { ...character, xp: value === '' ? 0 : parseInt(value) || 0 };
+            const after = processXpGain(tentative);
+            if (character.level !== after.level) {
+                void recordXpLevelUp(character, after).catch((err: unknown) => {
+                    logger.error('Failed to record XP level-up event:', err);
+                });
+            }
+        }
     };
 
     const handleWordChange = (index: number, value: string) => {
