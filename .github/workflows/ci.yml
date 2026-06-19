@@ -29,6 +29,10 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    env:
+      # prisma.config.ts resolves DATABASE_URL via env(); `prisma generate` needs it
+      # defined but does not connect, so a placeholder value is sufficient here.
+      DATABASE_URL: postgresql://wordsmith:wordsmith@localhost:5432/wordsmith
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
