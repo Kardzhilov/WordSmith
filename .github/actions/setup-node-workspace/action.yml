@@ -1,0 +1,35 @@
+name: "Setup Node workspace"
+description: "Set up Node, install workspace dependencies, and optionally build the shared package and generate the Prisma client."
+
+inputs:
+  node-version:
+    description: "Node.js version to set up."
+    required: false
+    default: "22"
+  build-shared:
+    description: "Build @wordsmith/shared so its dist is available to consumers."
+    required: false
+    default: "false"
+  prisma-generate:
+    description: "Generate the Prisma client for @wordsmith/backend."
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: "npm"
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+    - name: Build shared package
+      if: ${{ inputs.build-shared == 'true' }}
+      shell: bash
+      run: npm -w @wordsmith/shared run build
+    - name: Generate Prisma client
+      if: ${{ inputs.prisma-generate == 'true' }}
+      shell: bash
+      run: npm -w @wordsmith/backend run prisma:generate
