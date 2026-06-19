@@ -1,4 +1,5 @@
 import { SharedStats } from './SharedStats';
+import type { CombinedMonster } from '../services/monsterService';
 
 export interface StatusEffect {
   id: string;
@@ -15,6 +16,11 @@ export interface InitiativeEntry {
   initiative: number;
   isDown: boolean;
   statusEffects?: StatusEffect[];
+
+  /** Team id this participant fights for (N-team encounters). Optional; legacy entries have none. */
+  team?: string;
+  /** GM-facing team label, carried so renamed teams survive into the persisted combat session. */
+  teamLabel?: string;
 
   delayedThisTurn?: boolean; // Marks if participant delayed their turn this round
   delayTargetId?: string; // ID of participant to act relative to
@@ -57,3 +63,27 @@ export interface InitiativeRollOptions {
   diceType: 'd20' | 'd100';
   bonus: number;
 }
+
+/**
+ * Unified Start-Combat payload (architecture C1). A single typed channel carries every selected
+ * encounter combatant — characters and monsters — tagged by team, from the builder through to the
+ * Initiative Tracker, which maps it to `InitiativeEntry[]`.
+ */
+export type StartCombatParticipant =
+  | {
+      kind: 'character';
+      team: string;
+      teamLabel: string;
+      characterId: string;
+      name: string;
+      linkedStats?: SharedStats | null;
+      shareFileId?: string;
+      lastFetched?: string;
+    }
+  | {
+      kind: 'monster';
+      team: string;
+      teamLabel: string;
+      monster: CombinedMonster;
+      quantity: number;
+    };

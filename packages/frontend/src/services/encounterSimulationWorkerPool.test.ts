@@ -121,6 +121,20 @@ const participant = (id: string, team: 'party' | 'enemy'): SimulationParticipant
   actions: [],
 });
 
+class FailingWorker {
+  onmessage: ((event: MessageEvent<WorkerMessage>) => void) | null = null;
+  onerror: ((event: { message?: string }) => void) | null = null;
+  terminated = false;
+
+  postMessage() {
+    queueMicrotask(() => this.onerror?.({ message: 'boom' }));
+  }
+
+  terminate() {
+    this.terminated = true;
+  }
+}
+
 describe('runEncounterSimulation', () => {
   it('resolves immediately without creating workers when no iterations are requested', async () => {
     const createWorker = vi.fn(() => new ManualWorker());
@@ -150,6 +164,24 @@ describe('runEncounterSimulation', () => {
     });
   });
 
+  it('rejects when a worker fails to start instead of hanging at 0%', async () => {
+    const failing = new FailingWorker();
+
+    const handle = runEncounterSimulation({
+      request: {
+        participants: [participant('hero', 'party'), participant('goblin', 'enemy')],
+        iterations: 10,
+        maxRounds: 5,
+        workerCount: 1,
+        batchSize: 10,
+      },
+      createWorker: () => failing,
+    });
+
+    await expect(handle.result).rejects.toThrow(/worker error: boom/i);
+    expect(failing.terminated).toBe(true);
+  });
+
   it('splits work across workers, reports progress, and aggregates completion', async () => {
     const progress = vi.fn();
     const workers = [new FakeWorker('party'), new FakeWorker('enemy')];
@@ -170,8 +202,10 @@ describe('runEncounterSimulation', () => {
 
     expect(progress).toHaveBeenCalledWith(expect.objectContaining({ completedIterations: 2, totalIterations: 4 }));
     expect(result.summary.trials).toBe(4);
-    expect(result.summary.partyWinRate).toBe(0.5);
-    expect(result.summary.enemyWinRate).toBe(0.5);
+    expect(result.summary.teamWinRates).toEqual(expect.arrayContaining([
+      { teamId: 'party', winRate: 0.5 },
+      { teamId: 'enemy', winRate: 0.5 },
+    ]));
     expect(result.performance).toEqual(expect.objectContaining({ workerCount: 2, completedBatches: 2, totalBatches: 2 }));
     expect(result.performance.elapsedMs).toBeGreaterThanOrEqual(0);
   });
@@ -253,7 +287,9 @@ describe('runEncounterSimulation', () => {
     const result = await handle.result;
 
     expect(result.summary.trials).toBe(4);
-    expect(result.summary.partyWinRate).toBe(1);
+    expect(result.summary.teamWinRates).toEqual(expect.arrayContaining([
+      { teamId: 'party', winRate: 1 },
+    ]));
     expect(result.performance).toEqual(expect.objectContaining({ completedBatches: 2, totalBatches: 2 }));
   });
 

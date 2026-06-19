@@ -9,6 +9,7 @@ interface AbilityLike {
   damageBase?: unknown;
   damageType?: unknown;
   totalCost?: unknown;
+  toHitModifier?: unknown;
 }
 
 interface EquippedWeaponLike {
@@ -65,6 +66,7 @@ export function mapCharacterAbilities(profile: Pick<GmCharacterProfile, 'id' | '
         damageFormula: damageBase,
         damageType: toDamageType(ability.damageType),
         staminaCost: Math.max(0, toNumber(ability.totalCost, 0)),
+        toHitModifier: toNumber(ability.toHitModifier, 0),
       });
     } else {
       capabilityGaps.push({
@@ -85,6 +87,7 @@ export function mapCharacterAbilities(profile: Pick<GmCharacterProfile, 'id' | '
       damageFormula: weapon?.weaponStats.damage ?? '1d4',
       damageType: 'Normal',
       staminaCost: 2,
+      toHitModifier: 0,
     });
     capabilityGaps.push({
       code: 'characterFallbackAttackUsed',

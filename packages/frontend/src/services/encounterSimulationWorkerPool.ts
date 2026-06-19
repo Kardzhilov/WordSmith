@@ -11,6 +11,7 @@ import {
 
 interface WorkerLike {
   onmessage: ((event: MessageEvent<WorkerMessage>) => void) | null;
+  onerror?: ((event: { message?: string }) => void) | null;
   postMessage(message: WorkerMessage): void;
   terminate(): void;
 }
@@ -205,6 +206,14 @@ export function runEncounterSimulation({
         workers.forEach((activeWorker) => activeWorker.terminate());
         rejectResult(new Error(message.message));
       }
+    };
+    // A worker that fails to load/parse (or throws fatally) fires `onerror` and never posts a
+    // message — without this handler the pool would sit at 0% forever. Surface it as a rejection.
+    worker.onerror = (event) => {
+      if (cancelled) return;
+      cancelled = true;
+      workers.forEach((activeWorker) => activeWorker.terminate());
+      rejectResult(new Error(event?.message ? `Simulation worker error: ${event.message}` : 'Simulation worker failed to start.'));
     };
     workers.push(worker);
   }

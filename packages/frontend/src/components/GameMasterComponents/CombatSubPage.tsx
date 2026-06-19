@@ -7,18 +7,19 @@ import ParticipantDetailView from './ParticipantDetailView';
 import { useParty } from '../contexts/PartyContext';
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
-import { InitiativeEntry } from '../../types/Combat';
+import { InitiativeEntry, StartCombatParticipant } from '../../types/Combat';
 import logger from '../../utils/logger';
 
 interface CombatSubPageProps {
-  encounterMonstersToAdd?: Array<{ monster: CombinedMonster; quantity: number }> | null;
-  onEncounterMonstersAdded?: () => void;
+  encounterCombatantsToAdd?: StartCombatParticipant[] | null;
+  onEncounterCombatantsAdded?: () => void;
 }
 
-const CombatSubPage: React.FC<CombatSubPageProps> = ({ encounterMonstersToAdd, onEncounterMonstersAdded }) => {
+const CombatSubPage: React.FC<CombatSubPageProps> = ({ encounterCombatantsToAdd, onEncounterCombatantsAdded }) => {
   const [monsterDialogOpen, setMonsterDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [monstersToAdd, setMonstersToAdd] = useState<Array<{ monster: CombinedMonster; quantity: number }> | null>(null);
+  const [combatantsToAdd, setCombatantsToAdd] = useState<StartCombatParticipant[] | null>(null);
   const [membersToAdd, setMembersToAdd] = useState<PartyMember[] | null>(null);
   const [selectedParticipant, setSelectedParticipant] = useState<InitiativeEntry | null>(null);
   const [isManualSelection, setIsManualSelection] = useState(false);
@@ -35,11 +36,11 @@ const CombatSubPage: React.FC<CombatSubPageProps> = ({ encounterMonstersToAdd, o
   const { refreshParty } = useParty();
 
   useEffect(() => {
-    if (encounterMonstersToAdd && encounterMonstersToAdd.length > 0) {
-      setMonstersToAdd(encounterMonstersToAdd);
-      onEncounterMonstersAdded?.();
+    if (encounterCombatantsToAdd && encounterCombatantsToAdd.length > 0) {
+      setCombatantsToAdd(encounterCombatantsToAdd);
+      onEncounterCombatantsAdded?.();
     }
-  }, [encounterMonstersToAdd, onEncounterMonstersAdded]);
+  }, [encounterCombatantsToAdd, onEncounterCombatantsAdded]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -163,8 +164,10 @@ const CombatSubPage: React.FC<CombatSubPageProps> = ({ encounterMonstersToAdd, o
           onAddMonsters={handleAddMonsters}
           monstersToAdd={monstersToAdd}
           membersToAdd={membersToAdd}
+          encounterCombatantsToAdd={combatantsToAdd}
           onMonstersAdded={handleMonstersAdded}
           onMembersAdded={handleMembersAdded}
+          onEncounterCombatantsAdded={() => setCombatantsToAdd(null)}
           onParticipantSelect={handleParticipantSelect}
           onParticipantUpdate={handleParticipantUpdate}
           onCurrentTurnChange={handleCurrentTurnChange}

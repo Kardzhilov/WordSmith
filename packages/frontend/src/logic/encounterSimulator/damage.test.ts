@@ -23,9 +23,14 @@ const target = (overrides: Partial<SimulationParticipant> = {}): SimulationParti
 });
 
 describe('resolveDamage', () => {
-  it('applies defense before resistance and weakness multipliers', () => {
-    expect(resolveDamage({ formula: '10', damageType: 'Fire', target: target({ resistances: ['Fire'] }) }).damage).toBe(3);
-    expect(resolveDamage({ formula: '10', damageType: 'Ice', target: target({ weaknesses: ['Ice'] }) }).damage).toBe(14);
+  it('applies resistance and weakness multipliers without reducing by defence', () => {
+    expect(resolveDamage({ formula: '10', damageType: 'Fire', target: target({ resistances: ['Fire'] }) }).damage).toBe(5);
+    expect(resolveDamage({ formula: '10', damageType: 'Ice', target: target({ weaknesses: ['Ice'] }) }).damage).toBe(20);
+  });
+
+  it('ignores the target defence (defence gates to-hit, not damage)', () => {
+    expect(resolveDamage({ formula: '10', target: target({ defense: 9 }) }).damage).toBe(10);
+    expect(resolveDamage({ formula: '10', target: target({ defense: 80 }) }).damage).toBe(10);
   });
 
   it('applies immunity as zero matching damage', () => {
@@ -38,7 +43,7 @@ describe('resolveDamage', () => {
   it('defaults absent damage type to Normal', () => {
     const result = resolveDamage({ formula: '8', target: target() });
 
-    expect(result.damage).toBe(5);
+    expect(result.damage).toBe(8);
     expect(result.damageType).toBe('Normal');
   });
 
@@ -53,7 +58,7 @@ describe('resolveDamage', () => {
       },
     });
 
-    expect(result.damage).toBe(6);
+    expect(result.damage).toBe(9);
   });
 
   it('uses a supplied seeded random source when no explicit die roller is provided', () => {

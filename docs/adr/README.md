@@ -3,7 +3,7 @@ title: ADR Index
 summary: Chronological log of WordSmith architecture decisions with status and one-line summary.
 mode: reference
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-06-19
 owners: [wordsmith-maintainers]
 ---
 
@@ -27,6 +27,7 @@ Append-only log of architecturally significant decisions. Numbers are never reus
 | 0012 | [Config-driven threat calculation](0012-config-driven-threat-calculation.md)                   | 2026-06-10 | accepted |
 | 0013 | [Character review request workflow](0013-character-review-request-workflow.md)                 | 2026-06-10 | accepted |
 | 0014 | [Character level-event history with snapshot rollback](0014-character-level-event-history.md)  | 2026-06-18 | accepted |
+| 0015 | [GM-owned multi-party encounters with N-team free-for-all](0015-gm-owned-multi-party-encounters.md) | 2026-06-19 | accepted |
 
 ## Filing a new ADR
 

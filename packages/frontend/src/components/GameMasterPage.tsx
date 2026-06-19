@@ -7,11 +7,11 @@ import PeopleSubPage from './GameMasterComponents/PeopleSubPage';
 import CombatSubPage from './GameMasterComponents/CombatSubPage';
 import EncounterBuilderSubPage from './GameMasterComponents/EncounterBuilderSubPage';
 import { NativeAuthContext } from './contexts/NativeAuthContext';
-import type { CombinedMonster } from '../services/monsterService';
+import type { StartCombatParticipant } from '../types/Combat';
 
 const GameMasterPage: React.FC = () => {
   const [currentTab, setCurrentTab] = useState(0);
-  const [encounterMonstersToAdd, setEncounterMonstersToAdd] = useState<Array<{ monster: CombinedMonster; quantity: number }> | null>(null);
+  const [encounterCombatantsToAdd, setEncounterCombatantsToAdd] = useState<StartCombatParticipant[] | null>(null);
   const [folderCreationStatus, setFolderCreationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const folderError: string | null = null;
   const { user: nativeUser } = useContext(NativeAuthContext);
@@ -33,13 +33,13 @@ const GameMasterPage: React.FC = () => {
       case 0:
         return <BestiarySubPage />;
       case 1:
-        return <EncounterBuilderSubPage onStartCombat={(monsters) => { setEncounterMonstersToAdd(monsters); setCurrentTab(4); }} />;
+        return <EncounterBuilderSubPage onStartCombat={(participants) => { setEncounterCombatantsToAdd(participants); setCurrentTab(4); }} />;
       case 2:
         return <NotesSubPage />;
       case 3:
         return <PeopleSubPage />;
       case 4:
-        return <CombatSubPage encounterMonstersToAdd={encounterMonstersToAdd} onEncounterMonstersAdded={() => setEncounterMonstersToAdd(null)} />;
+        return <CombatSubPage encounterCombatantsToAdd={encounterCombatantsToAdd} onEncounterCombatantsAdded={() => setEncounterCombatantsToAdd(null)} />;
       default:
         return <BestiarySubPage />;
     }

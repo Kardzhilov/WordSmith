@@ -16,7 +16,6 @@ export interface ResolveDamageResult {
   damage: number;
   damageType: DamageType;
   rawDamage: number;
-  postDefenseDamage: number;
   capabilityGaps: SimulatorCapabilityGap[];
 }
 
@@ -69,7 +68,6 @@ export function resolveDamage({
       damage: 0,
       damageType,
       rawDamage: 0,
-      postDefenseDamage: 0,
       capabilityGaps: [{
         code: 'unsupportedDamageFormula',
         severity: 'warning',
@@ -85,13 +83,13 @@ export function resolveDamage({
       damage: 0,
       damageType,
       rawDamage,
-      postDefenseDamage: 0,
       capabilityGaps: [],
     };
   }
 
-  const postDefenseDamage = Math.max(0, rawDamage - target.defense);
-  let damage = postDefenseDamage;
+  // Defence gates the to-hit roll (see toHit.ts), not damage — damage is applied in full,
+  // adjusted only by elemental resistance/weakness (docs/combat).
+  let damage = Math.max(0, rawDamage);
   if (target.resistances.includes(damageType)) {
     damage = Math.floor(damage / 2);
   }
@@ -103,7 +101,6 @@ export function resolveDamage({
     damage,
     damageType,
     rawDamage,
-    postDefenseDamage,
     capabilityGaps: [],
   };
 }

@@ -3,7 +3,7 @@ title: API reference
 summary: Conventions shared by every WordSmith REST endpoint — base URL, auth header, refresh cookie, error envelope, rate limits, and the index of routers.
 mode: reference
 status: stable
-last_updated: 2026-06-18
+last_updated: 2026-06-19
 owners: [wordsmith-maintainers]
 ---
 
@@ -128,6 +128,7 @@ Parties are the exception: visibility extends to GMs of the party (`createdById`
 | `/api/campaigns`    | [campaigns.md](api/campaigns.md)              | Auth + verified.                                 |
 | `/api/portraits`    | [portraits.md](api/portraits.md)              | Auth + verified. Multipart upload.               |
 | `/api/gm/people`    | [gm-people.md](api/gm-people.md)              | Auth + verified. Read access widens to party-mates. |
+| `/api/gm/encounters` | [encounters.md](api/encounters.md)           | Auth + verified. GM-owned, multi-party, N-team encounters. |
 
 ## See also
 

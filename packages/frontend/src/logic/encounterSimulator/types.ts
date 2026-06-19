@@ -1,6 +1,7 @@
 import type { DamageType } from '../../types/Monster';
 
-export type SimulationTeam = 'party' | 'enemy';
+/** A team identifier. Two distinct ids are mutually hostile under the free-for-all model. */
+export type SimulationTeam = string;
 
 export type SimulationParticipantSource =
   | { kind: 'characterProfile'; characterId: string }
@@ -15,6 +16,8 @@ export type SimulationAction =
       damageFormula: string;
       damageType: DamageType;
       staminaCost: number;
+      /** d100 to-hit bonus; the attack lands when `d100 + toHitModifier > target.defense`. */
+      toHitModifier?: number;
     }
   | {
       kind: 'basicFallback';
@@ -22,6 +25,8 @@ export type SimulationAction =
       damageFormula: string;
       damageType: DamageType;
       staminaCost: number;
+      /** d100 to-hit bonus; the attack lands when `d100 + toHitModifier > target.defense`. */
+      toHitModifier?: number;
     }
   | {
       kind: 'monsterAttack';

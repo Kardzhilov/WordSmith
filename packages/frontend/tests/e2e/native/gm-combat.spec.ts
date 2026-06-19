@@ -23,11 +23,11 @@ test.describe('GM — Combat', () => {
     }
     await start.click();
     await expect(
-      page.getByRole('button', { name: /add monsters|add party members/i }).first(),
+      page.getByRole('button', { name: /add combatants|add party members/i }).first(),
     ).toBeVisible({ timeout: 5000 });
   });
 
-  test('Add Monsters dialog opens', async ({ signedInPage: page }) => {
+  test('Add Combatants dialog opens', async ({ signedInPage: page }) => {
     await gotoCombat(page);
     const start = page.getByRole('button', { name: /start combat/i });
     if (!(await start.isVisible({ timeout: 5000 }).catch(() => false))) {
@@ -36,14 +36,14 @@ test.describe('GM — Combat', () => {
     }
     await start.click();
 
-    const addMonsters = page.getByRole('button', { name: /add monsters/i });
+    const addMonsters = page.getByRole('button', { name: /add combatants/i });
     if (!(await addMonsters.isVisible({ timeout: 3000 }).catch(() => false))) {
-      test.skip(true, 'Add Monsters not visible');
+      test.skip(true, 'Add Combatants not visible');
       return;
     }
     await addMonsters.click();
     await expect(
-      page.getByRole('dialog', { name: /add monsters to combat/i }),
+      page.getByRole('dialog', { name: /add combatants to combat/i }),
     ).toBeVisible();
   });
 });

@@ -31,12 +31,33 @@ export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
 
+/** Reserved id for the team that is hostile to every other team. */
+export const ENEMIES_TEAM_ID = 'enemies';
+/** Default id for the primary player/allies team in a new encounter. */
+export const DEFAULT_PLAYER_TEAM_ID = 'players';
+
+export interface EncounterTeam {
+  id: string;
+  label: string;
+  isHostileToAll?: boolean;
+}
+
+/** Canonical two-team default (players + reserved enemies) used by the builder, the legacy read adapter, and the simulator. */
+export function defaultEncounterTeams(): EncounterTeam[] {
+  return [
+    { id: DEFAULT_PLAYER_TEAM_ID, label: 'Players' },
+    { id: ENEMIES_TEAM_ID, label: 'Enemies', isHostileToAll: true },
+  ];
+}
+
 export interface StaticMonsterEncounterTemplate {
   kind: 'staticMonster';
   rank: string;
   name: string;
   quantity: number;
   sourceFile?: string;
+  /** Team id. Optional in the type; required at the /api/gm/encounters write boundary. */
+  team?: string;
 }
 
 export interface CustomMonsterEncounterTemplate {
@@ -46,12 +67,18 @@ export interface CustomMonsterEncounterTemplate {
   name: string;
   quantity: number;
   snapshot?: unknown;
+  /** Team id. Optional in the type; required at the /api/gm/encounters write boundary. */
+  team?: string;
 }
 
 export interface PartyCharacterEncounterTemplate {
   kind: 'partyCharacter';
   characterId: string;
   nameSnapshot: string;
+  /** Owning party of this character. Optional in the type; required at the /api/gm/encounters write boundary. */
+  partyId?: string;
+  /** Team id. Optional in the type; required at the /api/gm/encounters write boundary. */
+  team?: string;
 }
 
 export type EncounterParticipantTemplate =
@@ -92,6 +119,36 @@ export interface CreateSavedEncounterRequest {
 }
 
 export type UpdateSavedEncounterRequest = Partial<CreateSavedEncounterRequest>;
+
+/**
+ * GM-owned encounter — the API representation of a `SavedEncounter` row generalized to
+ * multiple parties and N teams. `partyId` is nullable (an encounter may reference no party).
+ */
+export interface GmEncounterSummary {
+  id: string;
+  gmUserId: string;
+  partyId: string | null;
+  name: string;
+  description: string | null;
+  teams: EncounterTeam[];
+  difficultySnapshot: EncounterDifficultySnapshot | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GmEncounter extends GmEncounterSummary {
+  participantTemplates: EncounterParticipantTemplate[];
+}
+
+export interface CreateGmEncounterRequest {
+  name: string;
+  description?: string | null;
+  teams: EncounterTeam[];
+  participantTemplates: EncounterParticipantTemplate[];
+  difficultySnapshot?: EncounterDifficultySnapshot | null;
+}
+
+export type UpdateGmEncounterRequest = Partial<CreateGmEncounterRequest>;
 
 export interface GmCharacterProfile {
   id: string;

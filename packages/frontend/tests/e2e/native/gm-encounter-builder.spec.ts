@@ -28,11 +28,13 @@ async function gotoEncounterBuilder(page: import('@playwright/test').Page) {
 
 async function runSimulation(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: /run simulation/i }).click();
-  await expect(page.getByText(/party win rate:/i)).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('tab', { name: /^party$/i })).toBeVisible();
-  await expect(page.getByRole('tab', { name: /^enemy$/i })).toBeVisible();
-  await page.getByRole('tab', { name: /^enemy$/i }).click();
-  await expect(page.getByRole('list', { name: /simulation enemy results/i })).toBeVisible();
+  await expect(page.getByText(/players win rate:/i)).toBeVisible({ timeout: 15000 });
+  // Scope to the results tablist — the builder also has an "Enemies" add-source tab.
+  const resultTabs = page.getByRole('tablist', { name: /simulation result teams/i });
+  await expect(resultTabs.getByRole('tab', { name: /^players$/i })).toBeVisible();
+  await expect(resultTabs.getByRole('tab', { name: /^enemies$/i })).toBeVisible();
+  await resultTabs.getByRole('tab', { name: /^enemies$/i }).click();
+  await expect(page.getByRole('list', { name: /simulation enemies results/i })).toBeVisible();
 }
 
 test.describe('GM — Encounter Builder', () => {
@@ -53,6 +55,11 @@ test.describe('GM — Encounter Builder', () => {
 
     await addButton.click();
     await expect(page.getByText(/total threat/i)).toBeVisible();
+
+    // Add the active-party character (Party members tab) so the simulation has two teams.
+    await page.getByRole('tab', { name: /party members/i }).click();
+    await page.getByRole('button', { name: /^add encounterhero/i }).click();
+
     const saveButton = page.getByRole('button', { name: /^save$/i });
     await expect(saveButton).toBeEnabled();
 
@@ -64,7 +71,37 @@ test.describe('GM — Encounter Builder', () => {
 
     await page.getByRole('button', { name: /start combat/i }).click();
     await expect(page.getByRole('tab', { name: /^combat$/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('button', { name: /add monsters/i })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('button', { name: /add combatants/i })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText(/no participants added yet/i)).toBeHidden({ timeout: 10000 });
+  });
+
+  test('assigns teams and carries them into the combat tracker', async ({ signedInPage: page }) => {
+    await createCharacterAndParty(page);
+    await gotoEncounterBuilder(page);
+
+    // Add the first bestiary monster (defaults to the reserved Enemies team).
+    const firstAdd = page.getByRole('button', { name: /^add .+/i }).first();
+    await expect(firstAdd).toBeVisible({ timeout: 10000 });
+    await firstAdd.click();
+
+    // Create a custom team and reassign the monster to it (N-team / PvP).
+    await page.getByLabel(/new team/i).fill('Raiders');
+    await page.getByRole('button', { name: /^add team$/i }).click();
+    await expect(page.getByText('Raiders')).toBeVisible();
+
+    await page.getByRole('combobox').first().click();
+    await page.getByRole('option', { name: 'Raiders' }).click();
+
+    // Add a second, distinct bestiary monster that stays on the Enemies team.
+    await page.getByRole('button', { name: /^add .+/i }).nth(1).click();
+
+    await page.getByRole('button', { name: /start combat/i }).click();
+    await expect(page.getByRole('tab', { name: /^combat$/i })).toHaveAttribute('aria-selected', 'true');
+
+    // The team assignments are persisted into the live tracker's team legend.
+    const legend = page.getByTestId('combat-team-legend');
+    await expect(legend).toBeVisible({ timeout: 10000 });
+    await expect(legend.getByText(/Raiders/)).toBeVisible();
+    await expect(legend.getByText(/Enemies/)).toBeVisible();
   });
 });

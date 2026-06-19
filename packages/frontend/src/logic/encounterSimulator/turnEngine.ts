@@ -1,5 +1,8 @@
 import type { SimulationAction, SimulationParticipant, SimulationTeam } from './types';
 import { resolveDamage } from './damage';
+import { resolveHit } from './toHit';
+import { areHostile } from './hostility';
+import { parseToHit } from '../../utils/diceUtils';
 
 export interface TrialParticipantOutcome {
   id: string;
@@ -47,16 +50,29 @@ interface MutableState {
 
 const isAlive = (state: MutableState): boolean => state.health > 0;
 
-const hasLivingTeam = (states: MutableState[], team: SimulationTeam): boolean => (
-  states.some((state) => state.participant.team === team && isAlive(state))
-);
+/** Distinct team ids that still have at least one living member. */
+const livingTeamIds = (states: MutableState[]): string[] => {
+  const teams = new Set<string>();
+  for (const state of states) {
+    if (isAlive(state)) teams.add(state.participant.team);
+  }
+  return [...teams];
+};
+
+/** Combat continues while at least two distinct (mutually hostile) teams are still alive. */
+const combatOngoing = (states: MutableState[]): boolean => livingTeamIds(states).length >= 2;
 
 const chooseTarget = (states: MutableState[], attacker: MutableState): MutableState | undefined => (
-  states.find((state) => state.participant.team !== attacker.participant.team && isAlive(state))
+  states.find((state) => areHostile(state.participant.team, attacker.participant.team) && isAlive(state))
 );
 
 const livingOpponents = (states: MutableState[], attacker: MutableState): MutableState[] => (
-  states.filter((state) => state.participant.team !== attacker.participant.team && isAlive(state))
+  states.filter((state) => areHostile(state.participant.team, attacker.participant.team) && isAlive(state))
+);
+
+/** Uniformly picks one item using the provided [0,1) source. */
+const pickRandom = <T>(items: T[], random: () => number): T => (
+  items[Math.min(items.length - 1, Math.floor(Math.max(0, Math.min(0.999999, random())) * items.length))]
 );
 
 const actionCost = (action: SimulationAction): number => (
@@ -71,22 +87,35 @@ const canDamage = (action: SimulationAction, target: MutableState): boolean => (
   Boolean(actionDamageFormula(action)) && !target.participant.immunities.includes(action.damageType)
 );
 
-function chooseTargetAndAction(states: MutableState[], attacker: MutableState): { target: MutableState; action: SimulationAction } | undefined {
+function chooseTargetAndAction(
+  states: MutableState[],
+  attacker: MutableState,
+  random: () => number,
+): { target: MutableState; action: SimulationAction } | undefined {
   const opponents = livingOpponents(states, attacker);
+  if (opponents.length === 0) return undefined;
   const payableActions = attacker.participant.actions.filter((action) => actionCost(action) <= attacker.stamina);
-  for (const target of opponents) {
-    const usefulAction = payableActions.find((action) => canDamage(action, target));
-    if (usefulAction) return { target, action: usefulAction };
-  }
-  const target = opponents[0];
-  const action = payableActions[0];
-  return target && action ? { target, action } : undefined;
+  if (payableActions.length === 0) return undefined;
+
+  // Prefer opponents we can actually damage (respecting immunities), then pick one at random so
+  // survival rates reflect durability, not list position. Fall back to any opponent for a stalemate.
+  const damageable = opponents.filter((target) => payableActions.some((action) => canDamage(action, target)));
+  const target = pickRandom(damageable.length > 0 ? damageable : opponents, random);
+  const action = payableActions.find((candidate) => canDamage(candidate, target)) ?? payableActions[0];
+  return { target, action };
 }
 
 const actionDamageFormula = (action: SimulationAction): string | undefined => {
   if (action.kind === 'monsterAttack') return action.damageFormula;
   return action.damageFormula;
 };
+
+/** The attack's d100 to-hit: monster attacks parse their `toHit` string, characters use a flat modifier. */
+const actionToHit = (action: SimulationAction): { modifier: number; autoHit: boolean } => (
+  action.kind === 'monsterAttack'
+    ? parseToHit(action.toHit)
+    : { modifier: action.toHitModifier ?? 0, autoHit: false }
+);
 
 const restAmount = (state: MutableState): number => Math.max(3, Math.ceil(state.participant.maxStamina / 4));
 
@@ -104,6 +133,14 @@ function attack(attacker: MutableState, target: MutableState, action: Simulation
   }
 
   attacker.stamina = Math.max(0, attacker.stamina - actionCost(action));
+
+  const { modifier, autoHit } = actionToHit(action);
+  const hit = resolveHit({ toHitModifier: modifier, autoHit, targetDefense: target.participant.defense, random });
+  if (!hit.hit) {
+    eventLog.push({ type: 'attack', round, participantId: attacker.participant.id, targetId: target.participant.id, damage: 0 });
+    return;
+  }
+
   const resolved = resolveDamage({ formula, damageType: action.damageType, target: target.participant, random });
   target.health = Math.max(0, target.health - resolved.damage);
   attacker.damageDealt += resolved.damage;
@@ -132,10 +169,10 @@ export function runSingleTrial({ participants, maxRounds, random }: SingleTrialI
     finalRound = round;
     for (const state of states) {
       if (!isAlive(state)) continue;
-      if (!hasLivingTeam(states, 'party') || !hasLivingTeam(states, 'enemy')) break;
+      if (!combatOngoing(states)) break;
       for (let actionIndex = 0; actionIndex < Math.max(1, state.participant.actionsPerTurn); actionIndex += 1) {
-        if (!hasLivingTeam(states, 'party') || !hasLivingTeam(states, 'enemy')) break;
-        const targetAndAction = chooseTargetAndAction(states, state);
+        if (!combatOngoing(states)) break;
+        const targetAndAction = chooseTargetAndAction(states, state, random ?? Math.random);
         if (!targetAndAction) {
           const target = chooseTarget(states, state);
           if (!target) break;
@@ -155,12 +192,11 @@ export function runSingleTrial({ participants, maxRounds, random }: SingleTrialI
       }
     }
 
-    if (!hasLivingTeam(states, 'party') || !hasLivingTeam(states, 'enemy')) break;
+    if (!combatOngoing(states)) break;
   }
 
-  const partyAlive = hasLivingTeam(states, 'party');
-  const enemyAlive = hasLivingTeam(states, 'enemy');
-  const winningTeam: SimulationTeam | 'draw' = partyAlive && !enemyAlive ? 'party' : enemyAlive && !partyAlive ? 'enemy' : 'draw';
+  const survivingTeams = livingTeamIds(states);
+  const winningTeam: SimulationTeam | 'draw' = survivingTeams.length === 1 ? survivingTeams[0] : 'draw';
   if (winningTeam === 'draw') eventLog.push({ type: 'draw', round: finalRound });
 
   return {

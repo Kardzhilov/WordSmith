@@ -70,6 +70,22 @@ describe('POST /api/combat', () => {
       .send({ round: 0 });
     expect(res.status).toBe(400);
   });
+
+  it('persists freeform team and teamLabel on participants across save/load (C3)', async () => {
+    const { accessToken } = await createAuthedUser();
+    const participant = { id: 'c1', name: 'Ari', type: 'character', team: 'players', teamLabel: 'Heroes' };
+    const post = await request(app)
+      .post('/api/combat')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ round: 1, participants: [participant] });
+    expect(post.status).toBe(200);
+
+    const get = await request(app)
+      .get('/api/combat')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(get.status).toBe(200);
+    expect(get.body.participants[0]).toMatchObject({ id: 'c1', team: 'players', teamLabel: 'Heroes' });
+  });
 });
 
 describe('DELETE /api/combat', () => {

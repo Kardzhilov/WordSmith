@@ -13,20 +13,21 @@ export interface AggregateParticipantOutcome {
   averageRestCount: number;
 }
 
+export interface TeamWinRate {
+  teamId: string;
+  winRate: number;
+}
+
 export interface AggregateSimulationResult {
   cancelled?: boolean;
   summary: {
     trials: number;
-    partyWinRate: number;
-    enemyWinRate: number;
+    teamWinRates: TeamWinRate[];
     drawRate: number;
     averageRounds: number;
   };
   participants: AggregateParticipantOutcome[];
-  casualtyDistribution: {
-    party: Record<number, number>;
-    enemy: Record<number, number>;
-  };
+  casualtyDistribution: Record<string, Record<number, number>>;
 }
 
 export interface ParticipantAccumulator {
@@ -43,15 +44,11 @@ export interface ParticipantAccumulator {
 
 export interface AggregateSimulationAccumulator {
   trialCount: number;
-  partyWins: number;
-  enemyWins: number;
+  teamWins: Record<string, number>;
   draws: number;
   totalRounds: number;
   participantAccumulators: Record<string, ParticipantAccumulator>;
-  casualtyDistribution: {
-    party: Record<number, number>;
-    enemy: Record<number, number>;
-  };
+  casualtyDistribution: Record<string, Record<number, number>>;
 }
 
 const incrementBucket = (buckets: Record<number, number>, key: number): void => {
@@ -61,12 +58,11 @@ const incrementBucket = (buckets: Record<number, number>, key: number): void => 
 export function createAggregateSimulationAccumulator(): AggregateSimulationAccumulator {
   return {
     trialCount: 0,
-    partyWins: 0,
-    enemyWins: 0,
+    teamWins: {},
     draws: 0,
     totalRounds: 0,
     participantAccumulators: {},
-    casualtyDistribution: { party: {}, enemy: {} },
+    casualtyDistribution: {},
   };
 }
 
@@ -94,15 +90,22 @@ function addParticipant(accumulator: AggregateSimulationAccumulator, participant
 
 export function addTrialToAccumulator(accumulator: AggregateSimulationAccumulator, trial: SingleTrialResult): void {
   accumulator.trialCount += 1;
-  if (trial.winningTeam === 'party') accumulator.partyWins += 1;
-  else if (trial.winningTeam === 'enemy') accumulator.enemyWins += 1;
-  else accumulator.draws += 1;
+  if (trial.winningTeam === 'draw') {
+    accumulator.draws += 1;
+  } else {
+    accumulator.teamWins[trial.winningTeam] = (accumulator.teamWins[trial.winningTeam] ?? 0) + 1;
+  }
   accumulator.totalRounds += trial.rounds;
 
-  const partyDeaths = trial.participants.filter((participant) => participant.team === 'party' && !participant.survived).length;
-  const enemyDeaths = trial.participants.filter((participant) => participant.team === 'enemy' && !participant.survived).length;
-  incrementBucket(accumulator.casualtyDistribution.party, partyDeaths);
-  incrementBucket(accumulator.casualtyDistribution.enemy, enemyDeaths);
+  // Count casualties per team this trial (teams with 0 deaths still record a 0 bucket).
+  const deathsByTeam: Record<string, number> = {};
+  for (const participant of trial.participants) {
+    deathsByTeam[participant.team] = (deathsByTeam[participant.team] ?? 0) + (participant.survived ? 0 : 1);
+  }
+  for (const [teamId, deaths] of Object.entries(deathsByTeam)) {
+    const buckets = accumulator.casualtyDistribution[teamId] ?? (accumulator.casualtyDistribution[teamId] = {});
+    incrementBucket(buckets, deaths);
+  }
 
   for (const participant of trial.participants) {
     addParticipant(accumulator, participant);
@@ -121,12 +124,15 @@ export function mergeAggregateSimulationAccumulators(
   source: AggregateSimulationAccumulator,
 ): void {
   target.trialCount += source.trialCount;
-  target.partyWins += source.partyWins;
-  target.enemyWins += source.enemyWins;
+  for (const [teamId, wins] of Object.entries(source.teamWins)) {
+    target.teamWins[teamId] = (target.teamWins[teamId] ?? 0) + wins;
+  }
   target.draws += source.draws;
   target.totalRounds += source.totalRounds;
-  mergeBuckets(target.casualtyDistribution.party, source.casualtyDistribution.party);
-  mergeBuckets(target.casualtyDistribution.enemy, source.casualtyDistribution.enemy);
+  for (const [teamId, buckets] of Object.entries(source.casualtyDistribution)) {
+    const targetBuckets = target.casualtyDistribution[teamId] ?? (target.casualtyDistribution[teamId] = {});
+    mergeBuckets(targetBuckets, buckets);
+  }
 
   for (const participant of Object.values(source.participantAccumulators)) {
     const existing = target.participantAccumulators[participant.id];
@@ -150,11 +156,18 @@ export function mergeAggregateSimulationAccumulators(
 export function finalizeAggregateSimulationAccumulator(accumulator: AggregateSimulationAccumulator): AggregateSimulationResult {
   const trialCount = accumulator.trialCount;
   const divisor = Math.max(1, trialCount);
+  const teamIds = new Set<string>([
+    ...Object.keys(accumulator.teamWins),
+    ...Object.keys(accumulator.casualtyDistribution),
+  ]);
+  const teamWinRates: TeamWinRate[] = [...teamIds]
+    .sort()
+    .map((teamId) => ({ teamId, winRate: (accumulator.teamWins[teamId] ?? 0) / divisor }));
+
   return {
     summary: {
       trials: trialCount,
-      partyWinRate: accumulator.partyWins / divisor,
-      enemyWinRate: accumulator.enemyWins / divisor,
+      teamWinRates,
       drawRate: accumulator.draws / divisor,
       averageRounds: accumulator.totalRounds / divisor,
     },

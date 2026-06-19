@@ -128,8 +128,8 @@ describe('loadEncounterSimulationInputs', () => {
     });
 
     expect(requestedProfiles).toEqual(['char-1', 'char-2']);
-    expect(result.partyProfiles).toEqual([ariProfile]);
-    expect(result.enemyRoster).toEqual([{ monster: goblin, quantity: 2 }]);
+    expect(result.partyProfiles).toEqual([{ profile: ariProfile, team: 'players' }]);
+    expect(result.enemyRoster).toEqual([{ monster: goblin, quantity: 2, team: 'enemies' }]);
     expect(result.capabilityGaps).toEqual([
       expect.objectContaining({ code: 'missingFullCharacterProfile', participantId: 'char-2' }),
       expect.objectContaining({ code: 'missingLinkedStatsFallback', participantId: 'char-2' }),

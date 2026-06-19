@@ -21,11 +21,14 @@ import {
   KeyboardArrowUp as SortAscIcon,
   KeyboardArrowDown as SortDescIcon
 } from '@mui/icons-material';
-import { InitiativeEntry, InitiativeSort, InitiativeRollOptions } from '../../types/Combat';
+import { InitiativeEntry, InitiativeSort, InitiativeRollOptions, StartCombatParticipant } from '../../types/Combat';
 import { CombinedMonster } from '../../services/monsterService';
 import { PartyMember } from '../../types/Party';
 import * as monsterUtils from '../../utils/monsterUtils';
 import * as combatEngine from './InitiativeTracker/combatEngine';
+import { buildStartCombatEntries } from '../../logic/combat/startCombatEntries';
+import { teamColor, resolveTeamLabel } from '../../logic/combat/teamPalette';
+import { fetchGmCharacterProfile } from '../../services/gmCharacterProfileService';
 import { useInitiativeSession } from './InitiativeTracker/useInitiativeSession';
 import { useCombatTurns } from './InitiativeTracker/useCombatTurns';
 import { InitiativeList } from './InitiativeTracker/InitiativeList';
@@ -41,8 +44,10 @@ interface InitiativeTrackerProps {
   onAddMonsters: () => void;
   monstersToAdd?: Array<{ monster: CombinedMonster; quantity: number }> | null;
   membersToAdd?: PartyMember[] | null;
+  encounterCombatantsToAdd?: StartCombatParticipant[] | null;
   onMonstersAdded?: () => void;
   onMembersAdded?: () => void;
+  onEncounterCombatantsAdded?: () => void;
   onParticipantSelect?: (participant: InitiativeEntry) => void;
   onParticipantUpdate?: (participant: InitiativeEntry) => void;
   onCurrentTurnChange?: (participant: InitiativeEntry | null) => void;
@@ -55,8 +60,10 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   onAddMonsters,
   monstersToAdd,
   membersToAdd,
+  encounterCombatantsToAdd,
   onMonstersAdded,
   onMembersAdded,
+  onEncounterCombatantsAdded,
   onParticipantSelect,
   onParticipantUpdate,
   onCurrentTurnChange,
@@ -200,6 +207,64 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       onMembersAdded?.();
     }
   }, [membersToAdd, session, sortOrder, updateSession, onMembersAdded]);
+
+  useEffect(() => {
+    if (!encounterCombatantsToAdd || encounterCombatantsToAdd.length === 0) return;
+    if (!session) {
+      createSession();
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      const entries = await buildStartCombatEntries(encounterCombatantsToAdd, {
+        fetchProfile: fetchGmCharacterProfile,
+      });
+      if (cancelled) return;
+
+      updateSession((prev) => {
+        let updatedParticipants = [...prev.participants];
+        entries.forEach((entry) => {
+          const uniqueName = combatEngine.getUniqueParticipantName(updatedParticipants, entry.name);
+          updatedParticipants = combatEngine.insertParticipantByInitiative(
+            updatedParticipants,
+            { ...entry, name: uniqueName },
+            sortOrder
+          );
+        });
+
+        return {
+          ...prev,
+          participants: updatedParticipants,
+          updatedAt: new Date().toISOString()
+        };
+      });
+
+      onEncounterCombatantsAdded?.();
+    })();
+
+    return () => { cancelled = true; };
+  }, [encounterCombatantsToAdd, session, sortOrder, updateSession, onEncounterCombatantsAdded, createSession]);
+
+  const teamSummary = useMemo(() => {
+    if (!session) return [] as Array<{ id: string; label: string; color: string; count: number }>;
+    const order: string[] = [];
+    const counts = new Map<string, { label: string; count: number }>();
+    session.participants.forEach((participant) => {
+      if (!participant.team) return;
+      const existing = counts.get(participant.team);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        order.push(participant.team);
+        counts.set(participant.team, { label: resolveTeamLabel(participant.team, participant.teamLabel), count: 1 });
+      }
+    });
+    return order.map((id) => {
+      const entry = counts.get(id)!;
+      return { id, label: entry.label, color: teamColor(id), count: entry.count };
+    });
+  }, [session]);
 
   const currentParticipant = useMemo(() => {
     if (!session || !session.currentParticipantId) return null;
@@ -551,9 +616,30 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             Add Party Members
           </Button>
           <Button variant="outlined" startIcon={<AddIcon />} onClick={onAddMonsters} size="small">
-            Add Monsters
+            Add Combatants
           </Button>
         </Box>
+
+        {teamSummary.length > 0 && (
+          <Box
+            data-testid="combat-team-legend"
+            aria-label="Combat teams"
+            sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}
+          >
+            {teamSummary.map((team) => (
+              <Box
+                key={team.id}
+                sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: 1, border: '1px solid', borderColor: 'divider' }}
+              >
+                <Box
+                  aria-hidden
+                  sx={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: team.color }}
+                />
+                <Typography variant="caption">{team.label} ({team.count})</Typography>
+              </Box>
+            ))}
+          </Box>
+        )}
       </Paper>
 
 

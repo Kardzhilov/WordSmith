@@ -169,7 +169,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="h6">Add Monsters to Combat</Typography>
+          <Typography variant="h6">Add Combatants to Combat</Typography>
           {selectedCount > 0 && (
             <Chip
               label={`${selectedCount} selected (${totalQuantity} total)`}
@@ -185,7 +185,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
         <Box sx={{ mb: 2, display: 'flex', gap: 2 }}>
           <TextField
             fullWidth
-            placeholder="Search monsters..."
+            placeholder="Search combatants..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             slotProps={{
@@ -303,7 +303,7 @@ const BatchMonsterSelectionDialog: React.FC<BatchMonsterSelectionDialogProps> = 
             {filteredMonsters.length === 0 && !loading && (
               <Box sx={{ textAlign: 'center', py: 4 }}>
                 <Typography color="text.secondary">
-                  No monsters found matching your search
+                  No combatants found matching your search
                 </Typography>
               </Box>
             )}

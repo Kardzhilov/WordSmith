@@ -279,16 +279,18 @@ model SavedEncounter {
   id                   String   @id @default(uuid()) @db.Uuid
   gmUserId             String   @db.Uuid
   gmUser               User     @relation(fields: [gmUserId], references: [id], onDelete: Cascade)
-  partyId              String   @db.Uuid
-  party                Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  partyId              String?  @db.Uuid
+  party                Party?   @relation(fields: [partyId], references: [id], onDelete: Cascade)
   name                 String
   description          String?
   participantTemplates Json
+  teams                Json     @default("[]")
   difficultySnapshot   Json?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
   @@index([gmUserId, partyId, updatedAt])
+  @@index([gmUserId, updatedAt])
   @@index([partyId])
 }
 

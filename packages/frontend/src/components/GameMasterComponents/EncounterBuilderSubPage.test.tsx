@@ -1,16 +1,17 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CreateSavedEncounterRequest, SavedEncounter } from '@wordsmith/shared';
+import type { CreateGmEncounterRequest, GmEncounter } from '@wordsmith/shared';
 import EncounterBuilderSubPage from './EncounterBuilderSubPage';
 import type { CombinedMonster } from '../../services/monsterService';
 import type { EncounterSimulationInputs } from '../../services/encounterSimulationInputService';
 
 const mocks = vi.hoisted(() => ({
   loadAllMonsters: vi.fn(),
-  listSavedEncounters: vi.fn(),
-  createSavedEncounter: vi.fn(),
-  loadEncounterSimulationInputs: vi.fn(),
+  listGmEncounters: vi.fn(),
+  createGmEncounter: vi.fn(),
+  deleteGmEncounter: vi.fn(),
+  loadSimulationInputsForCombatants: vi.fn(),
   runEncounterSimulation: vi.fn(),
 }));
 
@@ -18,15 +19,16 @@ vi.mock('../../services/monsterService', () => ({
   monsterService: { loadAllMonsters: mocks.loadAllMonsters },
 }));
 
-vi.mock('../../services/savedEncounterService', () => ({
-  listSavedEncounters: mocks.listSavedEncounters,
-  createSavedEncounter: mocks.createSavedEncounter,
-  updateSavedEncounter: vi.fn(),
-  deleteSavedEncounter: vi.fn(),
+vi.mock('../../services/gmEncounterService', () => ({
+  listGmEncounters: mocks.listGmEncounters,
+  createGmEncounter: mocks.createGmEncounter,
+  getGmEncounter: vi.fn(),
+  updateGmEncounter: vi.fn(),
+  deleteGmEncounter: mocks.deleteGmEncounter,
 }));
 
 vi.mock('../../services/encounterSimulationInputService', () => ({
-  loadEncounterSimulationInputs: mocks.loadEncounterSimulationInputs,
+  loadSimulationInputsForCombatants: mocks.loadSimulationInputsForCombatants,
 }));
 
 vi.mock('../../services/encounterSimulationWorkerPool', () => ({
@@ -55,6 +57,27 @@ vi.mock('../contexts/PartyContext', () => ({
       rankProgress: 0,
     },
     isLoadingParty: false,
+    refreshParty: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock('../../hooks/useCachedData', () => ({
+  useCachedData: () => ({
+    data: {
+      npcs: [],
+      parties: [
+        {
+          id: 'party-2',
+          name: 'Raider Crew',
+          updatedAt: '2026-06-18T12:00:00.000Z',
+          members: [
+            { id: 'pm-1', characterId: 'char-9', characterName: 'Rin', species: 'Human', level: 3, playerName: 'Sam' },
+          ],
+        },
+      ],
+    },
+    loading: false,
+    refresh: vi.fn().mockResolvedValue(undefined),
   }),
 }));
 
@@ -79,13 +102,17 @@ const slime: CombinedMonster = {
   _rank: 'F',
 };
 
-const savedEncounter: SavedEncounter = {
+const savedEncounter: GmEncounter = {
   id: 'encounter-1',
   gmUserId: 'gm-1',
-  partyId: 'party-1',
+  partyId: null,
   name: 'Slime Drill',
   description: null,
-  participantTemplates: [{ kind: 'staticMonster', rank: 'F', name: 'Training Slime', quantity: 2, sourceFile: 'training-slime.json' }],
+  teams: [
+    { id: 'players', label: 'Players' },
+    { id: 'enemies', label: 'Enemies', isHostileToAll: true },
+  ],
+  participantTemplates: [{ kind: 'staticMonster', rank: 'F', name: 'Training Slime', quantity: 2, sourceFile: 'training-slime.json', team: 'enemies' }],
   difficultySnapshot: { version: 1, label: 'Manageable', totalThreat: 20, partySize: 2, averagePartyLevel: 3 },
   createdAt: '2026-06-18T12:00:00.000Z',
   updatedAt: '2026-06-18T12:00:00.000Z',
@@ -94,25 +121,27 @@ const savedEncounter: SavedEncounter = {
 const simulationInputs: EncounterSimulationInputs = {
   partyProfiles: [],
   fallbackPartyMembers: [],
-  enemyRoster: [{ monster: slime, quantity: 1 }],
+  enemyRoster: [{ monster: slime, quantity: 1, team: 'enemies' }],
   capabilityGaps: [],
 };
 
 beforeEach(() => {
   mocks.loadAllMonsters.mockResolvedValue([slime]);
-  mocks.listSavedEncounters.mockResolvedValue([]);
-  mocks.createSavedEncounter.mockImplementation(async (_partyId: string, body: CreateSavedEncounterRequest) => ({
+  mocks.listGmEncounters.mockResolvedValue([]);
+  mocks.deleteGmEncounter.mockResolvedValue(undefined);
+  mocks.createGmEncounter.mockImplementation(async (body: CreateGmEncounterRequest) => ({
     ...savedEncounter,
     name: body.name,
+    teams: body.teams,
     participantTemplates: body.participantTemplates,
     difficultySnapshot: body.difficultySnapshot ?? null,
   }));
-  mocks.loadEncounterSimulationInputs.mockResolvedValue(simulationInputs);
+  mocks.loadSimulationInputsForCombatants.mockResolvedValue(simulationInputs);
   mocks.runEncounterSimulation.mockReturnValue({
     cancel: vi.fn(),
     result: Promise.resolve({
       cancelled: false,
-      summary: { trials: 250, partyWinRate: 0.7, enemyWinRate: 0.2, drawRate: 0.1, averageRounds: 3.4 },
+      summary: { trials: 250, teamWinRates: [{ teamId: 'party', winRate: 0.7 }, { teamId: 'enemy', winRate: 0.2 }], drawRate: 0.1, averageRounds: 3.4 },
       performance: { elapsedMs: 1250, trialsPerSecond: 200, workerCount: 2, completedBatches: 10, totalBatches: 10, cancelled: false, partial: false },
       participants: [
         { id: 'ari', name: 'Ari', team: 'party', survivalRate: 0.8, averageDeathRound: 4, averageRemainingHealth: 12, averageDamageDealt: 20, averageDamageTaken: 8, averageRestCount: 1 },
@@ -132,7 +161,7 @@ describe('EncounterBuilderSubPage', () => {
     await screen.findByRole('heading', { name: /encounter builder/i });
     await user.click(await screen.findByRole('button', { name: /add training slime/i }));
 
-    const rosterRow = await screen.findByTestId('encounter-roster-row-training-slime');
+    const rosterRow = await screen.findByTestId('encounter-combatant-row-training-slime');
     expect(rosterRow).toHaveTextContent('Training Slime');
     expect(rosterRow).toHaveTextContent('1');
 
@@ -144,9 +173,10 @@ describe('EncounterBuilderSubPage', () => {
     await user.type(screen.getByLabelText(/encounter name/i), 'Slime Drill');
     await user.click(screen.getByRole('button', { name: /^save$/i }));
 
-    await waitFor(() => expect(mocks.createSavedEncounter).toHaveBeenCalledWith('party-1', expect.objectContaining({
+    await waitFor(() => expect(mocks.createGmEncounter).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Slime Drill',
-      participantTemplates: [expect.objectContaining({ kind: 'staticMonster', name: 'Training Slime', quantity: 2 })],
+      teams: expect.any(Array),
+      participantTemplates: [expect.objectContaining({ kind: 'staticMonster', name: 'Training Slime', quantity: 2, team: 'enemies' })],
     })));
   });
 
@@ -159,7 +189,7 @@ describe('EncounterBuilderSubPage', () => {
     await user.click(await screen.findByRole('button', { name: /add training slime/i }));
     await user.click(screen.getByRole('button', { name: /run simulation/i }));
 
-    await waitFor(() => expect(mocks.loadEncounterSimulationInputs).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.loadSimulationInputsForCombatants).toHaveBeenCalled());
     expect(await screen.findByText(/party win rate: 70%/i)).toBeInTheDocument();
     expect(mocks.runEncounterSimulation).toHaveBeenCalledWith(expect.objectContaining({
       request: expect.not.objectContaining({ batchSize: expect.any(Number) }),
@@ -176,5 +206,68 @@ describe('EncounterBuilderSubPage', () => {
 
     await user.click(screen.getByRole('tab', { name: /^enemy$/i }));
     expect(within(screen.getByRole('list', { name: /simulation enemy results/i })).getByText(/training slime/i)).toBeInTheDocument();
+  });
+
+  it('adds a party member, creates a team, reassigns the member, and saves with team tags', async () => {
+    const user = userEvent.setup();
+
+    render(<EncounterBuilderSubPage />);
+
+    await screen.findByRole('heading', { name: /encounter builder/i });
+
+    await user.click(screen.getByRole('tab', { name: /party members/i }));
+    await user.click(await screen.findByRole('button', { name: /^add ari$/i }));
+    const ariRow = await screen.findByTestId('encounter-combatant-row-ari');
+    expect(ariRow).toHaveTextContent('Ari');
+
+    await user.type(screen.getByLabelText(/new team/i), 'Raiders');
+    await user.click(screen.getByRole('button', { name: /add team/i }));
+    expect(await screen.findByText('Raiders')).toBeInTheDocument();
+
+    await user.click(within(ariRow).getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: 'Raiders' }));
+
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(mocks.createGmEncounter).toHaveBeenCalledWith(expect.objectContaining({
+      teams: expect.arrayContaining([expect.objectContaining({ id: 'team-a', label: 'Raiders' })]),
+      participantTemplates: [expect.objectContaining({ kind: 'partyCharacter', characterId: 'char-1', team: 'team-a' })],
+    })));
+  });
+
+  it('adds a character from another party via the member picker dialog', async () => {
+    const user = userEvent.setup();
+
+    render(<EncounterBuilderSubPage />);
+
+    await screen.findByRole('heading', { name: /encounter builder/i });
+    await user.click(screen.getByRole('tab', { name: /party members/i }));
+    await user.click(screen.getByRole('button', { name: /add from other parties/i }));
+
+    await user.click(await screen.findByText('Rin'));
+    await user.click(screen.getByRole('button', { name: /add member/i }));
+
+    expect(await screen.findByTestId('encounter-combatant-row-rin')).toBeInTheDocument();
+  });
+
+  it('collapses the saved section and deletes a saved encounter', async () => {
+    mocks.listGmEncounters.mockResolvedValue([savedEncounter]);
+    const user = userEvent.setup();
+
+    render(<EncounterBuilderSubPage />);
+
+    await screen.findByRole('heading', { name: /encounter builder/i });
+    expect(await screen.findByRole('button', { name: /^slime drill$/i })).toBeInTheDocument();
+
+    // Collapsing hides the saved list.
+    await user.click(screen.getByRole('button', { name: /collapse saved encounters/i }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^slime drill$/i })).not.toBeInTheDocument());
+
+    // Expanding shows it again.
+    await user.click(screen.getByRole('button', { name: /expand saved encounters/i }));
+    await user.click(await screen.findByRole('button', { name: /delete slime drill/i }));
+
+    await waitFor(() => expect(mocks.deleteGmEncounter).toHaveBeenCalledWith('encounter-1'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^slime drill$/i })).not.toBeInTheDocument());
   });
 });

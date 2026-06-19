@@ -3,7 +3,8 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
 import { requireUuidParam } from '../middleware/validateParams.js';
-import { BadRequestError, ForbiddenError, NotFoundError } from '../lib/errors.js';
+import { BadRequestError, NotFoundError } from '../lib/errors.js';
+import { assertEncounterManager } from '../lib/partyAuth.js';
 import { prisma } from '../lib/prisma.js';
 
 export const savedEncountersRouter = Router({ mergeParams: true });
@@ -56,24 +57,6 @@ const savedEncounterSchema = z.object({
 });
 
 const savedEncounterUpdateSchema = savedEncounterSchema.partial();
-
-async function assertEncounterManager(partyId: string, userId: string): Promise<void> {
-  const party = await prisma.party.findFirst({
-    where: { id: partyId },
-    select: {
-      createdById: true,
-      members: { where: { character: { userId } }, select: { role: true } },
-      gmObservers: { where: { userId }, select: { id: true } },
-    },
-  });
-  if (!party) throw new NotFoundError('Party not found');
-  const isCreator = party.createdById === userId;
-  const isAdmin = party.members.some((member) => member.role === 'admin' || member.role === 'gm');
-  const isGmObserver = party.gmObservers.length > 0;
-  if (!isCreator && !isAdmin && !isGmObserver) {
-    throw new ForbiddenError('Only the party creator, an admin, or a GM observer can do that');
-  }
-}
 
 async function validateParticipantTemplates(
   partyId: string,

@@ -3,7 +3,7 @@ title: API — Parties
 summary: CRUD for parties, saved encounters, members, quests, loot, invite-code joining, GM observer flow, and ownership transfer.
 mode: reference
 status: stable
-last_updated: 2026-06-18
+last_updated: 2026-06-19
 owners: [wordsmith-maintainers]
 ---
 
@@ -55,6 +55,8 @@ Creator only. Cascade-deletes members, quests, loot, campaigns, GM observers.
 
 ## Saved encounters
 
+> **Deprecated.** These party-scoped routes are superseded by the GM-owned, multi-party [`/api/gm/encounters`](encounters.md) ([ADR 0015](../../adr/0015-gm-owned-multi-party-encounters.md)). They remain for one release and now return a `Deprecation: true` header plus a `Link: </api/gm/encounters>; rel="successor-version"`. New clients should use the GM encounters route. Rows written here are stored as legacy (no `teams`) records and are upgraded on read by the GM encounters adapter.
+
 ### `GET /api/parties/:id/saved-encounters`
 
 Lists saved encounter templates for the caller and party, newest-first.
@@ -87,6 +89,8 @@ Supported `participantTemplates` are:
 | `staticMonster` | `rank`, `name`, `quantity` | Optional `sourceFile`; frontend resolves static bestiary data. |
 | `customMonster` | `customMonsterId`, `rank`, `name`, `quantity` | `customMonsterId` must belong to the caller. Optional `snapshot`. |
 | `partyCharacter` | `characterId`, `nameSnapshot` | `characterId` must be a member of the same party. |
+
+> The shared template types also accept optional `team` and (for `partyCharacter`) `partyId` fields. This legacy route ignores them; they are required only at the [`/api/gm/encounters`](encounters.md) write boundary.
 
 ### `PUT /api/parties/:id/saved-encounters/:encounterId`
 

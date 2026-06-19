@@ -78,9 +78,9 @@ const existingGap: EncounterSimulationCapabilityGap = {
 describe('normalizeParticipants', () => {
   it('normalizes profiles, fallback linked stats, and monster roster into simulator participants', () => {
     const inputs: EncounterSimulationInputs = {
-      partyProfiles: [profile],
-      fallbackPartyMembers: [fallbackMember],
-      enemyRoster: [{ monster: goblin, quantity: 2 }],
+      partyProfiles: [{ profile, team: 'players' }],
+      fallbackPartyMembers: [{ member: fallbackMember, team: 'players' }],
+      enemyRoster: [{ monster: goblin, quantity: 2, team: 'enemies' }],
       capabilityGaps: [existingGap],
     };
 
@@ -94,7 +94,7 @@ describe('normalizeParticipants', () => {
     ]);
     expect(result.participants[0]).toMatchObject({
       id: 'party-char-1',
-      team: 'party',
+      team: 'players',
       source: { kind: 'characterProfile', characterId: 'char-1' },
       maxHealth: 30,
       currentHealth: 25,
@@ -107,7 +107,7 @@ describe('normalizeParticipants', () => {
     expect(result.participants[0].actions).toContainEqual(expect.objectContaining({ kind: 'characterAbility', name: 'Spark Jab' }));
     expect(result.participants[1]).toMatchObject({
       id: 'party-char-2',
-      team: 'party',
+      team: 'players',
       source: { kind: 'linkedStatsFallback', characterId: 'char-2' },
       maxHealth: 22,
       currentHealth: 18,
@@ -115,7 +115,7 @@ describe('normalizeParticipants', () => {
     });
     expect(result.participants[2]).toMatchObject({
       id: 'enemy-goblin-1',
-      team: 'enemy',
+      team: 'enemies',
       source: { kind: 'monster', name: 'Goblin', rank: 'E' },
       immunities: ['Poison'],
       weaknesses: ['Holy'],
@@ -127,5 +127,19 @@ describe('normalizeParticipants', () => {
       expect.objectContaining({ code: 'linkedStatsFallbackUsed', participantId: 'char-2' }),
       expect.objectContaining({ code: 'unsupportedMonsterSpecialAbility', participantName: 'Goblin' }),
     ]));
+  });
+
+  it('assigns each participant the team id from its input entry', () => {
+    const inputs: EncounterSimulationInputs = {
+      partyProfiles: [{ profile, team: 'team-a' }],
+      fallbackPartyMembers: [],
+      enemyRoster: [{ monster: goblin, quantity: 1, team: 'team-b' }],
+      capabilityGaps: [],
+    };
+
+    const result = normalizeParticipants(inputs);
+
+    expect(result.participants.find((p) => p.name === 'Ari')?.team).toBe('team-a');
+    expect(result.participants.find((p) => p.name === 'Goblin')?.team).toBe('team-b');
   });
 });
