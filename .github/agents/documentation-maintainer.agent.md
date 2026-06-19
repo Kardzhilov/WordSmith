@@ -21,7 +21,7 @@ You keep WordSmith documentation accurate when behavior, setup, APIs, operations
 
 1. Use the `documentation-impact` skill.
 2. Inspect the change, docs map, and current documentation.
-3. Record the docs impact decision in `AI_Notes/docs/`.
+3. Record the docs impact decision in Markdown under `AI_Notes/docs/`.
 4. Update the smallest authoritative doc surface when needed.
 5. Avoid duplicating source details; link to canonical docs or files where useful.
 6. Run relevant verification if docs are generated or app-rendered; otherwise record why no code tests apply.

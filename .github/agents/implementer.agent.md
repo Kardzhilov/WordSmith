@@ -25,7 +25,7 @@ You implement approved, focused WordSmith changes. You follow existing code patt
 ## Workflow
 
 1. Read the approved plan or user request and relevant instructions.
-2. Create or update an implementation note in `AI_Notes/implementation/`.
+2. Create or update a Markdown implementation note under `AI_Notes/implementation/`.
 3. Identify behavior changes and the tests that must fail first.
 4. Red: write or update the failing test and run the smallest relevant command.
 5. Record failure evidence: command, test name, and expected failure reason.

@@ -25,7 +25,7 @@ You validate WordSmith UI like a user before writing or changing e2e tests.
 4. Check loading, empty, error, success, keyboard, and responsive states relevant to the change.
 5. Create or update Playwright tests only after exploration.
 6. Run `npm -w @wordsmith/frontend run test` or a focused Playwright command when available.
-7. Record screenshots, observations, and command results in `AI_Notes/testing/`.
+7. Record screenshots, observations, and command results in Markdown under `AI_Notes/testing/`.
 
 ## Boundaries
 

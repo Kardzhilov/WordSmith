@@ -24,7 +24,7 @@ You validate technical correctness and test coverage. You may create or adjust t
 ## Workflow
 
 1. Read the plan, implementation note, code review notes, and changed files.
-2. Create or update a testing note in `AI_Notes/testing/`.
+2. Create or update a Markdown testing note under `AI_Notes/testing/`.
 3. Validate TDD evidence for behavior changes before deeper testing.
 4. Map changed behavior to tests and identify gaps.
 5. Run the smallest relevant test first, then affected package tests.

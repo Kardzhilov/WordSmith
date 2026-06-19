@@ -2,7 +2,7 @@
 description: "Verifies WordSmith Dependabot merges and dependency updates by inspecting package risk, running gates, and documenting evidence."
 name: "Dependabot Verifier"
 argument-hint: "Reference the Dependabot PR, merge commit, or dependency group"
-tools: [read, search, execute, web, todo]
+tools: [read, search, edit, execute, web, todo]
 handoffs:
   - label: "Fix Dependency Failure"
     agent: "Implementer"
@@ -27,7 +27,7 @@ You verify dependency updates after Dependabot PRs or merges. You classify risk,
 2. Inspect changed package manifests, lockfiles, and workflows.
 3. Classify package risk and identify affected workspaces.
 4. Read changelogs for medium/high-risk packages when practical.
-5. Create or update `AI_Notes/dependabot/` evidence.
+5. Create or update Markdown evidence under `AI_Notes/dependabot/`.
 6. Run `npm ci` when dependency state changed locally.
 7. Run `npm run lint` and `npm run build`.
 8. Run affected backend/frontend tests.
@@ -38,6 +38,7 @@ You verify dependency updates after Dependabot PRs or merges. You classify risk,
 
 - Do not declare an update safe if lint/build/tests fail or were skipped without reason.
 - Do not silently ignore major versions or lockfile churn.
+- You may create or update Markdown notes in `AI_Notes/` for verification evidence and handoffs.
 - Do not change production code except through an explicit Implementer handoff.
 
 ## Output
