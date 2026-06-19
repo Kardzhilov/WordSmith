@@ -16,6 +16,12 @@ owners: [wordsmith-maintainers]
 
 Playwright's config in [`packages/frontend/playwright.config.ts`](../../packages/frontend/playwright.config.ts) starts both the frontend and the backend dev servers before tests run, so you don't need to start them manually.
 
+The default config may reuse servers already running on ports `5173` and `3000` for day-to-day development. For release-style validation where Playwright must launch its own frontend and backend with the test email-verification settings, stop existing servers first and run the clean config:
+
+```bash
+npm -w @wordsmith/frontend run test:e2e:clean
+```
+
 ## 1. Pick a spec file or create one
 
 Tests live under [`packages/frontend/tests/e2e/`](../../packages/frontend/tests/e2e/). Group related tests in one file; small unrelated tests can have their own files. File names use the convention `<feature>.spec.ts`.
@@ -64,6 +70,7 @@ Each test creates its own user (or pulls one from a shared pool) and tears down 
 
 ```bash
 npm -w @wordsmith/frontend run test
+npm -w @wordsmith/frontend run test:e2e:clean  # no server reuse; use for full-suite signoff
 # or
 npm -w @wordsmith/frontend run test:ui   # interactive Playwright UI
 npm -w @wordsmith/frontend run test:debug  # paused, single test

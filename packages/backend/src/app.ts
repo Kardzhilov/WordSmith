@@ -18,6 +18,7 @@ import { shareRouter, linkedCharactersRouter } from './routes/share.js';
 import { campaignsRouter } from './routes/campaigns.js';
 import { portraitsRouter } from './routes/portraits.js';
 import { gmPeopleRouter } from './routes/gm-people.js';
+import { savedEncountersRouter } from './routes/saved-encounters.js';
 
 export function createApp() {
   const env = getEnv();
@@ -46,6 +47,7 @@ export function createApp() {
   app.use('/api/characters', charactersRouter);
   app.use('/api/preferences', preferencesRouter);
   app.use('/api/parties', partiesRouter);
+  app.use('/api/parties/:id/saved-encounters', savedEncountersRouter);
   app.use('/api/combat', combatRouter);
   app.use('/api/monsters', monstersRouter);
   app.use('/api/share', shareRouter);

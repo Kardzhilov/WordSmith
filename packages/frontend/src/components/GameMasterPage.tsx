@@ -5,10 +5,13 @@ import BestiarySubPage from './GameMasterComponents/BestiarySubPage';
 import NotesSubPage from './GameMasterComponents/NotesSubPage';
 import PeopleSubPage from './GameMasterComponents/PeopleSubPage';
 import CombatSubPage from './GameMasterComponents/CombatSubPage';
+import EncounterBuilderSubPage from './GameMasterComponents/EncounterBuilderSubPage';
 import { NativeAuthContext } from './contexts/NativeAuthContext';
+import type { CombinedMonster } from '../services/monsterService';
 
 const GameMasterPage: React.FC = () => {
   const [currentTab, setCurrentTab] = useState(0);
+  const [encounterMonstersToAdd, setEncounterMonstersToAdd] = useState<Array<{ monster: CombinedMonster; quantity: number }> | null>(null);
   const [folderCreationStatus, setFolderCreationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const folderError: string | null = null;
   const { user: nativeUser } = useContext(NativeAuthContext);
@@ -30,11 +33,13 @@ const GameMasterPage: React.FC = () => {
       case 0:
         return <BestiarySubPage />;
       case 1:
-        return <NotesSubPage />;
+        return <EncounterBuilderSubPage onStartCombat={(monsters) => { setEncounterMonstersToAdd(monsters); setCurrentTab(4); }} />;
       case 2:
-        return <PeopleSubPage />;
+        return <NotesSubPage />;
       case 3:
-        return <CombatSubPage />;
+        return <PeopleSubPage />;
+      case 4:
+        return <CombatSubPage encounterMonstersToAdd={encounterMonstersToAdd} onEncounterMonstersAdded={() => setEncounterMonstersToAdd(null)} />;
       default:
         return <BestiarySubPage />;
     }
@@ -71,9 +76,10 @@ const GameMasterPage: React.FC = () => {
             sx={{ borderBottom: 1, borderColor: 'divider' }}
           >
             <Tab label="Bestiary" id="gm-tab-0" aria-controls="gm-tabpanel-0" />
-            <Tab label="Notes" id="gm-tab-1" aria-controls="gm-tabpanel-1" />
-            <Tab label="People" id="gm-tab-2" aria-controls="gm-tabpanel-2" />
-            <Tab label="Combat" id="gm-tab-3" aria-controls="gm-tabpanel-3" />
+            <Tab label="Encounter Builder" id="gm-tab-1" aria-controls="gm-tabpanel-1" />
+            <Tab label="Notes" id="gm-tab-2" aria-controls="gm-tabpanel-2" />
+            <Tab label="People" id="gm-tab-3" aria-controls="gm-tabpanel-3" />
+            <Tab label="Combat" id="gm-tab-4" aria-controls="gm-tabpanel-4" />
           </Tabs>
         </Paper>
 

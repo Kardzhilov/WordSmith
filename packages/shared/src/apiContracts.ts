@@ -31,6 +31,107 @@ export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
 
+export interface StaticMonsterEncounterTemplate {
+  kind: 'staticMonster';
+  rank: string;
+  name: string;
+  quantity: number;
+  sourceFile?: string;
+}
+
+export interface CustomMonsterEncounterTemplate {
+  kind: 'customMonster';
+  customMonsterId: string;
+  rank: string;
+  name: string;
+  quantity: number;
+  snapshot?: unknown;
+}
+
+export interface PartyCharacterEncounterTemplate {
+  kind: 'partyCharacter';
+  characterId: string;
+  nameSnapshot: string;
+}
+
+export type EncounterParticipantTemplate =
+  | StaticMonsterEncounterTemplate
+  | CustomMonsterEncounterTemplate
+  | PartyCharacterEncounterTemplate;
+
+export interface EncounterDifficultySnapshot {
+  version: number;
+  label: string;
+  totalThreat: number;
+  partySize: number;
+  averagePartyLevel?: number;
+  calculatedAt?: string;
+  capabilityGaps?: unknown[];
+}
+
+export interface SavedEncounterSummary {
+  id: string;
+  gmUserId: string;
+  partyId: string;
+  name: string;
+  description: string | null;
+  difficultySnapshot: EncounterDifficultySnapshot | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SavedEncounter extends SavedEncounterSummary {
+  participantTemplates: EncounterParticipantTemplate[];
+}
+
+export interface CreateSavedEncounterRequest {
+  name: string;
+  description?: string | null;
+  participantTemplates: EncounterParticipantTemplate[];
+  difficultySnapshot?: EncounterDifficultySnapshot | null;
+}
+
+export type UpdateSavedEncounterRequest = Partial<CreateSavedEncounterRequest>;
+
+export interface GmCharacterProfile {
+  id: string;
+  name: string;
+  species?: string;
+  level?: number;
+  xp?: number;
+  growth?: number;
+  age?: number;
+  currentHealth?: number;
+  maxHealth?: number;
+  currentStamina?: number;
+  maxStamina?: number;
+  defense?: number;
+  regenerationRate?: number;
+  speed?: number;
+  shield?: boolean;
+  words?: string[];
+  wordsNum?: number;
+  favAbility?: boolean;
+  credits?: number;
+  channelingStone?: string | null;
+  learnedSkills?: unknown;
+  inventory?: unknown;
+  specialCombatAbilities?: unknown;
+  notes?: unknown;
+  wordPresets?: unknown;
+  modifiers?: unknown;
+}
+
+export type GetGmCharacterProfileResponse = GmCharacterProfile;
+
+export interface EncounterSimulationCapabilityGap {
+  code: 'missingFullCharacterProfile' | 'missingLinkedStatsFallback';
+  severity: 'warning' | 'error';
+  participantId: string;
+  participantName: string;
+  message: string;
+}
+
 /** Item categories on a character that require GM review when added or edited. */
 export type ReviewItemType = 'SPECIAL_COMBAT_ABILITY' | 'WORD_PRESET' | 'LEARNED_SKILL';
 

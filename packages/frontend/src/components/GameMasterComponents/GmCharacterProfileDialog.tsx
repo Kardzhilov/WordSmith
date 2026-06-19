@@ -33,40 +33,12 @@ import {
 import { TbChevronDown, TbCheck, TbX } from 'react-icons/tb';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { CharacterReviewRequest, ReviewItemType } from '@wordsmith/shared';
+import type { CharacterReviewRequest, GmCharacterProfile, ReviewItemType } from '@wordsmith/shared';
 import { apiRequest } from '../../services/apiClient';
 import logger from '../../utils/logger';
 import speciesDataJson from '../../data/speciesStartStats.json';
 import { actionsForStamina } from '../../logic/combat/actionCount';
 import { getAbilityOptionById, getComponentsForDisplay } from '../CharacterComponents/SpecialCombatAbilities/utils/abilityUtils';
-
-interface GmCharacterProfile {
-  id: string;
-  name: string;
-  species?: string;
-  level?: number;
-  xp?: number;
-  growth?: number;
-  age?: number;
-  currentHealth?: number;
-  maxHealth?: number;
-  currentStamina?: number;
-  maxStamina?: number;
-  defense?: number;
-  regenerationRate?: number;
-  speed?: number;
-  shield?: boolean;
-  words?: string[];
-  wordsNum?: number;
-  credits?: number;
-  channelingStone?: string | null;
-  learnedSkills?: unknown;
-  inventory?: unknown;
-  specialCombatAbilities?: unknown;
-  notes?: unknown;
-  wordPresets?: unknown;
-  modifiers?: unknown;
-}
 
 interface GmCharacterProfileDialogProps {
   characterId: string | null;

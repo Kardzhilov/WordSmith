@@ -12,6 +12,7 @@
     "generate-rules": "node scripts/processRulesTemplates.cjs && node scripts/generateRulesManifest.cjs",
     "test": "playwright test",
     "test:e2e": "playwright test",
+    "test:e2e:clean": "playwright test --config playwright.clean.config.ts",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",

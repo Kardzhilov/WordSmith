@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
 import { prisma } from '../lib/prisma.js';
 import { NotFoundError } from '../lib/errors.js';
+import type { GetGmCharacterProfileResponse } from '@wordsmith/shared';
 
 export const gmPeopleRouter = Router();
 gmPeopleRouter.use(requireAuth, requireVerified);
@@ -157,7 +158,7 @@ gmPeopleRouter.get('/character-stats/:characterId', async (req, res, next) => {
       },
     });
     if (!character) throw new NotFoundError('Character not found');
-    res.json(character);
+    res.json(character satisfies GetGmCharacterProfileResponse);
   } catch (e) { next(e); }
 });
 

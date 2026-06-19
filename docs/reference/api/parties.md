@@ -1,19 +1,21 @@
 ---
 title: API — Parties
-summary: CRUD for parties, members, quests, loot, invite-code joining, GM observer flow, and ownership transfer.
+summary: CRUD for parties, saved encounters, members, quests, loot, invite-code joining, GM observer flow, and ownership transfer.
 mode: reference
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-06-18
 owners: [wordsmith-maintainers]
 ---
 
 # API — Parties
 
-All routes under `/api/parties` require `requireAuth` + `requireVerified`. Source: [packages/backend/src/routes/parties.ts](../../../packages/backend/src/routes/parties.ts).
+All routes under `/api/parties` require `requireAuth` + `requireVerified`. Source: [packages/backend/src/routes/parties.ts](../../../packages/backend/src/routes/parties.ts) and [packages/backend/src/routes/saved-encounters.ts](../../../packages/backend/src/routes/saved-encounters.ts).
 
 ## Visibility model
 
 A party is visible to its **creator**, any user with a character in `PartyMember`, and any registered `PartyGmObserver`. Only the creator can rename, delete, transfer, or change member roles; admins and GM observers can edit quests, loot, and basic party fields via `assertCreatorOrAdmin`.
+
+Saved encounters are scoped to both a visible party and the caller's GM user id. Party creators, party admins/GMs, and registered GM observers can create and manage their own saved encounter templates for that party. Listing returns only the caller's saved encounters for the party.
 
 ## Party CRUD
 
@@ -50,6 +52,49 @@ Any member. Sets `credits` to a non-negative integer.
 ### `DELETE /api/parties/:id`
 
 Creator only. Cascade-deletes members, quests, loot, campaigns, GM observers.
+
+## Saved encounters
+
+### `GET /api/parties/:id/saved-encounters`
+
+Lists saved encounter templates for the caller and party, newest-first.
+
+### `POST /api/parties/:id/saved-encounters`
+
+Creator/admin/GM observer. Saves a reusable encounter template for the party.
+
+```json
+{
+  "name": "Cave Ambush",
+  "description": "Optional",
+  "participantTemplates": [
+    { "kind": "staticMonster", "rank": "F", "name": "Goblin", "quantity": 3, "sourceFile": "goblin.json" }
+  ],
+  "difficultySnapshot": {
+    "version": 1,
+    "label": "Manageable",
+    "totalThreat": 42,
+    "partySize": 4,
+    "averagePartyLevel": 2.5
+  }
+}
+```
+
+Supported `participantTemplates` are:
+
+| `kind` | Required fields | Notes |
+| ------ | --------------- | ----- |
+| `staticMonster` | `rank`, `name`, `quantity` | Optional `sourceFile`; frontend resolves static bestiary data. |
+| `customMonster` | `customMonsterId`, `rank`, `name`, `quantity` | `customMonsterId` must belong to the caller. Optional `snapshot`. |
+| `partyCharacter` | `characterId`, `nameSnapshot` | `characterId` must be a member of the same party. |
+
+### `PUT /api/parties/:id/saved-encounters/:encounterId`
+
+Partial update for the caller-owned saved encounter. Accepts the same fields as create.
+
+### `DELETE /api/parties/:id/saved-encounters/:encounterId`
+
+Deletes the caller-owned saved encounter. **204**.
 
 ## Members and roles
 

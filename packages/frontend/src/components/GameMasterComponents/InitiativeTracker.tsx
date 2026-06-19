@@ -105,6 +105,11 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   }, [externalParticipantUpdate, session, updateSession]);
 
   useEffect(() => {
+    if (monstersToAdd && monstersToAdd.length > 0 && !session) {
+      createSession();
+      return;
+    }
+
     if (monstersToAdd && monstersToAdd.length > 0 && session) {
       updateSession((prev) => {
         let updatedParticipants = [...prev.participants];
@@ -153,7 +158,7 @@ const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       onMonstersAdded?.();
     }
-  }, [monstersToAdd, session, sortOrder, updateSession, onMonstersAdded]);
+  }, [monstersToAdd, session, sortOrder, updateSession, onMonstersAdded, createSession]);
 
   useEffect(() => {
     if (membersToAdd && session) {

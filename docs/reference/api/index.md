@@ -3,7 +3,7 @@ title: API reference
 summary: Conventions shared by every WordSmith REST endpoint — base URL, auth header, refresh cookie, error envelope, rate limits, and the index of routers.
 mode: reference
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-06-18
 owners: [wordsmith-maintainers]
 ---
 
@@ -120,7 +120,7 @@ Parties are the exception: visibility extends to GMs of the party (`createdById`
 | `/api/auth`         | [auth.md](api/auth.md)                        | Mostly public; `me` and friends require auth.    |
 | `/api/characters`   | [characters.md](api/characters.md)            | Auth + verified.                                 |
 | `/api/preferences`  | [preferences.md](api/preferences.md)          | Auth + verified.                                 |
-| `/api/parties`      | [parties.md](api/parties.md)                  | Auth + verified. Party-scoped visibility.        |
+| `/api/parties`      | [parties.md](api/parties.md)                  | Auth + verified. Party-scoped visibility, saved encounters. |
 | `/api/combat`       | [combat.md](api/combat.md)                    | Auth + verified. Singleton per user.             |
 | `/api/monsters`     | [monsters.md](api/monsters.md)                | Auth + verified. Custom-monster CRUD.            |
 | `/api/share`        | [share.md](api/share.md)                      | `GET /:token` is public; rest require auth.      |

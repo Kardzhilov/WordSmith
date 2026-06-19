@@ -10,7 +10,12 @@ import { PartyMember } from '../../types/Party';
 import { InitiativeEntry } from '../../types/Combat';
 import logger from '../../utils/logger';
 
-const CombatSubPage: React.FC = () => {
+interface CombatSubPageProps {
+  encounterMonstersToAdd?: Array<{ monster: CombinedMonster; quantity: number }> | null;
+  onEncounterMonstersAdded?: () => void;
+}
+
+const CombatSubPage: React.FC<CombatSubPageProps> = ({ encounterMonstersToAdd, onEncounterMonstersAdded }) => {
   const [monsterDialogOpen, setMonsterDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [monstersToAdd, setMonstersToAdd] = useState<Array<{ monster: CombinedMonster; quantity: number }> | null>(null);
@@ -28,6 +33,13 @@ const CombatSubPage: React.FC = () => {
   }, []);
 
   const { refreshParty } = useParty();
+
+  useEffect(() => {
+    if (encounterMonstersToAdd && encounterMonstersToAdd.length > 0) {
+      setMonstersToAdd(encounterMonstersToAdd);
+      onEncounterMonstersAdded?.();
+    }
+  }, [encounterMonstersToAdd, onEncounterMonstersAdded]);
 
   useEffect(() => {
     const loadData = async () => {

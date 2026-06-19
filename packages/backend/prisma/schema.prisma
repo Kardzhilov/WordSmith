@@ -41,6 +41,7 @@ model User {
   preferences            UserPreferences?
   partiesCreated         Party[]               @relation("PartyCreator")
   combatSessions         CombatSession[]
+  savedEncounters        SavedEncounter[]
   customMonsters         CustomMonster[]
   linkedCharacters       LinkedCharacter[]
   refreshTokens          RefreshToken[]
@@ -201,6 +202,7 @@ model Party {
   loot        PartyLoot[]
   campaigns   Campaign[]
   gmObservers PartyGmObserver[]
+  savedEncounters SavedEncounter[]
 
   @@index([createdById])
 }
@@ -271,6 +273,23 @@ model CombatSession {
   participants          Json     @default("[]")
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
+}
+
+model SavedEncounter {
+  id                   String   @id @default(uuid()) @db.Uuid
+  gmUserId             String   @db.Uuid
+  gmUser               User     @relation(fields: [gmUserId], references: [id], onDelete: Cascade)
+  partyId              String   @db.Uuid
+  party                Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  name                 String
+  description          String?
+  participantTemplates Json
+  difficultySnapshot   Json?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([gmUserId, partyId, updatedAt])
+  @@index([partyId])
 }
 
 model CustomMonster {

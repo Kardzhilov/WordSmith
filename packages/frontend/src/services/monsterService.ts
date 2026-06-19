@@ -2,7 +2,7 @@ import { Monster } from '../types/Monster';
 import { apiRequest } from './apiClient';
 import logger from '../utils/logger';
 
-const monsterFiles = import.meta.glob('../data/monsters*.json', { eager: true }) as Record<string, { default: Monster }>;
+const monsterFiles = import.meta.glob('../data/monsters/**/*.json', { eager: true }) as Record<string, { default: Monster }>;
 
 export interface MonsterWithSource extends Monster {
   _sourceFile: string;
