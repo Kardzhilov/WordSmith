@@ -80,14 +80,9 @@ jobs:
         run: npm -w @wordsmith/shared run build
       - name: Generate Prisma client
         run: npm -w @wordsmith/backend run prisma:generate
-      - run: npm -w @wordsmith/backend run test:unit -- --coverage
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: coverage-backend-unit
-          path: packages/backend/coverage
-          if-no-files-found: ignore
-          retention-days: 14
+      # Coverage thresholds are calibrated for the combined unit+integration run
+      # (see test-backend-integration). This job is fast pass/fail feedback only.
+      - run: npm -w @wordsmith/backend run test:unit
 
   test-backend-integration:
     name: Tests — backend (integration)
@@ -130,11 +125,13 @@ jobs:
         run: npm -w @wordsmith/backend run prisma:generate
       - name: Run database migrations
         run: npm -w @wordsmith/backend run prisma:deploy
-      - run: npm -w @wordsmith/backend run test:integration -- --coverage
+      # Run both unit + integration with coverage so v8 accumulates full coverage
+      # and the calibrated thresholds in vitest.config.ts are enforced together.
+      - run: npm -w @wordsmith/backend run test:coverage
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: coverage-backend-integration
+          name: coverage-backend
           path: packages/backend/coverage
           if-no-files-found: ignore
           retention-days: 14
