@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-node-workspace
       - run: npm -w @wordsmith/shared run test:coverage
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-shared
@@ -104,7 +104,7 @@ jobs:
       # Run both unit + integration with coverage so v8 accumulates full coverage
       # and the calibrated thresholds in vitest.config.ts are enforced together.
       - run: npm -w @wordsmith/backend run test:coverage
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-backend
@@ -121,7 +121,7 @@ jobs:
         with:
           build-shared: "true"
       - run: npm -w @wordsmith/frontend run test:coverage
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-frontend-unit
@@ -136,7 +136,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-node-workspace
       - run: npm run test:combat-sim -- --coverage
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-combat-sim
