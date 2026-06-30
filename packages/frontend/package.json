@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "npm run generate-bestiary && npm run generate-rules && tsc -b && vite build",
     "lint": "eslint .",
+    "type-check:test": "tsc -b tsconfig.vitest.json",
     "preview": "vite preview",
     "generate-bestiary": "node scripts/generateBestiary.cjs",
     "generate-rules": "node scripts/processRulesTemplates.cjs && node scripts/generateRulesManifest.cjs",

@@ -120,6 +120,10 @@ jobs:
       - uses: ./.github/actions/setup-node-workspace
         with:
           build-shared: "true"
+      # Type-check the test sources (vitest globals + jest-dom matchers). The
+      # production `build` deliberately excludes tests/, so this guards test
+      # type coverage that the Docker image build cannot.
+      - run: npm -w @wordsmith/frontend run type-check:test
       - run: npm -w @wordsmith/frontend run test:coverage
       - uses: actions/upload-artifact@v7
         if: always()
