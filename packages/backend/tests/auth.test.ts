@@ -136,6 +136,44 @@ describe('characters API', () => {
       .set('Authorization', `Bearer ${b.accessToken}`);
     expect(bDel.status).toBe(404);
   });
+
+  const retiredSpeciesName = ['Iv', 'oran'].join('');
+  const retiredDisplaySpeciesName = ['Iv', 'orian'].join('');
+
+  it.each([retiredSpeciesName, retiredDisplaySpeciesName, 'Space Goblin'])(
+    'rejects unsupported species "%s" when creating a character',
+    async (species) => {
+      await registerAndVerify();
+      const a = await login();
+
+      const create = await request(app)
+        .post('/api/characters')
+        .set('Authorization', `Bearer ${a.accessToken}`)
+        .send({ name: 'Unsupported Species', species });
+
+      expect(create.status).toBe(400);
+      expect(create.body.error.code).toBe('VALIDATION_ERROR');
+    },
+  );
+
+  it('rejects unsupported species when updating a character', async () => {
+    await registerAndVerify();
+    const a = await login();
+
+    const create = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${a.accessToken}`)
+      .send({ name: 'Hero', species: 'Human' });
+    expect(create.status).toBe(201);
+
+    const update = await request(app)
+      .put(`/api/characters/${create.body.id}`)
+      .set('Authorization', `Bearer ${a.accessToken}`)
+      .send({ species: 'Space Goblin' });
+
+    expect(update.status).toBe(400);
+    expect(update.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
 
 describe('DELETE /api/auth/me', () => {

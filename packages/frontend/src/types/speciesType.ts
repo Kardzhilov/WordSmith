@@ -1,3 +1,5 @@
+import type { CharacterSpeciesName } from '@wordsmith/shared';
+
 export interface BaseStats {
     health: number;
     stamina: number;
@@ -26,15 +28,7 @@ export interface SpeciesStats {
     inheritedSkills?: InheritedSkill[];
 }
 
-export type SpeciesName = 
-    | "Human"
-    | "Arcan"
-    | "Beastkin"
-    | "Changeling"
-    | "Dwarf"
-    | "Elf"
-    | "Ivoran"
-    | "Moleman";
+export type SpeciesName = CharacterSpeciesName;
 
 export interface SpeciesStatsData {
     [species: string]: SpeciesStats;

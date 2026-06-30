@@ -18,7 +18,7 @@ A `Character` is the central player document. The columns are defined in [`packa
 | `id`               | `uuid`     |         | Primary key.                                                                |
 | `userId`           | `uuid`     |         | Owner. Cascade-deleted with the user.                                       |
 | `name`             | `string`   |         | 1–120 chars.                                                                |
-| `species`          | `string`   |         | Must match a key in [`speciesStartStats.json`](leveling.md#species-starting-stats). |
+| `species`          | `string`   |         | Must be one of the supported character species in [`CHARACTER_SPECIES`](../../packages/shared/src/apiContracts.ts) and match a key in [`speciesStartStats.json`](leveling.md#species-starting-stats). Unknown or retired species are rejected by the API. |
 | `level`            | `int`      | `1`     |                                                                             |
 | `xp`               | `int`      | `0`     |                                                                             |
 | `growth`           | `int`      | `0`     | Unspent growth points.                                                      |

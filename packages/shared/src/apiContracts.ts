@@ -31,6 +31,18 @@ export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
 
+export const CHARACTER_SPECIES = [
+  'Human',
+  'Arcan',
+  'Beastkin',
+  'Changeling',
+  'Dwarf',
+  'Elf',
+  'Moleman',
+] as const;
+
+export type CharacterSpeciesName = typeof CHARACTER_SPECIES[number];
+
 /** Reserved id for the team that is hostile to every other team. */
 export const ENEMIES_TEAM_ID = 'enemies';
 /** Default id for the primary player/allies team in a new encounter. */

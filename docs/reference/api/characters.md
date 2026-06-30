@@ -21,7 +21,7 @@ List the authenticated user's characters, newest-updated first. Includes `review
 
 Create a character.
 
-**Body**: a partial `Character` shape (validated by Zod). Identity-bearing scalars (`name`, `species`, `level`, …) are validated; opaque JSON fields (`modifiers`, `inventory`, `specialCombatAbilities`, etc.) pass through.
+**Body**: a partial `Character` shape (validated by Zod). Identity-bearing scalars (`name`, `species`, `level`, …) are validated; opaque JSON fields (`modifiers`, `inventory`, `specialCombatAbilities`, etc.) pass through. `species` must be one of the supported character species in `CHARACTER_SPECIES`; unknown or retired species are rejected.
 
 ```json
 {
@@ -42,7 +42,7 @@ Create a character.
 **Responses**
 
 - `201 Created` — the created `Character` with any auto-generated `reviewRequests`.
-- `400 VALIDATION_ERROR` — bad scalar types or missing required fields.
+- `400 VALIDATION_ERROR` — bad scalar types, missing required fields, or unsupported `species`.
 
 Side effect: any items in `specialCombatAbilities`, `wordPresets`, or `learnedSkills` that carry a stable `id` produce a `PENDING` `CharacterReviewRequest` row.
 
@@ -68,6 +68,7 @@ Update a character. Optimistic-concurrency-protected.
 **Responses**
 
 - `200 OK` — the updated `Character` with refreshed `reviewRequests`.
+- `400 VALIDATION_ERROR` — bad scalar types or unsupported `species`.
 - `404 NOT_FOUND` — id not found or not owned.
 - `409 CONFLICT` — stale write. Body includes `details.serverUpdatedAt`.
 

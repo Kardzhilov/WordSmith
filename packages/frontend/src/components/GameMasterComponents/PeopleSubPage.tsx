@@ -1015,7 +1015,6 @@ const PeopleSubPage: React.FC = () => {
                   <MenuItem value="Human">Human</MenuItem>
                   <MenuItem value="Elf">Elf</MenuItem>
                   <MenuItem value="Dwarf">Dwarf</MenuItem>
-                  <MenuItem value="Ivorian">Ivorian</MenuItem>
                   <MenuItem value="Changeling">Changeling</MenuItem>
                   <MenuItem value="Beastkin">Beastkin</MenuItem>
                   <MenuItem value="Arcan">Arcan</MenuItem>
@@ -1300,7 +1299,6 @@ const PeopleSubPage: React.FC = () => {
                     <MenuItem value="Human">Human</MenuItem>
                     <MenuItem value="Elf">Elf</MenuItem>
                     <MenuItem value="Dwarf">Dwarf</MenuItem>
-                    <MenuItem value="Ivorian">Ivorian</MenuItem>
                     <MenuItem value="Changeling">Changeling</MenuItem>
                     <MenuItem value="Beastkin">Beastkin</MenuItem>
                     <MenuItem value="Arcan">Arcan</MenuItem>

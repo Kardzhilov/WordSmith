@@ -86,7 +86,6 @@ export const LOCATION_DATA: Record<string, LocationData> = {
       { race: "Dwarf", percentage: 4 },
       { race: "Elf", percentage: 20 },
       { race: "Human", percentage: 50 },
-      { race: "Ivorian", percentage: 0 },
       { race: "Mole", percentage: 0 }
     ]
   },
@@ -99,7 +98,6 @@ export const LOCATION_DATA: Record<string, LocationData> = {
       { race: "Dwarf", percentage: 0 },
       { race: "Elf", percentage: 0 },
       { race: "Human", percentage: 0 },
-      { race: "Ivorian", percentage: 1 },
       { race: "Mole", percentage: 0 }
     ]
   },
@@ -112,7 +110,6 @@ export const LOCATION_DATA: Record<string, LocationData> = {
       { race: "Dwarf", percentage: 65 },
       { race: "Elf", percentage: 0 },
       { race: "Human", percentage: 0 },
-      { race: "Ivorian", percentage: 0 },
       { race: "Mole", percentage: 35 }
     ]
   },
@@ -125,7 +122,6 @@ export const LOCATION_DATA: Record<string, LocationData> = {
       { race: "Dwarf", percentage: 0 },
       { race: "Elf", percentage: 75 },
       { race: "Human", percentage: 0 },
-      { race: "Ivorian", percentage: 0 },
       { race: "Mole", percentage: 0 }
     ]
   },
@@ -138,7 +134,6 @@ export const LOCATION_DATA: Record<string, LocationData> = {
       { race: "Dwarf", percentage: 0 },
       { race: "Elf", percentage: 5 },
       { race: "Human", percentage: 75 },
-      { race: "Ivorian", percentage: 0 },
       { race: "Mole", percentage: 0 }
     ]
   }

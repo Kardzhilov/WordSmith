@@ -81,7 +81,7 @@ Source: [`packages/frontend/src/data/speciesStartStats.json`](../../packages/fro
 3. Restart the frontend dev server — the JSON is imported eagerly at module load.
 
 > [!NOTE]
-> Removing or renaming an existing species will break characters that reference it. Migrate first via [`characterMigration.ts`](../../packages/frontend/src/logic/characterMigration.ts).
+> Removing or renaming an existing species will break characters that reference it. Confirm no saved characters use the species, or migrate first via [`characterMigration.ts`](../../packages/frontend/src/logic/characterMigration.ts). Also update `CHARACTER_SPECIES` in [`packages/shared/src/apiContracts.ts`](../../packages/shared/src/apiContracts.ts), because the backend rejects unknown or retired species on character create/update.
 
 ## See also
 

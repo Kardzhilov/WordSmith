@@ -41,7 +41,6 @@ const SIDEBAR_DEFINITION = [
           { label: 'Changeling', path: 'species/changeling.md' },
           { label: 'Dwarf', path: 'species/dwarf.md' },
           { label: 'Elf', path: 'species/elf.md' },
-          { label: 'Ivoran', path: 'species/ivoran.md' },
           { label: 'Molemen', path: 'species/molemen.md' },
         ],
       },

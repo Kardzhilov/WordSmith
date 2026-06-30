@@ -181,37 +181,6 @@
       }
     ]
   },
-  "Ivoran": {
-    "baseStats": {
-      "health": 16,
-      "stamina": 6,
-      "regeneration": 2,
-      "speed": 9,
-      "defense": 45
-    },
-    "levelStats": {
-      "growthGain": { "amount": 8 },
-      "health": { "cost": 1, "amount": 1 },
-      "stamina": { "cost": 1, "amount": 1 },
-      "regeneration": { "cost": 2, "amount": 1 },
-      "speed": { "cost": 5, "amount": 2 },
-      "defense": { "cost": 2, "amount": 5 }
-    },
-    "inheritedSkills": [
-      {
-        "name": "Tusks",
-        "description": "Ivorians have formidable tusks that they can use as natural weapons in combat, delivering devastating charges and powerful strikes."
-      },
-      {
-        "name": "Cold Resistance",
-        "description": "Adapted to frigid climates, mammoth people have a natural resistance to cold temperatures, allowing them to endure harsh winter conditions without issue."
-      },
-      {
-        "name": "Camouflage",
-        "description": "Ivorians can blend into natural surroundings containing dense forests or lots of snow, becoming almost invisible to the naked eye."
-      }
-    ]
-  },
   "Moleman": {
     "baseStats": {
       "health": 10,

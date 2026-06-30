@@ -16,7 +16,6 @@
         "Changeling": "<img src=\"/docs/_images/changeling.png\" alt=\"Changeling Icon\" class=\"icon-spacing\" style=\"width: 100%; max-width: 700px; height: auto;\" />",
         "Dwarf": "<img src=\"/docs/_images/dwarf.png\" alt=\"Dwarf Icon\" class=\"icon-spacing\" style=\"width: 100%; max-width: 700px; height: auto;\" />",
         "Elf": "<img src=\"/docs/_images/elf.png\" alt=\"Elf Icon\" class=\"icon-spacing\" style=\"width: 100%; max-width: 700px; height: auto;\" />",
-        "Ivoran": "<img src=\"/docs/_images/ivorian.png\" alt=\"Ivoran Icon\" class=\"icon-spacing\" style=\"width: 100%; max-width: 700px; height: auto;\" />",
         "Moleman": "<img src=\"/docs/_images/mole.png\" alt=\"Moleman Icon\" class=\"icon-spacing\" style=\"width: 100%; max-width: 700px; height: auto;\" />"
     },
     "random"  : {

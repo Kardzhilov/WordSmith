@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { CHARACTER_SPECIES } from '@wordsmith/shared';
 import { requireAuth, requireVerified } from '../middleware/auth.js';
 import { requireUuidParam } from '../middleware/validateParams.js';
 import { prisma } from '../lib/prisma.js';
@@ -15,7 +16,7 @@ charactersRouter.use(requireAuth, requireVerified);
 // scalars; pass JSON through.
 const characterPayload = z.object({
   name: z.string().min(1).max(120),
-  species: z.string().min(1).max(80),
+  species: z.enum(CHARACTER_SPECIES),
   level: z.number().int().min(0).default(1),
   xp: z.number().int().min(0).default(0),
   growth: z.number().int().default(0),
