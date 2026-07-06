@@ -19,7 +19,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
       - run: npm run lint
 
@@ -31,7 +31,7 @@ jobs:
       # defined but does not connect, so a placeholder value is sufficient here.
       DATABASE_URL: postgresql://wordsmith:wordsmith@localhost:5432/wordsmith
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
       - run: npm run build
 
@@ -39,7 +39,7 @@ jobs:
     name: Tests — shared
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
       - run: npm -w @wordsmith/shared run test:coverage
       - uses: actions/upload-artifact@v7
@@ -57,7 +57,7 @@ jobs:
       # prisma generate resolves DATABASE_URL via prisma.config.ts but does not connect.
       DATABASE_URL: postgresql://wordsmith:wordsmith@localhost:5432/wordsmith
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
         with:
           build-shared: "true"
@@ -94,7 +94,7 @@ jobs:
       SMTP_HOST: localhost
       SMTP_PORT: "1025"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
         with:
           build-shared: "true"
@@ -116,7 +116,7 @@ jobs:
     name: Tests — frontend (unit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
         with:
           build-shared: "true"
@@ -137,7 +137,7 @@ jobs:
     name: Tests — combat-sim
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-workspace
       - run: npm run test:combat-sim -- --coverage
       - uses: actions/upload-artifact@v7
