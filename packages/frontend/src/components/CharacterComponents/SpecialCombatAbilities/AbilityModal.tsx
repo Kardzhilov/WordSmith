@@ -532,6 +532,9 @@ const AbilityModal: React.FC<AbilityModalProps> = ({
             value={currentTab}
             onChange={handleTabChange}
             aria-label="ability component tabs"
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{ mb: 2 }}
           >
             <Tab label="Damage" icon={<GiSwordWound />} />
