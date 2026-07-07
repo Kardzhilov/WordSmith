@@ -3,7 +3,7 @@ title: WordSmith Documentation
 summary: Landing page and audience map for the WordSmith documentation set.
 mode: explanation
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-07-07
 owners: [wordsmith-maintainers]
 ---
 
@@ -53,7 +53,7 @@ These docs follow [documentation-best-practices.md](documentation-best-practices
 
 ## See also
 
-- [README.md](../README.md) — repo orientation and quick start.
+- [README.md](../README.md) — product and brand overview; setup lives in [tutorials/getting-started.md](tutorials/getting-started.md).
 - [AGENTS.md](../AGENTS.md) — operational context for AI agents.
-- [Maintenance.md](../Maintenance.md) — backend ops notes that pre-date this docs tree.
+- [runbooks/index.md](runbooks/index.md) — operational procedures for backups, restores, secret rotation, deploys, and incidents.
 - [llms.txt](llms.txt) — curated link index for LLM consumption.
