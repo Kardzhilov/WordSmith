@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type PluginOption, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import fs from 'fs'
@@ -64,7 +64,7 @@ function docsProcessedPlugin(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode }): UserConfig => {
   // Load env variables from .env file
   const env = loadEnv(mode, process.cwd(), '')
   
@@ -93,7 +93,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [
+    plugins: ([
       docsProcessedPlugin(),
       jsonModulePlugin(),
       react(),
@@ -198,7 +198,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
       }),
-    ],
+    ] as PluginOption[]),
     server: {
       host: '0.0.0.0', // Allow access from any IP
       allowedHosts: true,
