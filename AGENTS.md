@@ -98,6 +98,7 @@ Always-on rules live here; agents must follow the matching files when editing in
 - The Vitest test DB **must** have `test` in its name — `tests/setup.ts` aborts otherwise to prevent wiping the dev DB.
 - Refresh-token cookies are scoped to `/api/auth`; manual `curl` reproductions need `--cookie-jar`.
 - Setting `AUTO_VERIFY_EMAIL=true` skips the verification email entirely; leave it `false` outside local dev.
+- `make dev` now runs `prisma migrate deploy` and a dev-only seed that idempotently creates five loginable accounts (`test@test.test` … `test5@test.test`, password `TestPass123!`). The seed refuses to run when `NODE_ENV=production` and is separate from the e2e helper password (`e2e-test-password-1234`).
 - `make WipeDB` drops the entire `pgdata` Docker volume — irreversible locally.
 
 ## Pointers into `docs/`

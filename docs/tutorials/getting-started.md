@@ -99,6 +99,16 @@ Open <http://localhost:8025>. There should be one message *"Verify your WordSmit
 
 You should now be able to log in normally. Try creating a character at `/characters`.
 
+## Shortcut — `make dev` with pre-seeded accounts
+
+Instead of Steps 4–7, running `make dev` from the repo root brings up Postgres +
+Mailpit, applies migrations, and idempotently seeds five ready-to-use dev
+accounts before starting both servers. It prints a colored credentials table;
+log in immediately with `test@test.test` / `TestPass123!` (the main account owns
+a party with a fully fleshed-out character). Accounts `test2@test.test` …
+`test5@test.test` share the same password. This seed is dev-only and refuses to
+run when `NODE_ENV=production`.
+
 ## What's next
 
 - [Create your first character](create-your-first-character.md) — the player walkthrough.

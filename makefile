@@ -6,6 +6,10 @@
 # characters, parties, etc.) use `make WipeDB`.
 dev:
 	@docker compose up -d postgres mailpit
+	@echo "Waiting for postgres to be ready..."
+	@until docker compose exec -T postgres pg_isready -U wordsmith -d wordsmith >/dev/null 2>&1; do sleep 1; done
+	@npm -w @wordsmith/backend run prisma:deploy
+	@npm -w @wordsmith/backend run seed:dev
 	@echo ""
 	@echo "  WordSmith Dev"
 	@echo "  ─────────────────────────────────"
@@ -55,13 +59,15 @@ WipeDB:
 
 # List all users currently in the local dev DB. Passwords are stored as bcrypt
 # hashes and cannot be recovered. Test users created via the e2e helper all use
-# the constant password `e2e-test-password-1234`.
+# the constant password `e2e-test-password-1234`. The dev seed (`make dev`)
+# creates test@test.test … test5@test.test, all using `TestPass123!`.
 ListUsers:
 	@docker compose exec -T postgres psql -U wordsmith -d wordsmith -P pager=off -c \
 		"SELECT email, \"displayName\", (\"emailVerifiedAt\" IS NOT NULL) AS verified, \"createdAt\" FROM \"User\" ORDER BY \"createdAt\" DESC;"
 	@echo ""
 	@echo "Note: passwords are bcrypt hashes and cannot be reversed."
 	@echo "      Test users seeded via tests/e2e helpers use: e2e-test-password-1234"
+	@echo "      Dev-seeded accounts (test@test.test … test5@test.test) use: TestPass123!"
 
 updateProd:
 	git pull origin main

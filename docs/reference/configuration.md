@@ -39,6 +39,8 @@ Source of truth: [`packages/backend/src/config/env.ts`](../../packages/backend/s
 | `JWT_REFRESH_TTL_SECONDS` | `604800`      | no       | Refresh-token lifetime (7 days).                                                                             |
 | `AUTO_VERIFY_EMAIL`       | `false`       | no       | If `true`, new registrations are marked verified and no verification email is sent. Local dev only.          |
 
+> **Dev seed:** `make dev` runs a dev-only seed ([`packages/backend/prisma/seed-dev.ts`](../../packages/backend/prisma/seed-dev.ts)) that idempotently creates five loginable accounts (`test@test.test` … `test5@test.test`, password `TestPass123!`). It sets `emailVerifiedAt` directly (independent of `AUTO_VERIFY_EMAIL`) and **refuses to run when `NODE_ENV=production`**.
+
 ### CORS and origins
 
 | Variable          | Default | Required | Description                                                                                |
