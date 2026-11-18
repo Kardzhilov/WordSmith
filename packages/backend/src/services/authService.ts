@@ -1,9 +1,11 @@
 import type { Response } from 'express';
+import type { Prisma, RefreshToken } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import {
   generateOpaqueToken,
   generateRefreshToken,
   hashToken,
+  restoreRefreshToken,
   signAccessToken,
   verifyRefreshToken,
 } from '../lib/jwt.js';
@@ -23,6 +25,19 @@ import type { AccessTokenClaims } from '../middleware/auth.js';
 const REFRESH_COOKIE = 'wordsmith_refresh';
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const REFRESH_RETRY_WINDOW_MS = 10_000;
+
+async function lockSessionUser(tx: Prisma.TransactionClient, userId: string) {
+  // Prisma has no row-lock API. Share password reset's user-row lock so its
+  // revocation cannot miss a concurrently inserted replacement.
+  await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+}
+
+function canRecoverRotation(token: RefreshToken, now: Date): boolean {
+  return token.revokedAt !== null && token.replacedById !== null &&
+    token.expiresAt > now && token.revokedAt <= now &&
+    now.getTime() - token.revokedAt.getTime() < REFRESH_RETRY_WINDOW_MS;
+}
 
 interface UserRecord {
   id: string;
@@ -66,8 +81,10 @@ async function issueSession(res: Response, user: UserRecord, ctx: { ip?: string;
   const refresh = generateRefreshToken(user.id);
   await prisma.refreshToken.create({
     data: {
+      id: refresh.jti,
       userId: user.id,
       tokenHash: hashToken(refresh.token),
+      issuedAt: refresh.issuedAt,
       expiresAt: refresh.expiresAt,
       ip: ctx.ip,
       userAgent: ctx.userAgent,
@@ -228,28 +245,53 @@ export async function refreshSession(
     throw new UnauthorizedError('Invalid refresh token');
   }
   const tokenHash = hashToken(cookieToken);
-  const stored = await prisma.refreshToken.findUnique({ where: { tokenHash } });
-  if (!stored || stored.userId !== payload.sub || stored.revokedAt || stored.expiresAt < new Date()) {
-    throw new UnauthorizedError('Refresh token is no longer valid');
-  }
-  const user = await prisma.user.findUnique({ where: { id: payload.sub } });
-  if (!user) throw new UnauthorizedError();
+  const { refresh, user } = await prisma.$transaction(async (tx) => {
+    await lockSessionUser(tx, payload.sub);
+    const stored = await tx.refreshToken.findUnique({
+      where: { tokenHash }, include: { user: true },
+    });
+    const now = new Date();
+    if (!stored || stored.userId !== payload.sub || stored.expiresAt <= now) {
+      throw new UnauthorizedError('Refresh token is no longer valid');
+    }
 
-  const fresh = generateRefreshToken(user.id);
-  const newRecord = await prisma.refreshToken.create({
-    data: {
-      userId: user.id,
-      tokenHash: hashToken(fresh.token),
-      expiresAt: fresh.expiresAt,
-      ip: ctx.ip,
-      userAgent: ctx.userAgent,
-    },
+    if (stored.revokedAt) {
+      if (!canRecoverRotation(stored, now) || !stored.replacedById) {
+        throw new UnauthorizedError('Refresh token is no longer valid');
+      }
+      const replacement = await tx.refreshToken.findUnique({
+        where: { id: stored.replacedById },
+      });
+      if (!replacement || replacement.userId !== stored.userId ||
+        replacement.revokedAt || replacement.expiresAt <= now) {
+        throw new UnauthorizedError('Refresh token is no longer valid');
+      }
+      const token = restoreRefreshToken(replacement);
+      if (hashToken(token) !== replacement.tokenHash) {
+        throw new UnauthorizedError('Refresh token is no longer valid');
+      }
+      return { refresh: { token, expiresAt: replacement.expiresAt }, user: stored.user };
+    }
+
+    const fresh = generateRefreshToken(stored.userId);
+    await tx.refreshToken.create({
+      data: {
+        id: fresh.jti,
+        userId: stored.userId,
+        tokenHash: hashToken(fresh.token),
+        issuedAt: fresh.issuedAt,
+        expiresAt: fresh.expiresAt,
+        ip: ctx.ip,
+        userAgent: ctx.userAgent,
+      },
+    });
+    await tx.refreshToken.update({
+      where: { id: stored.id },
+      data: { revokedAt: now, replacedById: fresh.jti },
+    });
+    return { refresh: fresh, user: stored.user };
   });
-  await prisma.refreshToken.update({
-    where: { id: stored.id },
-    data: { revokedAt: new Date(), replacedById: newRecord.id },
-  });
-  setRefreshCookie(res, fresh.token, fresh.expiresAt);
+  setRefreshCookie(res, refresh.token, refresh.expiresAt);
   return {
     accessToken: signAccessToken(toClaims(user)),
     user: {
@@ -263,9 +305,23 @@ export async function refreshSession(
 
 export async function logoutSession(res: Response, cookieToken: string | undefined) {
   if (cookieToken) {
-    await prisma.refreshToken.updateMany({
-      where: { tokenHash: hashToken(cookieToken), revokedAt: null },
-      data: { revokedAt: new Date() },
+    await prisma.$transaction(async (tx) => {
+      const tokenHash = hashToken(cookieToken);
+      const stored = await tx.refreshToken.findUnique({ where: { tokenHash } });
+      if (!stored) return;
+      await lockSessionUser(tx, stored.userId);
+      let current = await tx.refreshToken.findUnique({ where: { tokenHash } });
+      const now = new Date();
+      while (current && current.userId === stored.userId) {
+        const replacementId = canRecoverRotation(current, now) ? current.replacedById : null;
+        await tx.refreshToken.update({
+          where: { id: current.id },
+          data: { revokedAt: now, replacedById: null },
+        });
+        current = replacementId
+          ? await tx.refreshToken.findUnique({ where: { id: replacementId } })
+          : null;
+      }
     });
   }
   clearRefreshCookie(res);

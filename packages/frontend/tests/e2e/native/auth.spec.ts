@@ -69,6 +69,34 @@ test.describe('Auth — register / login / logout', () => {
     await expect(page.getByText(`Welcome, ${account.displayName}`)).toBeVisible();
   });
 
+  test('navigation recovers when a committed refresh response is lost', async ({
+    signedInPage: page, account, request,
+  }) => {
+    await expect(page.getByText(account.email)).toBeVisible();
+    let interrupted = false;
+    await page.route('**/api/auth/refresh', async (route) => {
+      if (interrupted) {
+        await route.continue();
+        return;
+      }
+      // The isolated request context commits rotation without delivering its
+      // Set-Cookie to the browser, reproducing a lost response after commit.
+      const response = await request.post(route.request().url(), {
+        headers: await route.request().allHeaders(),
+      });
+      expect(response.status()).toBe(200);
+      interrupted = true;
+      await route.abort();
+    });
+
+    await page.goto('/characters');
+    await expect.poll(() => interrupted).toBe(true);
+    await page.goto('/game-master');
+    await expect(page.getByRole('heading', { name: /game master tools/i })).toBeVisible();
+    await page.goto('/account');
+    await expect(page.getByText(account.email)).toBeVisible();
+  });
+
   test('sign out clears session and redirects', async ({ signedInPage: page }) => {
     await page.getByRole('button', { name: /^sign out$/i }).click();
     await page.waitForURL(/\/login/, { timeout: 10000 });

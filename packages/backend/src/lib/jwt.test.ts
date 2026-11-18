@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import {
   signAccessToken,
   generateRefreshToken,
+  restoreRefreshToken,
   verifyRefreshToken,
   hashToken,
   generateOpaqueToken,
@@ -41,7 +42,7 @@ describe('generateRefreshToken', () => {
   it('returns { token, jti, expiresAt } with a future expiry', () => {
     const r = generateRefreshToken('user-1');
     expect(r.token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
-    expect(r.jti).toMatch(/^[0-9a-f]{32}$/);
+    expect(r.jti).toMatch(/^[0-9a-f-]{36}$/);
     expect(r.expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
 
@@ -59,6 +60,17 @@ describe('generateRefreshToken', () => {
     ) as { sub: string; jti: string };
     expect(payload.sub).toBe('user-42');
     expect(payload.jti).toBe(r.jti);
+  });
+
+  it('reconstructs the exact refresh token from persisted metadata', () => {
+    const issued = generateRefreshToken('user-1');
+    const restored = restoreRefreshToken({
+      id: issued.jti,
+      userId: 'user-1',
+      issuedAt: new Date(issued.issuedAt.toISOString()),
+      expiresAt: new Date(issued.expiresAt.toISOString()),
+    });
+    expect(restored === issued.token).toBe(true);
   });
 });
 

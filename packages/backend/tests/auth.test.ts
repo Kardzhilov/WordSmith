@@ -1,6 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
+import { prisma } from '../src/lib/prisma.js';
+import { hashToken } from '../src/lib/jwt.js';
 import { consumeMail } from './setup.js';
 
 const app = createApp();
@@ -34,6 +37,10 @@ async function login(creds = { email: REGISTER.email, password: REGISTER.passwor
 }
 
 describe('auth flow', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('rejects login before verification', async () => {
     const reg = await request(app).post('/api/auth/register').send(REGISTER);
     expect(reg.status).toBe(202);
@@ -70,21 +77,137 @@ describe('auth flow', () => {
     expect(bad.status).toBe(401);
   });
 
-  it('refresh rotates and old token is rejected', async () => {
+  it('recovers the same rotation after a lost response, only within ten seconds', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const now = Date.now();
+    vi.setSystemTime(now);
     await registerAndVerify();
     const session = await login();
     const cookie = Array.isArray(session.cookie) ? session.cookie[0] : session.cookie;
 
     const r1 = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
     expect(r1.status).toBe(200);
+    expect(JSON.stringify(r1.headers['set-cookie']) === JSON.stringify(session.cookie)).toBe(false);
+    const originalRotation = await prisma.refreshToken.findFirstOrThrow({
+      where: { revokedAt: { not: null } },
+    });
 
-    // Old cookie now revoked
+    // Discard r1's Set-Cookie, as happens when navigation interrupts the response.
+    vi.setSystemTime(now + 9999);
     const r2 = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
-    expect(r2.status).toBe(401);
+    expect(r2.status).toBe(200);
+    expect(JSON.stringify(r2.headers['set-cookie']) === JSON.stringify(r1.headers['set-cookie']))
+      .toBe(true);
+    expect(await prisma.refreshToken.count()).toBe(2);
+    expect(await prisma.refreshToken.findUniqueOrThrow({
+      where: { id: originalRotation.id },
+    })).toEqual(originalRotation);
+
+    vi.setSystemTime(now + 10000);
+    const tooLate = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+    expect(tooLate.status).toBe(401);
+    const current = await request(app).post('/api/auth/refresh')
+      .set('Cookie', r1.headers['set-cookie'][0]);
+    expect(current.status).toBe(200);
+  });
+
+  it('concurrent refreshes commit just one replacement and return the same cookie', async () => {
+    await registerAndVerify();
+    const session = await login();
+    const cookie = Array.isArray(session.cookie) ? session.cookie[0] : session.cookie;
+    const responses = await Promise.all(
+      Array.from({ length: 3 }, () =>
+        request(app).post('/api/auth/refresh').set('Cookie', cookie)),
+    );
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+      expect(JSON.stringify(response.headers['set-cookie']) ===
+        JSON.stringify(responses[0].headers['set-cookie'])).toBe(true);
+    }
+    expect(await prisma.refreshToken.count()).toBe(2);
+    expect(await prisma.refreshToken.count({ where: { revokedAt: null } })).toBe(1);
+  });
+
+  it.each(['predecessor', 'replacement'] as const)(
+    'logout using the %s prevents recovery of the rotated session',
+    async (logoutCookie) => {
+      await registerAndVerify();
+      const session = await login();
+      const cookie = Array.isArray(session.cookie) ? session.cookie[0] : session.cookie;
+      const rotated = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+      expect(rotated.status).toBe(200);
+      const replacement: string = rotated.headers['set-cookie'][0];
+      const logout = await request(app).post('/api/auth/logout')
+        .set('Cookie', logoutCookie === 'predecessor' ? cookie : replacement);
+      expect(logout.status).toBe(200);
+      for (const rejected of [cookie, replacement]) {
+        expect((await request(app).post('/api/auth/refresh').set('Cookie', rejected)).status)
+          .toBe(401);
+      }
+    },
+  );
+
+  it.each(['expired', 'revoked', 'rotated', 'wrong-user', 'wrong-hash'] as const)(
+    'does not recover a replacement that is %s',
+    async (state) => {
+      await registerAndVerify();
+      const session = await login();
+      const cookie = Array.isArray(session.cookie) ? session.cookie[0] : session.cookie;
+      const rotated = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+      expect(rotated.status).toBe(200);
+      const replacement = await prisma.refreshToken.findFirstOrThrow({
+        where: { revokedAt: null },
+      });
+      if (state === 'rotated') {
+        const next = await request(app).post('/api/auth/refresh')
+          .set('Cookie', rotated.headers['set-cookie'][0]);
+        expect(next.status).toBe(200);
+      } else if (state === 'wrong-user') {
+        const other = await prisma.user.create({
+          data: { email: 'other@example.com', displayName: 'Other' },
+        });
+        await prisma.refreshToken.update({
+          where: { id: replacement.id }, data: { userId: other.id },
+        });
+      } else {
+        await prisma.refreshToken.update({
+          where: { id: replacement.id },
+          data: state === 'expired' ? { expiresAt: new Date(0) }
+            : state === 'revoked' ? { revokedAt: new Date() }
+              : { tokenHash: hashToken('not-the-issued-token') },
+        });
+      }
+      expect((await request(app).post('/api/auth/refresh').set('Cookie', cookie)).status)
+        .toBe(401);
+    },
+  );
+
+  it('rotates a legacy token into a recoverable replacement', async () => {
+    await registerAndVerify();
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: REGISTER.email } });
+    const token = jwt.sign(
+      { sub: user.id, jti: 'legacy-token-issued-before-recovery-support' },
+      process.env.JWT_REFRESH_SECRET!,
+      { algorithm: 'HS256', expiresIn: 60 },
+    );
+    await prisma.refreshToken.create({
+      data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 60000) },
+    });
+    const cookie = `wordsmith_refresh=${token}`;
+    const rotated = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+    expect(rotated.status).toBe(200);
+    const recovered = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+    expect(recovered.status).toBe(200);
+    expect(JSON.stringify(recovered.headers['set-cookie']) ===
+      JSON.stringify(rotated.headers['set-cookie'])).toBe(true);
   });
 
   it('password reset flow works', async () => {
     await registerAndVerify();
+    const session = await login();
+    const cookie = Array.isArray(session.cookie) ? session.cookie[0] : session.cookie;
+    const rotated = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+    expect(rotated.status).toBe(200);
     const forgot = await request(app)
       .post('/api/auth/forgot-password')
       .send({ email: REGISTER.email });
@@ -98,6 +221,10 @@ describe('auth flow', () => {
       password: 'new-password-12345',
     });
     expect(reset.status).toBe(200);
+    for (const rejected of [cookie, rotated.headers['set-cookie'][0]]) {
+      expect((await request(app).post('/api/auth/refresh').set('Cookie', rejected)).status)
+        .toBe(401);
+    }
 
     const ok = await request(app).post('/api/auth/login').send({
       email: REGISTER.email,

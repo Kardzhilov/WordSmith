@@ -1,5 +1,5 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
-import { randomBytes, createHash } from 'crypto';
+import { randomBytes, randomUUID, createHash } from 'crypto';
 import { getEnv } from '../config/env.js';
 import type { AccessTokenClaims } from '../middleware/auth.js';
 
@@ -14,15 +14,30 @@ export interface RefreshTokenPayload {
   jti: string;
 }
 
-export function generateRefreshToken(userId: string): { token: string; jti: string; expiresAt: Date } {
+interface RefreshTokenMetadata {
+  id: string;
+  userId: string;
+  issuedAt: Date;
+  expiresAt: Date;
+}
+
+export function restoreRefreshToken(record: RefreshTokenMetadata): string {
+  return jwt.sign({
+    sub: record.userId,
+    jti: record.id,
+    v: 1,
+    iat: record.issuedAt.getTime() / 1000,
+    exp: record.expiresAt.getTime() / 1000,
+  }, getEnv().JWT_REFRESH_SECRET, { algorithm: 'HS256' });
+}
+
+export function generateRefreshToken(userId: string) {
   const env = getEnv();
-  const jti = randomBytes(16).toString('hex');
-  const expiresAt = new Date(Date.now() + env.JWT_REFRESH_TTL_SECONDS * 1000);
-  const token = jwt.sign({ sub: userId, jti } satisfies RefreshTokenPayload, env.JWT_REFRESH_SECRET, {
-    algorithm: 'HS256',
-    expiresIn: env.JWT_REFRESH_TTL_SECONDS,
-  });
-  return { token, jti, expiresAt };
+  const jti = randomUUID();
+  const issuedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+  const expiresAt = new Date(issuedAt.getTime() + env.JWT_REFRESH_TTL_SECONDS * 1000);
+  const token = restoreRefreshToken({ id: jti, userId, issuedAt, expiresAt });
+  return { token, jti, issuedAt, expiresAt };
 }
 
 export function verifyRefreshToken(token: string): RefreshTokenPayload {

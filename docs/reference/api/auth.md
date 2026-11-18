@@ -3,7 +3,7 @@ title: Auth API
 summary: Endpoints under /api/auth for register, verify, login, refresh, logout, password reset, and account self-service.
 mode: reference
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-11-18
 owners: [wordsmith-maintainers]
 ---
 
@@ -72,11 +72,20 @@ Rotates the refresh token and returns a new access token. Reads only the `wordsm
 **Responses**
 
 - `200 OK`: `SessionResponse`. Sets a new `wordsmith_refresh` cookie.
-- `401 UNAUTHORIZED`: cookie missing, expired, revoked, or already-rotated.
+- `401 UNAUTHORIZED`: cookie missing, expired, explicitly revoked, or already-rotated outside the recovery conditions below.
+
+For **less than 10 seconds after rotation**, retrying the predecessor cookie
+reissues the **same immediate replacement cookie**, provided that replacement is
+still active, unexpired, and belongs to the same user. This recovers a session
+when navigation or a network interruption loses the first response. Retries do
+not extend the window or cookie expiry and do not create additional replacements.
+Recovery fails if the replacement has itself rotated or been revoked.
 
 ## `POST /api/auth/logout` — public (cookie-only)
 
-Revokes the current refresh-token row and clears the cookie.
+Revokes the current refresh-token row and clears the cookie. If a recoverable
+predecessor cookie is supplied, its reachable replacements are also revoked,
+preventing a lost refresh response from restoring a logged-out session.
 
 **Responses**: `200 OK` `{ "ok": true }`. Always succeeds, even with no cookie.
 
