@@ -23,7 +23,7 @@ Constraints:
 
 **Backend: Vitest + Supertest.**
 
-- Test runner: Vitest 4 (single `vitest run` for CI; `vitest --watch` for dev).
+- Test runner: Vitest 5 (single `vitest run` for CI; `vitest --watch` for dev).
 - HTTP harness: Supertest against the Express app instance from `createApp()`.
 - Each test file is independent; setup in [`tests/setup.ts`](../../packages/backend/tests/setup.ts) connects to a database whose name **must** contain `test` (refuses to run otherwise — protects the dev DB).
 - Email sending is mocked at the `emailService` boundary so tests assert on token issuance, not deliverability.
