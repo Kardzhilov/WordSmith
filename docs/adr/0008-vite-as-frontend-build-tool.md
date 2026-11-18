@@ -34,6 +34,15 @@ Production builds run the bestiary and rules generators first, then `tsc -b` for
 generate-bestiary && generate-rules && tsc -b && vite build
 ```
 
+### Workbox security override
+
+The root [package.json](../../package.json) overrides `workbox-build@7.4.1` to
+use `glob@14.0.2`, fixing Glob's cancellation bypass without upgrading the PWA
+plugin. The lockfile also resolves a patched Minimatch version. Workbox still
+declares Glob 11, so this is an intentional cross-major override: retain build,
+precache asset-coverage and production-browser checks when updating it. Remove
+the override once Workbox natively selects a patched Glob release.
+
 ## Consequences
 
 **Positive**
