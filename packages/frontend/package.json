@@ -29,7 +29,7 @@
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.0.0",
     "@mui/system": "^9.0.0",
-    "@mui/x-charts": "^9.17.0",
+    "@mui/x-charts": "^9.18.1",
     "@wordsmith/shared": "*",
     "chart.js": "^4.6.1",
     "date-fns": "^4.1.0",
