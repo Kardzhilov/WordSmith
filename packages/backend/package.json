@@ -55,7 +55,7 @@
     "@types/supertest": "^7.2.1",
     "@types/uuid": "^11.0.0",
     "@vitest/coverage-v8": "^5.1.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
