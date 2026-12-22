@@ -30,7 +30,7 @@
   "overrides": {
     "@hono/node-server": "^1.19.13",
     "workbox-build@7.4.1": {
-      "glob": "14.0.2"
+      "glob": "14.0.6"
     }
   }
 }
