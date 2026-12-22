@@ -9,6 +9,8 @@ owners: [wordsmith-maintainers]
 
 # Deploy to production
 
+> **wordsmithrpg.com does not use the build steps below.** It runs the published images, see [Publishing release images](#publishing-release-images). Do not run `make updateProd` there. The steps apply to a server that builds from a git checkout.
+
 ## When to run
 
 - After every merge to `main` that includes shippable changes.
@@ -80,16 +82,20 @@ Open the public URL in a browser, log in, load `/characters`, confirm the charac
 
 ## Publishing release images
 
-Pushing a version tag runs [`publish-images.yml`](../../.github/workflows/publish-images.yml), which builds the backend and frontend images and pushes them to GHCR as `ghcr.io/kardzhilov/wordsmith-backend:<version>` and `ghcr.io/kardzhilov/wordsmith-frontend:<version>`. Once CI is green on `main`:
+Every merge to `main` that passes CI is released automatically. [`publish-images.yml`](../../.github/workflows/publish-images.yml) raises the last version number, creates the tag and a GitHub Release, and pushes `ghcr.io/kardzhilov/wordsmith-backend:<version>` and `ghcr.io/kardzhilov/wordsmith-frontend:<version>`. Merges that land close together can end up in one release.
+
+For a minor or major version, push the tag yourself once CI is green on `main`. Automatic releases continue from there:
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
-# publishes both images with the tag 1.0.0
+git tag v1.1.0 && git push origin v1.1.0
+# publishes both images with the tag 1.1.0; the next merge becomes 1.1.1
 ```
 
-The images contain no settings, and the workflow refuses to push one that contains a `.env` or `.secrets` file. After the first release, check on GitHub → Packages that both packages are private.
+If a run fails, use **Re-run failed jobs** on it. A re-run finishes the same version.
 
-Publishing does not deploy. The steps above still build on the server.
+The images contain no settings, and the workflow refuses to push one that contains a `.env` or `.secrets` file. Both packages are public: anyone can pull them without logging in, and the backend image includes the backend source code. GitHub does not allow a public package to be made private again.
+
+Publishing does not deploy. Production runs a fixed version, and changes when the Renovate PR for the new version is merged in the infrastructure repo.
 
 **Never push an image built before 2026-12-22.** Older backend images contain the `packages/backend/.env` of the machine that built them.
 
