@@ -1,53 +1,130 @@
 name: Publish images
 
+# Every merge to main that passes CI becomes the next patch version (v1.0.0 -> v1.0.1).
+# For a minor or major version, push the tag by hand: git tag v1.1.0 && git push origin v1.1.0
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   push:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: read
+  contents: write # create the tag and the GitHub Release
   packages: write
 
 jobs:
   publish:
-    name: Publish ${{ matrix.app }}
+    name: Publish
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        app: [backend, frontend]
+    concurrency:
+      group: publish-images-${{ github.event_name == 'push' && github.ref_name || 'main' }}
+      cancel-in-progress: false
+    env:
+      BACKEND: ghcr.io/kardzhilov/wordsmith-backend
+      FRONTEND: ghcr.io/kardzhilov/wordsmith-frontend
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0 # all tags, to find the latest version
+          persist-credentials: false
 
-      - name: Set image name
-        env:
-          APP: ${{ matrix.app }}
-        run: echo "IMAGE=ghcr.io/kardzhilov/wordsmith-${APP}:${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Choose version
+        id: version
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            tag=$GITHUB_REF_NAME
+          else
+            versions='^v[0-9]+\.[0-9]+\.[0-9]+$'
+            latest=$(git tag -l --sort=-v:refname | grep -E "$versions" | head -n 1 || true)
+            latest=${latest:-v0.0.0}
+            current=$(git tag --points-at HEAD --sort=-v:refname | grep -E "$versions" | head -n 1 || true)
+            if [ -n "$current" ] && [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+              tag=$current # re-run after a failed push: finish the same version
+            elif [ "$latest" != v0.0.0 ] && git merge-base --is-ancestor HEAD "$latest"; then
+              echo "::notice::This commit is already part of $latest, nothing to publish."
+              exit 0
+            else
+              tag="${latest%.*}.$(( ${latest##*.} + 1 ))"
+            fi
+          fi
+          previous=$(git describe --tags --abbrev=0 --match 'v*.*.*' HEAD^ 2>/dev/null || true)
+          {
+            echo "tag=$tag"
+            echo "number=${tag#v}"
+            echo "previous=$previous"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice::Publishing $tag"
 
       - uses: docker/setup-buildx-action@v4
+        if: steps.version.outputs.tag
 
-      - name: Build
+      - name: Build backend
+        if: steps.version.outputs.tag
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: packages/${{ matrix.app }}/Dockerfile
+          file: packages/backend/Dockerfile
           load: true
-          tags: ${{ env.IMAGE }}
+          tags: ${{ env.BACKEND }}:${{ steps.version.outputs.number }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,scope=${{ matrix.app }},mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build frontend
+        if: steps.version.outputs.tag
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: packages/frontend/Dockerfile
+          load: true
+          tags: ${{ env.FRONTEND }}:${{ steps.version.outputs.number }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
       - name: Refuse to publish env files
+        if: steps.version.outputs.tag
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
         run: |
-          leaked=$(docker run --rm --user 0 --network none --entrypoint find "$IMAGE" / -xdev \
-            \( -name '.env' -o -name '.env.*' -o -name '.secrets' \) \
-            ! -name '*.example' ! -path '*/node_modules/*')
-          if [ -n "$leaked" ]; then echo "::error::env files in image: $leaked"; exit 1; fi
+          for image in "$BACKEND:$VERSION" "$FRONTEND:$VERSION"; do
+            leaked=$(docker run --rm --user 0 --network none --entrypoint find "$image" / -xdev \
+              \( -name '.env' -o -name '.env.*' -o -name '.secrets' \) \
+              ! -name '*.example' ! -path '*/node_modules/*')
+            if [ -n "$leaked" ]; then echo "::error::env files in $image: $leaked"; exit 1; fi
+          done
 
       - uses: docker/login-action@v4
+        if: steps.version.outputs.tag
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Before the push, so a version number is never reused for different images.
+      - name: Create tag and GitHub Release
+        if: steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" \
+            --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
+
       - name: Push
-        run: docker push "$IMAGE"
+        if: steps.version.outputs.tag
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          docker push "$BACKEND:$VERSION"
+          docker push "$FRONTEND:$VERSION"
