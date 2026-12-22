@@ -29,8 +29,14 @@
   },
   "overrides": {
     "@hono/node-server": "^1.19.13",
+    "@prisma/config": {
+      "effect": "^3.22.1"
+    },
+    "prisma": {
+      "mysql2": "^3.25.0"
+    },
     "workbox-build@7.4.1": {
-      "glob": "14.0.2"
+      "glob": "14.0.6"
     }
   }
 }
