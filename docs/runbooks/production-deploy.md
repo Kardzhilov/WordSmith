@@ -87,7 +87,7 @@ git tag v1.0.0 && git push origin v1.0.0
 # publishes both images with the tag 1.0.0
 ```
 
-The images contain no settings, and the workflow refuses to push one that contains a `.env` or `.secrets` file. After the first release, check on GitHub → Packages that both packages are private.
+The images contain no settings, and the workflow refuses to push one that contains a `.env` or `.secrets` file. Both packages are public: anyone can pull them without logging in, and the backend image includes the backend source code. GitHub does not allow a public package to be made private again.
 
 Publishing does not deploy. The steps above still build on the server.
 
