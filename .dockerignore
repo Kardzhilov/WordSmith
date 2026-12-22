@@ -34,3 +34,8 @@ tmp
 logs
 *.log
 npm-debug.log*
+
+# Environment files: injected at runtime, never part of an image
+**/.env
+**/.env.*
+!**/.env.example

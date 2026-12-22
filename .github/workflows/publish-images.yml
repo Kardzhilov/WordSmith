@@ -1,0 +1,53 @@
+name: Publish images
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set image name
+        env:
+          APP: ${{ matrix.app }}
+        run: echo "IMAGE=ghcr.io/kardzhilov/wordsmith-${APP}:${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: packages/${{ matrix.app }}/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,scope=${{ matrix.app }},mode=max
+
+      - name: Refuse to publish env files
+        run: |
+          leaked=$(docker run --rm --user 0 --network none --entrypoint find "$IMAGE" / -xdev \
+            \( -name '.env' -o -name '.env.*' -o -name '.secrets' \) \
+            ! -name '*.example' ! -path '*/node_modules/*')
+          if [ -n "$leaked" ]; then echo "::error::env files in image: $leaked"; exit 1; fi
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        run: docker push "$IMAGE"

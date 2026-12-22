@@ -44,8 +44,6 @@ services:
     build:
       context: .
       dockerfile: packages/frontend/Dockerfile
-      secrets:
-        - app_secrets
     restart: unless-stopped
     depends_on:
       - backend
@@ -55,7 +53,3 @@ services:
 volumes:
   pgdata:
   portraits:
-
-secrets:
-  app_secrets:
-    file: ./packages/frontend/.secrets

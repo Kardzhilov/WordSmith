@@ -34,7 +34,7 @@ refactoring-docs
 *.md
 !README.md
 
-# Secrets (injected via BuildKit secret mount, not COPY)
+# Secrets (never part of an image)
 .secrets
 tests/e2e/test-credentials.json
 

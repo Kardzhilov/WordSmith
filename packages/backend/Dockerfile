@@ -13,7 +13,9 @@ COPY package.json package-lock.json* ./
 COPY tsconfig.base.json tsconfig.json ./
 COPY packages/shared ./packages/shared
 COPY packages/backend ./packages/backend
-RUN npm -w @wordsmith/shared run build \
+# prisma generate needs DATABASE_URL to be defined but never connects. Dummy value, this RUN only.
+RUN export DATABASE_URL=postgresql://build:build@localhost:5432/build \
+ && npm -w @wordsmith/shared run build \
  && npm -w @wordsmith/backend run prisma:generate \
  && npm -w @wordsmith/backend run build
 
