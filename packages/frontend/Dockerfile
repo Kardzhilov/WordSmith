@@ -19,10 +19,7 @@ COPY tsconfig.base.json tsconfig.json ./
 COPY packages/shared ./packages/shared
 COPY packages/frontend ./packages/frontend
 RUN npm -w @wordsmith/shared run build
-
-# Vite reads .secrets at build time and bakes VITE_* vars into the bundle.
-RUN --mount=type=secret,id=app_secrets,target=/workspace/packages/frontend/.secrets \
-    npm -w @wordsmith/frontend run build
+RUN npm -w @wordsmith/frontend run build
 
 # ── Stage 3: Serve ─────────────────────────────────────────────
 FROM nginx:stable-alpine AS serve

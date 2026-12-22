@@ -3,7 +3,7 @@ title: Configuration reference
 summary: Every backend and frontend environment variable, with type, default, and effect.
 mode: reference
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-12-22
 owners: [wordsmith-maintainers]
 ---
 
@@ -14,6 +14,8 @@ WordSmith reads configuration from environment variables. The backend validates 
 ## Backend variables
 
 Source of truth: [`packages/backend/src/config/env.ts`](../../packages/backend/src/config/env.ts) and [`packages/backend/.env.example`](../../packages/backend/.env.example). Place values in `packages/backend/.env` (git-ignored) for local dev, or supply them via `env_file:` in `docker-compose.yml` for containers.
+
+Docker images never contain these values: `.dockerignore` excludes every `.env` file except `.env.example`, so a container started without settings exits with an error. When you add a variable, add it to `.env.example` with a fake value.
 
 ### Runtime
 
@@ -85,6 +87,8 @@ Source of truth: [`packages/backend/src/config/env.ts`](../../packages/backend/s
 ## Frontend variables
 
 Source: [`packages/frontend/vite.config.ts`](../../packages/frontend/vite.config.ts) and `packages/frontend/.env`. Vite only exposes vars prefixed with `VITE_` to the client bundle.
+
+**Never give a secret a `VITE_` name.** Those values end up in the JavaScript every visitor downloads. Docker builds ignore `packages/frontend/.env` and `.secrets`, so the published frontend image always uses the defaults below.
 
 | Variable                | Default | Required | Description                                                                                              |
 | ----------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------- |

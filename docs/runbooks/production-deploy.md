@@ -3,7 +3,7 @@ title: Deploy to production
 summary: Pull, rebuild, and restart the WordSmith stack with post-deploy smoke checks.
 mode: reference
 status: stable
-last_updated: 2026-06-10
+last_updated: 2026-12-22
 owners: [wordsmith-maintainers]
 ---
 
@@ -78,6 +78,21 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 Open the public URL in a browser, log in, load `/characters`, confirm the character list renders without errors.
 
+## Publishing release images
+
+Pushing a version tag runs [`publish-images.yml`](../../.github/workflows/publish-images.yml), which builds the backend and frontend images and pushes them to GHCR as `ghcr.io/kardzhilov/wordsmith-backend:<version>` and `ghcr.io/kardzhilov/wordsmith-frontend:<version>`. Once CI is green on `main`:
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+# publishes both images with the tag 1.0.0
+```
+
+The images contain no settings, and the workflow refuses to push one that contains a `.env` or `.secrets` file. After the first release, check on GitHub → Packages that both packages are private.
+
+Publishing does not deploy. The steps above still build on the server.
+
+**Never push an image built before 2026-12-22.** Older backend images contain the `packages/backend/.env` of the machine that built them.
+
 ## Rollback
 
 If the smoke tests fail:
@@ -97,4 +112,5 @@ If the failure is database-related and a migration ran, also [restore](database-
 - [Database backup](database-backup.md).
 - [Database restore](database-restore.md).
 - [Maintenance.md](../../Maintenance.md).
+- [Configuration reference](../reference/configuration.md).
 - [CLI commands reference — Docker](../reference/cli-commands.md#docker-production).

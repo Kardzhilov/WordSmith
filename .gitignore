@@ -24,6 +24,7 @@ AI_Notes/
 # Environment secrets
 .secrets
 !.secrets.example
+/.env
 
 # Test credentials
 tests/e2e/test-credentials.json
