@@ -1,12 +1,12 @@
 # --- Backend image -----------------------------------------------------------
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /workspace
 COPY package.json package-lock.json* ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/backend/package.json packages/backend/
 RUN npm ci --workspaces --include-workspace-root --omit=dev=false
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /workspace
 COPY --from=deps /workspace/node_modules ./node_modules
 COPY package.json package-lock.json* ./
@@ -19,7 +19,7 @@ RUN export DATABASE_URL=postgresql://build:build@localhost:5432/build \
  && npm -w @wordsmith/backend run prisma:generate \
  && npm -w @wordsmith/backend run build
 
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 RUN apk add --no-cache openssl tini \
